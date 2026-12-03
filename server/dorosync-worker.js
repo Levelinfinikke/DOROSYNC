@@ -425,7 +425,7 @@ let RAID_NK = RAID_NK0, RAID_TVK = '', RAID_TBD = new Set(); /* RAID_TBD: 정보
 const isTbd = (k) => RAID_TBD.has(String(k)); /* 실제로 쓰는 표: 관리 탭의 절대 티어표(meta/site의 tv: 코드→등급 1~9)가 있으면 등급만 덮어씀 */
 const RAID_SETS0 = [['5130', '5131'], ['5172', '5173'], ['5008', '5009'], ['5140', '5013'], ['5180', '5179']]; let RAID_SETS = RAID_SETS0; /* 세트 니케(숨은 규칙: 둘 다 편성하면 각각 칩 +2). 관리 탭에서 저장한 목록(sets)이 있으면 그것을 씀 */
 const R_CRIT = { base: 0.15, rng: 0.5, rl: 0.25, dmg: 0.5 }, R_CORE = [0, 0.1, 0.25, 0.5]; /* 크리티컬: 기본 15% · 추천 총기 +50% · RL +25%, 대미지 +50%. 코어 판정(꽝·1존·2존·3존): 대미지 +0·10·25·50%. 둘은 더함 */
-const R_CYC = ['작', '풍', '철', '전', '수'], R_RNG = { NEAR: ['SG', 'SMG'], MID: ['AR', 'MG'], FAR: ['SR'] };
+const R_CYC = ['작', '풍', '철', '전', '수'], R_RNG = { NEAR: ['SG', 'SMG'], MID: ['AR', 'MG'], FAR: ['SR'], MGSR: ['MG', 'SR'] };
 const rSup = (e) => R_CYC[(R_CYC.indexOf(e) + 4) % 5];
 const rBrk = (cnt) => Math.min(10, Math.max(0, cnt - 1)); /* 돌파·코강 한 장당 +1(풀코강 11장 = +10) */
 function rHand(vals) {

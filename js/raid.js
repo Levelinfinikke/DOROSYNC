@@ -10,7 +10,7 @@
   const ELN = { 작: '작열', 풍: '풍압', 철: '철갑', 전: '전격', 수: '수냉' };
   const CYC = ['작', '풍', '철', '전', '수']; /* 작열>풍압>철갑>전격>수냉>작열 */
   const supOf = (boss) => CYC[(CYC.indexOf(boss) + 4) % 5];
-  const RNG = { NEAR: ['SG', 'SMG'], MID: ['AR', 'MG'], FAR: ['SR'] };
+  const RNG = { NEAR: ['SG', 'SMG'], MID: ['AR', 'MG'], FAR: ['SR'], MGSR: ['MG', 'SR'] }; /* MGSR: 보스별 추천 총기 묶음(MG·SR) */
   const COS = ['엘리시온', '미실리스', '테트라', '필그림', '어브노멀'], COL = { 엘리시온: 'E', 미실리스: 'M', 테트라: 'T', 필그림: 'P', 어브노멀: 'A' };
   const TS = { SSS: 9, SS: 8, S: 7, A: 6, B: 5, C: 4, D: 3, E: 2, F: 1 };
   const HN = { 0: '-', 1: '하이카드', 2: '페어', 3: '투페어', 4: '트리플', 5: '스트레이트', 6: '풀하우스', 7: '포카드', 8: '플러시' };
