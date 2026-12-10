@@ -23,7 +23,7 @@
   const cfg = () => window.doroCfg.get(), img = (v) => window.doroCfg.img(v), $ = (q) => document.querySelector('#tab-admin ' + q);
   function isAdmin() { const a = window.doroAccount, u = a && a.user; return !!(u && ADMIN.includes(u.uid)); }
   const canSee = () => isAdmin() || !/github\.io$/.test(location.hostname); /* 미리보기·로컬에서는 화면만 보임(저장은 서버가 관리자만 허용) */
-  function button() { const b = document.getElementById('adm-tab'); if (b) b.hidden = !canSee(); const old = document.getElementById('adm-btn'); if (old) old.remove(); }
+  function button() { const b = document.getElementById('adm-tab'); if (b) b.hidden = !canSee(); const ar = document.getElementById('arena-tab'); if (ar) ar.hidden = !canSee(); const old = document.getElementById('adm-btn'); if (old) old.remove(); }
   async function post(body) {
     let t = ''; try { t = await window.doroAccount.token(); } catch (e) { /* 로그인 안 됨 */ } if (!t) return { ok: false, error: 'login' };
     try { const r = await fetch(API, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({})); if (!r.ok && !j.error) j.error = String(r.status); return j; } catch (e) { return { ok: false, error: 'network' }; }

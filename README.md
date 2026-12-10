@@ -17,6 +17,8 @@
 | `assets/img/` | 아이콘·배경·엠블럼 이미지 | 화면에 보일 때 |
 | `portraits/` | 니케 초상화 (`블라블라 코드.webp`) | 화면에 보일 때 |
 | `dorosync-blablalink.user.js` | (구) 블라블라 연동 유저스크립트 | 다운로드용 |
+| `js/arena.js` · `js/arena-engine.js` · `js/arena-data.js` | 아레나 카운터(관리자 전용, 개발 중): 상대 덱 → 이길 덱 추천, 스크린샷 인식 | 아레나 탭을 처음 열 때 |
+| `tools/arena/` | 아레나 데이터 생성·모델 학습 스크립트 (nikke-deck·스킬 시트·nikke-synergy) | 사이트에서는 안 씀 |
 
 ## 배포 (GitHub Pages)
 - Settings → Pages → Source `Deploy from a branch`, Branch `main` / `/ (root)`.

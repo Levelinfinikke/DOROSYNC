@@ -3770,7 +3770,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
 
   /* ---------- 탭 ---------- */
   /* 상위 탭: 싱크로 · 작전날짜 · 오버로드 · 쥬얼 · 니슬렁 · 전초기지. 하위 탭은 싱크로에만 있음(데이터와 모든 계산 규칙을 여기로 모음) */
-  const GRP = { main: 'main', daily: 'main', pkg: 'main', inc: 'main', data: 'main', rules: 'main', olrules: 'main', jwrules: 'main', gcrules: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game', gcm: 'game', gcmg: 'game', gctier: 'game', dex: 'game', pack: 'game', plinko: 'game', tabs: 'game', g48: 'game', raid: 'game', admin: 'admin' }; let lastGrp = { admin: 'admin',  main: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game' };
+  const GRP = { main: 'main', daily: 'main', pkg: 'main', inc: 'main', data: 'main', rules: 'main', olrules: 'main', jwrules: 'main', gcrules: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game', gcm: 'game', gcmg: 'game', gctier: 'game', dex: 'game', pack: 'game', plinko: 'game', tabs: 'game', g48: 'game', raid: 'game', admin: 'admin', arena: 'arena' }; let lastGrp = { admin: 'admin', arena: 'arena',  main: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game' };
   const RULES = { rules: '싱크로', olrules: '오버로드', jwrules: '쥬얼', gcrules: '가챠' }; /* 계산 규칙 탭 안의 작은 탭 */
   const OLV = { ol: 'calc', olrules: 'rules' };
   let curGrp = 'main', curTab = 'main';
@@ -3801,7 +3801,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   function showTab(name) {
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
-    if (name === 'admin' && !(window.doroAdmin && window.doroAdmin.ok())) name = 'main';
+    if ((name === 'admin' || name === 'arena') && !(window.doroAdmin && window.doroAdmin.ok())) name = 'main'; /* 아레나 카운터: 개발 중이라 관리자만 */
     if (name === 'gc' || name === 'gccs' || name === 'gcco' || name === 'gcdata' || name === 'gcm') name = 'gcmg'; // 가챠 탭은 없어짐: 가챠 머신은 니슬렁에서
     if (name === 'raid' || name === 'dex' || name === 'pack' || name === 'plinko' || name === 'tabs' || name === 'g48') { let ok = false; try { ok = dexOk(); } catch (e) { /* 초기화 전 */ } if (!ok) name = 'game'; } const sec = name === 'gcmg' ? 'gcm' : name; if (sec === 'gcm' && curTab !== 'gcm') gmMount.wantFs = true; /* 모바일: 가챠 머신에 들어오면 바로 전체화면 */ curTab = sec; /* gcmg: 니슬렁 탭에서 여는 가챠 머신(같은 화면) */
     const grp = GRP[name] || name;
@@ -3823,6 +3823,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     /* 모바일: 도로드롭·도로록·2048에 들어가면 게임이 한 화면에 들어오도록 그 위치로 스크롤(위에 붙는 머리줄 높이만큼 비움) */
     if (['plinko', 'tabs', 'g48'].includes(name) && window.matchMedia('(max-width:760px)').matches) setTimeout(() => { const bk = $('#tab-' + name), tp = document.querySelector('.top'); if (!bk) return; const off = tp && getComputedStyle(tp).position === 'sticky' ? tp.offsetHeight : 0; window.scrollTo({ top: Math.max(0, bk.getBoundingClientRect().top + window.scrollY - off - 4) }); }, 120);
     if (name === 'admin') window.doroAdmin.show();
+    if (name === 'arena') arenaMount();
     { let bk = $('#lb-back'); if (!bk) { bk = document.createElement('button'); bk.id = 'lb-back'; bk.type = 'button'; bk.dataset.go = 'game'; bk.textContent = '← 니슬렁'; const tg = $('#tab-game'); tg.parentNode.insertBefore(bk, tg); } bk.hidden = !(grp === 'game' && name !== 'game' && !['tabs', 'g48', 'plinko', 'pack', 'raid'].includes(name)); } /* 도로록·2048·도로드롭·카드팩·포커레이드는 돌아가기 버튼 없음(위 니슬렁 탭으로 돌아감) */
     if (name === 'pack' && window.doroPack) window.doroPack.mount($('#tab-pack'));
     if (name === 'plinko' && window.doroPlinko) window.doroPlinko.mount($('#tab-plinko'));
@@ -4839,6 +4840,16 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* 출시 예정(아직 시작 전) 중 가장 먼저 나오는 니케: 2048 표지 */
   window.doroUpcoming = () => { const now = Date.now(), m = cfgGet().gacha.filter((x) => x.s && now < x.s).sort((a, b) => a.s - b.s)[0]; if (!m) return null; const k = nkCode(m.n); return { n: m.n, code: k, cover: cfgImg(m.cover), img: m.face ? cfgImg(m.face) : k ? BL_IMG(k) : cfgImg(m.cover) }; };
   window.doroPickup = () => { const m = cfgFeat().m, k = nkCode(m.n); return { n: m.n, code: k, img: m.face ? cfgImg(m.face) : k ? BL_IMG(k) : cfgImg(m.cover) }; };
+  /* 아레나 카운터(관리자 전용): 데이터·엔진·화면을 탭을 처음 열 때 차례로 불러옴 */
+  function arenaMount() {
+    if (window.doroArena) { window.doroArena.show(); return; }
+    if (arenaMount.w) return; arenaMount.w = 1;
+    const el = $('#tab-arena'); if (el && !el.innerHTML) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오는 중…</p></div>';
+    const load = (src) => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    ['js/arena-data.js?v=20261211a', 'js/arena-engine.js?v=20261211a', 'js/arena.js?v=20261211a'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
+      .then(() => { arenaMount.w = 0; if (curTab === 'arena' || $('#tab-arena').classList.contains('on')) window.doroArena.show(); })
+      .catch(() => { arenaMount.w = 0; if (el) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오지 못했습니다. 새로고침해 주세요.</p></div>'; });
+  }
   function gmMount() {
     if (gmInst) return; if (!window.DoroGacha) { /* 가챠 엔진은 가챠 탭을 처음 열 때 불러옴 */ if (!gmMount.w) { gmMount.w = 1; const sc = document.createElement('script'); sc.src = 'js/gacha.js?v=20261210a'; sc.onload = () => { gmMount.w = 0; const go = () => { if (curTab === 'gcm') gmMount(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }; sc.onerror = () => { gmMount.w = 0; const r = document.getElementById('gm-root'); if (r) r.innerHTML = '<p class="muted" style="padding:20px">가챠 머신을 불러오지 못했습니다. 새로고침해 주세요.</p>'; }; document.head.appendChild(sc); } return; } let D; try { D = window.GM_ASSETS; if (!D) throw 0; } catch (e) { return; }
     const corp = {}; GC_NK.forEach((r) => { if (r[2] === 'SSR') corp[r[0]] = r[1]; });
