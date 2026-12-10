@@ -27,7 +27,7 @@
     + '#tab-arena .ar-s .el{position:absolute;inset:0 0 auto 0;height:4px;background:var(--ec);z-index:2}'
     + '#tab-arena .ar-s .p{position:absolute;left:5px;top:7px;z-index:2;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);border-radius:5px;padding:0 5px}'
     + '#tab-arena .ar-s .b{position:absolute;right:5px;top:7px;z-index:2;font-size:11px;font-weight:700;color:#fff;background:#141414;border:1px solid #fff;border-radius:5px;padding:0 4px}'
-    + '#tab-arena .ar-s .n{position:absolute;left:5px;right:24px;bottom:4px;z-index:2;color:#fff;font-size:12px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}'
+    + '#tab-arena .ar-s .n{position:absolute;left:5px;right:24px;bottom:4px;z-index:2;color:#fff;font-size:12px;font-weight:700;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere;max-height:3.9em;overflow:hidden}'
     + '#tab-arena .ar-s .n small{display:block;font-weight:400;opacity:.85;font-size:11px}'
     + '#tab-arena .ar-s .x{position:absolute;right:2px;bottom:2px;z-index:3;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;width:22px;height:22px;font-size:14px;line-height:1;cursor:pointer;padding:0}'
     + '#tab-arena .ar-s.miss{outline:2px dashed var(--bad);outline-offset:-2px}'
@@ -55,14 +55,14 @@
     + '.ar-guess .cell{display:grid;gap:4px;font-size:12px}.ar-guess canvas{width:100%;border-radius:6px;background:#000}';
 
   const CSS2 = '#tab-arena .sa-drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;color:var(--muted)}#tab-arena .sa-drop.on{border-color:var(--accent);color:var(--accent-text)}'
-    + '#tab-arena .sa-rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}@media(max-width:1000px){#tab-arena .sa-rounds{grid-template-columns:minmax(0,1fr)}}'
+    + '#tab-arena .sa-rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}@media(max-width:1180px){#tab-arena .sa-rounds{grid-template-columns:minmax(0,1fr)}}'
     + '#tab-arena .sa-r{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}#tab-arena .sa-r h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center}'
-    + '#tab-arena .sa-r .ar-slots{gap:4px}#tab-arena .sa-r .ar-s .n{font-size:11px}#tab-arena .sa-cp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}#tab-arena .sa-cp input{min-height:34px;font-size:15px;padding:4px 8px}'
+    + '#tab-arena .sa-sides{display:grid;gap:8px 14px}#tab-arena .sa-side{display:grid;gap:6px;align-content:start}@media(min-width:680px) and (max-width:1180px){#tab-arena .sa-sides{grid-template-columns:repeat(2,minmax(0,1fr))}}#tab-arena .sa-r .ar-slots{gap:4px}#tab-arena .sa-r .ar-s .n{font-size:11px;max-height:2.5em}#tab-arena .sa-r .ar-s .n small{display:none}@media(min-width:1181px){#tab-arena .sa-r .ar-s .p{display:none}}#tab-arena .sa-cp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}#tab-arena .sa-cp input{min-height:34px;font-size:15px;padding:4px 8px}'
     + '#tab-arena .sa-cp input.q{border-color:var(--bad)}#tab-arena .sa-p{font-size:26px;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums}#tab-arena .sa-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}'
     + '#tab-arena .sa-sum div{background:var(--input);border:1px solid var(--input-line);border-radius:10px;padding:10px 12px}#tab-arena .sa-sum small{display:block;color:var(--muted);font-size:12px}#tab-arena .sa-sum b{font-size:24px;font-variant-numeric:tabular-nums}#tab-arena .sa-sum b.up{color:var(--ok)}';
   const A = window.DORO_ARENA_DATA, E = window.NikkeEngine;
   E.load(A.nikke); E.loadMeta(A.meta);
-  const ALL = A.nikke.nikkes;
+  const ALL = A.nikke.nikkes, CV = A.meta.model.cv;
   const byCode = {};
   ALL.forEach((n) => { if (n.bl) (byCode[n.bl] = byCode[n.bl] || []).push(n); });
 
@@ -128,10 +128,11 @@
         + '<div class="ar-seg" id="ar-mode" style="margin:10px 0"><button type="button" data-m="owned">내 보유 니케로</button><button type="button" data-m="all">모든 니케로</button></div>'
         + '<div id="ar-res"></div><div id="ar-goal"></div></div>'
         + '<details class="card"><summary><b>추천 근거와 한계</b></summary><div class="muted" style="font-size:13.5px;line-height:1.7;margin-top:8px">'
-        + '<p><b>시뮬레이션 검증</b>: nikke-synergy가 메타 조합 21개를 서로 40회씩(공격 20·방어 20) 돌린 결과 420건. 상대가 그 조합과 같으면 결과를 그대로 씁니다. 양쪽 육성이 같다는 조건(코어 7·스킬 10/10/10)이라, 내 니케 스킬·코어가 낮으면(빨간 숫자) 결과가 달라질 수 있습니다.</p>'
-        + '<p><b>처음 보는 조합</b>: 위 420건으로 학습한 캐릭터 강도 + 비슷한 매치업 결과로 예측합니다. 학습에 없던 상대 덱으로 검증했을 때 81.6%를 맞췄고, 90% 이상이라 예측한 경기는 실제로 약 86%를 이겼습니다. 검증 조합과 거리가 먼 덱은 확률을 50% 쪽으로 낮춰 보여줍니다.</p>'
-        + '<p><b>버스트 속도·스킬 타이밍</b>: 420건에서 먼저 풀버스트한 쪽이 63.6%를 이겼고, 64프레임(약 1초) 이상 빠르면 81%를 이겼습니다. 내 버스트 Ⅲ이 상대 방어 버스트(노아 무적 3초, 블랑 불굴 10초 등) 시간에 들어가면 승률이 35%로 떨어졌습니다. 다만 캐릭터 강도 모델이 이 차이를 이미 담고 있어서, 확률에 따로 더하지 않고 시뮬레이션 검증 덱에 프레임으로 보여줍니다.</p>'
-        + '<p><b>전투력</b>: 상대보다 약 15.5% 넘게 낮으면 PvP 스탯 패널티 때문에 어떤 조합도 불리합니다. 내 덱 전투력은 연동된 니케 전투력 합입니다.</p></div></details>'
+        + '<p><b>시뮬레이션 검증</b>: nikke-synergy가 메타 조합 21개를 서로 40회씩(공격 20·방어 20) 돌린 결과 420건. 내 덱과 상대 덱이 모두 그 조합과 같으면 결과를 그대로 씁니다. 챔피언 아레나 규칙(1분 30초)·양쪽 같은 육성(코어 7·스킬 10/10/10) 조건이라, 5분짜리 스페셜 아레나나 내 스킬·코어가 낮은 경우(빨간 숫자)에는 달라질 수 있습니다.</p>'
+        + '<p><b>처음 보는 조합</b>: 위 420건으로 학습한 모델(캐릭터 강도 + PvP 티어 + 스킬 태그 상성 + 비슷한 매치업)로 예측합니다. 승패가 갈린 경기 기준으로, 한쪽이 검증된 메타 조합이면 ' + CV.p1.acc + '%, 내 덱과 상대 덱이 모두 처음 보는 조합이면 ' + CV.p3.acc + '%를 맞췄습니다(해당 덱을 빼고 학습한 뒤 검증). 표시하는 승률은 이 검증에 맞춰 낮춰 잡은 값이라, 70%라고 나온 경기는 실제로도 약 70%를 이겼습니다. 시뮬레이션 조합이 21개뿐이라 그 밖의 니케는 정확도가 더 낮습니다.</p>'
+        + '<p><b>버스트 속도·스킬 타이밍</b>: 420건에서 먼저 풀버스트한 쪽이 63.6%를 이겼고, 64프레임(약 1초) 이상 빠르면 81%를 이겼습니다. 내 버스트 Ⅲ이 상대 방어 버스트(노아 무적 3초, 블랑 불굴 10초 등) 시간에 들어가면 승률이 35%로 떨어졌습니다. 시뮬레이션 검증 덱에는 실제 프레임을, 그 밖의 덱에는 버스트 수급 계산(프레임과 상관 0.89)을 참고로 보여줍니다.</p>'
+        + '<p><b>전투력</b>: 상대보다 약 15.5% 넘게 낮으면 PvP 스탯 패널티 때문에 어떤 조합도 불리합니다. 전투력 차이가 승률에 주는 영향은 데이터가 없어 경험칙으로 넣었습니다(시뮬레이션 검증 덱에도 똑같이 적용). 내 덱 전투력은 연동된 니케 전투력 합입니다.</p>'
+        + '<p><b>내 기록</b>: 이겼어요·졌어요를 누르면, 예측을 4판짜리 기록으로 보고 실제 승패를 더해 승률을 고칩니다.</p></div></details>'
         + '</div></div></div>';
       root.addEventListener('click', onClick);
       $('#ar-cpt').addEventListener('change', (e) => { st.cpT = e.target.value; save(); renderRes(); });
@@ -165,7 +166,7 @@
   function renderMode() { document.querySelectorAll('#ar-mode button').forEach((b) => b.classList.toggle('on', b.dataset.m === st.mode)); }
   const teamCP = (t, sy) => (sy ? t.reduce((a, n) => a + ((n && invOf(sy, n) && invOf(sy, n).combat) || 0), 0) : 0);
 
-  function reasons(pr) {
+  function reasons(pr, mine, theirs) {
     const out = [];
     if (pr.exact) out.push([pr.exact.r === 'win' || pr.exact.r === 'even', '시뮬레이션: "' + A.meta.teams[pr.exact.a].label + '" vs "' + A.meta.teams[pr.exact.b].label + '" → ' + E.OUTCOME_KO[pr.exact.r]]);
     if (pr.exact && pr.exact.f) {
@@ -174,9 +175,15 @@
       if (aBlk) out.push([false, '내 버스트 Ⅲ이 상대 방어 버스트(무적·불굴·도발 등) 시간에 들어갑니다']);
       if (bBlk) out.push([true, '상대 버스트 Ⅲ이 내 방어 버스트 시간에 들어갑니다']);
     }
-    else if (pr.kn) pr.kn.used.slice(0, 2).forEach((u) => out.push([u.r === 'win' || u.r === 'even', '비슷한 매치업 "' + A.meta.teams[u.a].label + '" vs "' + A.meta.teams[u.b].label + '": ' + E.OUTCOME_KO[u.r]]));
-    else out.push([false, '비슷한 시뮬레이션 매치업이 없어 캐릭터 강도만으로 추정했습니다.']);
-    if (pr.level !== 'sim' && pr.known < 5) out.push([false, (5 - pr.known) + '명은 시뮬레이션 데이터에 없어 강도를 0으로 봤습니다.']);
+    else {
+      /* 모델이 본 것: 세 부분의 기여(＋면 내 쪽 유리) */
+      const sg = (v) => (v >= 0 ? '＋' : '－') + Math.abs(v).toFixed(1), P = pr.parts;
+      out.push([P.str + P.skill + P.sim >= 0, '모델 근거: 캐릭터 강도 ' + sg(P.str) + ' · 스킬 상성 ' + sg(P.skill) + ' · 비슷한 매치업 ' + sg(P.sim)]);
+      if (pr.kn) pr.kn.used.slice(0, 2).forEach((u) => out.push([u.r === 'win' || u.r === 'even', '비슷한 매치업 "' + A.meta.teams[u.a].label + '" vs "' + A.meta.teams[u.b].label + '": ' + E.OUTCOME_KO[u.r]]));
+      else out.push([false, '겹치는 시뮬레이션 매치업이 없습니다.']);
+      if (mine && theirs) { const gm = E.burstGauge(mine, {}, theirs, {}), gt = E.burstGauge(theirs, {}, mine, {}); out.push([gm.idx <= gt.idx, '버스트 수급(추정): 내 덱 ' + gm.label + ' · 상대 ' + gt.label + (gm.idx < gt.idx ? ' → 내가 먼저' : gm.idx > gt.idx ? ' → 상대가 먼저' : ' → 비슷')]); }
+      if (pr.known < 5) out.push([false, (5 - pr.known) + '명은 시뮬레이션에 나온 적이 없어 PvP 티어로만 평가했습니다.']);
+    }
     if (pr.cpWarn) out.push([false, pr.cpWarn]);
     return out;
   }
@@ -190,7 +197,7 @@
       + '<div class="ar-slots">' + c.team.map((n, j) => slotHtml('rc', n, j, null).replace('data-slot="rc' + j + '"', '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div>'
       + (sy ? '<div class="ar-inv">' + c.team.map((n) => invLine(invOf(sy, n))).join('') + '</div>' : '')
       + (c.missing.length ? '<div class="ar-tip">없는 니케: ' + c.missing.map((n) => esc(n.ko)).join(', ') + '</div>' : '')
-      + '<ul class="ar-why">' + reasons(pr).map(([ok, t]) => '<li class="' + (ok ? '' : 'bad') + '">' + esc(t) + '</li>').join('') + '</ul>' + tip
+      + '<ul class="ar-why">' + reasons(pr, c.team, theirs).map(([ok, t]) => '<li class="' + (ok ? '' : 'bad') + '">' + esc(t) + '</li>').join('') + '</ul>' + tip
       + '<div class="ar-row ar-sp" style="margin-top:10px"><span class="muted">내 기록: ' + r.w + '승 ' + r.l + '패</span><span class="ar-row">'
       + '<button class="ghost sm" type="button" data-use="' + i + '">내 덱으로</button><button class="ghost sm" type="button" data-rec="w" data-i="' + i + '">이겼어요</button><button class="ghost sm" type="button" data-rec="l" data-i="' + i + '">졌어요</button></span></div></div>';
   }
@@ -206,9 +213,7 @@
       const sy = synced(), useOwn = st.mode === 'owned' && sy && sy.pool.length >= 5;
       const pool = useOwn ? sy.pool : ALL;
       const cpT = +st.cpT || 0;
-      const out = E.recommendTeams(pool, theirs, { top: 5, recordFor: (t) => st.rec[recKey(t, theirs)] || null });
-      if (cpT && sy) out.list.forEach((c) => { const cpm = teamCP(c.team, sy); if (cpm) { const o = { cpMine: cpm, cpTheirs: cpT, record: st.rec[recKey(c.team, theirs)] || null }; c.pr = E.predict(c.team, theirs, o); } });
-      out.list.sort((a, b) => b.pr.p - a.pr.p);
+      const out = E.recommendTeams(pool, theirs, { top: 5, recordFor: (t) => st.rec[recKey(t, theirs)] || null, cpFor: (t) => teamCP(t, sy), cpTheirs: cpT });
       last = out.list;
       const note = st.mode === 'owned' && !useOwn ? '<p class="ar-tip" style="margin:0 0 10px">BlaBla 연동 정보가 없어 모든 니케 기준으로 추천했습니다.</p>' : '';
       res.innerHTML = note + (out.list.length ? out.list.map((c, i) => cardHtml(c, i, theirs, useOwn ? sy : null)).join('') : '<p class="muted">버스트 Ⅰ·Ⅱ·Ⅲ을 갖춘 5명 조합을 만들 수 없습니다.</p>');
@@ -224,7 +229,7 @@
     const pr = E.predict(mine, theirs, { cpMine: cpm, cpTheirs: cpT, record: st.rec[recKey(mine, theirs)] || null });
     el.innerHTML = '<div class="ar-rc" style="margin:10px 0 0"><div class="ar-rh"><div><span class="ar-lv ' + pr.level + '">' + LV_TXT[pr.level] + '</span>' + (cpm ? '<span class="muted">덱 전투력 ' + fmt(cpm) + '</span>' : '') + '</div><div class="ar-pct">' + Math.round(pr.p * 100) + '%<small>지금 덱 예상 승률</small></div></div>'
       + (sy ? '<div class="ar-inv">' + mine.map((n) => invLine(n && invOf(sy, n))).join('') + '</div>' : '')
-      + '<ul class="ar-why">' + reasons(pr).map(([ok, t]) => '<li class="' + (ok ? '' : 'bad') + '">' + esc(t) + '</li>').join('') + '</ul></div>';
+      + '<ul class="ar-why">' + reasons(pr, mine, theirs).map(([ok, t]) => '<li class="' + (ok ? '' : 'bad') + '">' + esc(t) + '</li>').join('') + '</ul></div>';
   }
 
   /* ---------- 클릭 ---------- */
@@ -416,6 +421,13 @@
   const SA_GW = 12;
   let saCells = [], saLast = null, saRun = 0, saMsg = '';
   const frameOf = (W, H) => { const s = Math.min(W / 2000, H / 1125); return { s, ox: W / 2 - 1000 * s, oy: H / 2 - 562.5 * s }; };
+  /* 화면 비율이 16:9가 아니면 대화창 크기가 높이 기준인지 너비 기준인지 알 수 없어, 둘 다 대 보고 속성 아이콘이 더 많이 잡히는 쪽을 씀 */
+  function bestFrame(D) {
+    const mk = (s) => ({ s, ox: D.W / 2 - 1000 * s, oy: D.H / 2 - 562.5 * s }), c = [...new Set([D.H / 1125, D.W / 2000])].map(mk);
+    if (c.length < 2) return c[0];
+    const hits = (f) => ['o', 'm'].reduce((a, row) => a + [0, 1, 2, 3, 4].filter((i) => { const r = cardRect(f, row, i); return r.x >= 0 && r.y >= 0 && r.x + r.w <= D.W && r.y + r.h <= D.H && elemOf(D, r); }).length, 0);
+    return hits(c[0]) >= hits(c[1]) ? c[0] : c[1];
+  }
   const cardRect = (f, row, i) => { const [x0, y0, w, p, h] = SA[row]; return { x: f.ox + (x0 + i * p) * f.s, y: f.oy + y0 * f.s, w: w * f.s, h: h * f.s }; };
   function hue(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return [0, 0, mx / 255]; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; return [h, d / mx, mx / 255]; }
   /* 카드 왼쪽 위 속성 아이콘 색 → 가능한 속성 번호(1 작열, 2 풍압, 3 철갑, 4 전격, 5 수냉) */
@@ -474,11 +486,11 @@
   }
   async function saRead(files) {
     const run = ++saRun, box = $('#sa-msg'); saMsg = '스크린샷을 읽는 중…'; box.textContent = saMsg; await loadPorts(); if (run !== saRun) return;
-    const rounds = [], cells = [], bad = [];
+    const rounds = [], cells = [], bad = [], sy = synced();
     for (let k = 0; k < files.length && k < 3; k++) {
       const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = URL.createObjectURL(files[k]); });
       const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
-      const D = { d: g.getImageData(0, 0, cv.width, cv.height).data, W: cv.width, H: cv.height }, f = frameOf(D.W, D.H), R = { opp: [], mine: [], cpO: '', cpM: '' }, C = { o: [], m: [] };
+      const D = { d: g.getImageData(0, 0, cv.width, cv.height).data, W: cv.width, H: cv.height }, f = bestFrame(D), R = { opp: [], mine: [], cpO: '', cpM: '' }, C = { o: [], m: [] };
       let found = 0;
       ['o', 'm'].forEach((row) => {
         const used = new Set();
@@ -487,7 +499,9 @@
           const cg = cellOf(D, rc); C[row].push(cg);
           const L = matchSA(cg, es).filter((x) => !used.has(x.c)); const top = L[0];
           if (top) used.add(top.c);
-          const n = top ? pickVariant(top.c) : null; (row === 'o' ? R.opp : R.mine).push(n ? n.id : null);
+          let n = top ? pickVariant(top.c) : null;
+          if (n && row === 'm' && sy) { const own = (byCode[top.c] || []).find((x) => sy.pool.includes(x)); if (own) n = own; } /* 내 덱은 연동 정보로 애장품 여부를 정함 */
+          (row === 'o' ? R.opp : R.mine).push(n ? n.id : null);
         }
       });
       const no = readNum(D, f, 'cpo'), nm = readNum(D, f, 'cpm'); R.cpO = no.txt; R.cpM = nm.txt; C.go = no.glyphs; C.gm = nm.glyphs;
@@ -507,13 +521,12 @@
     if (!st.sa) return null;
     const theirs = st.sa.map((r) => teamOf(r.opp));
     if (theirs.some((t) => t.filter(Boolean).length < 5)) return null;
-    const theirsS = theirs.map((t) => E.withSet(t));
     const sy = synced(), cur = st.sa.map((r) => teamOf(r.mine)), curOk = cur.every((t) => t.filter(Boolean).length === 5);
     /* 니케별 전투력: 연동값, 없으면 지금 덱 전투력의 1/5 */
     const cpOf = {}; st.sa.forEach((r) => { const v = cpNum(r.cpM); r.mine.forEach((id) => { if (id && v) cpOf[id] = v / 5; }); });
     const cpTeam = (t) => t.reduce((a, n) => a + ((sy && invOf(sy, n) && invOf(sy, n).combat) || cpOf[n.id] || 0), 0);
     const cpO = st.sa.map((r) => cpNum(r.cpO));
-    const pr = (t, k) => { const cm = cpTeam(t); return E.predict(t, theirsS[k], { cpMine: cm, cpTheirs: cm ? cpO[k] : 0 }).p; };
+    const pr = (t, k) => { const cm = cpTeam(t); return E.predict(t, theirs[k], { cpMine: cm, cpTheirs: cm ? cpO[k] : 0 }).p; };
     const mine15 = [...new Set(cur.flat().filter(Boolean).map((n) => n.id))].map(get);
     const pool = sy && sy.pool.length >= 15 ? sy.pool : mine15;
     const key = (t) => t.map((n) => n.bl || n.id);
@@ -540,10 +553,10 @@
     let html = head + '<div class="sa-rounds">' + st.sa.map((r, k) => {
       const pr = pOf(r), q = (v) => /\?/.test(String(v || '')) ? ' q' : '';
       return '<div class="sa-r"><h3>ROUND 0' + (k + 1) + (pr ? '<span class="sa-p">' + Math.round(pr.p * 100) + '%</span>' : '') + '</h3>'
-        + '<div class="muted" style="font-size:12px">상대</div><div class="ar-slots">' + teamOf(r.opp).map((n, i) => slotHtml('sa' + k + 'o', n, i, null)).join('') + '</div>'
-        + '<label class="sa-cp">상대 전투력<input class="ar-in' + q(r.cpO) + '" data-sa-cp="' + k + 'o" value="' + esc(r.cpO || '') + '" inputmode="numeric"></label>'
-        + '<div class="muted" style="font-size:12px">내 덱</div><div class="ar-slots">' + teamOf(r.mine).map((n, i) => slotHtml('sa' + k + 'm', n, i, sy)).join('') + '</div>'
-        + '<label class="sa-cp">내 전투력<input class="ar-in' + q(r.cpM) + '" data-sa-cp="' + k + 'm" value="' + esc(r.cpM || '') + '" inputmode="numeric"></label>'
+        + '<div class="sa-sides"><div class="sa-side"><div class="muted" style="font-size:12px">상대</div><div class="ar-slots">' + teamOf(r.opp).map((n, i) => slotHtml('sa' + k + 'o', n, i, null)).join('') + '</div>'
+        + '<label class="sa-cp">상대 전투력<input class="ar-in' + q(r.cpO) + '" data-sa-cp="' + k + 'o" value="' + esc(r.cpO || '') + '" inputmode="numeric"></label></div>'
+        + '<div class="sa-side"><div class="muted" style="font-size:12px">내 덱</div><div class="ar-slots">' + teamOf(r.mine).map((n, i) => slotHtml('sa' + k + 'm', n, i, sy)).join('') + '</div>'
+        + '<label class="sa-cp">내 전투력<input class="ar-in' + q(r.cpM) + '" data-sa-cp="' + k + 'm" value="' + esc(r.cpM || '') + '" inputmode="numeric"></label></div></div>'
         + (pr ? '<div class="muted" style="font-size:12px">' + esc(LV_TXT[pr.level]) + (pr.cpWarn ? ' · 전투력 패널티 주의' : '') + '</div>' : '')
         + '<button class="ghost sm" type="button" data-sa-send="' + k + '">이 라운드 자세히 보기</button></div>';
     }).join('') + '</div><div id="sa-plan"><p class="muted" style="margin:12px 0 0">추천 배치를 계산하는 중…</p></div>';
@@ -553,8 +566,8 @@
       if (!P || !P.best) { box.innerHTML = '<p class="muted" style="margin:12px 0 0">상대 3덱을 모두 채우면 지금 편성의 승률과 추천 배치를 보여줍니다.</p>'; return; }
       const pc = (v) => Math.round(v * 100) + '%', up = P.nowV != null ? P.best.v - P.nowV : 0;
       box.innerHTML = '<div class="sa-sum">' + (P.nowV != null ? '<div><small>지금 편성으로 2승 이상</small><b>' + pc(P.nowV) + '</b><small>라운드별 ' + P.now.map(pc).join(' · ') + '</small></div>' : '')
-        + '<div><small>추천 배치로 2승 이상</small><b class="' + (up > 0.005 ? 'up' : '') + '">' + pc(P.best.v) + '</b><small>라운드별 ' + P.best.ps.map(pc).join(' · ') + '</small></div></div>'
-        + (P.nowV != null && up <= 0.005 ? '<p class="muted" style="margin:10px 0 0">지금 편성이 찾은 배치 중 가장 좋습니다.</p>'
+        + '<div><small>추천 배치로 2승 이상</small><b class="' + (up >= 0.03 ? 'up' : '') + '">' + pc(P.best.v) + '</b><small>라운드별 ' + P.best.ps.map(pc).join(' · ') + '</small></div></div>'
+        + (P.nowV != null && up < 0.03 ? '<p class="muted" style="margin:10px 0 0">' + (up <= 0.005 ? '지금 편성이 찾은 배치 중 가장 좋습니다.' : '더 나은 배치가 있지만 차이가 ' + Math.round(up * 100) + '%p로 예측 오차보다 작아, 지금 편성을 유지해도 됩니다.') + '</p>'
           : '<div class="sa-rounds">' + P.best.teams.map((t, k) => '<div class="sa-r"><h3>추천 ROUND 0' + (k + 1) + '<span class="sa-p">' + pc(P.best.ps[k]) + '</span></h3><div class="ar-slots">' + t.map((n, i) => slotHtml('rc', n, i, null).replace(/ data-slot="[^"]*"/, '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div></div>').join('') + '</div>'
           + '<div class="ar-row ar-sp" style="margin-top:10px"><span class="muted">' + (P.src === 'mine15' ? '지금 3덱의 니케 15명을 다시 나눈 결과입니다. BlaBla 연동을 하면 보유 니케 전체에서 찾습니다.' : '연동된 보유 니케 전체에서 같은 니케가 겹치지 않게 찾았습니다.') + '</span><button class="primary" type="button" data-sa-apply>추천 배치를 내 덱에 적용</button></div>');
     }, 30);
