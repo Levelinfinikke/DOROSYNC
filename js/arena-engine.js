@@ -164,7 +164,9 @@
       if (ratio < 0.845) { adj -= 2.5; cpWarn = '전투력이 상대의 ' + Math.round(ratio * 100) + '%입니다. 약 15.5% 넘게 낮으면 PvP 스탯 패널티가 크게 걸립니다.'; }
       p = sig(lgt(p) + adj);
     }
-    /* 내 실전 기록: 예측을 4판짜리 사전 기록으로 보고 실제 승패를 더함 */
+    /* 실전 보정: 내 실전 기록 전체로 구한 치우침(로짓). 시뮬레이션과 실전 육성·운영 차이를 메움 */
+    if (opts.bias) p = sig(lgt(Math.max(0.02, Math.min(0.98, p))) + opts.bias);
+    /* 같은 매치업 내 기록: 예측을 4판짜리 사전 기록으로 보고 실제 승패를 더함 */
     var rec = opts.record;
     if (rec && (rec.w || rec.l)) p = (p * 4 + (rec.w || 0)) / (4 + (rec.w || 0) + (rec.l || 0));
     p = Math.max(0.02, Math.min(0.98, p));
@@ -182,7 +184,7 @@
       var key = team.map(function (n) { return n.id; }).sort().join(',');
       if (seen[key]) return; seen[key] = 1;
       if (!chain(team).valid) return;
-      var pr = predict(team, theirs, { cpMine: opts.cpFor ? opts.cpFor(team) : 0, cpTheirs: opts.cpTheirs || 0, record: opts.recordFor ? opts.recordFor(team) : null });
+      var pr = predict(team, theirs, { cpMine: opts.cpFor ? opts.cpFor(team) : 0, cpTheirs: opts.cpTheirs || 0, record: opts.recordFor ? opts.recordFor(team) : null, bias: opts.bias || 0 });
       cands.push({ team: team, pr: pr, src: src, base: base, missing: team.filter(function (n) { return !own[n.id]; }), key: key });
     }
     function bestFill(team, slot) {
