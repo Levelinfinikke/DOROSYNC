@@ -215,13 +215,19 @@
     /* 순위: 시뮬레이션으로 이긴 조합 > 검증 조합과 비슷하고 70% 이상 > 나머지, 같은 묶음 안에서는 승률순 */
     var tier = function (c) { return c.pr.exact && c.pr.exact.r === 'win' ? 3 : c.pr.level === 'near' && c.pr.p >= 0.7 ? 2 : 1; };
     var by = function (a, b) { return tier(b) - tier(a) || b.pr.p - a.pr.p; };
-    var owned = cands.filter(function (c) { return !c.missing.length; }).sort(by), picked = [];
-    owned.forEach(function (c) {
-      if (picked.length >= (opts.top || 5)) return;
-      var ids = c.key.split(',');
-      if (picked.some(function (q) { var qk = q.key.split(','); return ids.filter(function (x) { return qk.indexOf(x) >= 0; }).length >= 4; })) return;
-      picked.push(c);
+    /* 보여줄 추천은 서로 달라야 쓸모가 있음: 4명 이상 겹치는 덱은 빼고, 한 니케는 추천 목록에 최대 2번까지만 */
+    var owned = cands.filter(function (c) { return !c.missing.length; }).sort(by), picked = [], used = {};
+    var who = function (n) { return n.bl || n.id; };
+    [2, 99].forEach(function (cap) {
+      owned.forEach(function (c) {
+        if (picked.length >= (opts.top || 5) || picked.indexOf(c) >= 0) return;
+        var ids = c.key.split(',');
+        if (picked.some(function (q) { var qk = q.key.split(','); return ids.filter(function (x) { return qk.indexOf(x) >= 0; }).length >= 4; })) return;
+        if (c.team.some(function (n) { return (used[who(n)] || 0) >= cap; })) return;
+        picked.push(c); c.team.forEach(function (n) { used[who(n)] = (used[who(n)] || 0) + 1; });
+      });
     });
+    picked.sort(by);
     var goals = cands.filter(function (c) { return c.src === 'meta' && c.missing.length && c.missing.length <= 2; }).sort(by).slice(0, 3);
     return { list: picked, goals: goals, searched: cands.length, owned: owned };
   }

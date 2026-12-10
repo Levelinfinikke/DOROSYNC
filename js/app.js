@@ -4846,7 +4846,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (arenaMount.w) return; arenaMount.w = 1;
     const el = $('#tab-arena'); if (el && !el.innerHTML) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오는 중…</p></div>';
     const load = (src) => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
-    ['js/arena-data.js?v=20261211b', 'js/arena-engine.js?v=20261211b', 'js/arena.js?v=20261211b'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
+    ['js/arena-data.js?v=20261211c', 'js/arena-engine.js?v=20261211c', 'js/arena.js?v=20261211c'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
       .then(() => { arenaMount.w = 0; if (curTab === 'arena' || $('#tab-arena').classList.contains('on')) window.doroArena.show(); })
       .catch(() => { arenaMount.w = 0; if (el) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오지 못했습니다. 새로고침해 주세요.</p></div>'; });
   }
@@ -5413,6 +5413,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   const invImgs = (dt) => [...((dt && dt.files) || [])].filter((f) => /^image\//.test(f.type));
   document.addEventListener('paste', (e) => {
     const t = e.target; if (t && (t.isContentEditable || (/^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(checkbox|radio|button|file)$/.test(t.type || '')))) return;
+    { const ar = $('#tab-arena'); if (ar && ar.classList.contains('on')) return; } /* 아레나 탭에서는 붙여넣기를 스크린샷 인식에 씀 */
     let fs = invImgs(e.clipboardData); if (!fs.length && e.clipboardData) fs = [...e.clipboardData.items].filter((it) => it.kind === 'file' && /^image\//.test(it.type)).map((it) => it.getAsFile()).filter(Boolean);
     if (!fs.length) return; e.preventDefault(); const g = $('#inv-guide'); if (g) g.hidden = true; invRun(fs, invOpen());
   });
