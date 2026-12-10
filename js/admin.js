@@ -270,7 +270,7 @@
       if ((x > 0 && mk[p - 1]) || (x < W - 1 && mk[p + 1]) || (y > 0 && mk[p - W]) || (y < H - 1 && mk[p + W])) { const lo = Math.min(px[i], px[i + 1], px[i + 2]); if (lo > 150) { const a = Math.max(0.12, Math.min(1, (255 - lo) / 105)); for (let q = 0; q < 3; q++) px[i + q] = Math.max(0, Math.min(255, Math.round((px[i + q] - 255 * (1 - a)) / a))); px[i + 3] = Math.round(255 * a); } } } /* 경계의 흰 번짐 제거 */
     g.putImageData(d, 0, 0); if (bx1 < 0) { bx0 = 0; by0 = 0; bx1 = W - 1; by1 = H - 1; }
     let cx, cy, side; const hw = hole.x1 - hole.x0 + 1, hh = hole.y1 - hole.y0 + 1;
-    if (hole.n > W * H * 0.03 && hw > W * 0.2) { cx = (hole.x0 + hole.x1 + 1) / 2; cy = (hole.y0 + hole.y1 + 1) / 2; side = Math.max(hw, hh) / 0.66; side = Math.max(side, 2 * Math.max(cx - bx0, bx1 + 1 - cx, cy - by0, by1 + 1 - cy) * 0.9); }
+    if (hole.n > W * H * 0.03 && hw > W * 0.2) { cx = (hole.x0 + hole.x1 + 1) / 2; cy = (hole.y0 + hole.y1 + 1) / 2; side = Math.max(hw, hh) / 0.66; if (2 * Math.max(cx - bx0, bx1 + 1 - cx, cy - by0, by1 + 1 - cy) > side) { cx = (bx0 + bx1 + 1) / 2; cy = (by0 + by1 + 1) / 2; side = Math.max(bx1 - bx0 + 1, by1 - by0 + 1) / 0.92; } } /* 장식이 커서 넘치면 자르지 않고 테두리 전체를 기본 테두리와 같은 비율로 담음 */
     else { cx = (bx0 + bx1 + 1) / 2; cy = (by0 + by1 + 1) / 2; side = Math.max(bx1 - bx0 + 1, by1 - by0 + 1); }
     const o = document.createElement('canvas'); o.width = o.height = 256; const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(c, cx - side / 2, cy - side / 2, side, side, 0, 0, 256, 256);
     let u = o.toDataURL('image/webp', 0.92), type = 'image/webp'; if (!u.startsWith('data:image/webp')) { u = o.toDataURL('image/png'); type = 'image/png'; } return { type, data: u.slice(u.indexOf(',') + 1), url: u }; }
