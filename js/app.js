@@ -3823,7 +3823,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     /* 모바일: 도로드롭·도로록·2048에 들어가면 게임이 한 화면에 들어오도록 그 위치로 스크롤(위에 붙는 머리줄 높이만큼 비움) */
     if (['plinko', 'tabs', 'g48'].includes(name) && window.matchMedia('(max-width:760px)').matches) setTimeout(() => { const bk = $('#tab-' + name), tp = document.querySelector('.top'); if (!bk) return; const off = tp && getComputedStyle(tp).position === 'sticky' ? tp.offsetHeight : 0; window.scrollTo({ top: Math.max(0, bk.getBoundingClientRect().top + window.scrollY - off - 4) }); }, 120);
     if (name === 'admin') window.doroAdmin.show();
-    if (name === 'arena') arenaMount();
+    if (name === 'arena') { ['#inv-dlg', '#inv-guide', '#inv-drop'].forEach((q) => { const d = $(q); if (d) d.hidden = true; }); arenaMount(); } /* 인벤토리 사진 인식 창은 아레나 탭에서 안 보이게 */
     { let bk = $('#lb-back'); if (!bk) { bk = document.createElement('button'); bk.id = 'lb-back'; bk.type = 'button'; bk.dataset.go = 'game'; bk.textContent = '← 니슬렁'; const tg = $('#tab-game'); tg.parentNode.insertBefore(bk, tg); } bk.hidden = !(grp === 'game' && name !== 'game' && !['tabs', 'g48', 'plinko', 'pack', 'raid'].includes(name)); } /* 도로록·2048·도로드롭·카드팩·포커레이드는 돌아가기 버튼 없음(위 니슬렁 탭으로 돌아감) */
     if (name === 'pack' && window.doroPack) window.doroPack.mount($('#tab-pack'));
     if (name === 'plinko' && window.doroPlinko) window.doroPlinko.mount($('#tab-plinko'));
@@ -4846,7 +4846,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (arenaMount.w) return; arenaMount.w = 1;
     const el = $('#tab-arena'); if (el && !el.innerHTML) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오는 중…</p></div>';
     const load = (src) => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
-    ['js/arena-data.js?v=20261211c', 'js/arena-engine.js?v=20261211c', 'js/arena.js?v=20261211c'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
+    ['js/arena-data.js?v=20261211d', 'js/arena-engine.js?v=20261211d', 'js/arena.js?v=20261211d'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
       .then(() => { arenaMount.w = 0; if (curTab === 'arena' || $('#tab-arena').classList.contains('on')) window.doroArena.show(); })
       .catch(() => { arenaMount.w = 0; if (el) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오지 못했습니다. 새로고침해 주세요.</p></div>'; });
   }
@@ -5420,7 +5420,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   let invDragN = 0; const invDropEl = () => { let o = $('#inv-drop'); if (!o) { o = document.createElement('div'); o.id = 'inv-drop'; o.className = 'invdrop'; o.hidden = true; o.innerHTML = '<div>여기에 놓으면 인벤토리 사진을 읽어요</div>'; document.body.appendChild(o); } return o; };
   const isFileDrag = (e) => e.dataTransfer && [...e.dataTransfer.types].indexOf('Files') >= 0;
   /* 끌어 놓기는 '사진으로 채우기' 버튼을 눌러 안내·결과 창이 열려 있을 때만 받음 */
-  const invArmed = () => { const g = $('#inv-guide'); return !!(g && !g.hidden) || invOpen(); };
+  const invArmed = () => { const ar = $('#tab-arena'); if (ar && ar.classList.contains('on')) return false; /* 아레나 탭: 끌어 놓기는 스크린샷 인식에 씀 */ const g = $('#inv-guide'); return !!(g && !g.hidden) || invOpen(); };
   document.addEventListener('dragenter', (e) => { if (!isFileDrag(e) || !invArmed()) return; invDragN++; invDropEl().hidden = false; });
   document.addEventListener('dragover', (e) => { if (isFileDrag(e) && invArmed()) e.preventDefault(); });
   document.addEventListener('dragleave', (e) => { if (!isFileDrag(e)) return; invDragN = Math.max(0, invDragN - 1); if (!invDragN) invDropEl().hidden = true; });
