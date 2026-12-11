@@ -58,7 +58,7 @@
   const CSS2 = '#tab-arena .sa-drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;color:var(--muted)}#tab-arena .sa-drop.on{border-color:var(--accent);color:var(--accent-text)}'
     + '#tab-arena .sa-rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}@media(max-width:1180px){#tab-arena .sa-rounds{grid-template-columns:minmax(0,1fr)}}'
     + '#tab-arena .sa-r{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}#tab-arena .sa-r h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center}'
-    + '#tab-arena .sa-resrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#tab-arena .sa-rb{border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:13px;padding:4px 14px;cursor:pointer}#tab-arena .sa-rb.on.w{background:var(--ok);border-color:var(--ok);color:#fff}#tab-arena .sa-rb.on.l{background:var(--bad);border-color:var(--bad);color:#fff}#tab-arena .sa-ana{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px;font-size:13.5px}#tab-arena .sa-ana h4{margin:0;font-size:14px}#tab-arena .sa-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 8px;align-items:center;font-size:12.5px}#tab-arena .sa-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}#tab-arena .sa-bar i{display:block;height:100%;background:var(--accent)}#tab-arena .sa-bar.o i{background:var(--bad)}#tab-arena .sa-dead{opacity:.45;text-decoration:line-through}#tab-arena .sa-hist{margin-top:10px;font-size:13px}#tab-arena .sa-hist summary{cursor:pointer}#tab-arena .sa-sides{display:grid;gap:8px 14px}#tab-arena .sa-side{display:grid;gap:6px;align-content:start}@media(min-width:680px) and (max-width:1180px){#tab-arena .sa-sides{grid-template-columns:repeat(2,minmax(0,1fr))}}#tab-arena .sa-r .ar-slots{gap:4px}#tab-arena .sa-r .ar-s .n{font-size:11px;max-height:2.5em}#tab-arena .sa-r .ar-s .n small{display:none}@media(min-width:1181px){#tab-arena .sa-r .ar-s .p{display:none}}#tab-arena .sa-cp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}#tab-arena .sa-cp input{min-height:34px;font-size:15px;padding:4px 8px}'
+    + '#tab-arena .sim-log{max-height:420px;overflow:auto;display:grid;gap:3px;font-size:13px;margin-top:8px}#tab-arena .sim-ev{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;padding:4px 8px;border-radius:6px;border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}#tab-arena .sim-ev.o{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}#tab-arena .sim-ev b{font-variant-numeric:tabular-nums}#tab-arena .sim-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:760px){#tab-arena .sim-cols{grid-template-columns:minmax(0,1fr)}}#tab-arena .sa-resrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#tab-arena .sa-rb{border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:13px;padding:4px 14px;cursor:pointer}#tab-arena .sa-rb.on.w{background:var(--ok);border-color:var(--ok);color:#fff}#tab-arena .sa-rb.on.l{background:var(--bad);border-color:var(--bad);color:#fff}#tab-arena .sa-ana{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:8px;font-size:13.5px}#tab-arena .sa-ana h4{margin:0;font-size:14px}#tab-arena .sa-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 8px;align-items:center;font-size:12.5px}#tab-arena .sa-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}#tab-arena .sa-bar i{display:block;height:100%;background:var(--accent)}#tab-arena .sa-bar.o i{background:var(--bad)}#tab-arena .sa-dead{opacity:.45;text-decoration:line-through}#tab-arena .sa-hist{margin-top:10px;font-size:13px}#tab-arena .sa-hist summary{cursor:pointer}#tab-arena .sa-sides{display:grid;gap:8px 14px}#tab-arena .sa-side{display:grid;gap:6px;align-content:start}@media(min-width:680px) and (max-width:1180px){#tab-arena .sa-sides{grid-template-columns:repeat(2,minmax(0,1fr))}}#tab-arena .sa-r .ar-slots{gap:4px}#tab-arena .sa-r .ar-s .n{font-size:11px;max-height:2.5em}#tab-arena .sa-r .ar-s .n small{display:none}@media(min-width:1181px){#tab-arena .sa-r .ar-s .p{display:none}}#tab-arena .sa-cp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}#tab-arena .sa-cp input{min-height:34px;font-size:15px;padding:4px 8px}'
     + '#tab-arena .sa-cp input.q{border-color:var(--bad)}#tab-arena .sa-p{font-size:26px;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums}#tab-arena .sa-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}'
     + '#tab-arena .sa-sum div{background:var(--input);border:1px solid var(--input-line);border-radius:10px;padding:10px 12px}#tab-arena .sa-sum small{display:block;color:var(--muted);font-size:12px}#tab-arena .sa-sum b{font-size:24px;font-variant-numeric:tabular-nums}#tab-arena .sa-sum b.up{color:var(--ok)}';
   const A = window.DORO_ARENA_DATA, E = window.NikkeEngine;
@@ -135,7 +135,8 @@
         + '<p><b>버스트 속도·스킬 타이밍</b>: 420건에서 먼저 풀버스트한 쪽이 63.6%를 이겼고, 64프레임(약 1초) 이상 빠르면 81%를 이겼습니다. 내 버스트 Ⅲ이 상대 방어 버스트(노아 무적 3초, 블랑 불굴 10초 등) 시간에 들어가면 승률이 35%로 떨어졌습니다. 시뮬레이션 검증 덱에는 실제 프레임을, 그 밖의 덱에는 버스트 수급 계산(프레임과 상관 0.89)을 참고로 보여줍니다.</p>'
         + '<p><b>전투력</b>: 상대보다 약 15.5% 넘게 낮으면 PvP 스탯 패널티 때문에 어떤 조합도 불리합니다. 전투력 차이가 승률에 주는 영향은 데이터가 없어 경험칙으로 넣었습니다(시뮬레이션 검증 덱에도 똑같이 적용). 내 덱 전투력은 연동된 니케 전투력 합입니다.</p>'
         + '<p><b>내 기록</b>: 이겼어요·졌어요를 누르면, 예측을 4판짜리 기록으로 보고 실제 승패를 더해 승률을 고칩니다.</p></div></details>'
-        + '</div></div></div>';
+        + '</div></div>'
+        + '<div class="card" id="ar-sim"></div></div>';
       root.addEventListener('click', onClick);
       $('#ar-cpt').addEventListener('change', (e) => { st.cpT = e.target.value; save(); renderRes(); });
     }
@@ -143,7 +144,7 @@
     $('#ar-data').textContent = '니케 ' + ALL.length + '명 · 매치업 ' + Object.keys(A.meta.results).length + '건 (' + A.meta.updated + ')';
     renderAll();
   }
-  function renderAll() { renderSync(); renderSA(); renderDef(); renderSlots('opp'); renderSlots('mine'); renderMode(); renderRes(); }
+  function renderAll() { renderSync(); renderSA(); renderDef(); renderSim(); renderSlots('opp'); renderSlots('mine'); renderMode(); renderRes(); }
   function renderSync() {
     const sy = synced(), el = $('#ar-sync'); if (!el) return;
     if (!sy) { el.innerHTML = '<p class="muted" style="margin:10px 0 0">BlaBla 연동을 하면 보유 니케·스킬·코어·전투력으로 추천합니다. <button class="ghost sm" type="button" data-bl>BlaBla 연동</button></p>'; return; }
@@ -158,6 +159,7 @@
       + '<span class="n">' + esc(n.ko) + '<small>' + (s ? fmt(s.combat) : esc(n.w + ' · ' + n.rank)) + '</small></span><button type="button" class="x" data-x="' + side + i + '" aria-label="비우기">×</button></div>';
   }
   function renderSlots(side) {
+    if (built && (side === 'opp' || side === 'mine')) setTimeout(() => renderSim(), 0);
     const sy = synced(), t = teamOf(st[side]), el = $('#ar-' + side); if (!el) return;
     el.innerHTML = t.map((n, i) => slotHtml(side, n, i, sy)).join('');
     if (side === 'opp') {
@@ -252,6 +254,8 @@
     const sana = t.closest('[data-sa-ana]'); if (sana) { saTarget = { k: +sana.dataset.saAna, kind: 'res' }; saMsg = 'ROUND 0' + (saTarget.k + 1) + '의 전투 결과(전투 기록) 화면을 Ctrl+V로 붙여넣거나 위에서 골라 주세요.'; const b = $('#sa-msg'); if (b) b.textContent = saMsg; return; }
     const sfix = t.closest('[data-sa-fix]'); if (sfix) { const k = +sfix.dataset.saFix, r = st.sa[k]; if (r.ana && r.ana.fix) { r.mine = r.ana.fix.slice(); r.res = null; r.ana.applied = true; save(); renderSA(); } return; }
     const mres = t.closest('[data-mine-res]'); if (mres) { const mine = teamOf(st.mine), theirs = teamOf(st.opp); if (mine.filter(Boolean).length === 5 && theirs.filter(Boolean).length === 5) { addHist({ key: 'one-' + Date.now(), mine: st.mine.slice(), opp: st.opp.slice(), cpM: teamCP(mine, synced()), cpO: +st.cpT || 0, res: mres.dataset.mineRes }); save(); renderRes(); renderSA(); } return; }
+    const sm = t.closest('[data-sim]'); if (sm) { runSim(sm.dataset.sim); return; }
+    const sd = t.closest('[data-sim-dur]'); if (sd) { st.simDur = +sd.dataset.simDur; save(); renderSim(); return; }
     const dm = t.closest('[data-def-mode]'); if (dm) { st.defMode = dm.dataset.defMode; save(); renderDef(); return; }
     if (t.closest('[data-hist-clear]')) { st.hist.forEach((h) => recAdj(h, -1)); st.hist = []; save(); renderSA(); renderRes(); return; }
     if (t.closest('[data-sa-clear]')) { st.sa = null; saCells = []; save(); renderSA(); return; }
@@ -843,6 +847,39 @@
       }
       el.innerHTML = head + body;
     }, 30);
+  }
+
+  /* ---------- 전투 시뮬레이터 (js/arena-sim.js) ----------
+     위 "상대 방어 덱"과 "내 공격 덱"으로 실제 전투를 프레임 단위로 돌림: 한 판(배틀 로그·전투 기록) 또는 여러 판(승률) */
+  const EVK = { b1: 'Ⅰ 버스트', b2: 'Ⅱ 버스트', b3: 'Ⅲ 버스트', b0: '버스트', fb: '풀버스트 시작', inv: '무적', undy: '불굴', stun: '기절', revive: '부활', dead: '전투불능' };
+  function renderSim(html) {
+    const el = $('#ar-sim'); if (!el) return;
+    const mine = teamOf(st.mine), opp = teamOf(st.opp), ok = mine.filter(Boolean).length === 5 && opp.filter(Boolean).length === 5, dur = st.simDur || 90;
+    el.innerHTML = '<div class="ar-row ar-sp"><h2 class="inline">전투 시뮬레이터 <span class="ar-dev">1단계</span></h2><div class="ar-seg"><button type="button" data-sim-dur="90" class="' + (dur === 90 ? 'on' : '') + '">챔피언 1분 30초</button><button type="button" data-sim-dur="300" class="' + (dur === 300 ? 'on' : '') + '">스페셜·루키 5분</button></div></div>'
+      + '<p class="muted" style="margin:6px 0 10px">위의 <b>상대 방어 덱</b>과 <b>내 공격 덱</b>으로 전투를 직접 돌립니다. 사격·타게팅 규칙, 버스트 게이지와 Ⅰ→Ⅱ→Ⅲ, 풀버스트, 버스트 스킬(피해·무적·도발·불굴·기절·회복·부활), 일부 패시브를 넣었습니다. '
+      + '아직 대부분의 패시브와 니케별 세부 동작이 빠져 있어, 시뮬레이션 매치업으로 검증하면 승패 일치가 약 64%입니다(위 승률 예측은 71~79%). 승패보다 <b>버스트 순서와 흐름</b>을 보는 용도로 쓰고, 니케별 스킬을 넣으며 계속 올리겠습니다.</p>'
+      + (ok ? '<div class="ar-row"><button class="primary" type="button" data-sim="one">한 판 보기</button><button class="ghost sm" type="button" data-sim="many">100판 돌리기</button></div>' : '<p class="muted">위 상대 덱과 내 덱 5명씩을 채우면 돌릴 수 있습니다. 스페셜 아레나 라운드는 [이 라운드 자세히 보기]로 넘겨 주세요.</p>')
+      + '<div id="sim-out">' + (html || '') + '</div>';
+  }
+  function simOpts(extra) {
+    const sy = synced(), mine = teamOf(st.mine), cpA = teamCP(mine, sy), cpB = +st.cpT || 0;
+    return Object.assign({ duration: st.simDur || 90, cpA: cpA && cpB ? cpA : 0, cpB: cpA && cpB ? cpB : 0 }, extra || {});
+  }
+  function runSim(kind) {
+    const Sim = window.NikkeSim, mine = teamOf(st.mine), opp = teamOf(st.opp); if (!Sim) return;
+    const nm = (id) => { const n = get(id); return n ? n.ko : '?'; };
+    if (kind === 'many') {
+      const t0 = performance.now(), r = Sim.series(mine, opp, simOpts({ n: 100, both: false })), ms = Math.round(performance.now() - t0);
+      renderSim('<div class="sa-sum"><div><small>공격 100판 (크리티컬·무작위 대상만 다름)</small><b>' + Math.round(r.attack * 100) + '승</b><small>' + ms + 'ms</small></div></div>'
+        + '<p class="muted" style="margin:8px 0 0">시뮬레이터는 크리티컬 말고는 거의 같은 흐름으로 흘러가서, 결과가 0이나 100 쪽으로 쏠리기 쉽습니다.</p>');
+      return;
+    }
+    st.simSeed = (st.simSeed || 0) + 1; save();
+    const r = Sim.simulate(mine, opp, simOpts({ seed: st.simSeed }));
+    const evs = r.log.filter((e) => EVK[e.e]).map((e) => '<div class="sim-ev' + (e.side === 'B' ? ' o' : '') + '"><b>' + e.t.toFixed(1) + '초</b><span>' + (e.who ? (e.side === 'B' ? '상대 ' : '내 ') + esc(nm(e.who)) + ' · ' : (e.side === 'B' ? '상대 ' : '내 덱 ')) + EVK[e.e] + (e.tg && e.e !== 'dead' ? ' → ' + esc(nm(e.tg)) : '') + (e.e === 'dead' && e.tg ? ' (처치: ' + (e.side === 'B' ? '내 ' : '상대 ') + esc(nm(e.tg)) + ')' : '') + '</span></div>').join('');
+    const side = (L, label, cls) => { const mx = Math.max(1, ...r.A.concat(r.B).map((x) => x.dealt)); return '<div><div class="muted" style="font-size:12px">' + label + '</div><div class="sa-bars">' + L.map((x) => '<span class="' + (x.dead ? 'sa-dead' : '') + '">' + esc(nm(x.id)) + '</span><span class="sa-bar ' + cls + '"><i style="width:' + Math.round(x.dealt / mx * 100) + '%"></i></span><span class="muted">' + (x.dead ? '전투불능' : '체력 ' + Math.round(x.hp * 100) + '%') + '</span>').join('') + '</div></div>'; };
+    renderSim('<div class="sa-sum"><div><small>결과 (' + st.simSeed + '번째 판)</small><b class="' + (r.winner === 'A' ? 'up' : '') + '">' + (r.winner === 'A' ? '승리' : '패배') + '</b><small>' + r.time.toFixed(1) + '초' + (r.timeout ? ' · 시간 종료(방어 측 승리로 처리)' : '') + '</small></div></div>'
+      + '<div class="sim-cols" style="margin-top:10px"><div><b>배틀 로그</b><div class="sim-log">' + (evs || '<p class="muted">기록할 사건이 없습니다.</p>') + '</div></div><div><b>전투 기록</b> <span class="muted">딜량 막대</span>' + side(r.A, '내 덱', '') + side(r.B, '상대', 'o') + '</div></div>');
   }
 
   window.addEventListener('focus', () => { const t = document.getElementById('tab-arena'); if (built && t && t.classList.contains('on')) { renderSync(); renderSlots('mine'); renderRes(); } });

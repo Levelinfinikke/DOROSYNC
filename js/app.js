@@ -4846,7 +4846,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (arenaMount.w) return; arenaMount.w = 1;
     const el = $('#tab-arena'); if (el && !el.innerHTML) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오는 중…</p></div>';
     const load = (src) => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
-    ['js/arena-data.js?v=20261211f', 'js/arena-engine.js?v=20261211f', 'js/arena.js?v=20261211f'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
+    ['js/arena-data.js?v=20261212a', 'js/arena-engine.js?v=20261212a', 'js/arena-sim.js?v=20261212a', 'js/arena.js?v=20261212a'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
       .then(() => { arenaMount.w = 0; if (curTab === 'arena' || $('#tab-arena').classList.contains('on')) window.doroArena.show(); })
       .catch(() => { arenaMount.w = 0; if (el) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오지 못했습니다. 새로고침해 주세요.</p></div>'; });
   }
