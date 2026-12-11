@@ -117,6 +117,7 @@
         + '<div class="card"><div class="ar-row ar-sp"><h2 class="inline">아레나 카운터<span class="ar-dev">관리자 미리보기</span></h2><span class="muted" id="ar-data"></span></div>'
         + '<p class="muted" style="margin:6px 0 0">상대 방어 덱을 넣으면 이길 확률이 높은 공격 덱을 찾습니다. 스크린샷을 올리면 초상화로 5명을 자동 인식합니다.</p><div id="ar-sync"></div></div>'
         + '<div class="card" id="ar-sa"></div>'
+        + '<div class="card" id="ar-def"></div>'
         + '<div class="ar-g"><div>'
         + '<div class="card"><div class="ar-row ar-sp"><h2 class="inline">상대 방어 덱</h2><span class="ar-row"><button class="ghost sm" type="button" data-shot="opp">스크린샷으로 인식</button><button class="ghost sm" type="button" data-clr="opp">비우기</button></span></div>'
         + '<div class="ar-slots" id="ar-opp" style="margin-top:10px"></div><p class="muted" id="ar-match" style="margin:8px 0"></p>'
@@ -142,7 +143,7 @@
     $('#ar-data').textContent = '니케 ' + ALL.length + '명 · 매치업 ' + Object.keys(A.meta.results).length + '건 (' + A.meta.updated + ')';
     renderAll();
   }
-  function renderAll() { renderSync(); renderSA(); renderSlots('opp'); renderSlots('mine'); renderMode(); renderRes(); }
+  function renderAll() { renderSync(); renderSA(); renderDef(); renderSlots('opp'); renderSlots('mine'); renderMode(); renderRes(); }
   function renderSync() {
     const sy = synced(), el = $('#ar-sync'); if (!el) return;
     if (!sy) { el.innerHTML = '<p class="muted" style="margin:10px 0 0">BlaBla 연동을 하면 보유 니케·스킬·코어·전투력으로 추천합니다. <button class="ghost sm" type="button" data-bl>BlaBla 연동</button></p>'; return; }
@@ -251,6 +252,7 @@
     const sana = t.closest('[data-sa-ana]'); if (sana) { saTarget = { k: +sana.dataset.saAna, kind: 'res' }; saMsg = 'ROUND 0' + (saTarget.k + 1) + '의 전투 결과(전투 기록) 화면을 Ctrl+V로 붙여넣거나 위에서 골라 주세요.'; const b = $('#sa-msg'); if (b) b.textContent = saMsg; return; }
     const sfix = t.closest('[data-sa-fix]'); if (sfix) { const k = +sfix.dataset.saFix, r = st.sa[k]; if (r.ana && r.ana.fix) { r.mine = r.ana.fix.slice(); r.res = null; r.ana.applied = true; save(); renderSA(); } return; }
     const mres = t.closest('[data-mine-res]'); if (mres) { const mine = teamOf(st.mine), theirs = teamOf(st.opp); if (mine.filter(Boolean).length === 5 && theirs.filter(Boolean).length === 5) { addHist({ key: 'one-' + Date.now(), mine: st.mine.slice(), opp: st.opp.slice(), cpM: teamCP(mine, synced()), cpO: +st.cpT || 0, res: mres.dataset.mineRes }); save(); renderRes(); renderSA(); } return; }
+    const dm = t.closest('[data-def-mode]'); if (dm) { st.defMode = dm.dataset.defMode; save(); renderDef(); return; }
     if (t.closest('[data-hist-clear]')) { st.hist.forEach((h) => recAdj(h, -1)); st.hist = []; save(); renderSA(); renderRes(); return; }
     if (t.closest('[data-sa-clear]')) { st.sa = null; saCells = []; save(); renderSA(); return; }
     const sap = t.closest('[data-sa-apply]'); if (sap) { const plan = saLast && saLast.best; if (plan) { plan.teams.forEach((tm, r) => { st.sa[r].mine = tm.map((n) => n.id); }); save(); renderSA(); } return; }
@@ -593,6 +595,7 @@
     return { best, now, nowV: now ? best2(now[0], now[1], now[2]) : null, src: pool === mine15 ? 'mine15' : 'sync' };
   }
   function renderSA() {
+    if (built) setTimeout(renderDef, 0); /* 라운드 덱이 바뀌면 방어 덱 후보(알고 있는 내 니케)도 바뀜 */
     const el = $('#ar-sa'); if (!el) return;
     const head = '<div class="ar-row ar-sp"><h2 class="inline">스페셜 아레나 (3라운드)</h2>' + (st.sa ? '<button class="ghost sm" type="button" data-sa-clear>비우기</button>' : '') + '</div>'
       + '<label class="sa-drop" id="sa-drop" style="display:block;margin-top:10px">ROUND 01·02·03 대전 화면 스크린샷을 한 장씩 Ctrl+V로 붙여넣거나, 3장을 한꺼번에 고르거나 끌어다 놓으세요<input type="file" id="sa-file" accept="image/*" multiple hidden></label><p class="muted" id="sa-msg" style="margin:8px 0 0">' + esc(saMsg) + '</p>' + histHtml();
@@ -797,6 +800,49 @@
       + '<ul class="ar-why">' + a.out.map(([ok, t]) => '<li class="' + (ok ? '' : 'ar-no') + '">' + esc(t) + '</li>').join('') + '</ul>'
       + (a.fix ? '<div><b>고친 덱 제안</b> <span class="muted">' + esc(a.fixWhy) + '</span></div><div class="ar-slots">' + teamOf(a.fix).map((n, i) => slotHtml('rc', n, i, null).replace(/ data-slot="[^"]*"/, '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div>'
         + (a.applied ? '<p class="muted" style="margin:0">이 라운드 내 덱에 적용했습니다. 다음 경기 결과도 기록해 주세요.</p>' : '<button class="primary" type="button" data-sa-fix="' + k + '">이 덱으로 바꾸기</button>') : '') + '</div>';
+  }
+
+  /* ---------- 방어 덱 추천 ----------
+     공격하는 쪽은 내 방어 덱을 보고 카운터를 골라 옴 → 메타 공격 덱 중 상위 카운터 3개에 대한 방어 확률을 중심으로 고름.
+     스페셜 아레나: 니케가 겹치지 않는 3덱, 공격 측이 2승할 확률이 가장 낮은 조합 */
+  let defCache = { key: '', D: null, S: null };
+  function defPool() {
+    const sy = synced();
+    if (sy && sy.pool.length >= 15) return { pool: sy.pool, src: 'sync' };
+    const known = new Set(); (st.sa || []).forEach((r) => r.mine.forEach((id) => { if (id) known.add(id); })); st.mine.forEach((id) => { if (id) known.add(id); });
+    const L = [...known].map(get).filter(Boolean);
+    if (L.length >= 10) return { pool: L, src: 'known' };
+    return { pool: ALL, src: 'all' };
+  }
+  function renderDef() {
+    const el = $('#ar-def'); if (!el) return;
+    const mode = st.defMode || 'sa';
+    const head = '<div class="ar-row ar-sp"><h2 class="inline">방어 덱 추천</h2><div class="ar-seg"><button type="button" data-def-mode="sa" class="' + (mode === 'sa' ? 'on' : '') + '">스페셜 아레나 3덱</button><button type="button" data-def-mode="one" class="' + (mode === 'one' ? 'on' : '') + '">한 덱</button></div></div>'
+      + '<p class="muted" style="margin:6px 0 10px">공격하는 쪽은 내 방어 덱을 보고 카운터를 골라 옵니다. 그래서 메타 공격 덱 21개 중 <b>가장 잘 먹히는 카운터 3개</b>를 만났을 때의 방어 확률을 기준으로 골랐습니다.</p>';
+    el.innerHTML = head + '<p class="muted">계산 중…</p>';
+    setTimeout(() => {
+      const P = defPool(), key = P.src + ':' + P.pool.map((n) => n.id).sort().join(',') + ':' + realBias().toFixed(2);
+      if (defCache.key !== key) { const D = E.defenseTeams(P.pool, { exhaustive: P.src === 'known', bias: realBias() }); defCache = { key, D, S: null }; }
+      const D = defCache.D, L = P.src === 'all' ? D.all : D.owned;
+      const pc = (v) => Math.round(v * 100) + '%', lab = (k) => A.meta.teams[k].label;
+      const src = { sync: 'BlaBla 연동 보유 니케 기준', known: '스크린샷에 나온 내 니케 ' + P.pool.length + '명 기준 (BlaBla 연동을 하면 보유 니케 전체에서 찾습니다)', all: '모든 니케 기준 (보유 니케를 모름)' }[P.src];
+      const card = (c, title) => '<div class="ar-rc"><div class="ar-rh"><div>' + (title ? '<b>' + title + '</b> ' : '') + '<span class="muted">' + (c.base && A.meta.teams[c.base] ? (c.src === 'meta' ? '메타 덱 "' + esc(lab(c.base)) + '"' : '"' + esc(lab(c.base)) + '" 변형') : '보유 니케 조합') + '</span></div><div class="ar-pct">' + pc(1 - c.ev.counter) + '<small>카운터 상대 방어</small></div></div>'
+        + '<div class="ar-slots">' + c.team.map((n, i) => slotHtml('rc', n, i, null).replace(/ data-slot="[^"]*"/, '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div>'
+        + '<ul class="ar-why"><li>메타 평균(채용률 가중) 방어 ' + pc(1 - c.ev.mean) + '</li><li class="' + (c.ev.worst.p >= 0.6 ? 'ar-no' : '') + '">가장 위험한 공격 덱: "' + esc(lab(c.ev.worst.key)) + '" (공격 성공 ' + pc(c.ev.worst.p) + ')</li>'
+        + (c.missing.length ? '<li class="ar-no">없는 니케: ' + c.missing.map((n) => esc(n.ko)).join(', ') + '</li>' : '') + '</ul></div>';
+      let body = '<p class="muted" style="margin:0 0 10px">' + esc(src) + '</p>';
+      if (mode === 'sa') {
+        if (!defCache.S) defCache.S = E.defenseSA(L);
+        const S = defCache.S;
+        body += S ? '<div class="sa-sum" style="margin:0 0 12px"><div><small>상대가 2승할 확률(각 덱의 카운터 기준)</small><b>' + pc(S.v) + '</b><small>방어 성공 ' + pc(1 - S.v) + '</small></div></div><div class="sa-rounds" style="margin-top:0">' + S.teams.map((c, i) => '<div>' + card(c, '방어 ' + (i + 1)) + '</div>').join('') + '</div>'
+          + '<p class="muted" style="margin:8px 0 0">3판 2선승이라, 한 덱을 버리더라도 두 덱을 확실히 단단하게 만드는 배치가 나올 수 있습니다.</p>'
+          : '<p class="muted">니케가 겹치지 않는 방어 3덱을 만들 수 없습니다(버스트 Ⅰ·Ⅱ·Ⅲ를 갖춘 15명이 필요).</p>';
+      } else {
+        const picked = []; L.forEach((c) => { if (picked.length >= 5) return; const ids = c.key.split(','); if (picked.some((q) => ids.filter((x) => q.key.split(',').includes(x)).length >= 4)) return; picked.push(c); });
+        body += picked.map((c, i) => card(c, i === 0 ? '추천' : '')).join('') || '<p class="muted">만들 수 있는 방어 덱이 없습니다.</p>';
+      }
+      el.innerHTML = head + body;
+    }, 30);
   }
 
   window.addEventListener('focus', () => { const t = document.getElementById('tab-arena'); if (built && t && t.classList.contains('on')) { renderSync(); renderSlots('mine'); renderRes(); } });

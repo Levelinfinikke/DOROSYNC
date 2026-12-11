@@ -234,8 +234,90 @@
     return { list: picked, goals: goals, searched: cands.length, owned: owned };
   }
 
+  /* ---------- 방어 덱 ----------
+     공격하는 쪽은 내 방어 덱을 보고 카운터를 골라 오므로 "가장 잘 먹히는 공격 덱에도 버티는가"를 중심으로 봄.
+     공격 후보 = 시뮬레이션 메타 조합 21개(채용률 가중). p = 그 공격 덱이 이길 확률(predict(공격, 방어)) */
+  function defenseEval(team, opts) {
+    opts = opts || {};
+    var mineKey = prep(team).exact, rows = [], wsum = 0, mean = 0;
+    META.keys.forEach(function (k) {
+      if (k === mineKey) return;
+      var A = metaTeam(k); if (A.some(function (n) { return !n; })) return;
+      var p = predict(A, team, { bias: opts.bias || 0 }).p, w = (META.teams[k].pick || 0) + 5;
+      rows.push({ key: k, p: p, w: w }); wsum += w; mean += w * p;
+    });
+    rows.sort(function (a, b) { return b.p - a.p; });
+    mean = wsum ? mean / wsum : 0.5;
+    var worst = rows[0] || { p: 0.5 }, top3 = rows.slice(0, 3);
+    var counter = top3.reduce(function (a, r) { return a + r.p; }, 0) / Math.max(1, top3.length);
+    /* 점수: 상위 카운터 3개 평균(공격 측이 고를 수 있는 위협) 60% + 채용률 가중 평균 40%. 낮을수록 좋은 방어 */
+    return { attack: 0.6 * counter + 0.4 * mean, worst: worst, mean: mean, counter: counter, rows: rows };
+  }
+  function defenseTeams(pool, opts) {
+    opts = opts || {};
+    var own = {}; pool.forEach(function (n) { own[n.id] = n; });
+    var val = function (n) { return (MODEL.w[n.id] || 0) + MODEL.beta * (RANK_VALUE[n.rank] || 1) / 10; };
+    var cands = [], seen = {};
+    function push(team, src, base) {
+      if (team.some(function (n) { return !n; }) || !chain(team).valid) return;
+      var key = team.map(function (n) { return n.id; }).sort().join(','); if (seen[key]) return; seen[key] = 1;
+      var bl = {}; if (team.some(function (n) { var k = n.bl || n.id; if (bl[k]) return true; bl[k] = 1; return false; })) return;
+      cands.push({ team: team, key: key, src: src, base: base, missing: team.filter(function (n) { return !own[n.id]; }), ev: defenseEval(team, opts) });
+    }
+    function fill(team, slot) {
+      var phase = team[slot].b, best = null;
+      pool.forEach(function (n) {
+        if (phase !== 0 && n.b !== 0 && n.b !== phase) return;
+        if (team.some(function (t) { return t.id === n.id || (t.bl && t.bl === n.bl); })) return;
+        if (!best || val(n) > val(best)) best = n;
+      });
+      return best;
+    }
+    META.keys.forEach(function (k) {
+      var base = metaTeam(k); if (base.some(function (n) { return !n; })) return;
+      push(base, 'meta', k);
+      var f = base.slice(); for (var i = 0; i < 5; i++) if (!own[f[i].id]) { var g = fill(f, i); if (g) f[i] = g; }
+      push(f, 'variant', k);
+      for (var j = 0; j < 5; j++) { var h = fill(f, j); if (h) { var t = f.slice(); t[j] = h; push(t, 'variant', k); } }
+    });
+    var byW = pool.slice().sort(function (a, b) { return val(b) - val(a); });
+    [[1, 1, 3], [1, 2, 2], [2, 1, 2], [2, 2, 1]].forEach(function (shape) {
+      var pick = [], need = { 1: shape[0], 2: shape[1], 3: shape[2] }, bl = {};
+      byW.forEach(function (n) { if (need[n.b] > 0 && !(n.bl && bl[n.bl])) { pick.push(n); need[n.b]--; if (n.bl) bl[n.bl] = 1; } });
+      if (pick.length === 5) push(arrange(pick, []), 'roster', null);
+    });
+    /* 보유 니케가 적으면(스크린샷으로만 아는 15명 등) 모든 5명 조합도 평가 */
+    if (opts.exhaustive && pool.length <= 18) {
+      var ids = pool;
+      (function rec(st0, acc) { if (acc.length === 5) { push(arrange(acc.slice(), []), 'roster', null); return; } for (var i = st0; i < ids.length; i++) { acc.push(ids[i]); rec(i + 1, acc); acc.pop(); } })(0, []);
+    }
+    cands.sort(function (a, b) { return a.ev.attack - b.ev.attack; });
+    return { all: cands, owned: cands.filter(function (c) { return !c.missing.length; }) };
+  }
+  /* 스페셜 아레나 방어 3덱: 니케가 겹치지 않게, 공격 측이 2승할 확률이 가장 낮은 조합(각 덱의 상위 카운터 기준) */
+  function defenseSA(cands) {
+    /* 니케(캐릭터) 집합을 비트마스크로: 겹침 검사를 빠르게. 상위 카운터 기준 승률(counter)이 낮은 순으로 훑고 가지치기 */
+    var idx = {}, n = 0, C = cands.slice().sort(function (a, b) { return a.ev.counter - b.ev.counter; }).slice(0, 2500);
+    var mask = C.map(function (c) { var m = 0n; c.team.forEach(function (u) { var k = u.bl || u.id; if (idx[k] === undefined) idx[k] = BigInt(n++); m |= 1n << idx[k]; }); return m; });
+    var two = function (a, b, c) { return a * b + a * c + b * c - 2 * a * b * c; }, best = null;
+    for (var i = 0; i < C.length; i++) {
+      var a = C[i].ev.counter; if (best && two(a, a, a) >= best.v) break;
+      for (var j = i + 1; j < C.length; j++) {
+        if (mask[i] & mask[j]) continue;
+        var b = C[j].ev.counter; if (best && two(a, b, b) >= best.v) break;
+        var mij = mask[i] | mask[j];
+        for (var k = j + 1; k < C.length; k++) {
+          if (mij & mask[k]) continue;
+          var v = two(a, b, C[k].ev.counter); if (!best || v < best.v) best = { v: v, teams: [C[i], C[j], C[k]] };
+          break; /* 정렬돼 있으니 처음 맞는 k가 이 (i, j)에서 가장 좋음 */
+        }
+      }
+    }
+    return best;
+  }
+
   var api = { load: load, get: get, burstGauge: burstGauge, chain: chain, arrange: arrange,
-    loadMeta: loadMeta, predict: predict, score: score, recommendTeams: recommendTeams, matchMeta: matchMeta, metaTeam: metaTeam,
+    loadMeta: loadMeta, predict: predict, defenseEval: defenseEval, defenseTeams: defenseTeams, defenseSA: defenseSA, score: score, recommendTeams: recommendTeams, matchMeta: matchMeta, metaTeam: metaTeam,
     outcomeP: outcomeP, OUTCOME_KO: OUTCOME_KO, WINDOWS: WINDOWS, ELEMENTS: ELEMENTS, CUBES: CUBES, RANK_VALUE: RANK_VALUE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NikkeEngine = api;
 })(typeof window !== 'undefined' ? window : this);
