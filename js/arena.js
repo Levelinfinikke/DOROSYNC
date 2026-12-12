@@ -851,13 +851,13 @@
 
   /* ---------- 전투 시뮬레이터 (js/arena-sim.js) ----------
      위 "상대 방어 덱"과 "내 공격 덱"으로 실제 전투를 프레임 단위로 돌림: 한 판(배틀 로그·전투 기록) 또는 여러 판(승률) */
-  const EVK = { b1: 'Ⅰ 버스트', b2: 'Ⅱ 버스트', b3: 'Ⅲ 버스트', b0: '버스트', fb: '풀버스트 시작', inv: '무적', undy: '불굴', stun: '기절', revive: '부활', dead: '전투불능' };
+  const EVK = { b1: 'Ⅰ 버스트', b2: 'Ⅱ 버스트', b3: 'Ⅲ 버스트', b0: '버스트', fb: '풀버스트 시작', inv: '무적', undy: '불굴', stun: '기절', revive: '부활', dispel: '버프 해제', dead: '전투불능' };
   function renderSim(html) {
     const el = $('#ar-sim'); if (!el) return;
     const mine = teamOf(st.mine), opp = teamOf(st.opp), ok = mine.filter(Boolean).length === 5 && opp.filter(Boolean).length === 5, dur = st.simDur || 90;
-    el.innerHTML = '<div class="ar-row ar-sp"><h2 class="inline">전투 시뮬레이터 <span class="ar-dev">1단계</span></h2><div class="ar-seg"><button type="button" data-sim-dur="90" class="' + (dur === 90 ? 'on' : '') + '">챔피언 1분 30초</button><button type="button" data-sim-dur="300" class="' + (dur === 300 ? 'on' : '') + '">스페셜·루키 5분</button></div></div>'
-      + '<p class="muted" style="margin:6px 0 10px">위의 <b>상대 방어 덱</b>과 <b>내 공격 덱</b>으로 전투를 직접 돌립니다. 사격·타게팅 규칙, 버스트 게이지와 Ⅰ→Ⅱ→Ⅲ, 풀버스트, 버스트 스킬(피해·무적·도발·불굴·기절·회복·부활), 일부 패시브를 넣었습니다. '
-      + '아직 대부분의 패시브와 니케별 세부 동작이 빠져 있어, 시뮬레이션 매치업으로 검증하면 승패 일치가 약 64%입니다(위 승률 예측은 71~79%). 승패보다 <b>버스트 순서와 흐름</b>을 보는 용도로 쓰고, 니케별 스킬을 넣으며 계속 올리겠습니다.</p>'
+    el.innerHTML = '<div class="ar-row ar-sp"><h2 class="inline">전투 시뮬레이터 <span class="ar-dev">2단계</span></h2><div class="ar-seg"><button type="button" data-sim-dur="90" class="' + (dur === 90 ? 'on' : '') + '">챔피언 1분 30초</button><button type="button" data-sim-dur="300" class="' + (dur === 300 ? 'on' : '') + '">스페셜·루키 5분</button></div></div>'
+      + '<p class="muted" style="margin:6px 0 10px">위의 <b>상대 방어 덱</b>과 <b>내 공격 덱</b>으로 전투를 직접 돌립니다. 사격·타게팅 규칙, 버스트 게이지와 Ⅰ→Ⅱ→Ⅲ, 풀버스트, 버스트 스킬, 그리고 스킬 원문에서 뽑은 니케 155명의 패시브(일반 공격 N회·풀차지·마지막 탄환·피격·체력 조건·풀버스트 시작/종료 등)를 넣었습니다. '
+      + '시뮬레이션 매치업 절반으로 맞추고 나머지 절반으로 검증하면 승패 일치가 약 73%입니다(위 승률 예측은 71~79%). 니케 고유 중첩 상태, 엄폐물, 탄 퍼짐은 아직 없습니다.</p>'
       + (ok ? '<div class="ar-row"><button class="primary" type="button" data-sim="one">한 판 보기</button><button class="ghost sm" type="button" data-sim="many">100판 돌리기</button></div>' : '<p class="muted">위 상대 덱과 내 덱 5명씩을 채우면 돌릴 수 있습니다. 스페셜 아레나 라운드는 [이 라운드 자세히 보기]로 넘겨 주세요.</p>')
       + '<div id="sim-out">' + (html || '') + '</div>';
   }

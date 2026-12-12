@@ -7,6 +7,7 @@ const A = window.DORO_ARENA_DATA, M = A.meta, N = {}; A.nikke.nikkes.forEach((n)
 const seeds = +process.argv[2] || 2, rounds = +process.argv[3] || 2;
 const OUT = { win: 1, even: 0.5, hard: 0.25, build: 0, never: 0 };
 const team = (k) => M.teams[k].ids.map((i) => (i ? N[i] : null));
+const deep = (o) => JSON.parse(JSON.stringify(o));
 let rs = 7; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
 const pairs = Object.keys(M.results).map((k) => { const [a, b] = k.split('>'); const r = M.results[k].r; return { a, b, y: OUT[r], dec: r === 'win' ? 1 : ['build', 'never', 'hard'].includes(r) ? 0 : null, fold: rnd() < 0.5 ? 0 : 1 }; });
 function evalP(P, fold) {
@@ -19,10 +20,10 @@ function evalP(P, fold) {
   }
   return { acc: ok / n, brier: br / m, obj: ok / n - 0.5 * br / m };
 }
-const deep = (o) => JSON.parse(JSON.stringify(o));
-let P = { hp: 24, norm: 2, burst: 0.75, fb: 2, def: 0.1, self: 1, ptaunt: 1, pdr: 1, w: { AR: 1, SMG: 1.5, MG: 1.5, SG: 1, RL: 1, SR: 1 }, cls: { 1: { atk: 1.12, hp: 1 }, 2: { atk: 0.85, hp: 1 }, 3: { atk: 0.95, hp: 1.12 } } };
+let P = deep(S.P0);
+if (process.argv[4] === 'base') { const a = evalP(P, 0), b = evalP(P, 1); console.log('BASE train %s test %s', (100 * a.acc).toFixed(1), (100 * b.acc).toFixed(1)); process.exit(0); }
 const knobs = [
-  ['hp', [12, 18, 24, 36, 48]], ['norm', [1, 1.5, 2, 3, 4]], ['burst', [0.5, 0.75, 1, 1.5, 2]], ['fb', [1, 1.25, 1.5, 2, 2.5]], ['def', [0, 0.1, 0.3]], ['self', [0, 0.25, 0.5, 1]], ['ptaunt', [0, 0.5, 1, 1.5]], ['pdr', [0, 0.5, 1, 2]],
+  ['hp', [16, 24, 36, 48, 72, 96, 128]], ['norm', [1, 1.5, 2, 3, 4]], ['burst', [0.25, 0.5, 0.75, 1, 1.5]], ['fb', [1.5, 2, 2.5, 3]], ['def', [0, 0.05, 0.1, 0.2, 0.3, 0.45]], ['self', [0, 0.25, 0.5, 1]], ['pas', [0.5, 1, 1.5, 2, 3]],
   ...['AR', 'SMG', 'MG', 'SG', 'RL', 'SR'].map((w) => ['w.' + w, [0.5, 0.75, 1, 1.5, 2]]),
   ...[1, 2, 3].map((c) => ['cls.' + c + '.atk', [0.7, 0.85, 1, 1.15, 1.3]]), ...[1, 2, 3].map((c) => ['cls.' + c + '.hp', [0.8, 1, 1.2, 1.4, 1.7]]),
 ];
