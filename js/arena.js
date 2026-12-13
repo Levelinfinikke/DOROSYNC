@@ -14,7 +14,7 @@
 
   const CSS = [
     /* 공통 */
-    '#tab-arena .ar{max-width:1180px;margin:0 auto}',
+    '#tab-arena .ar{max-width:1720px;margin:0 auto}',
     '#tab-arena [hidden]{display:none!important}',
     ':is(#tab-arena,#ar-pick) .ar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     ':is(#tab-arena,#ar-pick) .ar-sp{justify-content:space-between}',
@@ -25,6 +25,10 @@
     /* 패널 */
     '#tab-arena .lg{max-width:860px;margin:20px auto 60px;padding:22px 22px 18px;background:var(--card);border:1px solid var(--line);border-radius:20px}',
     '@media(max-width:600px){#tab-arena .lg{padding:14px 12px;margin-top:10px;border-radius:14px}}',
+    '#tab-arena #lg-tabs{justify-content:center;margin:0 0 14px}',
+    'main.wrap:has(>#tab-arena.on){max-width:1720px}',
+    '#tab-arena .lg.wide{max-width:none}',
+    '@media(min-width:1100px){#tab-arena #lg-res.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 22px;align-items:start}#tab-arena #lg-res.cols .lg-plan{grid-column:1/-1;margin-bottom:14px}#tab-arena #lg-res.cols .lg-sec+.lg-sec{margin-top:0;padding-top:0;border-top:0}#tab-arena #lg-res.cols .lg-sec:nth-child(n+5){margin-top:18px}}',
     /* 검색창 */
     '#tab-arena .lg-bar{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 16px;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--muted)}',
     '#tab-arena .lg-bar:focus-within{border-color:var(--accent)}',
@@ -134,7 +138,7 @@
   ALL.forEach((n) => { if (n.bl) (byCode[n.bl] = byCode[n.bl] || []).push(n); });
 
   const st = {};
-  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'ex'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'ex', 'ltab'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ } };
 
   const img = (n) => (n && n.bl ? (window.doroBLImg ? window.doroBLImg(n.bl) : 'portraits/' + n.bl + '.webp') : '');
@@ -442,6 +446,7 @@
       blWatch(F, al); return 'res';
     }
     if (da.sc < 0.75) return;
+    if (st.ltab === 'r') return; /* 대전 화면(상대 덱)은 검색 탭에서만 */
     const res = readShotSA(full()); if (res.found < 6) return;
     searchDeck(res.R.opp, true);
     return 'deck';
@@ -709,7 +714,7 @@
   const E5 = () => [null, null, null, null, null];
   const IC = (d) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const I_TRASH = IC('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'), I_SEARCH = IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>');
-  const I_SCREEN = IC('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), I_IMG = IC('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4.5 17.5l5-5 3.5 3.5 2.5-2.5 4 4"/>'), I_PLUS = IC('<path d="M12 5v14M5 12h14"/>');
+  const I_SCREEN = IC('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), I_IMG = IC('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4.5 17.5l5-5 3.5 3.5 2.5-2.5 4 4"/>'), I_PLUS = IC('<path d="M12 5v14M5 12h14"/>'), I_PEN = IC('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>');
   function logState() { /* 검색 덱 1~5개 */
     if (!Array.isArray(st.lqs) || !st.lqs.length) st.lqs = [E5()];
     st.lqs = st.lqs.slice(0, 5).map((d) => (Array.isArray(d) ? [0, 1, 2, 3, 4].map((i) => d[i] || null) : E5()));
@@ -737,7 +742,8 @@
     for (const file of files) {
       let D; try { D = await imgData(file); } catch (e) { continue; }
       const ra = alignTo(D, RDLG, null, true);
-      if (ra.sc >= 0.6 && blReal(D, ra.f)) { bl.push(blProcess(D, file.name || '붙여넣은 이미지', ra)); n++; continue; }
+      if (ra.sc >= 0.6 && blReal(D, ra.f)) { if (st.ltab === 'r') bl.push(blProcess(D, file.name || '붙여넣은 이미지', ra)); else { const q = blProcess(D, '', ra, true); if (!q.err) searchDeck(q.R); } n++; continue; } /* 등록 탭: 기록으로 · 검색 탭: 방어(오른쪽) 덱으로 검색 */
+      if (st.ltab === 'r') continue;
       const res = readShotSA(D); if (res.found >= 6) { searchDeck(res.R.opp); n++; }
     }
     BLQ = bl.concat(BLQ).slice(0, 20);
@@ -756,16 +762,18 @@
   }
   function buildLog() {
     const el = $('#ar-vl'); if (!el || logBuilt) return; logBuilt = true; logState();
-    el.innerHTML = '<div class="lg"><div class="lg-bar" id="lg-bar">' + I_SEARCH + '<textarea id="lg-q" rows="1" autocomplete="off" spellcheck="false" aria-label="상대 덱 검색"></textarea>'
+    el.innerHTML = '<div class="lg"><div class="subtabs" id="lg-tabs"><button type="button" data-ltab="s">검색</button><button type="button" data-ltab="r">등록</button></div><div class="lg-bar" id="lg-bar">' + I_SEARCH + '<textarea id="lg-q" rows="1" autocomplete="off" spellcheck="false" aria-label="상대 덱 검색"></textarea>'
       + '<button type="button" class="lg-ib" data-watch="toggle" id="lg-wb" title="게임 화면 인식" aria-label="게임 화면 인식">' + I_SCREEN + '</button>'
-      + '<label class="lg-ib" title="이미지 불러오기" aria-label="이미지 불러오기">' + I_IMG + '<input type="file" id="lg-file" accept="image/*" multiple hidden></label></div>'
-      + '<div class="lg-st"><span id="lg-st"></span><button type="button" class="lg-lk" data-newd>기록 추가</button></div><div id="lg-decks"></div><div id="lg-addp"></div><div id="lg-new"></div><div id="lg-blq"></div><div id="lg-res"></div>'
+      + '<label class="lg-ib" title="이미지 불러오기" aria-label="이미지 불러오기">' + I_IMG + '<input type="file" id="lg-file" accept="image/*" multiple hidden></label>'
+      + '<button type="button" class="lg-ib" data-ltab="r" id="lg-pen" title="기록 등록" aria-label="기록 등록">' + I_PEN + '</button></div>'
+      + '<div class="lg-st"><span id="lg-st"></span></div><div id="lg-decks"></div><div id="lg-addp"></div><div id="lg-new"></div><div id="lg-blq"></div><div id="lg-res"></div>'
       + '<details id="lg-allw"><summary id="lg-alln"></summary><div class="ar-row" style="margin:10px 0"><button class="ghost sm" type="button" data-log-copy>글로 복사</button><span class="muted" id="lg-cm"></span></div><div id="lg-all"></div></details>'
       + '<details id="lg-adm" hidden><summary>기록 올린 유저</summary><div id="lg-admb" style="margin-top:10px"></div></details></div>';
     const q = $('#lg-q');
     q.addEventListener('input', () => {
       q.style.height = ''; q.style.height = Math.min(160, q.scrollHeight) + 'px'; logNote = '';
-      if (q.value.indexOf('>') >= 0) { clearTimeout(newT); newT = setTimeout(renderLog, 250); return; } /* 기록 넣기: 미리 보기 */
+      if (q.value.indexOf('>') >= 0) { st.ltab = 'r'; clearTimeout(newT); newT = setTimeout(renderLog, 250); return; } /* 기록 넣기(등록 탭): 미리 보기 */
+      if (st.ltab === 'r') return; /* 등록 탭에서는 '이긴 덱>진 덱'만 받음 */
       setDecks(parseDecks(q.value)); renderDecks(); /* 덱 칸은 바로, 검색은 타자가 멈추고 1초 뒤(다시 치면 취소) */
       clearTimeout(logT); $('#lg-res').style.opacity = '.4'; logT = setTimeout(renderLog, 1000);
     });
@@ -780,7 +788,7 @@
   }
   function renderDecks() {
     const dk = $('#lg-decks'); if (!dk) return; logState(); const N = st.lqs.length, any = st.lqs.some((d) => d.some(Boolean));
-    if (NEWD.on && !any) { dk.innerHTML = ''; return; } /* 기록 추가 중이고 검색 덱이 비었으면 숨김 */
+    if (st.ltab === 'r') { dk.innerHTML = ''; return; }
     dk.innerHTML = st.lqs.map((d, k) => '<div class="lg-dk"><div class="ar-slots" id="ar-q' + k + '">' + teamOf(d).map((n, i) => slotHtml('q' + k, n, i)).join('') + '</div>'
       + (N > 1 || d.some(Boolean) ? '<button type="button" class="lg-tb" data-qdel="' + k + '" title="이 덱 지우기" aria-label="이 덱 지우기">' + I_TRASH + '</button>' : '')
       + ((st.lqxs[k] || []).length ? '<small class="muted">+ ' + st.lqxs[k].map((x) => esc(x.slice(1))).join(', ') + '</small>' : '') + '</div>').join('')
@@ -865,23 +873,25 @@
     $('#lg-st').textContent = blMsg || logNote || (WATCH.on ? WATCH.log[0] || '' : '');
     /* 기록 추가: 공격 덱 → 방어 덱, 이긴 쪽 */
     const ap = $('#lg-addp'), full = NEWD.a.every(Boolean) && NEWD.d.every(Boolean), cls = (sd) => (NEWD.res ? (NEWD.res === sd ? 'w' : 'l') : 'u');
-    ap.innerHTML = NEWD.on ? '<div class="lg-addg"><div class="lg-tm ' + cls('a') + '" data-cap="공격"><div class="ar-slots" id="ar-na">' + teamOf(NEWD.a).map((n, i) => slotHtml('na', n, i)).join('') + '</div></div><span class="lg-ar" title="공격 → 방어">→</span><div class="lg-tm ' + cls('d') + '" data-cap="방어"><div class="ar-slots" id="ar-nd">' + teamOf(NEWD.d).map((n, i) => slotHtml('nd', n, i)).join('') + '</div></div></div>'
+    const reg = st.ltab === 'r';
+    el.querySelectorAll('#lg-tabs button').forEach((b) => b.classList.toggle('on', (b.dataset.ltab === 'r') === reg));
+    $('#lg-pen').hidden = reg; $('#lg-q').placeholder = reg ? '이긴 덱>진 덱' : ''; $('#lg-allw').hidden = !reg;
+    ap.innerHTML = reg ? '<div class="lg-addg"><div class="lg-tm ' + cls('a') + '" data-cap="공격"><div class="ar-slots" id="ar-na">' + teamOf(NEWD.a).map((n, i) => slotHtml('na', n, i)).join('') + '</div></div><span class="lg-ar" title="공격 → 방어">→</span><div class="lg-tm ' + cls('d') + '" data-cap="방어"><div class="ar-slots" id="ar-nd">' + teamOf(NEWD.d).map((n, i) => slotHtml('nd', n, i)).join('') + '</div></div></div>'
       + '<div class="ar-row lg-addr"><span class="ar-seg"><button type="button" data-newr="a" class="' + (NEWD.res === 'a' ? 'on' : '') + '">공격 승</button><button type="button" data-newr="d" class="' + (NEWD.res === 'd' ? 'on' : '') + '">방어 승</button></span>'
       + '<button class="primary" type="button" data-newadd' + (full && NEWD.res && me() ? '' : ' disabled') + '>추가</button>' + (me() ? '' : '<span class="muted">로그인이 필요합니다</span>') + '</div>' : '';
-    el.querySelector('[data-newd]').classList.toggle('on', NEWD.on);
     /* 글로 넣는 기록 미리 보기 */
     const NL = newLines();
     $('#lg-new').innerHTML = NL.length ? NL.map((o) => (o.bad ? '<div class="lg-r"><small class="lg-m">' + esc(o.x) + ' — 이긴 덱 5기 &gt; 진 덱 5기로 써 주세요</small></div>' : battleHtml(o.r, null, null))).join('')
       + '<div class="ar-row lg-addr"><button class="primary" type="button" data-log-add' + (NL.some((o) => !o.bad) && me() ? '' : ' disabled') + '>추가</button>' + (me() ? '' : '<span class="muted">로그인이 필요합니다</span>') + '</div>' : '';
-    $('#lg-blq').innerHTML = blHtml();
+    $('#lg-blq').innerHTML = reg ? blHtml() : '';
     let h = '';
     const QS = st.lqs.map((_, k) => logQuery(k)), anyQ = QS.some((Q) => Q.length);
-    if (!NL.length && anyQ) {
+    if (!reg && anyQ) {
       const RS = QS.map((Q) => (Q.length >= 3 ? recsFor(Q) : [])), EXN = (st.ex || []).length;
       const exBtn = '<button type="button" class="lg-lk' + (EXN ? ' on' : '') + '" data-exopen title="추천에서 뺄 니케(안 키운 니케 등)">제외 니케' + (EXN ? ' ' + EXN : '') + '</button>';
       const exList = st.exOpen ? '<div class="lg-ex">' + (st.ex || []).map((id, i) => '<span class="lg-xc">' + esc(nameOf(id)) + '<button type="button" data-exdel="' + i + '" aria-label="제외 풀기">×</button></span>').join('') + '<button type="button" class="lg-pl sm" data-exadd title="제외할 니케 추가" aria-label="제외할 니케 추가">' + I_PLUS + '</button></div>' : '';
       const plan = N > 1 ? planFor(RS) : null;
-      if (plan) h += '<div class="lg-sec"><h2 class="inline">겹치지 않는 조합</h2>' + plan.map((p) => '<div class="lg-r lg-rec"><b class="lg-no">' + (p.k + 1) + '</b>' + (p.x ? recDeck(p.x) + '<small class="lg-m">' + esc(evText(p.x.c)) + (p.x.notes.length ? '<br><span class="lg-est">대체(추정): ' + esc(p.x.notes.join(', ')) + '</span>' : '') + '</small>' : '<small class="lg-m">겹치지 않는 후보가 없습니다</small>') + '</div>').join('') + '</div>';
+      if (plan) h += '<div class="lg-sec lg-plan"><h2 class="inline">겹치지 않는 조합</h2>' + plan.map((p) => '<div class="lg-r lg-rec"><b class="lg-no">' + (p.k + 1) + '</b>' + (p.x ? recDeck(p.x) + '<small class="lg-m">' + esc(evText(p.x.c)) + (p.x.notes.length ? '<br><span class="lg-est">대체(추정): ' + esc(p.x.notes.join(', ')) + '</span>' : '') + '</small>' : '<small class="lg-m">겹치지 않는 후보가 없습니다</small>') + '</div>').join('') + '</div>';
       let first = true;
       for (let k = 0; k < N; k++) {
         const Q = QS[k]; if (!Q.length) continue;
@@ -897,15 +907,17 @@
           }).join('') + '</div>';
         first = false;
       }
-    } else if (!NL.length && !NEWD.on && !BLQ.length) { /* 아무것도 안 넣었을 때: 자주 나온 덱 */
+    } else if (!reg) { /* 아무것도 안 넣었을 때: 자주 나온 덱 */
       const P = popular();
       if (P.length) h = '<div class="lg-sec lg-pop"><h3>자주 나온 덱</h3>' + P.map((c) => '<div class="lg-r">' + teamHtml(c.deck, 'u', null) + '<small class="lg-m">' + c.n + '판 · ' + c.w + '승 ' + (c.n - c.w) + '패</small></div>').join('') + '</div>';
     }
-    $('#lg-res').innerHTML = h; $('#lg-res').style.opacity = '';
+    const NC = reg ? 0 : Math.min(3, QS.filter((Q) => Q.length).length); /* PC: 덱 3개까지 나란히 */
+    $('#lg-res').innerHTML = h; $('#lg-res').style.opacity = ''; $('#lg-res').className = NC > 1 ? 'cols' : ''; $('#lg-res').style.setProperty('--n', NC || 1);
+    el.querySelector('.lg').classList.toggle('wide', NC > 1);
     $('#lg-alln').textContent = '전체 기록 ' + R.length + '판';
     $('#lg-all').innerHTML = $('#lg-allw').open ? R.slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, MORE.all || 60).map((r) => battleHtml(r, null, null, (r.m ? '<small class="lg-m" style="flex:1 1 60px">' + esc(r.m) + '</small>' : '<span style="flex:1"></span>') + (r.sh ? '' : '<button class="lg-tb" type="button" data-log-del="' + r.t + '" title="이 기록 지우기" aria-label="이 기록 지우기">' + I_TRASH + '</button>'))).join('')
       + (R.length > (MORE.all || 60) ? '<button type="button" class="lg-lk" data-more="all" data-n="' + R.length + '">' + (R.length - (MORE.all || 60)) + '판 더 보기</button>' : '') : '';
-    $('#lg-adm').hidden = !(window.doroAdmin && window.doroAdmin.ok && window.doroAdmin.ok());
+    $('#lg-adm').hidden = !reg || !(window.doroAdmin && window.doroAdmin.ok && window.doroAdmin.ok());
     pipPaint(false);
   }
   /* 관리자: 유저별 올린 판 수, 그 유저 기록 전량 삭제 + 영구 차단 */
@@ -918,11 +930,11 @@
   function logClick(t) {
     if (blClick(t)) return true;
     const x = t.closest('[data-x]'); if (x && x.dataset.x[0] === 'q') logQueryTouched();
-    const set = t.closest('[data-lq-set]'); if (set) { const q = $('#lg-q'); q.value = ''; q.style.height = ''; setDecks([set.dataset.lqSet.split(',')]); renderLog(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+    const set = t.closest('[data-lq-set]'); if (set) { const q = $('#lg-q'); q.value = ''; q.style.height = ''; st.ltab = 's'; setDecks([set.dataset.lqSet.split(',')]); renderLog(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
     const qd = t.closest('[data-qdel]'); if (qd) { const k = +qd.dataset.qdel; logQueryTouched(); if (st.lqs.length > 1) { st.lqs.splice(k, 1); st.lqxs.splice(k, 1); } else { st.lqs = [E5()]; st.lqxs = [[]]; } save(); renderLog(); return true; }
     if (t.closest('[data-qadd]')) { st.lqs.push(E5()); st.lqxs.push([]); save(); renderLog(); openPick('q' + (st.lqs.length - 1), 0); return true; }
     if (t.closest('[data-log-add]')) { addNew(); return true; }
-    if (t.closest('[data-newd]')) { NEWD.on = !NEWD.on; renderLog(); return true; }
+    const lt = t.closest('[data-ltab]'); if (lt) { st.ltab = lt.dataset.ltab === 'r' ? 'r' : 's'; const q = $('#lg-q'); q.value = ''; q.style.height = ''; save(); renderLog(); return true; }
     const nr = t.closest('[data-newr]'); if (nr) { NEWD.res = NEWD.res === nr.dataset.newr ? '' : nr.dataset.newr; renderLog(); return true; }
     if (t.closest('[data-newadd]')) {
       if (!NEWD.a.every(Boolean) || !NEWD.d.every(Boolean) || !NEWD.res) return true;
@@ -1260,8 +1272,9 @@
   /* 인식 모드: 게임에서 연 전투 기록 창 → 실전기록 */
   async function blWatch(D, al) {
     await loadPorts();
-    const q = blProcess(D, '게임 화면 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), al);
+    const q = blProcess(D, '게임 화면 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), al, st.ltab !== 'r');
     if (q.err) return;
+    if (st.ltab !== 'r') { searchDeck(q.R, true); return; } /* 검색 탭: 방어(오른쪽) 덱으로 검색 */
     if (!q.dup && BLQ.some((x) => !x.err && !x.added && sameSig(x.hash, q.hash))) { watchLog('이미 읽은 전투 기록입니다(실전기록에서 확인을 기다리는 중).'); return; }
     BLQ.unshift(q); BLQ = BLQ.slice(0, 20); renderLog();
     const need = q.L.concat(q.R).filter((x) => !x).length, deck = (a) => a.map((x) => (x ? nameOf(x) : '?')).join(' ');
