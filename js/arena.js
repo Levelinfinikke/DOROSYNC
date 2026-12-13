@@ -71,7 +71,8 @@
     + '#tab-arena .lg-askr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#tab-arena .lg-askr img{height:26px;border-radius:4px}#tab-arena .lg-askr button{padding:2px 8px;font-size:12px}#tab-arena .lg-bl .lg-bg{margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}#tab-arena .lg-bl .lg-bs{flex:1 1 320px}#tab-arena .lg-bl .lg-tm{display:flex}#tab-arena .lg-dks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}#tab-arena .lg-dks.n1{max-width:480px}#tab-arena .lg{max-width:820px;margin:28px auto 60px;padding:0 4px}#tab-arena .lg-bar{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 16px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.18);color:var(--muted)}#tab-arena .lg-bar:focus-within{border-color:var(--accent)}'
     + '#tab-arena #lg-q{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:17px;line-height:1.5;resize:none;padding:4px 6px;height:34px;max-height:160px;border-radius:0!important;box-shadow:none}'
     + '#tab-arena .lg-ib{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%!important;border:0;background:none;color:var(--muted);cursor:pointer;padding:0}#tab-arena .lg-ib:hover{background:var(--input);color:var(--ink)}#tab-arena .lg-ib.on{background:var(--accent);color:var(--accent-ink)}'
-    + '#tab-arena .lg-st{min-height:20px;margin:8px 16px 0;font-size:12.5px;color:var(--muted)}#tab-arena #lg-decks{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 4px 0}#tab-arena .lg-dk{display:flex;align-items:center;gap:4px}'
+    + '#tab-arena .lg-st{min-height:22px;margin:8px 16px 0;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;align-items:center}#tab-arena .lg-lk{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:6px!important}#tab-arena .lg-lk:hover,#tab-arena .lg-lk.on{color:var(--accent-text)}'
+    + '#tab-arena #lg-addp{margin:10px 4px 0}#tab-arena .lg-addg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#tab-arena .lg-addg .ar-slots{display:flex;gap:5px}#tab-arena .lg-addg .ar-s{width:58px;flex:none;aspect-ratio:9/16;border-radius:8px}#tab-arena .lg-addg .ar-s.e{font-size:0;border:1px dashed var(--line)}#tab-arena .lg-addg .ar-s.e::before{content:"+";font-size:16px;color:var(--muted)}#tab-arena #lg-decks{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 4px 0}#tab-arena .lg-dk{display:flex;align-items:center;gap:4px}'
     + '#tab-arena .lg-dk .ar-slots{display:flex;gap:5px}#tab-arena .lg-dk .ar-s{width:58px;flex:none;aspect-ratio:9/16;border-radius:8px}#tab-arena .lg-dk .ar-s.e{font-size:0;border:1px dashed var(--line)}#tab-arena .lg-dk .ar-s.e::before{content:"+";font-size:16px;color:var(--muted)}'
     + '#tab-arena .lg-tb{border:0;background:none;color:var(--muted);padding:4px;cursor:pointer;border-radius:6px!important;display:inline-grid;place-items:center}#tab-arena .lg-tb:hover{color:var(--bad)}#tab-arena .lg-pl{width:34px;height:34px;border-radius:50%!important;border:1px dashed var(--line);background:none;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer;padding:0}#tab-arena .lg-pl:hover{color:var(--ink);border-color:var(--accent)}'
     + '#tab-arena .ar-s .x{right:3px;top:3px;bottom:auto;width:16px;height:16px;border-radius:50%!important;font-size:11px;line-height:16px;background:rgba(0,0,0,.7);z-index:6}'
@@ -95,7 +96,7 @@
   const teamOf = (ids) => ids.map(get);
   const $ = (q) => document.querySelector('#tab-arena ' + q);
   /* 슬롯 묶음: 'opp' · 'mine' · 스페셜 아레나 'sa0o'(1라운드 상대) · 'sa0m'(1라운드 내 덱) … */
-  const arrOf = (side) => (side[0] === 'b' ? blArr(side) : side[0] === 'q' ? st.lqs[+side[1]] : st[side]);
+  const arrOf = (side) => (side[0] === 'b' ? blArr(side) : side[0] === 'q' ? st.lqs[+side[1]] : NEWD[side[1]]);
   const reSide = (side) => { if (LSIDE[side] || side[0] === 'b' || side[0] === 'q') { renderLog(); } };
 
   /* ---------- 화면 ---------- */
@@ -487,7 +488,7 @@
      검색: 순서 상관없이 검색한 니케가 몇 기 빠졌는지로 같은 조합 → 1기 다름 → 2기 다름.
      저장: localStorage(dorosync-…)라 계정 로그인 시 다른 기기와 함께 동기화됨 */
   const LOGK = 'dorosync-arena-log-v1';
-  const LSIDE = {};
+  const LSIDE = { nw: '이긴 덱', nl: '진 덱' };
   /* 기록에 쓰는 별명 → 니케 이름(데이터의 ko). null = 데이터에 없는 니케 */
   const AL = { 아니스: '아니스 : 스타', SR아니스: '아니스', 센티: '센티 +', 프바: '프리바티 +', 리버: '리버렐리오', 베스티: '베스티 : 택티컬 업', 노아: '노아', 트리나: '트리나',
     드레이크빌런: '드레이크 : 그레이트 빌런', 드레이크: '드레이크 +', 클이든: '메이든 : 아이스 로즈', 세이렌: '리틀 머메이드', 목단: '목단 +', 홍련: '홍련 : 신살', 헬름: '헬름 +',
@@ -622,8 +623,10 @@
   let dexMap = null;
   function pkRaw(n, label) {
     if (!n || !window.doroRaid || !window.doroRaidData) return '';
-    if (!dexMap) { const m = {}; try { (window.doroRaidData().list || []).forEach((x) => { if (x.code) m[String(x.code)] = x; }); } catch (e) { /* 아직 준비 전 */ } if (Object.keys(m).length) dexMap = m; else return ''; }
-    const x = dexMap[String(n.bl)]; if (!x) return '';
+    const nn = (t) => String(t || '').replace(/[^가-힣A-Za-z0-9]/g, '');
+    if (!dexMap) { const m = {}; try { (window.doroRaidData().list || []).forEach((x) => { if (x.code) m[String(x.code)] = x; m['n:' + nn(x.n)] = x; }); } catch (e) { /* 아직 준비 전 */ } if (Object.keys(m).length) dexMap = m; else return ''; }
+    /* 코드로 찾고, 없으면 이름으로(게임 이름이 다른 니케: 리틀 머메이드 = 세이렌) */
+    const x = (n.bl && dexMap[String(n.bl)]) || dexMap['n:' + nn(n.ko)] || dexMap['n:' + nn(n.ko.replace(/ \+$/, ''))] || dexMap['n:' + nn({ '리틀 머메이드': '세이렌' }[n.ko])]; if (!x) return '';
     try { return window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n })); } catch (e) { return ''; }
   }
   function pkCard(tok, cls) {
@@ -645,6 +648,7 @@
   }
 
   let logT = 0, newT = 0, logBuilt = false, logNote = '';
+  const NEWD = { on: false, w: [null, null, null, null, null], l: [null, null, null, null, null], a: '' }; /* 기록 추가 칸 */
   const E5 = () => [null, null, null, null, null];
   const IC = (d) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const I_TRASH = IC('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'), I_SEARCH = IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>');
@@ -697,7 +701,7 @@
     el.innerHTML = '<div class="lg"><div class="lg-bar" id="lg-bar">' + I_SEARCH + '<textarea id="lg-q" rows="1" autocomplete="off" spellcheck="false" aria-label="상대 덱 검색"></textarea>'
       + '<button type="button" class="lg-ib" data-watch="toggle" id="lg-wb" title="게임 화면 인식" aria-label="게임 화면 인식">' + I_SCREEN + '</button>'
       + '<label class="lg-ib" title="이미지 불러오기" aria-label="이미지 불러오기">' + I_IMG + '<input type="file" id="lg-file" accept="image/*" multiple hidden></label></div>'
-      + '<div class="lg-st" id="lg-st"></div><div id="lg-decks"></div><div id="lg-new"></div><div id="lg-blq"></div><div id="lg-res"></div>'
+      + '<div class="lg-st"><span id="lg-st"></span><button type="button" class="lg-lk" data-newd>기록 추가</button></div><div id="lg-decks"></div><div id="lg-addp"></div><div id="lg-new"></div><div id="lg-blq"></div><div id="lg-res"></div>'
       + '<details id="lg-allw"><summary id="lg-alln"></summary><div class="ar-row" style="margin:10px 0"><button class="ghost sm" type="button" data-log-copy>글로 복사</button><span class="muted" id="lg-cm"></span></div><div id="lg-all"></div></details>'
       + '<details id="lg-adm" hidden><summary>기록 올린 유저</summary><div id="lg-admb" style="margin-top:10px"></div></details></div>';
     const q = $('#lg-q');
@@ -728,6 +732,11 @@
     renderDecks();
     const wb = $('#lg-wb'); wb.classList.toggle('on', WATCH.on); wb.title = WATCH.on ? '게임 화면 인식 멈추기' : '게임 화면 인식';
     $('#lg-st').textContent = blMsg || logNote || (WATCH.on ? WATCH.log[0] || '' : '');
+    const ap = $('#lg-addp'), full = NEWD.w.every(Boolean) && NEWD.l.every(Boolean);
+    ap.innerHTML = NEWD.on ? '<div class="lg-addg"><div class="lg-tm w"><div class="ar-slots" id="ar-nw">' + teamOf(NEWD.w).map((n, i) => slotHtml('nw', n, i)).join('') + '</div></div><span class="lg-ar' + (NEWD.a ? '' : ' un') + '">' + (NEWD.a === 'w' ? '→' : NEWD.a === 'l' ? '←' : '·') + '</span><div class="lg-tm l"><div class="ar-slots" id="ar-nl">' + teamOf(NEWD.l).map((n, i) => slotHtml('nl', n, i)).join('') + '</div></div></div>'
+      + '<div class="ar-row" style="margin-top:8px;gap:8px"><span class="ar-seg"><button type="button" data-newa="w" class="' + (NEWD.a === 'w' ? 'on' : '') + '">이긴 덱이 공격</button><button type="button" data-newa="l" class="' + (NEWD.a === 'l' ? 'on' : '') + '">진 덱이 공격</button></span>'
+      + '<button class="primary" type="button" data-newadd' + (full && me() ? '' : ' disabled') + '>기록 추가</button>' + (me() ? '' : '<span class="muted">로그인하면 기록을 추가할 수 있습니다</span>') + '</div>' : '';
+    el.querySelector('[data-newd]').classList.toggle('on', NEWD.on);
     /* 기록 넣기 미리 보기 */
     const NL = newLines();
     $('#lg-new').innerHTML = NL.length ? NL.map((o) => (o.bad ? '<div class="lg-r"><small class="lg-m">' + esc(o.x) + ' — 이긴 덱 5기 &gt; 진 덱 5기로 써 주세요</small></div>' : battleHtml(o.r, null, null))).join('')
@@ -763,6 +772,13 @@
     const qd = t.closest('[data-qdel]'); if (qd) { const k = +qd.dataset.qdel; logQueryTouched(); if (st.lqs.length > 1) { st.lqs.splice(k, 1); st.lqxs.splice(k, 1); } else { st.lqs = [E5()]; st.lqxs = [[]]; } save(); renderLog(); return true; }
     if (t.closest('[data-qadd]')) { st.lqs.push(E5()); st.lqxs.push([]); save(); renderLog(); openPick('q' + (st.lqs.length - 1), 0); return true; }
     if (t.closest('[data-log-add]')) { addNew(); return true; }
+    if (t.closest('[data-newd]')) { NEWD.on = !NEWD.on; renderLog(); return true; }
+    const na = t.closest('[data-newa]'); if (na) { NEWD.a = NEWD.a === na.dataset.newa ? '' : na.dataset.newa; renderLog(); return true; }
+    if (t.closest('[data-newadd]')) {
+      if (!NEWD.w.every(Boolean) || !NEWD.l.every(Boolean)) return true;
+      const n = logAdd([{ w: NEWD.w.slice(), l: NEWD.l.slice(), a: NEWD.a }]);
+      logNote = n < 0 ? '로그인하면 기록을 추가할 수 있습니다.' : n ? '1판 추가' : '이미 있는 전투입니다'; if (n >= 0) { NEWD.w = E5(); NEWD.l = E5(); } renderLog(); return true;
+    }
     const ab = t.closest('[data-adm-ban],[data-adm-unban]'); if (ab) {
       const ban = ab.dataset.admBan, id = ban || ab.dataset.admUnban;
       if (ban && !window.confirm('이 유저가 올린 기록을 모두 지우고, 다시는 올리지 못하게 막습니다. 되돌릴 수 없습니다. 진행할까요?')) return true;
