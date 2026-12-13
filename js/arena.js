@@ -1225,6 +1225,7 @@
     else {
       const T = logSearch(Q), lab = [Q.length >= 5 ? '같은 조합' : '검색한 니케 모두 포함', '1기 다른 조합', '2기 다른 조합'];
       h = T.map((R, k) => {
+        if (k >= Q.length) return ''; /* 1기만 검색했는데 '1기 다른 조합'은 전체 기록이 됨 */
         const w = R.filter((x) => x.res === 'w').length, l = R.filter((x) => x.res === 'l').length;
         return '<div class="lg-tier"><h3>' + lab[k] + ' <small>' + (R.length ? R.length + '판 · ' + w + '승 ' + l + '패' : '없음') + '</small></h3>' + R.map((x) => rowHtml(x, Q)).join('') + '</div>';
       }).join('');
