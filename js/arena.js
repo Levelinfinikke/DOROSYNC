@@ -264,7 +264,7 @@
     const sana = t.closest('[data-sa-ana]'); if (sana) { saTarget = { k: +sana.dataset.saAna, kind: 'res' }; saMsg = 'ROUND 0' + (saTarget.k + 1) + '의 전투 결과(전투 기록) 화면을 Ctrl+V로 붙여넣거나 위에서 골라 주세요.'; const b = $('#sa-msg'); if (b) b.textContent = saMsg; return; }
     const sfix = t.closest('[data-sa-fix]'); if (sfix) { const k = +sfix.dataset.saFix, r = st.sa[k]; if (r.ana && r.ana.fix) { r.mine = r.ana.fix.slice(); r.res = null; r.ana.applied = true; save(); renderSA(); } return; }
     const mres = t.closest('[data-mine-res]'); if (mres) { const mine = teamOf(st.mine), theirs = teamOf(st.opp); if (mine.filter(Boolean).length === 5 && theirs.filter(Boolean).length === 5) { addHist({ key: 'one-' + Date.now(), mine: st.mine.slice(), opp: st.opp.slice(), cpM: teamCP(mine, synced()), cpO: +st.cpT || 0, res: mres.dataset.mineRes }); save(); renderRes(); renderSA(); } return; }
-    const wt = t.closest('[data-watch]'); if (wt) { if (wt.dataset.watch === 'start') watchStart(); else watchStop(); return; }
+    const wt = t.closest('[data-watch]'); if (wt) { if (wt.dataset.watch === 'start') watchStart(); else if (wt.dataset.watch === 'now') watchNow(); else watchStop(); return; }
     const sm = t.closest('[data-sim]'); if (sm) { runSim(sm.dataset.sim); return; }
     const sd = t.closest('[data-sim-dur]'); if (sd) { st.simDur = +sd.dataset.simDur; save(); renderSim(); return; }
     const dm = t.closest('[data-def-mode]'); if (dm) { st.defMode = dm.dataset.defMode; save(); renderDef(); return; }
@@ -777,13 +777,13 @@
      게임에는 아무 입력도 보내지 않음(읽기만). 탭이 뒤로 가도 멈추지 않게 박자는 Worker 타이머, 화면은 ImageCapture로 받음 */
   const WATCH = { on: false, stream: null, cap: null, video: null, worker: null, busy: false, prev: null, changed: true, lastRes: '', log: [], n: 0, hint: {} };
   function watchHtml() {
-    return '<div class="ar-row" style="gap:8px;align-items:center">' + (WATCH.on ? '<button class="ghost sm" type="button" data-watch="stop">감시 멈추기</button><span class="ar-dev">감시 중</span>' : '<button class="primary sm" type="button" data-watch="start">게임 화면 감시</button>')
-      + '<span class="muted" style="font-size:12px;flex:1;min-width:220px">NIKKE 창을 화면 공유로 한 번 고르면, 이 탭이 열려 있는 동안 대전 화면은 라운드에 자동으로 넣어 추천하고, 전투 결과 화면은 승패·분석에 넣습니다. 게임 조작은 하지 않고 화면만 읽습니다.</span></div>'
+    return '<div class="ar-row" style="gap:8px;align-items:center">' + (WATCH.on ? '<button class="ghost sm" type="button" data-watch="stop">감시 멈추기</button><button class="ghost sm" type="button" data-watch="now" title="단축키 C (이 창이 앞에 있을 때)">지금 화면 읽기 (C)</button><span class="ar-dev">감시 중</span>' : '<button class="primary sm" type="button" data-watch="start">게임 화면 감시</button>')
+      + '<span class="muted" style="font-size:12px;flex:1;min-width:220px">' + (st.view === 'log' ? 'NIKKE 창을 화면 공유로 한 번 고른 뒤 게임에서 전투 기록 창을 하나씩 열면, 열 때마다 읽어 실전기록에 넣습니다(실전기록 탭을 열어 둔 동안). 게임 조작은 하지 않고 화면만 읽습니다.' : 'NIKKE 창을 화면 공유로 한 번 고르면, 이 탭이 열려 있는 동안 대전 화면은 라운드에 자동으로 넣어 추천하고, 전투 결과 화면은 승패·분석에 넣습니다. 게임 조작은 하지 않고 화면만 읽습니다.') + '</span></div>'
       + (WATCH.log.length ? '<ul class="sa-wlog">' + WATCH.log.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '');
   }
   function watchLog(msg, ping) {
     WATCH.log.unshift(new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · ' + msg); WATCH.log = WATCH.log.slice(0, 6);
-    const b = $('#sa-watch'); if (b) b.innerHTML = watchHtml();
+    ['#sa-watch', '#lg-watch'].forEach((q) => { const b = $(q); if (b) b.innerHTML = watchHtml(); });
     if (ping && document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') { try { new Notification('DOROSYNC 아레나', { body: msg, tag: 'doro-arena-' + (++WATCH.n) }); } catch (e) { /* 알림 실패는 무시 */ } }
   }
   function frameOfSrc(src, maxW) {
@@ -808,9 +808,10 @@
       const L = new Float32Array(th.W * th.H); for (let i = 0; i < L.length; i++) L[i] = 0.299 * th.d[i * 4] + 0.587 * th.d[i * 4 + 1] + 0.114 * th.d[i * 4 + 2];
       let diff = 999; const P = WATCH.prev; if (P && P.length === L.length) { diff = 0; for (let i = 0; i < L.length; i++) diff += Math.abs(L[i] - P[i]); diff /= L.length; }
       WATCH.prev = L;
-      if (diff > 3) { WATCH.changed = true; return; } /* 아직 움직이는 중 */
-      if (!WATCH.changed) return; WATCH.changed = false;
-      const full = src; if (watchClassify(frameOfSrc(src, 960), () => frameOfSrc(full, 2000)) === 'later') WATCH.changed = true;
+      if (diff > 3) { WATCH.changed = true; WATCH.still = 0; return; } /* 아직 움직이는 중 */
+      WATCH.still = (WATCH.still || 0) + 1;
+      if (!WATCH.changed || WATCH.still < 2) return; WATCH.changed = false; /* 0.5초 멈춰 있으면 판별(전투 기록 창은 1초쯤만 떠 있음) */
+      const full = src; if (watchClassify(frameOfSrc(src, 960), () => frameOfSrc(full, 3840)) === 'later') WATCH.changed = true; /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
     finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; }
   }
@@ -818,7 +819,7 @@
   function watchClassify(Ds, full) {
     if (!Ds || Ds.W < 400) return;
     full = full || (() => Ds);
-    /* 창 위치 찾기는 무거움(약 0.3초씩): 한 번 찾은 위치(같은 화면 크기)는 기억해 그 주변만 보고, 전체 탐색은 5초에 한 번까지.
+    /* 창 위치 찾기는 무거움(약 0.3초씩): 한 번 찾은 위치(같은 화면 크기)는 기억해 그 주변만 보고, 전체 탐색은 1.2초에 한 번까지.
        미룬 경우 'later'를 돌려주면 같은 화면을 다음 박자에 다시 봄 */
     const H = WATCH.hint, now = Date.now(), fresh = H.W === Ds.W && H.H === Ds.H;
     if (!fresh) { H.W = Ds.W; H.H = Ds.H; H.r = H.d = null; H.t = 0; }
@@ -826,20 +827,47 @@
     let ra = look(RDLG, 'r'), da = look(DLG, 'd');
     /* 실제 대전·결과 화면은 제 견본과 0.95 이상, 관계없는 화면은 0.5 안팎 → 0.75 기준 */
     if (Math.max(ra.sc, da.sc) < 0.75) {
-      if (now - H.t < 5000) return 'later';
+      if (now - H.t < 1200) return 'later';
       H.t = now;
       if (ra.sc < 0.75) { ra = alignTo(Ds, RDLG); if (ra.sc >= 0.75) H.r = ra.f; }
       if (da.sc < 0.75) { da = alignTo(Ds, DLG); if (da.sc >= 0.75) H.d = da.f; }
     }
+    if (ra.sc > da.sc && ra.sc >= 0.75 && !blReal(Ds, ra.f)) ra = { sc: -1 }; /* 윤곽만 비슷한 다른 창 */
+    if (ra.sc > da.sc && ra.sc >= 0.75 && st.view === 'log') { /* 실전기록 탭: 전투 기록 창을 기록으로 */
+      const F = full(), k = F.W / Ds.W; let al = alignTo(F, RDLG, { s: ra.f.s * k, ox: ra.f.ox * k, oy: ra.f.oy * k });
+      if (al.sc < 0.75) al = alignTo(F, RDLG, null, true);
+      const sig = blSig(readResult(F, al)); if (sig === WATCH.lastRes) return; WATCH.lastRes = sig;
+      blWatch(F, al); return 'res';
+    }
     if (ra.sc > da.sc && ra.sc >= 0.75) {
-      const R = readResult(full()), sig = JSON.stringify([R.mine.dead, R.opp.dead, R.mine.dealt.map(Math.round), R.opp.dealt.map(Math.round)]);
+      const F = full(), k = F.W / Ds.W; let al = alignTo(F, RDLG, { s: ra.f.s * k, ox: ra.f.ox * k, oy: ra.f.oy * k }); if (al.sc < 0.75) al = alignTo(F, RDLG, null, true);
+      const R = readResult(F, al), sig = JSON.stringify([R.mine.dead, R.opp.dead, R.mine.dealt.map(Math.round), R.opp.dealt.map(Math.round)]);
       if (sig === WATCH.lastRes) return; WATCH.lastRes = sig;
-      const m = applyResult(R); watchLog(m || '전투 결과 화면을 봤지만 붙일 라운드가 없습니다(먼저 대전 화면을 열어 주세요).', !!m); return;
+      const m = applyResult(R); watchLog(m || '전투 결과 화면을 봤지만 붙일 라운드가 없습니다(먼저 대전 화면을 열어 주세요).', !!m); return 'res';
     }
     if (da.sc < 0.75) return;
     const res = readShotSA(full(), synced()); if (res.found < 6) return;
     const m = watchDeck(res); if (m) watchLog(m, true);
+    return 'deck';
   }
+  /* [지금 화면 읽기]·C 키: 화면이 움직이는 중이든 방금 본 화면이든 지금 화면을 바로 판별 */
+  async function watchNow() {
+    if (!WATCH.on || WATCH.busy) return; WATCH.busy = true; let got = null;
+    try {
+      got = await watchGrab(); if (!got) { watchLog('화면을 아직 받지 못했습니다.'); return; }
+      const src = got.img; WATCH.hint.t = 0; WATCH.lastRes = '';
+      const r = watchClassify(frameOfSrc(src, 960), () => frameOfSrc(src, 3840));
+      if (!r) watchLog('지금 화면에서 전투 기록 창이나 대전 화면을 찾지 못했습니다.');
+    } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
+    finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; }
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'c' && e.key !== 'C' && e.key !== 'ㅊ') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || !WATCH.on) return;
+    const t = document.getElementById('tab-arena'), a = document.activeElement;
+    if (!t || !t.classList.contains('on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (a && a.isContentEditable)) return;
+    e.preventDefault(); watchNow();
+  });
   /* 대전 화면 한 장: 이미 넣은 상대(4명 이상 같음)면 그 라운드의 내 덱만 갱신, 새 상대면 빈 라운드에, 3라운드가 다 찼으면 새 경기로 */
   function watchDeck(res) {
     const R = res.R, same = (a, b) => a.filter((x) => x && b.includes(x)).length >= 4;
@@ -879,8 +907,8 @@
     tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 감시를 멈췄습니다.'));
     await loadPorts();
     WATCH.on = true; WATCH.prev = null; WATCH.changed = true; WATCH.lastRes = '';
-    try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},1000)'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
-    catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, 1000)) }; }
+    try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},250)'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
+    catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, 250)) }; }
     watchLog('감시를 시작했습니다' + (tr.label ? ': ' + tr.label.slice(0, 40) : '') + '. 이 탭은 닫지 말고 뒤로 두면 됩니다.');
   }
   function watchStop(msg) {
@@ -1111,7 +1139,7 @@
       + '<div class="ar-row ar-sp" style="margin-top:8px"><span class="muted" id="lg-qm"></span><button class="ghost sm" type="button" data-lclr="lq">비우기</button></div></div>'
       + '<div class="card" id="lg-res"></div>'
       + '<div class="card"><h2 class="inline">전투 기록 스크린샷으로 추가</h2><p class="muted" style="margin:6px 0 10px">게임의 [전투 기록] 창(양쪽 니케 10기) 이미지를 넣으면 니케와 승패를 읽어 바로 기록에 넣습니다. 전투불능 5기인 쪽이 진 쪽입니다. 이름이 잘렸거나 스킨이라 모르는 칸만 골라 달라고 하고, 고른 모습은 다음부터 기억합니다.</p>'
-      + '<label class="sa-drop" id="lg-drop">이미지를 끌어 놓거나 눌러서 고르기 · Ctrl+V 붙여넣기 (여러 장 가능)<input type="file" id="lg-file" accept="image/*" multiple hidden></label><p class="muted" id="lg-blm" style="margin:6px 0 0"></p><div id="lg-blq"></div></div>'
+      + '<label class="sa-drop" id="lg-drop">이미지를 끌어 놓거나 눌러서 고르기 · Ctrl+V 붙여넣기 (여러 장 가능)<input type="file" id="lg-file" accept="image/*" multiple hidden></label><div class="sa-watch" id="lg-watch"></div><p class="muted" id="lg-blm" style="margin:6px 0 0"></p><div id="lg-blq"></div></div>'
       + '<div class="card"><h2 class="inline">기록 추가</h2><p class="muted" style="margin:6px 0 10px">칸을 누르면 니케 선택 창이 뜹니다(이름·초성 검색). 한 기를 고르면 다음 빈칸으로 넘어갑니다.</p>'
       + '<div class="lg-add"><div><div class="ar-row ar-sp"><b>이긴 덱</b><button class="ghost sm" type="button" data-lclr="lw">비우기</button></div><div class="ar-slots" id="ar-lw" style="margin-top:6px"></div></div>'
       + '<div><div class="ar-row ar-sp"><b>진 덱</b><button class="ghost sm" type="button" data-lclr="ll">비우기</button></div><div class="ar-slots" id="ar-ll" style="margin-top:6px"></div></div></div>'
@@ -1146,7 +1174,7 @@
       }).join('');
     }
     $('#lg-res').innerHTML = '<h2 class="inline">검색 결과</h2>' + h;
-    $('#lg-blm').textContent = blMsg; $('#lg-blq').innerHTML = blHtml();
+    $('#lg-blm').textContent = blMsg; $('#lg-blq').innerHTML = blHtml(); $('#lg-watch').innerHTML = watchHtml();
     $('#lg-am').textContent = logMsg.add; $('#lg-bm').textContent = logMsg.bulk;
     $('#lg-alln').textContent = L.recs.length + '판';
     const all = $('#lg-all');
@@ -1155,7 +1183,7 @@
   }
   function logClick(t) {
     if (blClick(t)) return true;
-    const vw = t.closest('[data-view]'); if (vw) { st.view = vw.dataset.view; save(); renderView(); return true; }
+    const vw = t.closest('[data-view]'); if (vw) { st.view = vw.dataset.view; save(); renderView(); const b = $('#sa-watch'); if (b) b.innerHTML = watchHtml(); return true; }
     const x = t.closest('[data-x]'); if (x && x.dataset.x.slice(0, -1) === 'lq') logQueryTouched();
     const set = t.closest('[data-lq-set]'); if (set) { const toks = set.dataset.lqSet.split(','), ids = toks.filter((v) => v[0] !== '?'); logQueryTouched(); st.lq = [0, 1, 2, 3, 4].map((i) => ids[i] || null); st.lqx = toks.filter((v) => v[0] === '?'); save(); renderLog(); $('#ar-vl').scrollIntoView({ behavior: 'smooth' }); return true; }
     const cl = t.closest('[data-lclr]'); if (cl) { st[cl.dataset.lclr] = [null, null, null, null, null]; if (cl.dataset.lclr === 'lq') logQueryTouched(); save(); renderLog(); return true; }
@@ -1348,15 +1376,19 @@
      전투불능(DISCONNECTED) 5기인 쪽이 진 쪽. 고른 결과로 이름 모양·스킨 초상화를 기억(LOGM, 계정 동기화) */
   const LOGM = 'dorosync-arena-logmem-v1';
   const BLG = { nx: [852, 1018], ny: 12, nw: 126, nh: 21, ix: [744, 1236], iy: 84, iw: 22, ih: 23, px: [754, 1157], pw: 90, ph: 92, row: (i) => 324 + 110 * i };
+  /* 게임 화면에서 읽은 이름 모양(받은 스크린샷·영상 2560×1440에서). 브라우저 글꼴보다 훨씬 잘 맞음 → 처음부터 넣어 둠 */
+  const BLNM0 = {"목단":[{"w":31,"v":"JVR9goB+fn5+f4F+ajwXJ1BgYmFhYVY4ITdmg2s4GilllpSDeHd3eH+OlYFIGDV3jo2Jh4d3Syc7b5B1PBspZpWHZ1JQUFFee5GDSBg5gpWEcWlpXTwjOnCRe0cnKmeViWlWVFRVYX2Rg0gYOYSNakQ0NC8iHDpwlIpkQylklZSGfn9/foOPlIBHGTmDiVwuGhoZFxo6cJaahGMjUHl/f4mXmo2Bf3pnOxg6hIpfMyEjJSgqQnKWmIFfL0hdYGR4kpiAaGFdUz0mP4SSdllNUFRYT1V3k4ZePFRjaGltfpSZhXBpZ2VdR0d8kop+eXl5d2VfeZF5RCN0g4SEhoyVl4+GhIOCfmJHYnZ3dHFsZVxLUHWQdTwbYHB1dnV1dXV1dXV0cmpRMjhJU1NIOjMsJz9xkHU8GzlTZmlpaWhoaGhoZl5GKxsgOlRXORwWFRg0Y39oNhouWHl+fn5+fn5/g4N0RRwUIklzeUkaEhIVJ0ZXSCkXJkxrcHBwb3Bxd4eThUoYEyRSg4pVIBgXGB8qLykdFBosOzw9PTw9Pkxvj4lOGRMlVIaSaUA5ODg5OjkzJhgSFRcWFhcXFxktXIiJTxoUJVKElYNva2pqa2tpXD8hEhIREREREREUJU92d0YZEiBEbX98d3Z1dXZ2dGZFIw=="}],"비스킷":[{"w":44,"v":"TEYsGx04TEApMF6BdUAWERISExs6XmJDIBMRERETH0FfZmdnaGdePSpHeIqBdkQjJlqCazw0Y4d7QxYREREUIVGGil8rFBERERMjUHmBg4eQl4pULkp+kI2ASSUoYY11QTVjiXxCFRERERYpXpOWbzcXERERFCZIZGlsdIeWiVArSX+SjoRPKy5mkHZCNmOIe0IVERETHTxynJ2DSx8UEhEYOFhqbnF7jZR7QidIfpKQkXBZW36Vd0I2Y4h7QhUSFBszXoqdnZNrOiAVEhtJcYGFipOckWYxI0h+kZKci4CBkph3QjZjiHtCGR8pO1uBj4WDjYdlQy0gHkBkdoKPnZyASyEhSH6RkZZ8bG2Il3dCNmOIe0IiPFVsgIl2WFVshYVxWkInLkdddIuXiGAyFyBIf5KPil9CRXOTd0I2Y4d7QytdgI2Ib0kuKz5kg4yEaDYyU3CEkYhlPCAUIEh+kY+DTisuZ5F3QjZkiHtDKF1+eF8+IxcVHTRUcH5oNkFuiot8XTsoIR0lSX6RkIldQENxkndCNmSIe0IeO01CLBsUEhITFyU6S0EmO2NzZUouKTlGQDZHb3+Rl35sboiWd0I2ZIh7QhoiKCMcGBcWFhYXGiAmJBslOkAyJB41XnhuT0FPV4uakoyMlZNyPzVjiHtDICksKysrKysrKysrKysrIBkdHhkXIkp8lo5nPjAtWWRkY2NkX0ouMmOIe0Q3XGdnZ2dnZ2dnZ2dnZ2RAGhQWGyZCbY6ZmH9UMR8iJiYlJSUkHxswY4l8REJ2hYWFhYWFhYWFhYWFgVAeHCs+U2+Eg3l/h3ZbQxQVFRUVFBQTFi9jiXxEM1JcXFxbW1xcXFxcXFtZOhslR2h6f3NbRk9se3tvERISEhEREREULF6CdkEgKCsrKysrKysrKysrKyofFyVLbXJfRTAiJz1Va3I="}],"로산나":[{"w":46,"v":"IT9XWlpbW1tbW1xcVTcaExIYLkxYRCUVFjZqiHA7HSs6NSMVERERER9HeotjMCdPcHV1dXV1dXiBioJRIBMSHUBxhmQyGBY4bo92PSJIal42GBIREREgSoCSaDIgPVRYV1dXV1hfd5KQWiITEiFKgZlyOBkWOG+QeEEnWYV0QBkSERERIEqAkmgzHTZKTU1NTU1NVXGQkFoiFBMmU4idekAdFzlvkoJVNl+MekIaEhERESBKgJJoMyVOcHJvbm1tbnKBkYpWIRQYNGWRoYZUKxs5cJWSdExhjHtDGhIREREgSoCUcUEtZZCKe3NzcnJ0eHpwRh0ZLFB6kpiNcEkuQXKXl39UYYx7QxoSERERIEqBmoRhL22Wg2FPTU1NTU1LRS4aKFN2iYJ6g4ZzU1V4lYpmQl+Me0MaEhERESBKgZ+XgS9tl4RkUlBQUFBQUEs3JEJ9joBcSWGDjHNmfZN8SC1djHtDGhMSEhMiSoGdj3MtZ5OOgXx/gH15eHdwUi9FenlcNiQ5XXRnX3qSdz8mXI1+SiUgISQnMlKClndKJ1J0d3aAkpWHd3Jwak4rLk5SQzAgIDFBPklzkHY9JV2PiGJIRklPVFRihpNrNx0wP0JHY4qTck9DQD0wHhssQFBPMhkYHiA6bIpxOyRbj5WGe3p8f35ycImSaDIeIyUmLE+BjWQ3KCUkIhwXIkdwd0kbExIVKkxgUCwgUYCLiYWBfHVpXWWGkmgyRE1NTlJqjJN3WU9NTUo9IiNQgotZJh0dHSQvNi8gGjdSWVhVT0c+MTJRgZJoMml3d3d4gIqMg3p3d3ZzXCwkUYWTbUY/Pz9AQkM8KxkbIiQkIyEfHBgkS4CSaDJUXl5eXl9gX19eXl5eW0omI1CEmIp4dXV1dHRyZUUdERERERERERERIEl+kGcyKSwsLCwsLCwsLCwtLCslGiFGcoeIhYWFhYSEgXJNHxERERERERERER9Fd4hiLw=="}],"베스티 : 택티컬 업":[{"w":128,"v":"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"}],"트리나":[{"w":46,"v":"IkhnamloaGhoaGhmXDkYHUFZXV1dXVxSMyNBc4ZhKi9COyUUERERER9FdYVfLyxmk5SMiIeHh4eHhHZHGyRcgYaHiIyNfkooR32SaTFLcGI3FxIREREgSoCSaDMvbJqQeWxqampqamdbOBggTGltb3WHlo1TKkd9k2o0Woh4QRkSERERIEp/kmkzLmyZimtZV1dXV1ZSRSoVFys4Oj1KbI6OVCpHfZNqNV2Me0MaEhERESBJf5JqNC5sm5aDd3Z2dnZ2bVUvFRYjLC4xP2aMjVMpR32TajRdjHtDGhIREREgSX+Tbz0vbJyai4KBgYGBgXhcMRUeRV9jY2uBlIxTKkd9k2o0XYx7QxoSERERIEmAmYNfLmyajnNjYGBgYGBbSSoVJ2mRj4WBhYV4RyhHfZNqNF2Me0MaEhERESBJgZ6UfC5smYttW1lZWVlZVkwxGSlvloVoWFZUTDElR32TajRcjHtDGhMSExQjS4GcjG4taZiUhXx7e3t7e3ltRh8pcJN2SC4sKykiJkl+k2o0XIx8RiAbHB4hLlCClndMJ1Z9gH59fX19fX17b0cgKnGUeEw0MzU5PEBWgZNqNFyOhV5DQkVMUVNihZJqNR01SUtLS0tLS0tLSkQvGSlymo1zZmdpa2tiZYSTajRbjpKAcnFzdndubYiSaDIpMzg5OTk5OTk5OTk3MSUrZIuKgn19e3hxZGWEk2oyTXiBfnh0cGtjW2SGkmgyXGhoaGhoaGhoaGhoaGRPMEBWWFVTUU1JREJVgZNpLS5DSEhGQ0A6NDdUgpJoMnqKioqKioqKioqKiomFaTEfJSUjIiAeHBslSH6TaigXGxwbGhoZFxUiSn+RaDJcZ2dnZ2dnZ2dnZ2dnY08mExQUFBMTExMSH0Z9k2ooEhITEhISEhISIEp/kWgzLjIyMjIyMjIyMjIyMzEpGRESEhIRERERERw+boFeJBERERERERERER5Cb39cLg=="}],"미하라 : 본딩 체인":[{"w":126,"v":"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"}],"블랑":[{"w":30,"v":"LFuBf2JQSUlNXHeJcUEeLk1dYWFjZGBGL0FzhmMyL2KPl4V6dnZ4gZGbfUYgNl90eXyEjotkO0Z6kG07L2ORmIN2cnN1fpGcf0cfLk5eYWh6lJluP0d7lXpRL2OQmYl/fHx9hZScfkcgMlZpbXKBlZhtP0d7nJF5Ml6Dko6LioqLjZGQdUYkQnaPjYeKjollPUd7npmIR2J4goKBgIGBgoKAcFE0R32Vh3V0dnRdRE58mYhqcX6FiYmIiIiJiYmIgnFTSX6WhXFwcnRrXF2AlHRHfISGh4aGhYaGh4eGhXlbSHyXkYaGhoeBcmmCkWo1WWp0eHh4eHh4eXh3cF1BO2R6f4CCg4J4aGF3gV4wNlRqcnNzc3N0dnp7aUYnJTtJVWFqb29nXl5raEkmKEtlb29vcHBxeIaPd0YgFyI0UGt5f4B+e3l2YTwfK1Nwe3t6enp8hJSeg0whFCVJc4eFfHV1fIaLdUslMWGFjYeEg4OFiJCTeUcgFzNmkI9yVUVGU26NjGMwNGqSlYeCgICBgYODbEMhGTVpkotnSTs8R2GIj2UyNWyVmYqFhISEhISCb0klFitXg459a2JianqNg1YqMmWLlI2LioqKioqJd1EoExw0V3SChoaGh4R3WTYc"}],"홍련 : 신살":[{"w":76,"v":"PFVbXF1ofYt+Z15cW1E5KURXXl5eYF1AIyc9aoNpKxIRERERERERERESEhEREREUJUxkUi4WEhw6bYJiJxIRFzxnaUciExs6bYFhNE1xen1/hY6Uj4WAfXpqSTRbdoCBhYyLXjhGYIWUdC4SERERERITFBMRERERERERFy5miXA8GRIdQHmPbCoRERpNhoZbKhQcQHmSc0U7V2d1gYmOkI+LgXRmUjgrSl9maXiRm21NaoSYmXUvExERERIXICUeFRIRERERERk2c5h9RRwTHUB6kWwqERQlXpaVbjgYHUB6molrHzZVcH+Cg4SEg35wVDYhIT1NUlVqiphsSmV/lZl2LxMREREVJUFQPiIUERERERIfRX6dhlEkFBxAepFsKhUhP3adnIVXLSZCe56YhBk6a4uKeXBtb3qIim0+HiVVbnNyfI6UZTxLZIeWdi8SERESGDFddVosFREREREXLlyNoJBmNxsfQHqSbS0kP2aKlZCPfFVATHybjXEZPnaUi3FjXmFxiZR6Rh8rbIuKfXp/fVg+UmyMl3YvExISExgtVGpQKBQREREUJEd3lpuUgVoxKEN6km00QGiHjHhtfo18Ylx+lHdMFzFcfYN9e3t5fIJ8XjUaLnSQgWJUU1RHTG6HmZl2LxMSExMUHi85LhsSERETIkpvjIl5foyCXkZOfJJtNk55hGxIPVJzeWdee41pNSY1SmN2hZWdlIR2Y0ozJTR0j39gUlNXVVhoe5KXdS4SERISEhQWGBYSEREREzBshYNiR1NzinlaVnySbTI9XmNMNC86Ul1WVnF+XTBMWmJqcn+RnZJ+c2phV0c/b4yMgHt7eW1UQ1F9lHUuEhERERIWGx4aFBERERItY29dOiUuSGViTVB8km0tJTxQVlJRVFxgYGRzdFUsant/gYOIkZaRiIOAfnlkQ1pze3l2cGhZPCk5cZJ1LhIREREUHzM9MBwSERERHjpCOSogHSQyNTJHepFsKxszWnZ+f3+AgIGEjINeMFVjaXF6gYWHhYB4b2hgTzA0SFtlXUk4LSEdM2uNcS4SERERFy9YblMpFRERERMdLUFMPyYYFhcgP3SKZykYLlVzenx7e3t+h5eRaDQqOlBkc3t/gX96cWNNOCgaGjBUbmA7HhQTFypUblonEhERERgyX3dbLBYRERERGjZifWU3GhISGjFWZk4iFytRbHNzcnJydoGUkWk0HDpngoV+enl6f4SBZjwfExgzZIh4SSYZGh0mOkU6HhIREREVJUBOPSEUEhERERo7cJF3RCQaGh0mNTsvGhgzZImPiYSDg4WJj4VhMRxHf5J9YlhVV2Z+kIBOIREYNmuUiGBCODg5O0BBOB8SERESExggJR8WEhEREREbPHSYhFo/ODg4Ojw7MRsZOG6WloZ6dnZ2dndtUiwbRXySgWlhXmBtg5F+SyARGDVrlJWDdnBwcHFwbFstEhERERISExMSERERERERGjtymJSBdHBwcXBwa1YoGjhvmJmLf3x8fHx8dVs0Fi9YdX16eXh5e3x0VzAZERYuWXuDgoB/f3+Af3tnMhMRERERERITEhERERERERgyXn6EgoGAgIGAgHpiLBkxYISLhoKCgoGBgntiOA=="}],"아니스 : 스타":[{"w":92,"v":"HDFOYWNRNiAYLVt8cD0XGzhDMx4TERERERs8b4dlJxERERIVKk9pYTweEhERERERERERERERERERERERERERERIVKk9pYTweEhERERo5UVxeXl1cVDwxUX16TyQ3YIGPkINiOiEwY4h6QhglXHFTKhQSERERHEB5lG4pEhIRERY1ao2BUCUTEREREREREREREhMTEhERERIRERIRERY1ao2BUCUTERERIVN8jYyJiIV5VDxZiIZWJlyGjoJ/ioJaMDJkiHtDGCpximQwFBIREREcQHmUbikSEhESGj51l45dLBUREhIRERERERQcKCkeFREREhESEhESGj51l45dLBUREhIjXIqXhHJvbWNHN1iJh1Ynd492VU5uh3FBNmSIfEQZLHSOZzEUEhERERxAeZRuKRISEhUmUYOdmHA8HBMSEhERERERGjJQUTUdEhERERISEhUmUYOdmHA8HBMSEiNeio1kPzo5NSksV4mHViiGilwyKlGBgFA8ZYmATSMwdI5nMRQSERERHEB5lG4qEhMWIEBuj5mZhFcuGRQSEREREREgRnBySCITEREREhMWIEBuj5mZhFcuGRQSIl6JilsyKysnHydWiYhcMoyDTSMbQXmGWkFljY5tST90jmcxFBIREREcQHmUbisWHStEa4iJeYGNelY1IhgRERERER09YWI+HxMREBAUHStEa4iJeYGNelY1IhkkXouUeWFdW1A3L1eKknZYjYJJIRo+doddQ2aPmYhoS3OOZzEUEhERERtAeZRuLShAWXWKhWhKVHmIgGdMMxIRERERFiM1NSQXEhERESFAWXWKhWhKVHmIgGdMMytdjJuNfnx5aUY1WIybjXiMhE0kHEJ5hlpBZo6Ue1lFc41nMhUTExQUHkF5lG4vOmR+h35hPyguTm+DhnNPFBIRERITFhsbFhIRERESLWR+h35hPyguTm+DhnNQMl2LlHZbV1VKNC9YjJiEa4iJWS4lToCCUj1li4ZbMzZ0j2o3HRwfIiQqRnqUbi44YnRqTzMfFhgoQF11cU4TERESEhIVGRkVEhERERIsYnRqTzMfFhgoQF11cU4xXYmLXDItLCggKVeKjmlFfZFxTUZqiXZEN2WJfUUaLHSUe1dFR01UWFFWfZRuKyQ6QTYjFxIREhUdLT9CMRIREhMSFiU4OSYXEhERER45QTYkFxIREhUdLT9CMSpeiYtbMi4vMS42XImHWCtjiYl5dYaGXzMzZIl7QhgrcpiQf3Z3en18aWGAlG4qGB0eHBkXFhYWFhgaHR4cExEREhIdPGFiPR4SERERFhweHBkXFhYWFhgaHR4cJ16LlHhgX2FkW1JliodWKD9ngIaGgWhAJDBkiXtCGCZfgYJ8eHRwa2JUWH+UbTApNDU0NDQ0NDMzNDQ0NDEZEhEREh4/Z2hBHxIRERQjMjQ0NDQ0NDMzNDQ0NDEuVn+NhXx7e3prW2iKh1YnIThRYGJTOiMZMGSJe0IXGzdISUdFQj45MjFJe5RtPFJrb29vb29vbm5vb29vZCMTERERGCk/PyoZEhERGEFrb29vb29vbm5vb29vZD89VWBfXVlUT0RCYIqHVicTGSMtLiUaFBYwZIl7QhcTGhwcGxoZGRcVHkB5lG5BY4OIiIiIiIiIiIiIiIh6JxMQEBASFhsbFhMREREaToOHiIiIiIiIiIiIiIh6QiIoLS0rKCMfHClXiYdWKBESExUVFBISFjBkiXtCFxETExISEhISEhIcQHiTbTlIXWBgYGBgYGBgYGBgYFcfEhAQEBERExMSERERERc5XV9gYWFhYWFhYWFhYVcwFRQWFRQUExMSI1WJhlYoERISEhISEREVK1h4bDsXERISERERERERERo5aoBgLCUtLi4uLi4uLi4uLi4uKxYREBAREREREhEREREREyAtLi4vLy8vLy8vLy8vLBwSERISEREREREgTHh2TCU="}],"노아":[{"w":30,"v":"IkBPPSITERERERERERERFB40TFpYRS0cGTpuiW04MmqGZDEUEhERERERERERHzxkgY2MeVYxHjxzkHI6NXGQazQVEhERERERERERNGKDg3l8hXhPLD50knQ7NXKQazQVEhISEhISEhERTYCIZ0pPcoVtP0J0kXQ8NXKQazYXFBQUFBQUFBMUYpB/SygsWYSBUEV0knlGNXKTdUgvLCsrKysrKCAabZV4Px4hTICKWkh1lYllNXKYiW5eXFtbXFtaUjghb5V2PBwdSH6MXUl2mJaAM22XloyJi4yJhoWCdkwlbZR4Px0fS4CLW0h1l5BzJ0xpbG59k5mGcmtoXj4fZJF+SSUoVoOEUkR0lH9RGCQuMDVUgo5pPzEuKh8VUIOIZEVJb4ZyQkF0knU9EhUXGSBFe4pfLRsXFhQSNmeHgnR3hn1WLz5zkXQ7GRobHCJGfIpgMB4bGhsYIUNth46Pg2A2ID10kXQ7TlhYWFxwjpZ/ZFpYWFZFHCM+WmloUzYeGTx0kXQ7dYSEhISIjpCLhoWFhYBlHRUbJS4tIhkUGDx0kXQ7WGNjY2NjZGRjY2NjY2BMGhITFRcWFBMTGDx0kXQ7LDAxMTAwMTEwMDAwMC4nFRERERERERITGDluim45"}],"센티":[{"w":29,"v":"EyA5S0InGjVsh3l1iH89IjdJS0tLSkpIOjBHdosVLFl2aTskQHeQgHqOhEEyYIGBe3d3d3JZP018kxYyZ4l6SzlYhZOBe4+FQThylohwY2JiX0o4S3yUFzdtj4RdVniWl4J7j4VBOHSTdUo0MTEwJyhHfZQcQ3qXkW9lgJiXgnuPhUE5dJJ0STIvLiseIEV9lC5cipyafWRui5SBe4+FQTl0mIdrXFtYTC4iRX2UTnuSlZiMcGiCkoJ7j4VBOHOcloZ9fXhnOyRFfZR0kIRzf4+Ab4ORgnuPhEI5dJiFaFhXVUotIUV8lHmAX0ZTcHBogZGBe4+FQjl0kW4+JSQlJB4kR32UVFZBNjpGRk95kYF7j4VCOXSSdEo0MzY5ODlPfpQqMz5NTTkoPG6Ie3eLgkA4cpeJcWVmaWxoW12BkxYnTnJxQhwmRVRSWnBqNzVtlZWOioqLiX5oYoKTFChYhIVRIx8lKC07TEgqK1BtcW9ubGpkWExXgJQUKFqIj2dDPz9AQkZKRSodKTM1NDMwLSolKkl9lBQpWYiXh3d1dXV1dXNpOxcVFxcXFhUUExEdRHySFCVOdoiIhYWFhYWEgndBFhEREhISEhISER1BdYk="}],"마리안 : 퀸":[{"w":75,"v":"N0VKSkpKSkAuKVJ+dEEaIDtQVFRUVVVLMR42ZoNrHBgoQFRfYFVBKh02ZoNrGxERERISEhESEhIREREREx08XGZoaGlsbFlBSHGIW3d/fX1/gG1IM1mKfkYbKVZ3fn+Ag4h5SSQ6b5B1IShOcoKGh4NxTy48b5B1HBERERISEhITFBMRERERFB9Fa3d6e4CLkXlTUXuUcZGOeneFloZXOFqLfkYaJEhiaGpugJeNVSc7b5B1KUV2jYJycYOKd0pEcZB2HxMSEREREhkhJBwTEREREx07WWNnanaNnIRYU3yVc5B6UElljIdZOVqLf0ccGScxNDY+YIuLVic7b490M1+Oh2A/PF2EjGJOc5KCNh8TERISFShETTYaExERFB9AX2ZpbHmOnIJWUnuUc45vOzFVhoZZOVqMhFUtHyo0NzlAYoyMVig7cI90N2mUgE0pJEl8kGxWdpWTVi4WEhISFzVgbkshFBERFSNOdXt7e4SVnX5SUXuUc41rNSpRhYZZOVqNkHNVNExla2tugJaMVCc7b491NWWSglMwK1B/j2lTdZaYYDMXExITFzBUYEIeFBIRFSJDXmFdW2uJmHxSU32Uc41rNCpQhYZZOVqPmo95R2qPk4uFiI59SyU6b491LVCCjXZfXXWLg1ZJcpOKRSYWEhETFB4uMyYWEhIRHDNLV1hWV2qJmolnY4OVc45rMylQhYZZOVqOloRrRnGZj3RhXF1SNSA6cI90JDRggYmHh4qAYjo/b5B5JhcTERESEhMVFhQSERERJ1Fwd3l7f4mUl4x3cYiVc49vOjBUhoZZOVqMiWA7OnGZhFY4Ly8uKCQ/cpB0Hh44WHB7eW1WOCM6bo91HRISEREREhYcHhkTERERJ1R0en6JlpeKem1iZ4aVc5F6T0dkjIdZOVqLgEogMm+ZhVk8MzY7QD9PdpB1HBQfNUtVTDsqHBk4bo5zGxISERESFCI2PSwXEhIRHDRGS1h0k49sSjg6Un+Uc5SPeXWEmIhZOVqKfkYaMW+blX1tam1ydGhlfJF1HBIbNlRaPR0VExc2aYduGhISERESFzRcakkgFBIRExkkNE1vin9TKhcgRHqSYoCHg4KFiHRMNVmKfkYbLGOKjYeDgoOCfWtmfZF1GxMhSnZ9TRwTEhYrTWJRGBERERESFzZick4iFBERERQmSmx8dFk6HxMbOGV5QFFWVlZWVko0LVmLfkYbI0VeYV9eXFpVT0RQdpB1GxMjUYGLWSYcGx0lMTgwFhIRERERFCZBSjQaExERERUtXIF/WDQnIBwgMElUHyQmJicnJyMeJ1qLf0YbGCQtLi0sKyknJCM+cZB1GxMkUoWTbEM7Ozs9Pj43GhMREREREhcfIhsTERERERYvY4qHX0E8PDs8QUhKERERERESEhIVJFmLfkYbEhMTExMTExISEhY4b491GxMjUYWZiXZzcnJzc3FjIxQRERERERESEREREREREhYvYo2VhHVzc3Nzc3JvEREREREREREUIU95bz8ZERERERESEhEQERUyYn5nGhMfQ26Cg4CAgICBgX5uJRQRERERERESEREREREREhUqUnaEg4B/gICAgH98"}],"헬름":[{"w":30,"v":"XHKGjoFtWFFsgnl0g3lJFy9aeYODg4SEhYeNjG89d4qSlZCGcWR+lYqAkIRPFy1Vcnx8fH1+foaWnX5FZoCMjol8aWaDl4qBkIVQFitSbXV0cnJzdH2Ol3pEXoCMjIp8bXOOm4qAkIVQFjJjhIl/enp6en6Fhmw+bomAeIWLgoWXnYqAkYVQFzVsjot3bGpqamtsalg3fY1wYXuTh3qMmoqBkYVQFzVqjpCBeXh4eHh4dmRAcYd2bH6JbVp6loqBkYVQIDtkg4yKiYmJiYmJh3VQUXF7e31vT0ZriYB5h3xNOlVre4CAgICAgICAfnVeKkJXYF5QP0BabWlncWZEWnqFiouLjIyMjIyLi4h5FihJZGxpZmlyeHh6fWtHWHR8gICAgYGBgYGBgH9xFChReIiJiYmKio6VmYFQNkxgbnJyc3Nzc3NzcmhRFCZNcoCBgYGBgYaTnIRQHzdffISBf39/f4GEhG5GFSlVfY2LiIiIiIuTl35MFzRojI+DfXx8fIKOlnxIFSxei5iMgYCAgICCgW1FGDZukYx1aGdnZ3KKm4NLFS1gjpmKfnx8fHx9e21LGTZtkI15b21tbXeLmYFKFSlUe4iDfn19fX19e3BPGjFdfYN9enl5eXyChW1A"}],"프리바티":[{"w":61,"v":"Jj5ISkpJSElJSUlIQjQhHjVDSEhJSUk/Kh4/dH1XKDFDPykaHzdFOChHeXxSHxwwQkpLS0tKSUQuLleAfzhjeoOEfnl4fIKEfm1SLiZRbHZ3eoCEcEYnQnqFXDFSdW1AJC9gfGE6TYKEVyEnUHeDgHt4eHduRDJbiIcxWnyUmIZyanmQmYRjSCkiRl1maHKHmIVTLEN7hl01YIqASik3cpJyQU+EhlciK1+OlIJwZ2dnXzwxXImJHzhhjJNySzxYg5RuPCkaFycxNThKcZSIVS1De4ZdNWCLg1ExPXWUc0FPhIZYIyxhkI1oRTY1NTEkLlyJiRQkUIWOZDMgRHqPXyQWEhYlLjE0Rm+TiFUtQ3uGXTVgjI5rVFyElXJAT4SJYzEyYpCMZD8vLiohGSxciYkSIU2EjWIwHEF5j10gExEeQlhfX2mBl4ZTLEN7hl01YI6ZhXl9lJhyQE+FkntRQWWRlXxkWVhONB4tXImJEyVRho9mNiNGe5BgJhgUJ1+CiICAh415SylCe4ZdNWCNlXxsco+XcUBPh5qTcVFqkp2Qg318bUYkLlyJiSdIb5KXfV5SaYuYek84Iixsk4hoW1hXSjEhQnuGXTVgjIlfRE5+lXJBT4aWhmBJaJGVfWZcWlA2Hy1ciYk6aYeVlo2DgIiTl412Vi4tbZF2Qi0oKCciIUV7hl01YIuDUDA8dZRzQU+Ei2c1NWOQil85KCgmIh0wXYmINVxwdnZzcXFzdXZ0aE0rLW6SfE48ODo+PTdPfYZdNWCMiV5DTX2Vc0JPg4ZaJS5ikIxlQjM0Nzk2P2KKiCQ2PkBAQEBAQEBAQDsvHyxsk451bGtvc25aXn+GXTVfjZV9b3WPlnJBT4OFViEsYZGWgGtjZWlsYlppiogkKCoqKisrKioqKyoqJyEsZoyWj4yMjIl6YGB/hl0zWoeXkY2PlpBsPk6EhlYhKVyLmJKLiYqKhnZka4qJTVJTU1RUVVRUVFVUVE9BL0pjbGtqaGRdTz9SfYZdLkJgbW1tbW5mTTJNg4VXICJEZXFxb21rZ2BTT2aKiW93eXl5eXl5eXl5eHhxWi0kKy0tLSspJiEhRnyFXCYhKzAwMDAwLSUhS4OFVx8YJDA1NDMxLysoJjZfiohWXF1dXV1dXV1dXVxcV0YjExMTExMTEhERF0J6hFsiExQUFRUVFBQTGUmBhFYfEhQWFxcWFRQSEhQsXImHKCorKysrKysrKyoqKigjFxERERERERERERc/dH1XIBERERERERERERhFenxRHRERERISEhEREREUK1iCfw=="}],"자칼":[{"w":30,"v":"P0lKSkpKSkhDQl19cz8XJ1V6gICAgn5pPzllg2w5aHt9gIKBfnltW2iJfkQYKld8gYKKl5Z5RD1vkHtIZXiCk52WhXhqWWiJfkQZN1txdXiCk5FrOTxvk4pmOkZdgpmIYkk+Q2WJfkYaTHB9g4qSl4VUKztvlZeAHCNEeJaATCkgNGOJgU0jSmh0gJKckW08HzlvlJJ1ExpBe5mETSMXL2KLjWtHQ1dsgpWVd0smGThvkYFUEyFNhJ6OXSwZLmKOl4ZoTGF5hYRxTSsZFzZohm88GDFhjZyVcT0gL2KOlH1dT2yAe2pSOywmKD9keGE0I0t6jouPhFgxNWSLh143NFFsdW9kXFhXWWNzeV4yQXCKfWV1jXpWSmuKfkccGzNZd4KDg4KCgoeNi2k4aYuDXT1Pe4l6ZXOLfEMYFipRdIOGhoaFho2ZmnQ9eYVmPCQtU3F2aXOLfUQYFCdOcX+BgH9/gImWmHQ8YV07IhYZLEJMT2qKfUQYFCpXgZCNiIeHiIyRj2w5Mi4cFBESFx0jN2OIfUQXFCxfjJiKfHt7e3t7dl01FRUUEhESEhIWL2KIfUQYFS1fi5aGeHZ2dnZ2c2A9ERISEREREREUKld4bz0XFChSeIWAe3p6enp6d2VC"}],"리버렐리오":[{"w":77,"v":"SlRUVFVVTDciK1h8dEEdN1A9IxosR0owGzJihHNAMFZrb3NxWT1FbXZjcohvPCZAT1RUVVVURSwnSnp9UR8TGSg9UmBoa2pjV0MsHBNvf3+Ag4h6VCwuX4d+RSFSfVwvIEBuckUfNWqQfkU0X3Z/jpN3V12Eh29+lHlBMF54gICCh4ZtQC5QhYhYIRcrTnB/f3p2eX6AdVYxGVtoaW18lJBjMS5fh35FI1+SazUjSYGGTyE1apF+RTNdc3+UnolzfJSKcH+WekEsTmNpanaMmoFKMVCFiFgiI0l3jX9mU0tPYHiLfVAmLjM0PVmFkGUyLV+If0YkX5VzQzJVhohTJzpskX5FN2qBh5CUhXiFmopwf5Z6QSEqMTQ2TXeVg0sxUYWIWCMwY4uHXDYjHSAuTHuNajUxNzdAW4aQZTIuX4d/RiRgmYRlWnGRkGZDUnmVf0U9fJSNhH9yZnKOiXB/lXpBISw1NzlQeJaDTDJRhohYJDdtkHxHIxUTFBsya490PF5ram58k49jMi5fh35GJGGdloeCjZ2ch3Z9kZx+RUCCmIp4cmpeYoOHcH6VeUEsUWVranaMmoFKMVGFiFgkNmuPfkokFRQVHDRtj3M7hZWNh4eMf1guLl+HfkUkYJyOd2+AmJ6RhYqYnn9FPn6Xj4SAeWlhfYRufZN4QTZxjo+HhouLcUIvUIWHWCIsXIiNaUUvKCw8WoKKYzGNlnxlXV1TPCUuX4d+RSRglnhMPV2Kk3ddZ4WZf0Y1YnuBgX91Zl5yd2d1h248OHiSgmhdXFtLMCpQhYdXIR9Aa4iFcmJbX22AiHJHI42OYz8xMC4pJjRhh35FJGCVcj8uUoWKWzJDcZN+RiY4TWBrbWZfYG5yanN8Yzc3eY1uQzEvMC0mLFOFh1chFyVBYnaAiY+LgnpoSSoYjo9mQjY3Oz9CR2WIfkUkYJZ4TDxciYhQIjVqkH5GHR43XniAfnx+hIWEiIlrOzh5jm9GNTU4Pj1AW4aHVyETFiEyRmGHnY1qTDYlGBOQm4VybG5ydG9gbIl+RSNgm411bH6Xi08hNWqQfkUaFS1VcHl5eXl6e4GRmHZAOXqViXNrbHB0bF9oh4dXIRMTFBchP3eZf0wnGBUTE3+Pi4aEhIN+c2FtiX5FIlWMjIaDh458Rh80apF+RRoVK1BpcXBvb3Bxe4+ZeEA1a4iLhoSEg4FzYmmIiFcnJistLTFJepqCVDYtLSwqVmFhX11aV09GR2aIfkUePF5hYF9fYVQzGzRqkX5FGhYzZIaOh4OBgoKGjo5vPCpKXGFfXltYUkZDXIeIWDNKWV5eYG2KnI5zYl5eXFUpLS0sKygmIyIzYYd/RRogLC4uLS0tKR0XM2qRf0YbFzhulJWEenZ3d3h4dl43HiUsLS0sKickICpThodYPGN4f3+AhIySjoWAf4B9cxMTExISERERFCxfh39GGBITExMTExMSEhUzaZB+RRsXOXGWmYmAfX19fX17Z0AcExMTExISERERIU+FiFg1TVtfX2BgYF9gYGBgYV9XEREREREREREUKFR3cD8XERERERESERERFC9dfm49GRYzYoOLhYKBgYGBgH9rRR0REREREREREREfRnV4TiUkKCkpKSkpKSkpKSkqKSc="}],"소다":[{"w":31,"v":"ERISEyE+X2tOJRQSERESHjlER0ZHRkM1LUZ2hmIxFhEREhQpVoWVbDIWEREREi1mfHx3d3VwVjxMfY5oMxYRERIWMGKQnng9HBIRERI0epKDb21rZk85TH6PaTQWERITGz5zmKKDTiYUEhESNoCTbEI8PDovLEl+kGo1FxMVHDNeh5idkWo9HxYTEzZ/jlggGBgYFyJHf5JvPiEiLkBggIl8fIqCZEQwJBs3fo1UGxMTEhIfR4CYgmFFQFtyhYVsTEpof4N1X0UqOX6NVBsTEhERH0eAnZJ+Yll+joVoRi4sQWB/joNjODt/jVUbExITEyBHf5mHak5MbGxTPjxIT0Q8TWlwWjQ6f45XHhcXGRsmSn+SckUoKTkyIihKdYVfLR8vOzMiN4CSaDs2OTw9QFaBj2k2GBkdGxcmT4KVaS0XGh0bFzZ/mIVta21vaWBkg5BpNBYhIiIiMlmHmXA4IyIiIB02eJORiYaEf3JiZIOQaTQWXWFhYWl9lZ6JbGFhYFlGMkhXW1lWU05EQVWAj2k0FoKIiIiJi46PjYmHh4d9YCkYGxwbGhkYGCNIfo9pNBZeYmJiYmJiYmJhYWFhW0cgERESEREREREeRn6PaTQWLS8vLy8vLy8vLy8vLywlFxERERERERERHUN4iGMyFg=="}],"루마니":[{"w":45,"v":"N2J9gYKCgoKDhoqGaTkaKzpCQkJCQjwuJEd6fFEjGis6NiUXERERERMoU3+DNV12e3x8fHx9hJSXd0AcSmt5dXJ0eW9RMkyChFUlJUprZD8fERERERMpWIeKL1Jna2xra2ttd5CaekEdW4eQfXN6joxmOk6EhlcmKlyIfk8kEhERERMqWYiLNmB7fn18e3t9g5SXdkAdYI2KYkxchpJsPU6EhlgnLGGQhlMmEhERERMqWYiLQHeZlYmCgYGBgoV/ZDgcYIuBTDBEe5FsPU+EiWI3MmOQhlMmEhERERMqWYiLQnyekntvbGxsbW1oVTQdYIuASSs/eZBsPU+FkXlaQmaQhlQmEhERERMqWYiLQnudloV8enp6e3p2ZEAhYIuASSo/eZFsPU6GmpKBUWqQhlQmEhERERMqWYiLPnGRko2KioqKioqGc0klYIuASSo/epFsPU6GmIpzS2mQhlQmExISEhUrWoiLQGF1eHd3d3d3eHh1aEstYYqBTTBEfJFsPU6FjWtEOGSQiFoxICEjJyk5XomLVmVrbGtra2tsbGxrZ11DZIyIYEpZhZNsPU6Eh1stL2KRkG9RR0pPVFVVZ4mLdoGCgoOFiIiGgoGBgXxbZYyVgXZ9k5NrPE6DhVYlK2CQmYyAe31/gXttboqLWmNjZG6DmZeBbGNjY19IWn+Pi4iKj4VhOE2DhVYmKFV/jYuHg312bmFaaYmLJCYmKTtmj4xhOScmJiUgO1NfX19fYFhBLEyDhVYmHjlRWVlWUUlANSs2XYiLFBUVGC1djYhZKxYVFRUUHCMmJiYmJiQeHkqDhVYlFBshIyQjIh8dGhgsWoiLERERFCpbi4dWKBMRERERERERERERERERGEmBg1UlEREREREREREREhQqWIeKERISFChXhIBSJxMRERERERERERERERERGEV6fFAjEREREREREREREhQoVH+C"}]};
+  const BLCL0 = {"스노우 화이트 : 헤비암즈":[{"w":128,"v":"ERERERYsT1k9IRERERERERovR0IjERERERERERERERERGSpIXGlvcWxiUzkhFBERERIUGSUtNGN4bEYwKjhZgmg8FRITHC1ESUIxGRIZM315UBwTHTJLTk9PTk5PT05OPCcVEhISERERERERERERERMUGTBgZDgaIEJvdGZtgFARERERGkOClGIvERERERERJVOJfzoRERERERERERERERUtWImUlJKSk5WSdkEdEREREhYoTWJoiZmQdGVZWm6bekUWEho3ZIqRhWYvGhs6ko5dHhUrWY6UkpCQkJCQj45pPBYSERERERISEhERERERGCEuSoSJVTEzWI6TfYKYXhEREREcS5CgcDoTEREREREoW5eMPhERERERERERERERIk6JmHpcSkhSa4uZbTsUERERFjNwkZOYmpmUkIF0cpx6RRcUMGCUlJCTlm02IDmTj18fFS5hm5yFdnV1dXRzc1YzFRISEhETFRcYEhEREREuVn+Km52PgGxzkpR8gZldEREREitem6WBTBgSEREREilcmY4/EREREhIQERISEREqXZeQVi0iISdDcp19RxYSEREUJEZhcH+Fg3hjUlRtnHpFFhhJepRkWW2RjVItOZSPXh4VLmKdnHRbWVlZWVlXPyUSEhIRERQtREsfFBEREipLbXR8fXZvYW6RlHyBmV0RERMeSnmfoJBoMBgSERETKVyZjj8RERESEhAREhIREilblpFcNCclLUl2nXtGFRERERIXLEtugIWDeV06PWibe0YYHlyHhDkqSICbZjo5lJBeHRQuYp6ff2tqampqaWVDJBESERESFkBodCgVERETHzNNand3a09KZZKVfYKZXRQZIj10kpKJlYhcLBwWExMpXJmPRRoaGhoaGhoZFhITIEqFmYVqVVFfd5KXaDYTERERERQzY5WSjpGXik09Z5yAUCYlaIlwIxQzb5xxRDqUkF4dFC5inqWakpKRkpKRjFosERERERIWQ257KBQRERMVIkF/kI9+RURnl5V9gpldJz9bg5WFW0NvkZNvTjIdFClcm5lqTk1NTU1NTUEsFRIWKUt3ipGTkZKOg2U5HBERERESFUV5mFtCU4ObaVBmnZZ8WzNuimkhEi9pm3RIO5SQXh0ULmKdnHNaV1hYWFdVOiERExIRERIgLDAWExIQERtAepaOjpeIgIyjl32CmV1Ba4mNeFYvIkBlhY1+WiwXJlSNkoN9g4aBfHl4Yz8ZFhsjMEdYZGprZ15ROykdGBMRERIVRHmaZE1bhZxnTmaemYJiM2uJbSMUMW2bckY6lJBeHRQuYp2cdFtZWllZWVdCKRQSEREREBQYGRIRERERI1KOjWJhjJiEhZuWfYKZXUBmeWVHLBcTIDdVcXRZKhUeO19laHiToIlyZmVUNxonQE1OVFxjZ2hlX1hQTkc4GxMRERQ2ZpGBd3yNhVFCZp2NbEcqYoh9LR48eJpqPjqUkF4dFC5gmp2GeHd3d3Z2dVk2FhERERERFBcYExIREREoW5WERUOAmXp2k5V9gpldJDI1IxkTEBATFhwrODAZERMYHiAnSH+bazshIR0YGT50kI+PkZOWl5SSkI+PhGUlFhIREyFDdZminYtcMTVnm3xIGxtSg5NHOFSIlFkxOZSQXx0UKVWIjo6Ojo+Ojo6Maj4WERISERMfKi0YExIRECZYlIdJRoGVbWmPlH2CmV0VFxgWFRQTExQVFhcZGBQRERETExtAe5llMRMTExIWNWB3d3d6iJuhj393d3dtVSIUERIXHyg7e5WHWTowQWqbekUXFTptmYqCi5p+QCM6k49eHRIZKDg7Ozs6Ojk5OjovIRMTEhESF0RvfCkWEhESH0mFl3x7lYtcXo+UfYKZXTM+P0A/P0BAQEBAQEA8MyYuNDQ0OVWFnHRLMzQ0MCsnND09PUNhj51zTz09PTguGRIQFjJSY2qOnZV8b2ZldJ16RRYUJEVvg4aBc0klHTmTj14fITE8QUFBQUFBQEBAQT42KBUREREWPGBrJRQRERIXLlZ8gYF8WT9VjpR9gpldW3J0dHNzc3Nzc3N1dGtZQVhoaGhqepOgi3VoaGhgTSMZGBgYIUmGmWEwGBgYFxYTEREXO2iAgYqMhnx1Z2R0nXpFFhMXJT1VW1RBIhUaOZOPXiI2WGtsa2tra2xsa2tsbGBGGBERERQnOj8bEhERERIbLUxbW0wtKlCOlH2CmV1ykZOSkZGSkZKSkpOSh3FVepOTkpOUl5iWlZOTk4hqKBYREREcRoSZXioRERAQERERERUsUmVjYFpTSj4vPWqce0UVEhITFRscGhYSERo5lI9dJEZ4k5OTk5OTlZSTk5WUg14bEREQERMUFRIRERERERIUGB0eGRQiT42SfIKZXTxJSUlJSUlJSUlJSUhEPDNIVlZWVlZXV1dWVlVVT0AeFBEQERxGhJlfKxMREREREREREhUaHR0cGxoZFxUwZpt6RBUSERESEhMSEhEQGjmUj18iLUVSU1NTU1NTU1NTU1NMORgREBERERESERERERERERESExIRESBKg4h3gZldHiEhISEhISEhISEhIiEeGyInJycnJycnJycnJiclIBUSERIRGThmdUokEREREREREREREREREREREREQEidPdl43FBESEhEREREREBEYL3FuShwbISUmJiYmJiYmJiYmJyQdExISERERERERERERERERERERERERGS9MUFBgdEk="}],"메이든 : 아이스 로즈":[{"w":128,"v":"LjMzMzIsLkF1aWBpgFInERQjN0pLOycUEiVPgHU3EhQkVXFwb3BwcHBwcGg4HRISEBARERERERERERERERYkOElJPCcWFzRmhF0wERATHS5GSkIwGRIZM315TxsSERERERs0VFg4HREREREREBERERMhOVRVVlZXV1dXVlRAKBNmb3BvcV9PUpaEdXyXXioTH0pzkJF5UCIVKlyXij8SFS96oZuTk5OSkpKSh0QhEhEPEBEREhISERERERESIkZ2jY96UiQcPHmcbTYQERs3ZYyRg2UvGRs7k41cHBMRERERI1GMkVgoEREREREQEREREy9ci5KRkpOTk5SXlm0+F46Xk5Gcg2NUl4V1fJdfLBtGfJaRj5V+SxwqXJmLPxIVL3yYeFFJSEdHR0dDJhcREBEQERMXGRYREREREhZCdJqPkJSMTSo8eJ1uNxASM2OUlZGTlWs0HjmTjVscExEREREpW5icYy8RERERERARERETJkVobGxsbmxseI6edUEWlY13bJaGZ1WYhXV8l14vKWyLgVpWeohwKy1cmYw/ERUufJh1Rz49PT09PTolFxARERESGkFKORkSEhITH16HhVhbdpR4QUF5nW43EhhKe5NjWGyQjFAsOpSNXBwTERESEzhtoKFzPxYREBERERERERMiOlRXWFhYV1doh6B3QhaVgl5MjYduX5mFdXyXXjQ4hYxmLSlahIk5MlyajD4RFS58nodnYWFhYWFhWzsfERESERIgZHJVHxISEhUrc4tmLDBYjpFUSXmdcDwZHlyGgzgpR3+aZDo7lI5cHBIREhYhVIKdnoZcKBUREBERERERFCdHaW1tbGxrbHiNnnVBF5V/VkKKj4B0nYZ1fJdeOkWQhVQbFkN5l0U3XZqLPhEWLnadmZWUlJSUlJSLVikTEhISEyFqeFkgExERFzl+hkwbHEWDl19QeJ58UTEnaIlvIxU0b5tvQzuUjlwcExQZJEN4kYmJk35NJxoVEREREREUM2Wan5eSkZGSkpORaz0WlX9WQoqcnpyniXd9l188SpODUBgUQHiaSjlcmYs/FBkpVGxqampqampqamRDJRUTERERFSgwJxUSERIZQICDSBkZQH6YZVR4oZ+UfzhuiGYhFDFsmnNGO5SOXB0XKUNjjJR5SUR1lI5mRy0ZEhERERQ0Z5yWa1FQUVFRUVA9JxSVflZDjJSKg6CHd3yYXzpHkYVTGRRDephHOF2Zi0EiPFVmbW1tbW5ubm5ubGBILBURERERFhkXEhESEhg6foZMGhtDgZdiU3igkntiMGqIaiIVNG+bcEQ7lI5cHhxIc42NckwmIkduiY14UCETERERFDNnnphxWVlaWllZWEgvFpV/WEWNinRmmYZ2fJhfNz2Jil8iHVGCkD00XZmLQi5Ze4CAgYGBgYGBgYGBgGY/FxIREREWGBYSERISFTB3ilwiJE6KlFlMeJ59VDUkYYd6Kx0+eptoPTuUjlweG0hsd2BBJxYUJD1bdXBPIBMRERETMmWbmoZ7fX17eXh4Y0AZlIRiUJCFZ1aXhXV8l18xLXqPczw3a4t+MC9cmYpDMFyAiouJh4aGhoaGhoaFakIYEhISFSgtJRYTEhEUJGqNeDk9ZJWJSkJ4nW44FBpSg49FN1WLlloxOpSOXB4WKDMvHxcTExMTFh4rNCsWERISERMtWIeMj5aio5eOi4tzSBmSmI+Hn4hmVJeFdXyXXiwfVoaTgn+SiFohK1yZij8XICxCRzknJCQjIyMjIyMgGhIRERIhaXlZHxUSEhQbT4CYf4OQlWIzPHidbjgTFT1vmY2Cipt+QCM6lI5cHRMWGRgWFRQUFBQUFRcZGBMRERERERklMzQ/YpOYaUQ0NC0hFGx2dXN5ZlNSl4V1fJhfKxYvWXiFhXtfNBcpXJmLPhIWKl1pRRsSEhISEhISEhISEhIREh5baE4dExISEhQwVnuEhXtlNyI8eJ1uOBMSJUdvhIV/cUglHTqUjlwgJTdAQEBAQEBAQEBAQEA6LBQRERMgLjg7O0VmlZpuSjs7OTIoPUNEREQ6OlCWhXV9mF8qERcvSFtcTDQcEylcmYw+ERYyeYlZIhgXFxcXFxcVEhESEhERGDc+MRcSEhIRERouSVtaTDUbGTt4nW44ExEWJT1VW1M+IRYbOpSOXCM7YHRzc3Nzc3Nzc3R0c2dLGRERFjZXaGdnbYGcoIZxaGdnXEcTFBQUFBQlTZSEdXyXXysRERQYHBwYFBMUKl2ZjT8RFjN+lGo5MTExMTExLyQXERERERARExQUEREREREREhQWHBwZFRIXO3idbjgTERESFBocGxUREhw6lI5cJUh4kpKSkpKSkpKSkpKRgl4cERIaSHqTkpKTlpmamJWTk5OCYBERERERESFHh3pxfJdfKhARERITExIREREpXZmLPxIWM3ufmI6Mi4yMjIyEVykSEBISERERERERERERERERERITFBMSERc7d51uNxEREREREhMSEhERGzuTjVwgKj1HSElJSUlJSUlJSUhBMRYRERUuSlhYWFhYWVlZWFhZWE48ERERERERGS1OSUteckkjERERERERERERECJIdWoyERQnVnBvbm1tbW1tbWhHJBEREhERERERERERERERERERERERERERFjBcd1UtEREREREREREREREZMHFtSRwZHyEgISEhISEhISEhIh8aEhEREhskKCgoKCgoKCgoKCgoJR8="}]}; /* 잘린 이름의 보인 부분(같은 화면들에서) */
   const NH = 16, FONT = 'bold 40px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
   const DISP = {}; ALL.forEach((n) => { const k = n.ko.replace(/ \+$/, ''); (DISP[k] = DISP[k] || []).push(n); }); /* 게임 화면 이름(애장품 + 없음) → 니케 */
   const dispOf = (n) => n.ko.replace(/ \+$/, '');
   const idOfDisp = (k) => { const L = DISP[k] || []; const tr = L.find((n) => n.tr); return (tr || L[0] || {}).id || null; }; /* 이름만으로는 애장품 여부를 모름 → 기록 별명처럼 애장품 버전 */
   const DEL = {}; Object.keys(DISP).forEach((k) => { DEL[k] = new Set(DISP[k].map((n) => n.e)); });
   let BLQ = [], blRun = 0, blMsg = '';
-  const lmGet = () => { let m = null; try { m = JSON.parse(localStorage.getItem(LOGM) || 'null'); } catch (e) { /* 없음 */ } return m && m.nm && m.pt ? m : { nm: {}, pt: {} }; };
+  const lmGet = () => { let m = null; try { m = JSON.parse(localStorage.getItem(LOGM) || 'null'); } catch (e) { /* 없음 */ } return m && m.nm && m.pt ? m : { nm: {}, pt: {}, cl: {} }; };
   const lmSave = (m) => { try { localStorage.setItem(LOGM, JSON.stringify(m)); } catch (e) { /* 용량 초과 */ } };
   const b64 = (a) => { let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(Math.max(0, Math.min(255, Math.round(a[i])))); return btoa(s); };
+  const sigC = new Map(), memSig = (m) => { let r = sigC.get(m.v); if (!r) { r = { w: m.w, v: unb64(m.v) }; sigC.set(m.v, r); } return r; };
   const unb64 = (s) => { const t = atob(s), a = new Float32Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
 
   /* 이름 칸 → 글자 모양(높이 NH로 맞춘 잉크 진하기) */
@@ -1373,7 +1405,7 @@
       for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { s += dark ? 255 - g[y * W + x] : g[y * W + x]; k++; }
       v[yy * w + xx] = s / k;
     }
-    return { v, w };
+    return { v, w, ink: bw };
   }
   const rCache = {};
   function rendered(txt) {
@@ -1389,6 +1421,17 @@
   function txtPart(o, r) { /* 잘린 이름: o가 r의 어느 부분과 같은지 */
     if (!o || !r || o.w > r.w * 1.05) return -1; let best = -1; const b = new Float32Array(o.w * NH);
     for (let dx = 0; dx <= r.w - o.w; dx++) { for (let y = 0; y < NH; y++) for (let x = 0; x < o.w; x++) b[y * o.w + x] = r.v[y * r.w + dx + x]; const s = pear(o.v, b, o.w * NH); if (s > best) best = s; }
+    return best;
+  }
+  /* 흘러가는 긴 이름: 두 모양이 서로 다른 위치를 보여도 겹치는 부분(짧은 쪽의 60% 이상)끼리 비교 */
+  function txtOverlap(a, b) {
+    if (!a || !b) return -1; const mn = Math.min(a.w, b.w), need = Math.round(mn * 0.6); let best = -1;
+    for (let dx = -(b.w - need); dx <= a.w - need; dx++) {
+      const x0 = Math.max(0, dx), x1 = Math.min(a.w, dx + b.w), w = x1 - x0; if (w < need) continue;
+      const va = new Float32Array(w * NH), vb = new Float32Array(w * NH);
+      for (let y = 0; y < NH; y++) for (let x = 0; x < w; x++) { va[y * w + x] = a.v[y * a.w + x0 + x]; vb[y * w + x] = b.v[y * b.w + x0 + x - dx]; }
+      const sc = pear(va, vb, w * NH); if (sc > best) best = sc;
+    }
     return best;
   }
   function blElem(D, f, s, y) {
@@ -1417,7 +1460,6 @@
     return out.sort((a, b) => b.s - a.s);
   }
   const thumb = (D, f, x, y, w, h, k) => { const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(D.cv, f.ox + x * f.s, f.oy + y * f.s, w * f.s, h * f.s, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); };
-  function imgHash(D) { let h = 2166136261; for (let i = 0; i < D.d.length; i += 4093) { h ^= D.d[i]; h = Math.imul(h, 16777619); } return (D.W + 'x' + D.H + ':' + (h >>> 0).toString(36)); }
 
   /* 한 칸 판별 → { id, how: 'name'|'port'|'mem'|'', sug: [후보 id], o(이름 모양), cg(초상화), el, dead, ps(초상화 점수표) } */
   function blCell(D, f, s, i, dead, mem) {
@@ -1425,11 +1467,17 @@
     const X = Math.round(f.ox + BLG.nx[s] * f.s), Y = Math.round(f.oy + (y + BLG.ny) * f.s), W = Math.round(BLG.nw * f.s), H = Math.round(BLG.nh * f.s), g = new Float32Array(W * H);
     for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) { const px = X + x, py = Y + yy; g[yy * W + x] = px < 0 || py < 0 || px >= D.W || py >= D.H ? 255 : (() => { const p = (py * D.W + px) * 4; return 0.299 * D.d[p] + 0.587 * D.d[p + 1] + 0.114 * D.d[p + 2]; })(); }
     const o = inkSig(g, W, H, true), names = Object.keys(DISP).filter((k) => !el || DEL[k].has(el));
-    const nameScore = (k) => { let sc = txtSame(o, rendered(k)); (mem.nm[k] || []).forEach((m) => { const r = { w: m.w, v: unb64(m.v) }; const t = txtSame(o, r) + 0.05; if (t > sc) sc = t; }); return sc; };
+    const nameScore = (k) => { let sc = txtSame(o, rendered(k)); (mem.nm[k] || []).concat(BLNM0[k] || []).forEach((m) => { const t = txtSame(o, memSig(m)) + 0.05; if (t > sc) sc = t; }); return sc; };
     const T = o ? names.map((k) => ({ k, s: nameScore(k) })).sort((a, b) => b.s - a.s) : [];
-    const cell = { el, dead, o, how: '', id: null, sug: [], nm: thumb(D, f, BLG.nx[s] - 2, y + BLG.ny - 2, BLG.nw + 4, BLG.nh + 4, 1.6), pt: thumb(D, f, BLG.px[s], y, BLG.pw, BLG.ph, 0.7) };
+    const cell = { el, dead, o, fs: f.s, how: '', id: null, sug: [], nm: thumb(D, f, BLG.nx[s] - 2, y + BLG.ny - 2, BLG.nw + 4, BLG.nh + 4, 1.6), pt: thumb(D, f, BLG.px[s], y, BLG.pw, BLG.ph, 0.7) };
     cell.cg = blPort(D, f, s, y);
-    if (T[0] && T[0].s >= 0.4 && T[0].s - (T[1] ? T[1].s : 0) >= 0.12) { cell.id = idOfDisp(T[0].k); cell.how = 'name'; cell.ts = T[0].s; return cell; }
+    const m0 = T[0] ? T[0].s - (T[1] ? T[1].s : 0) : 0;
+    if (T[0] && ((T[0].s >= 0.4 && m0 >= 0.12) || (T[0].s >= 0.6 && m0 >= 0.08))) { cell.id = idOfDisp(T[0].k); cell.how = 'name'; cell.ts = T[0].s; return cell; }
+    /* 긴 이름이 칸을 채우며 잘림: 보이는 부분이 어느 이름의 일부인지(같은 속성 안에서 뚜렷하게 1등이면 그 니케) */
+    if (o && o.ink / f.s >= 95) {
+      const Pt = names.map((k) => { let sc = txtPart(o, rendered(k)); (mem.cl && mem.cl[k] || []).concat(BLCL0[k] || []).forEach((m) => { const t = txtOverlap(o, memSig(m)) + 0.05; if (t > sc) sc = t; }); return { k, s: sc }; }).sort((a, b) => b.s - a.s);
+      if (Pt[0] && Pt[0].s >= 0.4 && Pt[0].s - (Pt[1] ? Pt[1].s : 0) >= 0.07) { cell.id = idOfDisp(Pt[0].k); cell.how = 'part'; cell.ts = Pt[0].s; return cell; }
+    }
     /* 이름이 잘렸거나 애매: 이름 일부 비교 + 초상화 */
     const P = matchBL(cell.cg, el, mem), part = {};
     if (o) names.forEach((k) => { const c = (DISP[k][0] || {}).bl; if (!c) return; const sc = Math.max(txtPart(o, rendered(k)), T.find((x) => x.k === k).s); if (!(c in part) || sc > part[c].s) part[c] = { k, s: sc }; });
@@ -1450,21 +1498,42 @@
       blMsg = '전투 기록을 읽는 중… (' + (batch.length + 1) + '/' + files.length + ')'; const m = $('#lg-blm'); if (m) m.textContent = blMsg;
       await new Promise((r) => setTimeout(r, 0));
       let D; try { D = await imgData(file); } catch (e) { continue; }
-      const al = alignTo(D, RDLG, null, true);
-      if (al.sc < 0.6) { batch.push({ name: file.name || '붙여넣은 이미지', err: '전투 기록 화면을 찾지 못했습니다 (일치도 ' + Math.round(al.sc * 100) + '%).' }); continue; }
-      const f = al.f, R = readResult(D, al), mem = lmGet(), q = { name: file.name || '붙여넣은 이미지', hash: imgHash(D), L: [], R: [], cells: { L: [], R: [] } };
-      ['L', 'R'].forEach((sd, s) => { for (let i = 0; i < 5; i++) { const c = blCell(D, f, s, i, (sd === 'L' ? R.mine : R.opp).dead[i], mem); q.cells[sd].push(c); q[sd].push(c.id); } });
-      const dl = R.mine.dead.filter(Boolean).length, dr = R.opp.dead.filter(Boolean).length;
-      q.win = dl === 5 && dr < 5 ? 'R' : dr === 5 && dl < 5 ? 'L' : null;
-      q.winAuto = q.win;
-      const dup = logGet().recs.find((r) => r.h === q.hash);
-      if (dup) q.dup = dup.t;
-      else if (q.win && q.L.every(Boolean) && q.R.every(Boolean)) blCommit(q, true);
-      batch.push(q);
+      batch.push(blProcess(D, file.name || '붙여넣은 이미지'));
       if (run !== blRun) return;
     }
     BLQ = batch.concat(BLQ); /* 이번에 올린 것을 위에, 올린 순서대로 */
     blMsg = ''; renderLog();
+  }
+  /* 같은 전투인지: 전투불능 칸과 딜·받은 피해·회복 막대 길이(기준 px)가 거의 같으면 같은 화면 */
+  const blSig = (R) => [R.mine, R.opp].map((o) => o.dead.map((d) => (d ? 1 : 0)).join('')).join('') + '|' + [R.mine, R.opp].map((o) => o.dealt.concat(o.taken, o.heal).join(',')).join(',');
+  const sameSig = (a, b) => { if (!a || !b || a.indexOf('|') < 0 || b.indexOf('|') < 0) return a === b; const [da, va] = a.split('|'), [db, vb] = b.split('|'); if (da !== db) return false; const x = va.split(',').map(Number), y = vb.split(',').map(Number); return x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) <= 2.5); };
+  /* 화면 한 장(이미지·게임 화면) → 판별 결과 q. al: 이미 찾은 창 위치(없으면 찾음) */
+  /* 창 윤곽만 비슷한 다른 창을 거름: 10칸 중 7칸 이상에서 속성 아이콘 색이 보여야 전투 기록 */
+  const blReal = (D, f) => { let k = 0; for (let s = 0; s < 2; s++) for (let i = 0; i < 5; i++) if (blElem(D, f, s, BLG.row(i))) k++; return k >= 7; };
+  function blProcess(D, name, al) {
+    al = al || alignTo(D, RDLG, null, true);
+    if (al.sc >= 0.6 && !blReal(D, al.f)) return { name, err: '전투 기록 창이 아닌 것 같습니다(니케 속성 아이콘이 보이지 않음).' };
+    if (al.sc < 0.6) return { name, err: '전투 기록 화면을 찾지 못했습니다 (일치도 ' + Math.round(al.sc * 100) + '%).' };
+    const f = al.f, R = readResult(D, al), mem = lmGet(), q = { name, hash: blSig(R), L: [], R: [], cells: { L: [], R: [] } };
+    ['L', 'R'].forEach((sd, s) => { for (let i = 0; i < 5; i++) { const c = blCell(D, f, s, i, (sd === 'L' ? R.mine : R.opp).dead[i], mem); q.cells[sd].push(c); q[sd].push(c.id); } });
+    const dl = R.mine.dead.filter(Boolean).length, dr = R.opp.dead.filter(Boolean).length;
+    q.win = dl === 5 && dr < 5 ? 'R' : dr === 5 && dl < 5 ? 'L' : null;
+    const dup = logGet().recs.find((r) => sameSig(r.h, q.hash));
+    if (dup) q.dup = dup.t;
+    else if (q.win && q.L.every(Boolean) && q.R.every(Boolean)) blCommit(q, true);
+    return q;
+  }
+  /* 감시 모드: 게임에서 연 전투 기록 창 → 실전기록 */
+  async function blWatch(D, al) {
+    await loadPorts();
+    const q = blProcess(D, '게임 화면 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), al);
+    if (q.err) return;
+    if (!q.dup && BLQ.some((x) => !x.err && !x.added && sameSig(x.hash, q.hash))) { watchLog('이미 읽은 전투 기록입니다(실전기록에서 확인을 기다리는 중).'); return; }
+    BLQ.unshift(q); BLQ = BLQ.slice(0, 20); renderLog();
+    const need = q.L.concat(q.R).filter((x) => !x).length, deck = (a) => a.map((x) => (x ? nameOf(x) : '?')).join(' ');
+    if (q.dup) watchLog('이미 기록한 전투입니다.');
+    else if (q.added) watchLog('기록에 넣었습니다: ' + deck(q[q.win]) + ' > ' + deck(q[q.win === 'L' ? 'R' : 'L']), true);
+    else watchLog('전투 기록을 읽었습니다. ' + (need ? '확인이 필요한 칸 ' + need + '개' : '') + (need && !q.win ? ', ' : '') + (!q.win ? '승패 선택' : '') + ' — 실전기록에서 골라 주세요.', true);
   }
   function blCommit(q, auto) {
     const w = q[q.win], l = q[q.win === 'L' ? 'R' : 'L'], L = logGet(), t = Date.now();
@@ -1474,7 +1543,17 @@
     ['L', 'R'].forEach((sd) => q.cells[sd].forEach((c, i) => {
       const id = q[sd][i], n = id && id[0] !== '?' ? E.get(id) : null; if (!n) return;
       const k = dispOf(n);
-      if (c.o && c.how !== 'name' && txtSame(c.o, rendered(k)) > 0.2) { const A = mem.nm[k] = (mem.nm[k] || []).slice(-1); A.push({ w: c.o.w, v: b64(c.o.v) }); }
+      /* 이름 모양: 잘리지 않은 이름이고, 기억해 둔 모양과 아직 많이 다르면(해상도·글꼴 차이) 하나 더 기억(이름당 2개까지, 0.8 미만일 때만) */
+      const clip = c.o && (c.how === 'part' || (c.o.ink / (c.fs || 1) >= 95 && txtSame(c.o, rendered(k)) < 0.3)); /* 칸을 채운 채 전체 이름과 안 맞으면 잘린 것 */
+      if (c.o && !clip && txtSame(c.o, rendered(k)) > 0.2) {
+        const best = Math.max(-1, ...(mem.nm[k] || []).concat(BLNM0[k] || []).map((m) => txtSame(c.o, memSig(m))));
+        if (best < 0.8) { const A = mem.nm[k] = (mem.nm[k] || []).slice(-1); A.push({ w: c.o.w, v: b64(c.o.v) }); }
+      }
+      if (clip) { /* 잘린 이름: 보인 부분을 기억(3개까지) */
+        mem.cl = mem.cl || {};
+        const best = Math.max(-1, ...(mem.cl[k] || []).concat(BLCL0[k] || []).map((m) => txtOverlap(c.o, memSig(m))));
+        if (best < 0.8) { const A = mem.cl[k] = (mem.cl[k] || []).slice(-2); A.push({ w: c.o.w, v: b64(c.o.v) }); }
+      }
       if (!c.dead && n.bl) { const P = matchBL(c.cg, null, { nm: {}, pt: {} }).find((x) => x.c === n.bl); if (!P || P.s < 0.6) { const A = mem.pt[n.bl] = (mem.pt[n.bl] || []).slice(-2); A.push({ gh: c.cg.gh, v: b64(c.cg.g.v) }); } }
     }));
     lmSave(mem);
@@ -1490,7 +1569,7 @@
       const side = (sd) => '<div class="lg-bs"><div class="ar-row ar-sp"><b>' + (sd === 'L' ? '왼쪽' : '오른쪽') + '</b>' + (q.win ? '<b class="lg-res ' + (q.win === sd ? 'w' : 'l') + '">' + (q.win === sd ? '승' : '패') + '</b>' : '') + '</div>'
         + q.cells[sd].map((c, i) => { const id = q[sd][i], lock = q.added || q.dup;
           const lab = !id ? '<span class="lg-ask">확인 필요</span>' : chip(id, false);
-          const how = !id ? '' : c.how === 'name' ? '이름' : c.how === 'port' ? '초상화' : c.how === 'user' ? '직접' : '';
+          const how = !id ? '' : c.how === 'name' ? '이름' : c.how === 'part' ? '이름 일부' : c.how === 'port' ? '초상화' : c.how === 'user' ? '직접' : '';
           return '<div class="lg-bc' + (id ? '' : ' ask') + (c.dead ? ' dead' : '') + '"><img alt="" src="' + c.pt + '"><div class="lg-bn"><img alt="" src="' + c.nm + '"><div class="ar-row" style="gap:4px">' + lab + (how ? '<small class="muted">' + how + '</small>' : '') + '</div>'
             + (!id && c.sug.length && !lock ? '<div class="lg-sug">' + c.sug.map((s) => '<button type="button" class="ghost sm" data-bl-sug="' + k + sd + i + ':' + esc(s) + '">' + esc(nameOf(s)) + '</button>').join('') + '</div>' : '') + '</div>'
             + (lock ? '' : '<span class="lg-bb"><button type="button" class="ghost sm" data-slot="b' + k + sd + i + '">고르기</button><button type="button" class="ghost sm" data-bl-type="' + k + sd + i + '" title="선택 창에 없는 니케">직접</button></span>') + '</div>';
@@ -1513,5 +1592,5 @@
   }
 
   window.addEventListener('focus', () => { const t = document.getElementById('tab-arena'); if (built && t && t.classList.contains('on')) { renderSync(); renderSlots('mine'); renderRes(); } });
-  window.doroArena = { show, _test: { blRead: (L) => blRead(L), blq: () => BLQ, lm: () => lmGet(), readResult: (D, al) => readResult(D, al), alignTo: (D, w, crop) => alignTo(D, w === 'res' ? RDLG : DLG, null, crop), alignFrame: (D) => alignFrame(D), imgData: (f) => imgData(f), readShotSA: (D) => readShotSA(D, null), watchClassify: (D, F) => watchClassify(D, F), watchState: () => WATCH, elemOf: (D, r) => elemOf(D, r), cardRect: (f, row, i) => cardRect(f, row, i) } }; /* _test: 인식 점검용 */
+  window.doroArena = { show, _test: { dbg: () => ({ txtOverlap, blCell, blElem, rendered, txtSame, txtPart, DISP, DEL, matchBL, lmGet, BLG, inkSig, loadPorts, RDLG, alignTo, readResult }), blRead: (L) => blRead(L), view: () => st.view, blq: () => BLQ, lm: () => lmGet(), readResult: (D, al) => readResult(D, al), alignTo: (D, w, crop) => alignTo(D, w === 'res' ? RDLG : DLG, null, crop), alignFrame: (D) => alignFrame(D), imgData: (f) => imgData(f), readShotSA: (D) => readShotSA(D, null), watchClassify: (D, F) => watchClassify(D, F), watchState: () => WATCH, elemOf: (D, r) => elemOf(D, r), cardRect: (f, row, i) => cardRect(f, row, i) } }; /* _test: 인식 점검용 */
 })();
