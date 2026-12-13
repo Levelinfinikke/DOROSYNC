@@ -60,6 +60,7 @@ export default {
       if (!rlHit('raid:' + ipOf(req), 60000, 60)) return out(429, { ok: false, error: 'too_many' });
       return raid(req, env, out);
     }
+    if (url.pathname === '/arena') { if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return arena(req, env, out); }
     if (url.pathname === '/feedback') { if (req.method !== 'POST') return out(405, { ok: false, error: 'method' }); if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return feedback(req, env, out); }
     if (url.pathname === '/config') { if (req.method !== 'GET') return out(405, { ok: false, error: 'method' }); return siteConfig(env, out); }
     if (url.pathname.startsWith('/img/')) { if (req.method !== 'GET') return out(405, { ok: false, error: 'method' }); return siteImg(url.pathname.slice(5), env, out); }
@@ -823,7 +824,7 @@ async function adminSite(b, H0, out) {
       sn = { id, e: q.e, r: q.r, start, end, on: true };
       const prev = of.id && of.on && of.id !== id ? { id: of.id, end: Math.min(of.end || now, now) } : of.prev || null; if (prev) sn.prev = prev;
     }
-    const ok = await commit([{ update: { name: FS_DOC('meta/raid'), fields: fsv(sn).mapValue.fields } }]); CFG_MEM = null;
+    const ok = await commit([{ update: { name: FS_DOC('meta/raid'), fields: fsv(sn).mapValue.fields } }]); CFG_MEM = null; if (ok) await rankDrop(); /* 시즌을 바꾸면 랭킹 캐시도 바로 새로 */
     return out(ok ? 200 : 502, { ok, season: sn });
   }
   if (b.fb) { /* 피드백 목록(최근 100개) */
@@ -862,4 +863,50 @@ async function feedback(req, env, out) {
   const id = Array.from(crypto.getRandomValues(new Uint8Array(8))).map((x) => x.toString(16).padStart(2, '0')).join('');
   const r = await fetch(FS_COMMIT, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H0), body: JSON.stringify({ writes: [{ update: { name: FS_DOC('feedback/' + id), fields: { t: fsv(now), text: fsv(text), page: fsv(String(b.page || '').replace(/[^a-z0-9]/gi, '').slice(0, 20)), uid: fsv(uid), nick: fsv(nick) } } }] }) });
   return out(r.ok ? 200 : 502, { ok: r.ok });
+}
+
+/* ================= 아레나 실전기록 공유 =================
+ * arena/<uid>: 그 유저가 올린 기록 j(JSON [{w,l,a,t}]), n(판 수), nick, ban(차단), at.
+ *   w 이긴 덱 · l 진 덱(니케 id 5개씩), a 공격한 쪽('w' 이긴 쪽 · 'l' 진 쪽 · '' 모름)
+ * GET  /arena                 모든 유저 기록(차단된 유저 제외, 같은 전투는 하나). 1분 캐시
+ * POST /arena {add:[{w,l,a}]} 로그인한 유저가 자기 기록 추가 · {del:['w>l', …]} 자기 기록 삭제
+ * POST /arena {list:1} · {ban:uid} · {unban:uid}   관리자: 유저별 판 수 · 그 유저 기록 전량 삭제 + 영구 차단 · 차단 해제 */
+let ARENA_MEM = null;
+async function arena(req, env, out) {
+  if (!env.FIREBASE_SA) return out(503, { ok: false, error: 'not_ready' });
+  const H = Object.assign({ 'Content-Type': 'application/json' }, await saHead(env));
+  const parse = (j) => { try { const a = JSON.parse(j || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const keyOf = (r) => r.w.join(',') + '>' + r.l.join(',');
+  const all = async () => { const L = []; let pt = ''; for (let i = 0; i < 20; i++) { const r = await (await fetch(FS + '/arena?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), { headers: H })).json(); (r.documents || []).forEach((d) => { const o = {}; Object.entries(d.fields || {}).forEach(([k, v]) => { o[k] = dec(v); }); o.uid = d.name.split('/').pop(); L.push(o); }); pt = r.nextPageToken; if (!pt) break; } return L; };
+  if (req.method === 'GET') {
+    const now = Date.now(); if (ARENA_MEM && now - ARENA_MEM.t < 60000) return out(200, ARENA_MEM.b);
+    const seen = new Set(), recs = [];
+    (await all()).forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { if (!r || !Array.isArray(r.w) || !Array.isArray(r.l)) return; const k = keyOf(r); if (seen.has(k)) return; seen.add(k); recs.push({ w: r.w, l: r.l, a: r.a || '', t: r.t || 0 }); }); });
+    const b = { ok: true, recs }; ARENA_MEM = { t: now, b }; return out(200, b);
+  }
+  if (req.method !== 'POST') return out(405, { ok: false, error: 'method' });
+  const idt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!idt) return out(401, { ok: false, error: 'login' });
+  const lk = await (await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: idt }) })).json();
+  const uid = lk && lk.users && lk.users[0] && lk.users[0].localId; if (!uid) return out(401, { ok: false, error: 'login' });
+  let body = {}; try { body = await req.json(); } catch (e) { return out(400, { ok: false, error: 'bad' }); }
+  const put = async (id, f) => (await fetch(FS + '/arena/' + id, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: fsv(f).mapValue.fields }) })).ok;
+  const okId = (x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x);
+  if (body.list || body.ban || body.unban) {
+    if (!ADMIN_UIDS.includes(uid)) return out(403, { ok: false, error: 'admin' });
+    if (body.list) return out(200, { ok: true, users: (await all()).map((u) => ({ uid: u.uid, nick: u.nick || '', n: parse(u.j).length, ban: !!u.ban, at: u.at || 0 })) });
+    const tid = body.ban || body.unban; if (!okId(tid)) return out(400, { ok: false, error: 'bad' });
+    const cur = await fsGet('arena/' + tid, H), f = (cur && cur.f) || {};
+    const ok = await put(tid, body.ban ? { j: '[]', n: 0, nick: f.nick || '', ban: true, at: Date.now() } : { j: f.j || '[]', n: f.n || 0, nick: f.nick || '', ban: false, at: Date.now() });
+    ARENA_MEM = null; return out(ok ? 200 : 500, { ok });
+  }
+  const cur = await fsGet('arena/' + uid, H), f = (cur && cur.f) || {};
+  if (f.ban) return out(403, { ok: false, error: 'ban' });
+  const okTok = (x) => typeof x === 'string' && x.length >= 1 && x.length <= 40 && !/[<>"'\\,]/.test(x);
+  const okDeck = (d) => Array.isArray(d) && d.length === 5 && d.every(okTok);
+  let recs = parse(f.j); const have = new Set(recs.map(keyOf)); let added = 0, removed = 0;
+  if (Array.isArray(body.add)) body.add.slice(0, 100).forEach((r) => { if (!r || !okDeck(r.w) || !okDeck(r.l)) return; const x = { w: r.w, l: r.l, a: r.a === 'w' || r.a === 'l' ? r.a : '', t: Date.now() }, k = keyOf(x); if (have.has(k) || recs.length >= 5000) return; have.add(k); recs.push(x); added++; });
+  if (Array.isArray(body.del)) { const D = new Set(body.del.filter((x) => typeof x === 'string').slice(0, 200)); const n0 = recs.length; recs = recs.filter((r) => !D.has(keyOf(r))); removed = n0 - recs.length; }
+  if (added || removed) { const ok = await put(uid, { j: JSON.stringify(recs), n: recs.length, nick: String(body.nick || f.nick || '').slice(0, 24), ban: false, at: Date.now() }); if (!ok) return out(500, { ok: false, error: 'save' }); ARENA_MEM = null; }
+  return out(200, { ok: true, added, removed, n: recs.length });
 }
