@@ -1,18 +1,14 @@
-/* DOROSYNC 아레나 카운터 (관리자 전용 · 개발 중)
-   상대 방어 덱을 넣으면 이길 확률이 높은 공격 덱을 찾아 줌.
-   - 근거: nikke-synergy 시뮬레이션 매치업(조합당 40전) → 같은 조합이면 실측 결과, 처음 보는 조합은 학습 모델
-   - 보유 니케·전투력·스킬·애장품: BlaBla 연동(window.doroBL.data)
-   - 스크린샷: portraits/코드.webp 와 비교해 5명 자동 인식
-   데이터: js/arena-data.js · 엔진: js/arena-engine.js (탭을 처음 열 때 함께 불러옴) */
+/* DOROSYNC 아레나: 실전기록 (관리자 전용 · 개발 중)
+   내 PvP 대전 기록을 모아 두고, 상대 덱을 넣으면 그 덱과 싸운 기록(뚫은 덱·막힌 덱)을 찾아 줌.
+   기록 넣기: 게임 화면 인식(화면 공유) · 전투 기록 창 이미지 · 직접 입력
+   데이터: js/arena-data.js(니케 이름·속성·초상화 코드). 탭을 처음 열 때 함께 불러옴 */
 (function () {
   'use strict';
   const KEY = 'dorosync-arena-v1';
   const PH = { 0: 'Ⅰ~Ⅲ', 1: 'Ⅰ', 2: 'Ⅱ', 3: 'Ⅲ' };
   const ELC = { 1: '#ff3434', 2: '#2fe06a', 3: '#ff9a24', 4: '#e23cf5', 5: '#2f8cff' }; /* 티어표와 같은 속성 색 */
   const RANKS = { UNBALANCED: 0, SSS: 1, SS: 2, S: 3, A: 4, B: 5, 'N/A': 6 };
-  const LV_TXT = { sim: '시뮬레이션 검증', near: '검증 조합과 유사', est: '추정' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = (n) => Math.round(+n || 0).toLocaleString('ko-KR');
   const CH = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const cho = (t) => t.replace(/[가-힣]/g, (c) => CH[Math.floor((c.charCodeAt(0) - 44032) / 588)]);
 
@@ -72,54 +68,27 @@
     + '#tab-arena .ar-pk.df .pk,#tab-arena .ar-pk.df .ar-pkf{outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}#tab-arena .ar-pk.dead .pk,#tab-arena .ar-pk.dead .ar-pkf{filter:grayscale(1) brightness(.55)}#tab-arena .ar-pk.ask .ar-pkf{outline:2px dashed var(--warn-ink);outline-offset:1px}'
     + '#tab-arena .lg-tm{display:inline-flex;gap:4px;padding:6px;border-radius:10px;border:1px solid var(--line)}#tab-arena .lg-tm[data-lq-set]{cursor:pointer}#tab-arena .lg-tm.w{background:color-mix(in srgb,var(--ok) 20%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}#tab-arena .lg-tm.l{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}'
     + '#tab-arena .lg-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-template-columns:none}#tab-arena .lg-bl .lg-tm{--cw:56px;justify-content:center}#tab-arena .lg-bl .ar-pk{--cw:56px}#tab-arena .lg-cell{border:0;background:none;padding:0;margin:0;border-radius:6px!important;cursor:pointer;color:inherit;font:inherit}'
-    + '#tab-arena .lg-askr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#tab-arena .lg-askr img{height:26px;border-radius:4px}#tab-arena .lg-askr button{padding:2px 8px;font-size:12px}#tab-arena .lg-bl .lg-bg{margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}#tab-arena .lg-bl .lg-bs{flex:1 1 320px}#tab-arena .lg-bl .lg-tm{display:flex}#tab-arena .lg-dks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}#tab-arena .lg-dks.n1{max-width:480px}#tab-arena .lg-fb{cursor:pointer}#tab-arena .lg-sec+.lg-sec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}#tab-arena [hidden]{display:none!important}#tab-arena .lg-add .ar-slots{max-width:420px}#tab-arena #lg-res[hidden]{display:none}'
+    + '#tab-arena .lg-askr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#tab-arena .lg-askr img{height:26px;border-radius:4px}#tab-arena .lg-askr button{padding:2px 8px;font-size:12px}#tab-arena .lg-bl .lg-bg{margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}#tab-arena .lg-bl .lg-bs{flex:1 1 320px}#tab-arena .lg-bl .lg-tm{display:flex}#tab-arena .lg-dks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}#tab-arena .lg-dks.n1{max-width:480px}#tab-arena .lg-fb{cursor:pointer}#tab-arena .lg-gh{font-size:12.5px;font-weight:700;margin:10px 0 2px;color:var(--muted)}#tab-arena .lg-gh.l{color:var(--ok)}#tab-arena .lg-gh.w{color:var(--bad)}#tab-arena .lg-r{border-top:0;padding:4px 0}#tab-arena .lg-sec+.lg-sec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}#tab-arena [hidden]{display:none!important}#tab-arena .lg-add .ar-slots{max-width:420px}#tab-arena #lg-res[hidden]{display:none}'
     + '#tab-arena .ar-s.pks{container-type:inline-size;aspect-ratio:9/16;border:0;background:none;overflow:visible}#tab-arena .ar-s.pks::after{display:none}#tab-arena .ar-s.pks .pk{--cw:100cqw;cursor:pointer;touch-action:auto;transform:none}#tab-arena .ar-s.pks .x{z-index:5}'
     + '#tab-arena .lg-bl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}#tab-arena .lg-bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:760px){#tab-arena .lg-bg{grid-template-columns:minmax(0,1fr)}}#tab-arena .lg-bs{display:grid;gap:6px;align-content:start}'
     + '#tab-arena .lg-bc{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px;border-radius:8px}#tab-arena .lg-bc>img{width:54px;height:55px;object-fit:cover;border-radius:6px}#tab-arena .lg-bc.dead>img{opacity:.75}#tab-arena .lg-bc.ask{background:var(--warn-bg)}'
     + '#tab-arena .lg-bn{display:grid;gap:4px;min-width:0}#tab-arena .lg-bn>img{max-width:100%;height:auto;max-height:30px;justify-self:start;border-radius:4px}#tab-arena .lg-ask{font-size:13px;font-weight:700;color:var(--warn-ink)}#tab-arena .lg-sug{display:flex;flex-wrap:wrap;gap:4px}#tab-arena .lg-sug button,#tab-arena .lg-bb button{padding:2px 8px;font-size:12px}#tab-arena .lg-bb{display:grid;gap:4px}';
-  const A = window.DORO_ARENA_DATA, E = window.NikkeEngine;
-  E.load(A.nikke); E.loadMeta(A.meta);
-  const ALL = A.nikke.nikkes, CV = A.meta.model.cv;
+  const A = window.DORO_ARENA_DATA, ALL = A.nikke.nikkes, byId = {}; ALL.forEach((n) => { byId[n.id] = n; });
+  const E = { get: (id) => byId[id] || null };
   const byCode = {};
   ALL.forEach((n) => { if (n.bl) (byCode[n.bl] = byCode[n.bl] || []).push(n); });
 
-  const st = { opp: [null, null, null, null, null], mine: [null, null, null, null, null], cpT: '', mode: 'owned', rec: {}, cal: {}, sa: null, learn: {}, dig: {}, hist: [], saId: 0, view: 'counter', lq: [null, null, null, null, null], lqx: [], lw: [null, null, null, null, null], ll: [null, null, null, null, null] };
-  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장 없음 */ }
+  const st = { lw: [null, null, null, null, null], ll: [null, null, null, null, null] };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lw', 'll', 'lqs', 'lqxs', 'lmode', 'ltab'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ } };
 
   const img = (n) => (n && n.bl ? (window.doroBLImg ? window.doroBLImg(n.bl) : 'portraits/' + n.bl + '.webp') : '');
   const get = (id) => (id ? E.get(id) : null);
   const teamOf = (ids) => ids.map(get);
-  const tKey = (t) => t.filter(Boolean).map((n) => n.id).sort().join(',');
-  const recKey = (mine, theirs) => tKey(theirs) + '|' + tKey(mine);
   const $ = (q) => document.querySelector('#tab-arena ' + q);
   /* 슬롯 묶음: 'opp' · 'mine' · 스페셜 아레나 'sa0o'(1라운드 상대) · 'sa0m'(1라운드 내 덱) … */
-  const arrOf = (side) => (side[0] === 'b' ? blArr(side) : side[0] === 'q' ? st.lqs[+side[1]] : side.startsWith('sa') ? st.sa[+side[2]][side[3] === 'o' ? 'opp' : 'mine'] : st[side]);
-  const reSide = (side) => { if (LSIDE[side] || side[0] === 'b' || side[0] === 'q') { if (side === 'lw' || side === 'll') logSync = true; renderLog(); } else if (side.startsWith('sa')) { renderSA(); } else { renderSlots(side); renderRes(); } };
-
-  /* ---------- BlaBla 연동 보유 니케 ---------- */
-  function synced() {
-    const d = window.doroBL && window.doroBL.data;
-    if (!d || !d.nikkes || !d.nikkes.length) return null;
-    const own = {};
-    d.nikkes.forEach((x) => { own[String(x.code)] = x; });
-    const pool = [], info = {};
-    Object.keys(byCode).forEach((c) => {
-      const s = own[c]; if (!s) return;
-      const L = byCode[c], tr = L.find((n) => n.tr), base = L.find((n) => !n.tr);
-      const useTr = tr && s.fav && +s.fav.tid > 0;
-      const n = useTr ? tr : base || L[0];
-      pool.push(n); info[n.id] = s;
-      if (tr && base && !useTr) info[tr.id] = s; /* 상대 덱에 애장품 버전이 와도 정보는 보여줌 */
-    });
-    return { me: d.me || {}, pool, info, at: d.at };
-  }
-  const invOf = (sy, n) => (sy && sy.info[n.id]) || null;
-  function invLine(s) {
-    if (!s) return '<span>미보유</span>';
-    const sk = s.sk || [], low = sk.some((v) => v && v < 7) || (s.core || 0) < 7;
-    return '<span class="' + (low ? 'lo' : '') + '">' + (sk.length ? sk.join('/') : '-') + ' · 코어 ' + (s.core || 0) + '<br>' + fmt(s.combat) + '</span>';
-  }
+  const arrOf = (side) => (side[0] === 'b' ? blArr(side) : side[0] === 'q' ? st.lqs[+side[1]] : st[side]);
+  const reSide = (side) => { if (LSIDE[side] || side[0] === 'b' || side[0] === 'q') { if (side === 'lw' || side === 'll') logSync = true; renderLog(); } };
 
   /* ---------- 화면 ---------- */
   let built = false;
@@ -127,162 +96,53 @@
     const root = document.getElementById('tab-arena'); if (!root) return;
     if (!document.getElementById('ar-css')) { const s = document.createElement('style'); s.id = 'ar-css'; s.textContent = CSS + CSS2 + CSS3; document.head.appendChild(s); }
     if (!built) { built = true; root.innerHTML = '<div class="ar"><div id="ar-vl"></div></div>'; root.addEventListener('click', onClick); }
-    st.view = 'log'; renderLog();
+    renderLog();
   }
-  function renderAll() { renderSync(); renderSA(); renderDef(); renderSim(); renderSlots('opp'); renderSlots('mine'); renderMode(); renderRes(); }
-  function renderSync() {
-    const sy = synced(), el = $('#ar-sync'); if (!el) return;
-    if (!sy) { el.innerHTML = '<p class="muted" style="margin:10px 0 0">BlaBla 연동을 하면 보유 니케·스킬·코어·전투력으로 추천합니다. <button class="ghost sm" type="button" data-bl>BlaBla 연동</button></p>'; return; }
-    const me = sy.me;
-    el.innerHTML = '<div class="ar-kp"><div><small>' + esc(me.role || '지휘관') + '</small><b>싱크로 ' + fmt(me.synchro) + '</b></div><div><small>연동 니케</small><b>' + sy.pool.length + '명</b></div><div><small>1군 전투력</small><b>' + fmt(me.top5) + '</b></div><div><small>연동 시각</small><b style="font-size:14px">' + (sy.at ? new Date(sy.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-') + '</b></div></div>';
-  }
-  function slotHtml(side, n, i, sy) {
+  function slotHtml(side, n, i) {
     if (!n) return '<button type="button" class="ar-s e" data-slot="' + side + i + '">P' + (i + 1) + '<br>＋</button>';
-    const s = side === 'mine' ? invOf(sy, n) : null, miss = side === 'mine' && sy && !s, raw = pkRaw(n, n.ko);
-    if (raw) return '<div class="ar-s pks' + (miss ? ' miss' : '') + '" role="button" tabindex="0" data-slot="' + side + i + '" title="' + esc(n.ko) + '">' + raw + '<button type="button" class="x" data-x="' + side + i + '" aria-label="비우기">×</button></div>';
-    return '<div class="ar-s' + (miss ? ' miss' : '') + '" role="button" tabindex="0" data-slot="' + side + i + '" style="--ec:' + (ELC[n.e] || '#888') + '" title="' + esc(n.ko) + '">'
-      + (img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<i class="ar-el"></i><span class="p">P' + (i + 1) + '</span><span class="b">' + PH[n.b] + '</span>'
-      + '<span class="n">' + esc(n.ko) + '<small>' + (s ? fmt(s.combat) : esc(n.w + ' · ' + n.rank)) + '</small></span><button type="button" class="x" data-x="' + side + i + '" aria-label="비우기">×</button></div>';
+    const raw = pkRaw(n, n.ko), x = '<button type="button" class="x" data-x="' + side + i + '" aria-label="비우기">×</button>';
+    if (raw) return '<div class="ar-s pks" role="button" tabindex="0" data-slot="' + side + i + '" title="' + esc(n.ko) + '">' + raw + x + '</div>';
+    return '<div class="ar-s" role="button" tabindex="0" data-slot="' + side + i + '" style="--ec:' + (ELC[n.e] || '#888') + '" title="' + esc(n.ko) + '">'
+      + (img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<i class="ar-el"></i><span class="p">P' + (i + 1) + '</span><span class="b">' + PH[n.b] + '</span><span class="n">' + esc(n.ko) + '</span>' + x + '</div>';
   }
-  function renderSlots(side) {
-    if (built && (side === 'opp' || side === 'mine')) setTimeout(() => renderSim(), 0);
-    const sy = synced(), t = teamOf(arrOf(side)), el = $('#ar-' + side); if (!el) return;
-    el.innerHTML = t.map((n, i) => slotHtml(side, n, i, sy)).join('');
-    if (side === 'opp') {
-      const f = t.filter(Boolean), mm = f.length ? E.matchMeta(t, 3)[0] : null;
-      $('#ar-match').textContent = !f.length ? '슬롯을 누르거나 아래 메타 덱을 고르세요.' : mm ? (mm.overlap === 5 ? '메타 덱 "' + mm.label + '"과 같습니다 (채용률 ' + mm.pick + '%). 시뮬레이션 결과를 씁니다.' : '메타 덱 "' + mm.label + '"과 ' + mm.overlap + '/5 일치') : '알려진 메타 덱과 3명 이상 겹치지 않습니다. 모델로 추정합니다.';
-    }
-  }
-  function renderMode() { document.querySelectorAll('#ar-mode button').forEach((b) => b.classList.toggle('on', b.dataset.m === st.mode)); }
-  const teamCP = (t, sy) => (sy ? t.reduce((a, n) => a + ((n && invOf(sy, n) && invOf(sy, n).combat) || 0), 0) : 0);
-
-  function reasons(pr, mine, theirs) {
-    const out = [];
-    if (pr.exact) out.push([pr.exact.r === 'win' || pr.exact.r === 'even', '시뮬레이션: "' + A.meta.teams[pr.exact.a].label + '" vs "' + A.meta.teams[pr.exact.b].label + '" → ' + E.OUTCOME_KO[pr.exact.r]]);
-    if (pr.exact && pr.exact.f) {
-      const [fa, fb, aBlk, bBlk] = pr.exact.f, d = fb - fa;
-      out.push([d >= 0, '풀버스트 ' + fa + 'f vs 상대 ' + fb + 'f (' + (d >= 0 ? Math.round(d) + 'f 빠름' : Math.round(-d) + 'f 늦음') + ', 60fps)']);
-      if (aBlk) out.push([false, '내 버스트 Ⅲ이 상대 방어 버스트(무적·불굴·도발 등) 시간에 들어갑니다']);
-      if (bBlk) out.push([true, '상대 버스트 Ⅲ이 내 방어 버스트 시간에 들어갑니다']);
-    }
-    else {
-      /* 모델이 본 것: 세 부분의 기여(＋면 내 쪽 유리) */
-      const sg = (v) => (v >= 0 ? '＋' : '－') + Math.abs(v).toFixed(1), P = pr.parts;
-      out.push([P.str + P.skill + P.sim >= 0, '모델 근거: 캐릭터 강도 ' + sg(P.str) + ' · 스킬 상성 ' + sg(P.skill) + ' · 비슷한 매치업 ' + sg(P.sim)]);
-      if (pr.kn) pr.kn.used.slice(0, 2).forEach((u) => out.push([u.r === 'win' || u.r === 'even', '비슷한 매치업 "' + A.meta.teams[u.a].label + '" vs "' + A.meta.teams[u.b].label + '": ' + E.OUTCOME_KO[u.r]]));
-      else out.push([false, '겹치는 시뮬레이션 매치업이 없습니다.']);
-      if (mine && theirs) { const gm = E.burstGauge(mine, {}, theirs, {}), gt = E.burstGauge(theirs, {}, mine, {}); out.push([gm.idx <= gt.idx, '버스트 수급(추정): 내 덱 ' + gm.label + ' · 상대 ' + gt.label + (gm.idx < gt.idx ? ' → 내가 먼저' : gm.idx > gt.idx ? ' → 상대가 먼저' : ' → 비슷')]); }
-      if (pr.known < 5) out.push([false, (5 - pr.known) + '명은 시뮬레이션에 나온 적이 없어 PvP 티어로만 평가했습니다.']);
-    }
-    if (pr.cpWarn) out.push([false, pr.cpWarn]);
-    return out;
-  }
-  function cardHtml(c, i, theirs, sy) {
-    const pr = c.pr, k = recKey(c.team, theirs), r = st.rec[k] || { w: 0, l: 0 };
-    const base = pr.exact ? '메타 덱 "' + A.meta.teams[pr.exact.a].label + '"' : c.base && A.meta.teams[c.base] ? '"' + A.meta.teams[c.base].label + '" 변형' : '보유 니케 최강 조합';
-    const tip = pr.exact && pr.exact.tip && pr.exact.r !== 'win' ? '<div class="ar-tip">이기려면: ' + esc(pr.exact.tip) + '</div>' : '';
-    const cp = teamCP(c.team, sy);
-    return '<div class="ar-rc' + (i === 0 ? ' ar-first' : '') + '"><div class="ar-rh"><div><span class="ar-lv ' + pr.level + '">' + LV_TXT[pr.level] + '</span><span class="muted">' + esc(base) + '</span>'
-      + (cp ? '<div class="muted" style="margin-top:4px">덱 전투력 ' + fmt(cp) + '</div>' : '') + '</div><div class="ar-pct">' + Math.round(pr.p * 100) + '%<small>예상 승률</small></div></div>'
-      + '<div class="ar-slots">' + c.team.map((n, j) => slotHtml('rc', n, j, null).replace('data-slot="rc' + j + '"', '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div>'
-      + (sy ? '<div class="ar-inv">' + c.team.map((n) => invLine(invOf(sy, n))).join('') + '</div>' : '')
-      + (c.missing.length ? '<div class="ar-tip">없는 니케: ' + c.missing.map((n) => esc(n.ko)).join(', ') + '</div>' : '')
-      + '<ul class="ar-why">' + reasons(pr, c.team, theirs).map(([ok, t]) => '<li class="' + (ok ? '' : 'ar-no') + '">' + esc(t) + '</li>').join('') + '</ul>' + tip
-      + '<div class="ar-row ar-sp" style="margin-top:10px"><span class="muted">내 기록: ' + r.w + '승 ' + r.l + '패</span><span class="ar-row">'
-      + '<button class="ghost sm" type="button" data-use="' + i + '">내 덱으로</button><button class="ghost sm" type="button" data-rec="w" data-i="' + i + '">이겼어요</button><button class="ghost sm" type="button" data-rec="l" data-i="' + i + '">졌어요</button></span></div></div>';
-  }
-  let last = [], timer = 0;
-  function renderRes() {
-    clearTimeout(timer);
-    const theirs = teamOf(st.opp), res = $('#ar-res'); if (!res) return;
-    const n = theirs.filter(Boolean).length;
-    renderMine(theirs);
-    if (n < 5) { res.innerHTML = '<p class="muted">상대 덱 5명을 채우면 추천이 나옵니다. 지금 ' + n + '/5명.</p>'; $('#ar-goal').innerHTML = ''; $('#ar-stat').textContent = ''; return; }
-    $('#ar-stat').textContent = '계산 중…';
-    timer = setTimeout(() => {
-      const sy = synced(), useOwn = st.mode === 'owned' && sy && sy.pool.length >= 5;
-      const pool = useOwn ? sy.pool : ALL;
-      const cpT = +st.cpT || 0;
-      const ex = saExcluded(), pool2 = ex.size ? pool.filter((n) => !ex.has(n.bl || n.id)) : pool;
-      const out = E.recommendTeams(pool2, theirs, { top: 5, recordFor: (t) => st.rec[recKey(t, theirs)] || null, cpFor: (t) => teamCP(t, sy), cpTheirs: cpT, bias: realBias() });
-      last = out.list;
-      const note = st.mode === 'owned' && !useOwn ? '<p class="ar-tip" style="margin:0 0 10px">BlaBla 연동 정보가 없어 모든 니케 기준으로 추천했습니다.</p>' : '';
-      const exNote = ex.size ? '<p class="ar-tip" style="margin:0 0 10px">스페셜 아레나 ROUND 0' + (st.saFrom + 1) + ' 추천: 다른 두 라운드 덱의 니케 ' + ex.size + '명은 다시 쓸 수 없어 뺐습니다. <button class="ghost sm" type="button" data-sa-free>빼지 않기</button></p>' : '';
-      const weak = out.list.filter((c, i) => i > 0 && c.pr.p < 0.3).length; out.list = out.list.filter((c, i) => i === 0 || c.pr.p >= 0.3); last = out.list; /* 30% 미만 덱은 추천이라 보기 어려워 뺌(1번은 항상 표시) */
-      res.innerHTML = exNote + note + (out.list.length ? out.list.map((c, i) => cardHtml(c, i, theirs, useOwn ? sy : null)).join('') : '<p class="muted">버스트 Ⅰ·Ⅱ·Ⅲ을 갖춘 5명 조합을 만들 수 없습니다.</p>');
-      $('#ar-goal').innerHTML = useOwn && out.goals.length ? '<h3 style="margin:16px 0 8px;font-size:15px">육성 목표: 1~2명만 더 있으면 검증된 카운터</h3>' + out.goals.map((c) => '<div class="ar-rc"><div class="ar-rh"><div><span class="muted">메타 덱 "' + esc(A.meta.teams[c.base].label) + '"</span><div style="margin-top:4px"><b>' + c.team.map((x) => esc(x.ko)).join(' · ') + '</b></div><div class="ar-tip">필요: ' + c.missing.map((x) => esc(x.ko)).join(', ') + '</div></div><div class="ar-pct" style="font-size:26px">' + Math.round(c.pr.p * 100) + '%</div></div></div>').join('') : '';
-      $('#ar-stat').textContent = out.searched + '개 조합 비교' + (weak ? ' · 30% 미만 ' + weak + '개 숨김' : '');
-    }, 30);
-  }
-  function renderMine(theirs) {
-    const el = $('#ar-mine-res'); if (!el) return;
-    const mine = teamOf(st.mine);
-    if (mine.filter(Boolean).length < 5 || theirs.filter(Boolean).length < 5) { el.innerHTML = '<p class="muted" style="margin:8px 0 0">내 덱 5명도 채우면 지금 덱의 예상 승률을 보여줍니다.</p>'; return; }
-    const sy = synced(), cpm = teamCP(mine, sy), cpT = +st.cpT || 0;
-    const pr = E.predict(mine, theirs, { cpMine: cpm, cpTheirs: cpT, record: st.rec[recKey(mine, theirs)] || null, bias: realBias() });
-    el.innerHTML = '<div class="ar-rc" style="margin:10px 0 0"><div class="ar-rh"><div><span class="ar-lv ' + pr.level + '">' + LV_TXT[pr.level] + '</span>' + (cpm ? '<span class="muted">덱 전투력 ' + fmt(cpm) + '</span>' : '') + '</div><div class="ar-pct">' + Math.round(pr.p * 100) + '%<small>지금 덱 예상 승률</small></div></div>'
-      + (sy ? '<div class="ar-inv">' + mine.map((n) => invLine(n && invOf(sy, n))).join('') + '</div>' : '')
-      + '<div class="sa-resrow" style="margin-top:8px"><span class="muted">이 덱으로 싸운 결과</span><button type="button" class="sa-rb" data-mine-res="w">이김</button><button type="button" class="sa-rb" data-mine-res="l">짐</button></div>'
-      + '<ul class="ar-why">' + reasons(pr, mine, theirs).map(([ok, t]) => '<li class="' + (ok ? '' : 'ar-no') + '">' + esc(t) + '</li>').join('') + '</ul></div>';
-  }
-
+  function renderSlots(side) { const el = $('#ar-' + side); if (el) el.innerHTML = teamOf(arrOf(side)).map((n, i) => slotHtml(side, n, i)).join(''); }
   /* ---------- 클릭 ---------- */
   function onClick(e) {
     const t = e.target;
     if (logClick(t)) return;
     const x = t.closest('[data-x]'); if (x) { const s = x.dataset.x; arrOf(s.slice(0, -1))[+s.slice(-1)] = null; save(); reSide(s.slice(0, -1)); return; }
     const sl = t.closest('[data-slot]'); if (sl && sl.dataset.slot) { const s = sl.dataset.slot; openPick(s.slice(0, -1), +s.slice(-1)); return; }
-    const mt = t.closest('[data-meta]'); if (mt) { st.opp = A.meta.teams[mt.dataset.meta].ids.map((i) => (i && E.get(i) ? i : null)); save(); renderSlots('opp'); renderRes(); return; }
-    const cl = t.closest('[data-clr]'); if (cl) { st[cl.dataset.clr] = [null, null, null, null, null]; save(); renderSlots(cl.dataset.clr); renderRes(); return; }
-    const md = t.closest('[data-m]'); if (md) { st.mode = md.dataset.m; save(); renderMode(); renderRes(); return; }
-    const sh = t.closest('[data-shot]'); if (sh) { openShot(sh.dataset.shot); return; }
-    const sat = t.closest('[data-sa-target]'); if (sat) { saTarget = +sat.dataset.saTarget; saMsg = '다음 붙여넣기(Ctrl+V)는 ROUND 0' + (saTarget + 1) + '에 들어갑니다.'; const b = $('#sa-msg'); if (b) b.textContent = saMsg; return; }
-    const sres = t.closest('[data-sa-res]'); if (sres) { const k = +sres.dataset.saRes[0], v = sres.dataset.saRes[1]; setResult(k, st.sa[k].res === v ? null : v); renderSA(); return; }
-    const sana = t.closest('[data-sa-ana]'); if (sana) { saTarget = { k: +sana.dataset.saAna, kind: 'res' }; saMsg = 'ROUND 0' + (saTarget.k + 1) + '의 전투 결과(전투 기록) 화면을 Ctrl+V로 붙여넣거나 위에서 골라 주세요.'; const b = $('#sa-msg'); if (b) b.textContent = saMsg; return; }
-    const sfix = t.closest('[data-sa-fix]'); if (sfix) { const k = +sfix.dataset.saFix, r = st.sa[k]; if (r.ana && r.ana.fix) { r.mine = r.ana.fix.slice(); r.res = null; r.ana.applied = true; save(); renderSA(); } return; }
-    const mres = t.closest('[data-mine-res]'); if (mres) { const mine = teamOf(st.mine), theirs = teamOf(st.opp); if (mine.filter(Boolean).length === 5 && theirs.filter(Boolean).length === 5) { addHist({ key: 'one-' + Date.now(), mine: st.mine.slice(), opp: st.opp.slice(), cpM: teamCP(mine, synced()), cpO: +st.cpT || 0, res: mres.dataset.mineRes }); save(); renderRes(); renderSA(); } return; }
-    const wt = t.closest('[data-watch]'); if (wt) { if (wt.dataset.watch === 'start') watchStart(); else if (wt.dataset.watch === 'now') watchNow(); else if (wt.dataset.watch === 'pip') pipOpen(); else watchStop(); return; }
-    const sm = t.closest('[data-sim]'); if (sm) { runSim(sm.dataset.sim); return; }
-    const sd = t.closest('[data-sim-dur]'); if (sd) { st.simDur = +sd.dataset.simDur; save(); renderSim(); return; }
-    const dm = t.closest('[data-def-mode]'); if (dm) { st.defMode = dm.dataset.defMode; save(); renderDef(); return; }
-    if (t.closest('[data-hist-clear]')) { st.hist.forEach((h) => recAdj(h, -1)); st.hist = []; save(); renderSA(); renderRes(); return; }
-    if (t.closest('[data-sa-clear]')) { st.sa = null; saCells = []; save(); renderSA(); return; }
-    const sap = t.closest('[data-sa-apply]'); if (sap) { const plan = saLast && saLast.best; if (plan) { plan.teams.forEach((tm, r) => { st.sa[r].mine = tm.map((n) => n.id); }); save(); renderSA(); } return; }
-    const sas = t.closest('[data-sa-send]'); if (sas) { const r = st.sa[+sas.dataset.saSend]; st.opp = r.opp.slice(); st.mine = r.mine.slice(); st.cpT = r.cpO || ''; st.saFrom = +sas.dataset.saSend; save(); renderSlots('opp'); renderSlots('mine'); $('#ar-cpt').value = st.cpT; renderRes(); document.querySelector('#tab-arena .ar-g').scrollIntoView({ behavior: 'smooth' }); return; }
-    if (t.closest('[data-sa-free]')) { st.saFrom = null; save(); renderRes(); return; }
-    if (t.closest('[data-bl]')) { if (window.doroBLOpen) window.doroBLOpen(); return; }
-    const us = t.closest('[data-use]'); if (us) { const c = last[+us.dataset.use]; if (c) { st.mine = c.team.map((n) => n.id); save(); renderSlots('mine'); renderMine(teamOf(st.opp)); } return; }
-    const rc = t.closest('[data-rec]'); if (rc) { const c = last[+rc.dataset.i]; if (!c) return; const k = recKey(c.team, teamOf(st.opp)), r = st.rec[k] || { w: 0, l: 0 }; r[rc.dataset.rec]++; r.t = Date.now(); st.rec[k] = r; save(); renderRes(); }
+    const wt = t.closest('[data-watch]'); if (wt) { if (wt.dataset.watch === 'start') watchStart(); else if (wt.dataset.watch === 'now') watchNow(); else if (wt.dataset.watch === 'pip') pipOpen(); else watchStop(); }
   }
 
   /* ---------- 니케 고르기 ---------- */
-  let pk = { side: 'opp', i: 0, ph: 'all', own: false };
+  let pk = { side: 'lw', i: 0, ph: 'all' };
   function pickBox() {
     let m = document.getElementById('ar-pick'); if (m) return m;
     m = document.createElement('div'); m.id = 'ar-pick'; m.hidden = true;
     m.innerHTML = '<div class="ar-box" role="dialog" aria-modal="true" aria-labelledby="ar-pt"><div class="ar-row ar-sp"><h2 class="inline" id="ar-pt">니케 선택</h2><button class="ghost sm" type="button" data-close>닫기</button></div>'
-      + '<div style="display:grid;gap:8px"><input class="ar-in" id="ar-pq" type="search" placeholder="이름 또는 초성 (예: ㅎㄹ, 노아)"><div class="ar-seg" id="ar-pph"></div></div><div class="ar-pg" id="ar-pg"></div><p class="muted" style="margin:0">초록 테두리 = 연동된 보유 니케</p></div>';
+      + '<div style="display:grid;gap:8px"><input class="ar-in" id="ar-pq" type="search" placeholder="이름 또는 초성 (예: ㅎㄹ, 노아)"><div class="ar-seg" id="ar-pph"></div></div><div class="ar-pg" id="ar-pg"></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', (e) => {
       if (e.target === m || e.target.closest('[data-close]')) { m.hidden = true; return; }
-      const p = e.target.closest('[data-ph]'); if (p) { if (p.dataset.ph === 'own') pk.own = !pk.own; else pk.ph = p.dataset.ph; drawPick(); return; }
+      const p = e.target.closest('[data-ph]'); if (p) { pk.ph = p.dataset.ph; drawPick(); return; }
       const c = e.target.closest('[data-id]'); if (!c) return;
       const arr = arrOf(pk.side), d = arr.indexOf(c.dataset.id); if (d >= 0) arr[d] = null;
-      saLearn(pk.side, pk.i, c.dataset.id); arr[pk.i] = c.dataset.id; save(); m.hidden = true; if (pk.side[0] === 'q') logQueryTouched(+pk.side[1]); if (pk.side[0] === 'b') blPicked(pk.side, pk.i); reSide(pk.side);
+      arr[pk.i] = c.dataset.id; save(); m.hidden = true; if (pk.side[0] === 'q') logQueryTouched(+pk.side[1]); if (pk.side[0] === 'b') blPicked(pk.side, pk.i); reSide(pk.side);
       if (LSIDE[pk.side] || pk.side[0] === 'b' || pk.side[0] === 'q') { const nx = arr.indexOf(null); if (nx >= 0) openPick(pk.side, nx); } /* 실전기록: 다음 빈칸으로 바로 */
     });
     m.querySelector('#ar-pq').addEventListener('input', drawPick);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { m.hidden = true; const s = document.getElementById('ar-shot'); if (s) s.hidden = true; } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.hidden = true; });
     return m;
   }
-  function openPick(side, i) { pk.side = side; pk.i = i; const m = pickBox(); m.querySelector('#ar-pt').textContent = side[0] === 'q' ? '검색 덱 ' + (+side[1] + 1) + ' P' + (i + 1) : side[0] === 'b' ? '전투 기록 ' + (side.slice(-1) === 'L' ? '왼쪽' : '오른쪽') + ' P' + (i + 1) : LSIDE[side] ? LSIDE[side] + ' P' + (i + 1) : (side.startsWith('sa') ? (+side[2] + 1) + '라운드 ' : '') + (side === 'opp' || side[3] === 'o' ? '상대' : '내') + ' 덱 P' + (i + 1); m.querySelector('#ar-pq').value = ''; m.hidden = false; drawPick(); m.querySelector('#ar-pq').focus(); }
+  function openPick(side, i) { pk.side = side; pk.i = i; const m = pickBox(); m.querySelector('#ar-pt').textContent = side[0] === 'q' ? '검색 덱 ' + (+side[1] + 1) + ' P' + (i + 1) : side[0] === 'b' ? '전투 기록 ' + (side.slice(-1) === 'L' ? '왼쪽' : '오른쪽') + ' P' + (i + 1) : (LSIDE[side] || '') + ' P' + (i + 1); m.querySelector('#ar-pq').value = ''; m.hidden = false; drawPick(); m.querySelector('#ar-pq').focus(); }
   function drawPick() {
-    const m = pickBox(), q = m.querySelector('#ar-pq').value.trim().replace(/\s+/g, '').toLowerCase(), sy = synced();
-    m.querySelector('#ar-pph').innerHTML = [['all', '전체'], ['1', 'Ⅰ'], ['2', 'Ⅱ'], ['3', 'Ⅲ']].map(([v, l]) => '<button type="button" data-ph="' + v + '" class="' + (pk.ph === v ? 'on' : '') + '">' + l + '</button>').join('') + (sy ? '<button type="button" data-ph="own" class="' + (pk.own ? 'on' : '') + '">보유만</button>' : '');
+    const m = pickBox(), q = m.querySelector('#ar-pq').value.trim().replace(/\s+/g, '').toLowerCase();
+    m.querySelector('#ar-pph').innerHTML = [['all', '전체'], ['1', 'Ⅰ'], ['2', 'Ⅱ'], ['3', 'Ⅲ']].map(([v, l]) => '<button type="button" data-ph="' + v + '" class="' + (pk.ph === v ? 'on' : '') + '">' + l + '</button>').join('');
     const isCho = q && /^[ㄱ-ㅎ]+$/.test(q);
     const hit = (n) => { if (!q) return true; const nm = n.ko.replace(/\s+/g, '').toLowerCase(), nk = NICKS[n.id] || []; /* 실전기록 별명(스화·프바…)도 찾음 */ return isCho ? cho(nm).includes(q) || nk.some((k) => cho(k).includes(q)) : nm.includes(q) || nk.some((k) => k.includes(q)) || (n.en || '').toLowerCase().includes(q) || (n.s || []).some((s) => s.includes(q)); };
-    const list = ALL.filter((n) => (pk.ph === 'all' || n.b === +pk.ph || n.b === 0) && (!pk.own || (sy && sy.info[n.id])) && hit(n)).sort((a, b) => (RANKS[a.rank] - RANKS[b.rank]) || a.ko.localeCompare(b.ko, 'ko'));
-    m.querySelector('#ar-pg').innerHTML = list.map((n) => '<button type="button" class="ar-pc' + (sy && sy.info[n.id] ? ' own' : '') + '" data-id="' + esc(n.id) + '" style="--ec:' + (ELC[n.e] || '#888') + '" title="' + esc(n.ko) + '">' + (img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<i></i><span>' + esc(n.ko) + ' ' + PH[n.b] + '</span></button>').join('') || '<p class="muted">찾는 니케가 없습니다.</p>';
+    const list = ALL.filter((n) => (pk.ph === 'all' || n.b === +pk.ph || n.b === 0) && hit(n)).sort((a, b) => (RANKS[a.rank] - RANKS[b.rank]) || a.ko.localeCompare(b.ko, 'ko'));
+    m.querySelector('#ar-pg').innerHTML = list.map((n) => '<button type="button" class="ar-pc" data-id="' + esc(n.id) + '" style="--ec:' + (ELC[n.e] || '#888') + '" title="' + esc(n.ko) + '">' + (img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<i></i><span>' + esc(n.ko) + ' ' + PH[n.b] + '</span></button>').join('') || '<p class="muted">찾는 니케가 없습니다.</p>';
   }
 
   /* ---------- 스크린샷 인식 ----------
@@ -338,98 +198,12 @@
     for (let i = 0; i < a.m.length; i++) if (a.m[i] && b.m[i]) for (let c = 0; c < 3; c++) { const x = a.v[i * 3 + c] - ma, y = b.v[i * 3 + c] - mb; ab += x * y; aa += x * x; bb += y * y; }
     return aa && bb ? ab / Math.sqrt(aa * bb) : -1;
   }
-  /* 칸 하나 → 후보 코드 점수. 게임 카드는 초상화의 윗부분을 확대해 자른 경우가 많아 자르는 폭·위치를 여러 가지로 시도 */
-  function matchCell(cellG, asp, gw, gh) {
-    const out = [];
-    ports.forEach((p) => {
-      let best = -2;
-      for (const wf of [1, 0.9, 0.8, 0.7, 0.6]) for (const yo of [0, 0.03, 0.06, 0.1, 0.15]) for (const xo of [-0.06, 0, 0.06]) {
-        const w = PW * wf, h = w * asp; if (yo * PHh + h > PHh) continue;
-        const s = corr(cellG, pGrid(p.S, (PW - w) / 2 + xo * PW, yo * PHh, w, h, gw, gh));
-        if (s > best) best = s;
-      }
-      out.push({ c: p.c, s: best });
-    });
-    return out.sort((a, b) => b.s - a.s);
-  }
   const pickVariant = (code) => { const L = byCode[code] || []; if (L.length < 2) return L[0]; const tr = L.find((n) => n.tr), bs = L.find((n) => !n.tr); return RANKS[tr.rank] < RANKS[bs.rank] ? tr : bs; };
 
-  let shot = { side: 'opp', im: null, sel: null, g: [] };
-  function shotBox() {
-    let m = document.getElementById('ar-shot'); if (m) return m;
-    m = document.createElement('div'); m.id = 'ar-shot'; m.hidden = true;
-    m.innerHTML = '<div class="ar-box" role="dialog" aria-modal="true" aria-labelledby="ar-st"><div class="ar-row ar-sp"><h2 class="inline" id="ar-st">스크린샷 인식</h2><span class="ar-row"><label class="ghost sm" style="cursor:pointer">이미지 고르기<input type="file" id="ar-sf" accept="image/*" hidden></label><button class="ghost sm" type="button" data-close>닫기</button></span></div>'
-      + '<p class="muted" id="ar-smsg" style="margin:0">덱 화면 스크린샷을 고르거나 붙여넣기(Ctrl+V) 하세요. 그다음 니케 5명이 있는 줄을 드래그합니다. 같은 크기 스크린샷은 다음부터 자동으로 인식합니다.</p>'
-      + '<div class="ar-cv"><canvas id="ar-sc"></canvas></div>'
-      + '<div><div class="ar-guess" id="ar-sg"></div><div class="ar-row ar-sp" style="margin-top:10px"><span class="muted" id="ar-sinfo"></span><button class="primary" type="button" id="ar-sok" disabled>이 5명 적용</button></div></div></div>';
-    document.body.appendChild(m);
-    m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; });
-    m.querySelector('#ar-sf').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) loadShot(f); e.target.value = ''; });
-    document.addEventListener('paste', (e) => { if (m.hidden) return; const it = [...((e.clipboardData && e.clipboardData.items) || [])].find((x) => x.type.startsWith('image/')); if (it) loadShot(it.getAsFile()); });
-    const cv = m.querySelector('#ar-sc'); let p0 = null;
-    const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
-    cv.addEventListener('pointerdown', (e) => { if (!shot.im) return; cv.setPointerCapture(e.pointerId); p0 = pt(e); });
-    cv.addEventListener('pointermove', (e) => { if (!p0) return; const p = pt(e); shot.sel = { x: Math.min(p0.x, p.x), y: Math.min(p0.y, p.y), w: Math.abs(p.x - p0.x), h: Math.abs(p.y - p0.y) }; drawShot(); });
-    cv.addEventListener('pointerup', () => { if (!p0) return; p0 = null; if (shot.sel && shot.sel.w > 30 && shot.sel.h > 10) recog(true); });
-    m.querySelector('#ar-sg').addEventListener('change', (e) => { const s = e.target.closest('select'); if (s) shot.g[+s.dataset.i] = s.value; });
-    m.querySelector('#ar-sok').addEventListener('click', () => { st[shot.side] = shot.g.map((id) => id || null); save(); m.hidden = true; renderSlots(shot.side); renderRes(); });
-    return m;
-  }
-  function openShot(side) { shot.side = side; const m = shotBox(); m.querySelector('#ar-st').textContent = (side === 'opp' ? '상대' : '내') + ' 덱 스크린샷 인식'; m.hidden = false; loadPorts(); if (shot.im) { drawShot(); } }
-  async function loadShot(file) {
-    try { await loadPorts(); const res = readShotSA(await imgData(file), synced()); if (res.found >= 7) { st.opp = res.R.opp; st.mine = res.R.mine; st.cpT = cpNum(res.R.cpO) ? String(cpNum(res.R.cpO)) : ''; save(); shotBox().hidden = true; $('#ar-cpt').value = st.cpT; renderSlots('opp'); renderSlots('mine'); renderRes(); $('#ar-match').textContent = '스페셜 아레나 대전 화면으로 보고 상대 덱·내 덱·상대 전투력을 한 번에 읽었습니다. ' + $('#ar-match').textContent; return; } } catch (e) { /* 일반 스크린샷: 아래 드래그 방식 */ }
-    const im = new Image(); im.onload = () => {
-      shot.im = im; const m = shotBox(), cv = m.querySelector('#ar-sc'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
-      const c = st.cal[calKey(im)] && st.cal[calKey(im)][shot.side];
-      shot.sel = c ? { x: c.x * cv.width, y: c.y * cv.height, w: c.w * cv.width, h: c.h * cv.height } : null; drawShot();
-      if (shot.sel) recog(false); else { m.querySelector('#ar-smsg').textContent = '니케 5명이 있는 줄(초상화 영역)을 드래그해 주세요.'; m.querySelector('#ar-sg').innerHTML = ''; m.querySelector('#ar-sok').disabled = true; }
-    }; im.src = URL.createObjectURL(file);
-  }
-  const calKey = (im) => (im.naturalWidth / im.naturalHeight).toFixed(3);
-  function drawShot() {
-    const m = shotBox(), cv = m.querySelector('#ar-sc'), g = cv.getContext('2d'); if (!shot.im) return;
-    g.drawImage(shot.im, 0, 0); const s = shot.sel; if (!s) return;
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, cv.width, s.y); g.fillRect(0, s.y + s.h, cv.width, cv.height - s.y - s.h); g.fillRect(0, s.y, s.x, s.h); g.fillRect(s.x + s.w, s.y, cv.width - s.x - s.w, s.h);
-    g.strokeStyle = '#ffa31a'; g.lineWidth = Math.max(2, cv.width / 400); g.strokeRect(s.x, s.y, s.w, s.h);
-    for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(s.x + s.w * i / 5, s.y); g.lineTo(s.x + s.w * i / 5, s.y + s.h); g.stroke(); }
-  }
-  let recogRun = 0;
-  async function recog(remember) {
-    const m = shotBox(), s = shot.sel, cv = m.querySelector('#ar-sc'); if (!s || !shot.im) return;
-    const run = ++recogRun; /* 새로 드래그하면 앞선 인식 결과는 버림 */
-    m.querySelector('#ar-smsg').textContent = '초상화와 비교하는 중…'; await loadPorts(); if (run !== recogRun) return;
-    if (remember) { const k = calKey(shot.im); st.cal[k] = st.cal[k] || {}; st.cal[k][shot.side] = { x: s.x / cv.width, y: s.y / cv.height, w: s.w / cv.width, h: s.h / cv.height }; save(); }
-    const W = 5 * 64, H = Math.max(40, Math.round(W * s.h / s.w)), tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
-    const tg = tmp.getContext('2d'); tg.drawImage(shot.im, s.x, s.y, s.w, s.h, 0, 0, W, H); const data = tg.getImageData(0, 0, W, H).data;
-    const cw = W / 5, used = new Set(), rows = [];
-    const hh = H * 0.82, asp = hh / (cw * 0.92), gw = 14, gh = Math.max(8, Math.min(30, Math.round(gw * asp))); /* 아래쪽 레벨·이름 띠는 빼고 비교 */
-    for (let i = 0; i < 5; i++) {
-      const cg = grid(data, W, i * cw + cw * 0.04, 0, cw * 0.92, hh, gw, gh);
-      const L = matchCell(cg, asp, gw, gh).filter((x) => !used.has(x.c)).slice(0, 6); rows.push(L); if (L[0]) used.add(L[0].c);
-    }
-    if (run !== recogRun) return;
-    shot.g = rows.map((L) => (L[0] ? (pickVariant(L[0].c) || {}).id || null : null));
-    const opts = (L, i) => { const ids = []; L.forEach((x) => (byCode[x.c] || []).forEach((n) => ids.push([n, x.s]))); return '<select data-i="' + i + '">' + ids.map(([n, sc]) => '<option value="' + esc(n.id) + '"' + (n.id === shot.g[i] ? ' selected' : '') + '>' + esc(n.ko) + ' (' + Math.round(Math.max(0, sc) * 100) + ')</option>').join('') + '<option value="">비우기</option></select>'; };
-    m.querySelector('#ar-sg').innerHTML = rows.map((L, i) => '<div class="cell"><canvas width="64" height="' + Math.round(64 * H / cw) + '" data-c="' + i + '"></canvas>' + opts(L, i) + '</div>').join('');
-    m.querySelectorAll('#ar-sg canvas').forEach((c) => { const i = +c.dataset.c; c.getContext('2d').drawImage(tmp, i * cw, 0, cw, H, 0, 0, c.width, c.height); });
-    const conf = rows.map((L) => (L[0] && L[1] ? L[0].s - L[1].s : 0)), weak = conf.filter((d) => d < 0.03).length;
-    m.querySelector('#ar-smsg').textContent = '인식했습니다. 틀린 칸은 아래 목록에서 고쳐 주세요. 영역을 다시 드래그하면 다시 인식합니다.';
-    m.querySelector('#ar-sinfo').textContent = weak ? '확신이 낮은 칸 ' + weak + '개: 확인해 주세요' : '';
-    m.querySelector('#ar-sok').disabled = false;
-  }
-
-
-  /* ---------- 스페셜 아레나: 3라운드 스크린샷 → 상대·내 덱 인식 → 지금 승률 + 겹치지 않는 3덱 추천 ----------
-     화면 배치는 2000×1125 스크린샷 기준 좌표(대화창이 화면 가운데, 높이에 맞춰 커짐). 다른 해상도는 비율로 환산.
-     초상화 비교는 카드 오른쪽 위 그림 부분만(왼쪽 아이콘 줄·아래 LV/이름 띠 제외), 속성 아이콘 색으로 후보를 먼저 거름.
-     코스튬은 기본 초상화와 달라 틀릴 수 있음 → 칸을 고치면 그 모습을 기억(st.learn).
-     전투력 숫자는 글자 틀(DIG)과 비교해 읽음. 4처럼 아직 못 본 글자는 ? → 고치면 기억(st.dig). */
-  const SA = { o: [748, 278, 95, 102.5, 172], m: [745, 620, 98, 103, 166], cpo: [800, 460, 915, 492, 0], cpm: [1140, 572, 1255, 606, 1], cell: [0.22, 0.03, 0.98, 0.62] };
-  /* 숫자 견본: 받은 스크린샷 3장의 전투력 6개를 2000·1920·1600·1280·1024px로 줄였다가 읽은 글자 (해상도별 1개씩). 4는 아직 없음 */
-  const DIG = {"0":[[0.55,-0.55,-1.06,-1.17,-1.14,-1.16,-1.12,-1.2,-1.01,0.21,-0.31,-1.14,-1.18,-0.87,-0.89,-0.93,-0.83,-0.95,-1.22,-0.53,-0.79,-1.14,-0.41,0.67,0.79,0.86,0.81,0.49,-0.68,-0.79,-0.86,-1.11,-0.04,1.22,1.4,1.43,1.36,1.05,-0.36,-0.86,-0.9,-1.09,-0.02,1.23,1.4,1.44,1.42,1.06,-0.34,-0.88,-0.81,-1.1,-0.03,1.23,1.41,1.42,1.41,1.06,-0.33,-0.85,-0.85,-1.11,-0.01,1.24,1.41,1.41,1.4,1.07,-0.33,-0.86,-0.85,-1.12,0.01,1.25,1.41,1.43,1.42,1.07,-0.33,-0.86,-0.84,-1.11,-0.02,1.22,1.4,1.42,1.41,1.07,-0.34,-0.87,-0.83,-1.12,-0.01,1.24,1.41,1.41,1.41,1.09,-0.31,-0.86,-0.86,-1.13,-0.0,1.25,1.39,1.4,1.4,1.08,-0.34,-0.87,-0.89,-1.17,-0.01,1.23,1.39,1.42,1.4,1.05,-0.36,-0.87,-0.86,-1.08,-0.3,0.82,1.12,1.18,1.08,0.68,-0.54,-0.82,-0.56,-1.25,-1.06,-0.68,-0.76,-0.78,-0.74,-0.81,-1.19,-0.67,0.28,-0.76,-1.11,-1.18,-1.19,-1.14,-1.13,-1.18,-1.07,-0.01,1.21,0.48,0.04,-0.14,-0.08,-0.09,-0.1,-0.11,0.17,0.95],[1.08,0.29,-0.29,-0.44,-0.49,-0.53,-0.49,-0.48,-0.33,0.58,0.5,-0.63,-1.13,-1.1,-1.1,-1.12,-1.11,-1.13,-1.18,-0.23,-0.25,-1.24,-1.12,-0.54,-0.38,-0.41,-0.39,-0.5,-1.08,-0.86,-0.55,-1.34,-0.51,0.6,0.98,0.94,0.99,0.73,-0.39,-1.0,-0.57,-1.31,-0.22,1.06,1.47,1.46,1.47,1.18,-0.12,-0.99,-0.58,-1.3,-0.23,1.0,1.42,1.39,1.44,1.15,-0.14,-0.98,-0.59,-1.33,-0.23,1.02,1.44,1.41,1.48,1.2,-0.09,-0.99,-0.59,-1.34,-0.28,1.03,1.46,1.39,1.46,1.2,-0.11,-0.99,-0.59,-1.3,-0.25,1.04,1.45,1.38,1.42,1.2,-0.12,-0.97,-0.6,-1.32,-0.25,1.04,1.45,1.39,1.45,1.2,-0.14,-0.99,-0.59,-1.35,-0.29,1.03,1.46,1.42,1.41,1.19,-0.13,-0.97,-0.62,-1.3,-0.25,1.0,1.42,1.42,1.44,1.17,-0.16,-1.0,-0.63,-1.31,-0.28,0.92,1.35,1.38,1.36,1.05,-0.17,-0.99,-0.51,-1.32,-0.66,0.28,0.62,0.64,0.65,0.38,-0.54,-0.96,-0.12,-1.16,-1.18,-0.82,-0.73,-0.77,-0.77,-0.83,-1.12,-0.67,0.86,-0.06,-0.53,-0.64,-0.7,-0.69,-0.69,-0.68,-0.57,0.3],[1.14,0.56,0.15,-0.09,-0.14,-0.12,-0.12,-0.11,0.18,0.95,0.36,-0.67,-1.05,-1.14,-1.18,-1.2,-1.18,-1.18,-1.03,0.03,-0.4,-1.32,-1.12,-0.64,-0.52,-0.52,-0.51,-0.75,-1.21,-0.65,-0.75,-1.25,-0.25,0.77,1.08,1.05,1.05,0.59,-0.59,-0.85,-0.77,-1.18,0.01,1.15,1.53,1.49,1.48,1.02,-0.32,-0.83,-0.77,-1.17,0.04,1.15,1.5,1.49,1.49,0.96,-0.37,-0.85,-0.78,-1.17,0.03,1.13,1.48,1.47,1.5,1.0,-0.36,-0.87,-0.81,-1.17,0.02,1.14,1.49,1.44,1.46,0.98,-0.36,-0.86,-0.8,-1.17,0.02,1.17,1.52,1.47,1.47,1.01,-0.32,-0.87,-0.75,-1.2,-0.01,1.14,1.49,1.46,1.46,0.98,-0.32,-0.9,-0.76,-1.18,-0.02,1.13,1.47,1.41,1.45,0.98,-0.32,-0.87,-0.8,-1.18,0.07,1.23,1.56,1.5,1.49,1.05,-0.29,-0.89,-0.79,-1.21,-0.04,1.09,1.45,1.41,1.38,0.89,-0.38,-0.87,-0.65,-1.29,-0.58,0.26,0.57,0.54,0.56,0.12,-0.78,-0.77,-0.2,-1.24,-1.32,-1.13,-1.07,-1.08,-1.01,-1.17,-1.36,-0.46,0.62,-0.35,-0.79,-0.97,-1.07,-1.06,-0.97,-0.93,-0.76,0.33],[1.12,0.55,-0.02,-0.31,-0.36,-0.4,-0.42,-0.33,-0.07,0.77,0.37,-0.66,-1.12,-1.09,-0.96,-0.98,-1.03,-1.05,-1.06,-0.16,-0.26,-1.34,-1.29,-0.79,-0.39,-0.37,-0.44,-0.7,-1.25,-0.8,-0.52,-1.29,-0.53,0.48,1.08,1.16,1.06,0.57,-0.6,-0.91,-0.56,-1.22,-0.19,0.96,1.57,1.63,1.54,1.09,-0.27,-0.9,-0.57,-1.22,-0.22,0.9,1.5,1.58,1.51,1.12,-0.24,-0.91,-0.58,-1.22,-0.25,0.87,1.54,1.59,1.47,1.07,-0.28,-0.91,-0.57,-1.22,-0.28,0.86,1.55,1.59,1.46,1.07,-0.3,-0.91,-0.58,-1.25,-0.24,0.85,1.47,1.55,1.49,1.13,-0.27,-0.9,-0.59,-1.25,-0.19,0.92,1.47,1.52,1.47,1.13,-0.22,-0.87,-0.58,-1.26,-0.2,0.97,1.53,1.56,1.5,1.13,-0.22,-0.9,-0.55,-1.28,-0.33,0.88,1.56,1.62,1.51,1.09,-0.28,-0.93,-0.54,-1.31,-0.46,0.62,1.24,1.3,1.18,0.74,-0.51,-0.88,-0.33,-1.27,-0.99,-0.42,-0.04,-0.02,-0.08,-0.33,-1.11,-0.8,0.17,-0.86,-1.26,-1.25,-1.13,-1.13,-1.12,-1.15,-1.31,-0.41,1.05,0.45,-0.04,-0.26,-0.31,-0.28,-0.26,-0.23,-0.1,0.7],[1.26,0.75,0.24,-0.03,-0.15,-0.08,-0.02,0.03,0.27,0.95,0.55,-0.38,-1.13,-1.18,-1.03,-0.96,-1.02,-1.17,-0.92,0.1,0.03,-0.94,-1.54,-1.21,-0.69,-0.61,-0.84,-1.25,-1.26,-0.46,-0.32,-0.91,-0.99,-0.11,0.87,0.95,0.52,-0.24,-0.72,-0.74,-0.51,-0.9,-0.67,0.52,1.65,1.76,1.31,0.41,-0.37,-0.85,-0.57,-0.91,-0.57,0.65,1.81,1.95,1.56,0.69,-0.18,-0.82,-0.53,-0.9,-0.54,0.67,1.84,1.97,1.6,0.71,-0.18,-0.8,-0.42,-0.87,-0.6,0.59,1.75,1.82,1.41,0.47,-0.37,-0.76,-0.41,-0.87,-0.61,0.56,1.71,1.76,1.36,0.4,-0.41,-0.74,-0.51,-0.87,-0.57,0.57,1.69,1.79,1.42,0.53,-0.3,-0.73,-0.57,-0.85,-0.5,0.65,1.76,1.88,1.51,0.64,-0.18,-0.76,-0.58,-0.8,-0.4,0.78,1.9,2.03,1.63,0.77,-0.1,-0.85,-0.55,-0.86,-0.62,0.44,1.56,1.71,1.25,0.39,-0.39,-0.92,-0.47,-1.04,-1.15,-0.37,0.59,0.78,0.37,-0.48,-1.06,-0.95,-0.09,-0.85,-1.28,-0.92,-0.29,-0.14,-0.4,-1.0,-1.2,-0.57,0.87,0.09,-0.62,-0.84,-0.86,-0.86,-0.85,-0.8,-0.43,0.59]],"1":[[0.87,0.87,0.25,0.25,-0.54,-0.94,-1.11,-1.13,-1.05,-0.55,0.1,0.1,-0.73,-0.73,-1.04,-1.13,-1.19,-1.14,-1.09,-0.54,-0.5,-0.5,-0.8,-0.8,-0.6,-0.87,-1.07,-1.14,-1.08,-0.57,0.27,0.27,0.51,0.51,0.36,-0.49,-0.95,-1.15,-1.11,-0.58,1.07,1.07,1.18,1.18,0.65,-0.34,-0.95,-1.15,-1.1,-0.57,1.26,1.26,1.19,1.19,0.6,-0.37,-0.95,-1.17,-1.13,-0.58,1.25,1.25,1.21,1.21,0.64,-0.36,-0.92,-1.14,-1.1,-0.56,1.26,1.26,1.2,1.2,0.6,-0.37,-0.95,-1.15,-1.07,-0.54,1.27,1.27,1.23,1.23,0.65,-0.33,-0.95,-1.17,-1.12,-0.58,1.23,1.23,1.19,1.19,0.65,-0.35,-0.95,-1.15,-1.1,-0.58,1.24,1.24,1.2,1.2,0.63,-0.36,-0.94,-1.15,-1.1,-0.57,1.27,1.27,1.21,1.21,0.64,-0.36,-0.96,-1.17,-1.14,-0.6,1.26,1.26,1.21,1.21,0.65,-0.34,-0.94,-1.17,-1.12,-0.58,1.25,1.25,1.22,1.22,0.63,-0.34,-0.93,-1.15,-1.12,-0.59,1.29,1.29,1.22,1.22,0.6,-0.34,-0.9,-1.09,-1.08,-0.57,1.27,1.27,1.24,1.24,0.79,0.19,-0.17,-0.27,-0.26,0.04],[0.63,0.63,-0.07,-0.07,-0.68,-0.84,-1.0,-1.03,-0.81,-0.53,-0.19,-0.19,-0.82,-0.82,-1.03,-1.06,-1.17,-1.17,-0.93,-0.64,-0.4,-0.4,-0.62,-0.62,-0.69,-0.85,-1.09,-1.16,-0.94,-0.66,0.48,0.48,0.6,0.6,0.07,-0.37,-0.96,-1.15,-0.98,-0.68,1.16,1.16,1.2,1.2,0.34,-0.15,-0.95,-1.14,-0.99,-0.67,1.31,1.31,1.21,1.21,0.32,-0.15,-0.96,-1.15,-0.97,-0.66,1.3,1.3,1.21,1.21,0.3,-0.14,-0.99,-1.19,-0.98,-0.67,1.3,1.3,1.22,1.22,0.35,-0.14,-1.0,-1.19,-0.97,-0.65,1.32,1.32,1.21,1.21,0.35,-0.13,-0.98,-1.17,-0.96,-0.64,1.31,1.31,1.21,1.21,0.33,-0.15,-0.99,-1.18,-0.97,-0.68,1.29,1.29,1.22,1.22,0.34,-0.14,-0.99,-1.17,-0.98,-0.67,1.31,1.31,1.22,1.22,0.35,-0.15,-1.0,-1.19,-0.99,-0.67,1.32,1.32,1.21,1.21,0.36,-0.13,-0.99,-1.19,-1.0,-0.69,1.31,1.31,1.19,1.19,0.35,-0.14,-0.97,-1.17,-1.0,-0.69,1.31,1.31,1.21,1.21,0.38,-0.12,-0.96,-1.14,-0.92,-0.62,1.31,1.31,1.26,1.26,0.71,0.4,-0.23,-0.33,-0.19,-0.01],[0.86,0.86,0.3,0.3,-0.28,-0.41,-0.64,-0.65,-0.34,-0.15,0.35,0.35,-0.35,-0.35,-0.84,-0.94,-1.06,-1.05,-0.65,-0.44,-0.46,-0.46,-1.02,-1.02,-1.24,-1.28,-1.36,-1.31,-0.87,-0.66,-0.2,-0.2,-0.25,-0.25,-0.5,-0.66,-1.08,-1.12,-0.8,-0.57,1.01,1.01,1.05,1.05,0.19,-0.14,-0.95,-1.08,-0.84,-0.59,1.43,1.43,1.31,1.31,0.2,-0.17,-1.01,-1.13,-0.85,-0.59,1.42,1.42,1.24,1.24,0.11,-0.23,-1.03,-1.13,-0.82,-0.58,1.41,1.41,1.2,1.2,0.09,-0.24,-1.03,-1.14,-0.83,-0.59,1.44,1.44,1.26,1.26,0.17,-0.18,-1.01,-1.15,-0.88,-0.61,1.4,1.4,1.19,1.19,0.16,-0.19,-1.02,-1.15,-0.89,-0.62,1.44,1.44,1.24,1.24,0.18,-0.17,-0.99,-1.13,-0.87,-0.63,1.44,1.44,1.26,1.26,0.14,-0.2,-1.04,-1.16,-0.87,-0.63,1.41,1.41,1.25,1.25,0.15,-0.2,-1.02,-1.13,-0.87,-0.61,1.41,1.41,1.24,1.24,0.15,-0.2,-1.0,-1.13,-0.87,-0.62,1.44,1.44,1.25,1.25,0.1,-0.26,-1.1,-1.22,-0.92,-0.66,1.39,1.39,1.25,1.25,0.33,0.06,-0.64,-0.73,-0.48,-0.29],[0.95,0.95,0.39,0.39,-0.19,-0.3,-0.5,-0.46,-0.05,0.11,0.84,0.84,0.29,0.29,-0.26,-0.35,-0.56,-0.49,-0.08,0.1,-0.36,-0.36,-0.91,-0.91,-1.3,-1.38,-1.35,-1.25,-0.59,-0.38,-0.3,-0.3,-0.63,-0.63,-1.07,-1.26,-1.35,-1.28,-0.67,-0.46,0.52,0.52,0.39,0.39,-0.29,-0.59,-1.03,-1.0,-0.56,-0.36,1.38,1.38,1.11,1.11,-0.02,-0.4,-1.16,-1.16,-0.66,-0.45,1.6,1.6,1.28,1.28,-0.0,-0.39,-1.23,-1.23,-0.68,-0.47,1.51,1.51,1.14,1.14,-0.08,-0.46,-1.21,-1.19,-0.64,-0.42,1.54,1.54,1.14,1.14,-0.08,-0.45,-1.18,-1.15,-0.6,-0.39,1.54,1.54,1.12,1.12,-0.09,-0.47,-1.18,-1.16,-0.64,-0.42,1.52,1.52,1.1,1.1,-0.09,-0.48,-1.2,-1.19,-0.7,-0.48,1.52,1.52,1.16,1.16,-0.02,-0.4,-1.15,-1.14,-0.64,-0.42,1.53,1.53,1.19,1.19,-0.02,-0.41,-1.17,-1.16,-0.65,-0.42,1.53,1.53,1.19,1.19,-0.07,-0.46,-1.25,-1.24,-0.71,-0.48,1.54,1.54,1.14,1.14,-0.13,-0.5,-1.27,-1.26,-0.73,-0.52,1.53,1.53,1.17,1.17,0.13,-0.13,-0.78,-0.77,-0.33,-0.17],[0.57,0.57,-0.05,-0.05,-0.53,-0.54,-0.43,-0.41,0.28,0.36,-0.33,-0.33,-1.05,-1.05,-1.47,-1.47,-1.21,-1.16,-0.19,-0.07,-0.29,-0.29,-0.97,-0.97,-1.47,-1.49,-1.28,-1.24,-0.29,-0.16,0.63,0.63,-0.05,-0.05,-0.86,-0.93,-1.02,-1.04,-0.27,-0.15,1.42,1.42,0.7,0.7,-0.5,-0.6,-0.96,-0.99,-0.34,-0.21,1.77,1.77,0.96,0.96,-0.44,-0.54,-0.99,-1.03,-0.4,-0.26,1.78,1.78,0.93,0.93,-0.49,-0.6,-1.01,-1.06,-0.39,-0.25,1.72,1.72,0.85,0.85,-0.56,-0.67,-1.05,-1.09,-0.39,-0.24,1.7,1.7,0.83,0.83,-0.58,-0.68,-1.05,-1.09,-0.37,-0.24,1.66,1.66,0.83,0.83,-0.54,-0.64,-0.99,-1.04,-0.35,-0.24,1.67,1.67,0.85,0.85,-0.51,-0.61,-0.96,-1.0,-0.32,-0.21,1.7,1.7,0.85,0.85,-0.55,-0.63,-1.01,-1.03,-0.33,-0.21,1.7,1.7,0.85,0.85,-0.59,-0.68,-1.09,-1.12,-0.41,-0.28,1.71,1.71,0.87,0.87,-0.58,-0.7,-1.13,-1.18,-0.48,-0.34,1.71,1.71,0.94,0.94,-0.37,-0.48,-0.87,-0.92,-0.27,-0.14,1.69,1.69,1.11,1.11,0.15,0.07,-0.19,-0.23,0.27,0.36]],"2":[[0.75,-0.32,-1.11,-1.21,-1.25,-1.24,-1.23,-1.23,-0.86,0.41,-0.07,-1.07,-1.22,-0.91,-0.87,-0.86,-0.82,-1.06,-1.32,-0.36,-0.57,-1.21,-0.54,0.49,0.77,0.78,0.75,0.19,-1.07,-0.71,-0.67,-1.13,-0.05,1.18,1.45,1.4,1.38,0.84,-0.84,-0.8,0.38,0.1,0.67,1.27,1.42,1.41,1.37,0.9,-0.87,-0.83,1.38,1.38,1.36,1.41,1.35,1.22,0.94,0.23,-1.04,-0.73,1.4,1.39,1.38,1.27,0.82,0.12,-0.52,-1.0,-1.29,-0.39,1.34,1.1,0.71,-0.23,-0.93,-1.16,-1.21,-1.23,-0.75,0.46,0.71,-0.19,-0.96,-1.23,-1.17,-1.0,-0.57,0.1,0.74,1.3,-0.31,-1.19,-1.12,-0.85,-0.23,0.46,0.99,1.22,1.33,1.42,-0.78,-1.22,-0.49,0.8,1.25,1.39,1.42,1.44,1.42,1.43,-0.9,-1.19,0.04,1.27,1.46,1.38,1.37,1.36,1.43,1.38,-0.91,-1.13,-0.04,0.79,0.98,0.92,0.94,0.96,0.97,1.0,-0.87,-1.2,-1.07,-0.75,-0.76,-0.81,-0.76,-0.77,-0.78,-0.42,-0.79,-1.2,-1.22,-1.18,-1.22,-1.21,-1.19,-1.15,-1.2,-0.78,0.24,0.07,0.03,0.01,0.03,0.02,0.04,0.01,0.01,0.24],[1.03,0.13,-0.52,-0.73,-0.77,-0.77,-0.81,-0.72,-0.47,0.65,0.58,-0.52,-1.07,-1.1,-1.06,-1.06,-1.05,-1.12,-1.1,0.11,-0.13,-1.21,-1.07,-0.48,-0.23,-0.24,-0.25,-0.59,-1.22,-0.56,-0.46,-1.27,-0.5,0.6,1.05,1.04,0.99,0.45,-0.82,-0.79,-0.09,-0.6,0.09,1.12,1.47,1.46,1.46,0.92,-0.67,-0.8,0.8,0.56,0.86,1.35,1.42,1.36,1.27,0.65,-0.84,-0.77,1.42,1.39,1.4,1.34,1.11,0.82,0.37,-0.28,-1.12,-0.59,1.37,1.31,1.07,0.68,0.21,-0.35,-0.88,-1.13,-1.07,-0.1,1.13,0.66,0.07,-0.56,-0.99,-1.1,-1.02,-0.72,-0.27,0.73,0.41,-0.54,-1.02,-1.09,-0.9,-0.5,-0.05,0.46,0.88,1.35,-0.36,-1.27,-1.06,-0.29,0.26,0.76,1.1,1.31,1.4,1.43,-0.7,-1.35,-0.41,0.79,1.31,1.42,1.43,1.43,1.44,1.43,-0.77,-1.29,-0.2,1.0,1.26,1.19,1.19,1.19,1.21,1.22,-0.74,-1.29,-0.66,0.1,0.27,0.19,0.19,0.24,0.24,0.43,-0.67,-1.25,-1.15,-0.96,-0.93,-0.93,-0.92,-0.9,-0.95,-0.5,-0.09,-0.49,-0.55,-0.57,-0.58,-0.55,-0.55,-0.54,-0.58,-0.22],[1.1,0.48,-0.12,-0.36,-0.41,-0.41,-0.39,-0.31,0.03,0.85,0.52,-0.57,-1.14,-1.21,-1.21,-1.25,-1.27,-1.23,-1.02,0.12,-0.21,-1.21,-1.14,-0.57,-0.36,-0.32,-0.4,-0.8,-1.28,-0.47,-0.64,-1.3,-0.4,0.69,1.06,1.1,1.06,0.29,-0.89,-0.74,-0.34,-0.72,0.23,1.23,1.51,1.51,1.56,0.81,-0.68,-0.8,0.75,0.63,0.94,1.36,1.49,1.44,1.39,0.58,-0.81,-0.82,1.39,1.43,1.48,1.48,1.33,0.95,0.46,-0.37,-1.22,-0.69,1.51,1.46,1.24,0.74,0.13,-0.4,-0.84,-1.2,-1.21,-0.1,1.14,0.66,0.08,-0.57,-1.1,-1.25,-1.18,-0.89,-0.31,0.76,0.38,-0.55,-1.17,-1.33,-1.1,-0.66,-0.12,0.44,1.01,1.39,-0.52,-1.28,-1.02,-0.3,0.4,0.9,1.22,1.4,1.49,1.43,-0.82,-1.27,-0.23,0.96,1.44,1.5,1.5,1.52,1.49,1.47,-0.85,-1.12,0.07,1.22,1.48,1.36,1.31,1.37,1.35,1.36,-0.85,-1.17,-0.46,0.25,0.43,0.35,0.35,0.42,0.38,0.58,-0.82,-1.37,-1.26,-1.08,-1.11,-1.13,-1.08,-1.07,-1.2,-0.61,-0.41,-0.92,-0.95,-0.95,-0.96,-0.94,-0.94,-0.95,-1.01,-0.47],[1.31,0.92,0.35,-0.08,-0.23,-0.16,-0.21,-0.15,0.12,0.9,1.1,0.29,-0.57,-0.94,-1.0,-0.92,-0.92,-0.93,-0.76,0.26,0.49,-0.64,-1.46,-1.3,-1.03,-0.92,-0.93,-1.15,-1.3,-0.48,0.05,-1.02,-1.36,-0.44,0.32,0.53,0.47,-0.09,-0.86,-0.8,0.14,-0.6,-0.58,0.55,1.41,1.64,1.5,0.71,-0.52,-0.96,0.73,0.41,0.46,1.03,1.47,1.59,1.45,0.62,-0.59,-0.95,1.22,1.21,1.3,1.4,1.35,1.06,0.59,-0.29,-1.18,-0.88,1.51,1.54,1.44,1.09,0.54,-0.09,-0.6,-1.16,-1.44,-0.43,1.4,1.02,0.47,-0.19,-0.91,-1.37,-1.38,-1.16,-0.66,0.51,0.85,0.04,-0.75,-1.11,-1.2,-0.96,-0.56,-0.05,0.52,1.19,0.2,-0.81,-1.45,-1.13,-0.41,0.33,0.83,1.18,1.39,1.49,-0.21,-1.04,-1.09,0.06,1.08,1.48,1.53,1.53,1.54,1.53,-0.36,-1.07,-0.87,0.42,1.34,1.46,1.34,1.27,1.24,1.27,-0.29,-1.02,-0.99,-0.13,0.45,0.4,0.33,0.35,0.37,0.57,-0.28,-1.11,-1.39,-1.19,-1.04,-1.09,-1.09,-1.08,-1.06,-0.58,0.31,-0.29,-0.56,-0.56,-0.56,-0.57,-0.56,-0.55,-0.57,-0.19],[1.23,0.88,0.53,0.26,0.1,-0.02,0.07,0.3,0.64,1.24,0.72,-0.03,-0.7,-0.99,-1.0,-1.06,-1.03,-0.95,-0.53,0.65,0.08,-0.84,-1.45,-1.39,-0.98,-0.95,-1.09,-1.43,-1.28,0.11,-0.46,-1.17,-1.31,-0.72,0.22,0.38,0.05,-0.87,-1.26,-0.29,-0.45,-0.81,-0.51,0.3,1.34,1.51,1.12,-0.21,-1.0,-0.52,0.23,0.18,0.61,1.2,1.84,1.87,1.4,-0.05,-0.95,-0.57,1.1,1.14,1.36,1.5,1.56,1.29,0.69,-0.54,-1.17,-0.4,1.66,1.59,1.41,1.08,0.52,-0.1,-0.66,-1.33,-1.37,-0.03,1.61,1.21,0.63,0.08,-0.56,-1.05,-1.28,-1.36,-0.98,0.5,0.96,0.2,-0.6,-1.02,-1.17,-1.01,-0.73,-0.35,0.14,1.11,0.11,-0.7,-1.21,-1.15,-0.68,-0.16,0.31,0.82,1.22,1.57,-0.58,-1.13,-1.01,-0.29,0.74,1.14,1.36,1.62,1.74,1.69,-0.89,-1.18,-0.63,0.33,1.43,1.63,1.62,1.62,1.62,1.51,-0.92,-1.17,-0.62,0.13,0.86,0.92,0.86,0.82,0.85,0.98,-0.82,-1.25,-1.0,-0.61,-0.21,-0.23,-0.3,-0.42,-0.33,0.32,-0.29,-0.87,-1.07,-1.05,-0.88,-0.92,-1.01,-1.13,-0.96,-0.02]],"3":[[0.85,-0.26,-1.09,-1.29,-1.32,-1.25,-1.33,-1.23,-1.11,0.39,0.13,-1.16,-1.35,-1.02,-0.91,-0.92,-0.85,-1.06,-1.33,-0.47,-0.25,-1.24,-1.11,0.42,0.72,0.74,0.81,0.28,-1.04,-0.82,-0.24,-1.16,-0.65,1.04,1.31,1.29,1.32,0.83,-0.78,-0.96,0.55,0.26,0.43,1.25,1.31,1.36,1.33,0.9,-0.73,-0.93,1.35,1.35,1.25,1.21,1.03,1.08,0.97,0.51,-0.89,-0.79,1.29,1.27,1.28,0.65,-0.4,-0.56,-0.58,-0.75,-1.24,-0.28,1.3,1.3,1.3,0.39,-1.16,-1.33,-1.27,-1.3,-1.24,0.19,1.33,1.32,1.33,0.76,-0.16,-0.13,-0.14,-0.45,-1.18,-0.55,1.38,1.23,1.36,1.34,1.11,1.19,1.14,0.87,-0.72,-0.95,1.06,0.85,0.96,1.28,1.33,1.23,1.33,1.19,-0.62,-0.99,-0.44,-1.09,-0.41,1.18,1.33,1.3,1.28,1.1,-0.62,-1.01,-0.61,-1.31,-0.75,0.77,0.95,1.0,1.09,0.64,-0.76,-0.97,-0.2,-1.28,-1.26,-0.72,-0.72,-0.88,-0.84,-0.8,-1.32,-0.78,0.58,-0.7,-1.29,-1.34,-1.19,-1.29,-1.31,-1.33,-1.24,-0.1,1.2,0.63,0.12,-0.18,-0.19,-0.16,-0.14,-0.2,0.11,0.9],[0.88,-0.01,-0.67,-0.93,-0.9,-0.97,-0.97,-0.94,-0.59,0.52,0.24,-0.91,-1.25,-1.07,-0.93,-0.98,-0.95,-1.16,-1.3,-0.44,-0.28,-1.33,-0.95,-0.09,0.33,0.39,0.33,-0.24,-1.09,-0.95,-0.21,-1.13,-0.49,0.68,1.21,1.29,1.27,0.55,-0.76,-1.06,0.53,-0.03,0.31,1.15,1.43,1.42,1.45,0.77,-0.67,-1.06,1.18,1.04,1.09,1.16,1.01,0.98,0.97,0.36,-0.82,-0.95,1.38,1.39,1.33,0.56,-0.11,-0.21,-0.26,-0.55,-1.05,-0.49,1.33,1.35,1.31,0.23,-0.81,-1.14,-1.19,-1.25,-1.28,-0.18,1.32,1.36,1.36,0.68,-0.12,-0.43,-0.35,-0.71,-1.23,-0.47,1.35,1.35,1.36,1.2,0.9,0.78,0.86,0.34,-0.86,-1.06,0.91,0.73,1.02,1.31,1.39,1.34,1.37,0.92,-0.48,-1.13,-0.09,-0.58,0.21,1.1,1.36,1.29,1.36,0.9,-0.49,-1.15,-0.61,-1.32,-0.6,0.48,0.89,0.88,0.89,0.47,-0.67,-1.08,-0.26,-1.29,-1.24,-0.64,-0.36,-0.38,-0.38,-0.58,-1.1,-0.85,0.44,-0.74,-1.25,-1.19,-1.12,-1.13,-1.18,-1.15,-1.1,-0.23,1.19,0.54,0.03,-0.19,-0.15,-0.12,-0.2,-0.2,0.02,0.77],[1.15,0.63,0.05,-0.29,-0.38,-0.41,-0.4,-0.31,0.06,0.99,0.49,-0.52,-1.22,-1.35,-1.37,-1.36,-1.35,-1.34,-1.17,0.05,-0.06,-1.18,-1.4,-0.66,-0.38,-0.32,-0.4,-0.68,-1.32,-0.62,-0.34,-1.34,-1.0,0.52,1.03,1.1,0.96,0.45,-0.92,-0.87,0.01,-0.72,-0.29,1.13,1.48,1.53,1.44,0.91,-0.73,-0.85,0.99,0.68,0.85,1.38,1.4,1.41,1.38,0.82,-0.79,-0.88,1.37,1.36,1.31,1.02,0.52,0.4,0.4,-0.03,-1.1,-0.64,1.38,1.43,1.32,0.48,-0.67,-1.01,-0.96,-1.09,-1.36,-0.09,1.29,1.35,1.26,0.37,-0.8,-1.13,-1.09,-1.16,-1.34,-0.07,1.35,1.43,1.36,0.87,0.36,0.27,0.26,-0.09,-1.02,-0.67,1.35,1.3,1.41,1.42,1.34,1.36,1.36,0.97,-0.7,-0.95,0.47,0.02,0.45,1.3,1.43,1.4,1.42,1.19,-0.59,-0.96,-0.38,-1.09,-0.41,1.09,1.37,1.34,1.34,1.01,-0.59,-0.98,-0.55,-1.42,-1.05,0.17,0.44,0.51,0.44,0.07,-0.91,-0.95,-0.01,-1.11,-1.46,-1.2,-1.16,-1.1,-1.12,-1.29,-1.41,-0.61,0.79,-0.17,-0.99,-1.04,-1.11,-1.11,-1.1,-1.07,-0.94,0.28],[1.27,0.77,0.27,-0.09,-0.27,-0.24,-0.13,-0.02,0.34,1.03,0.84,-0.11,-0.79,-1.0,-1.06,-1.0,-0.99,-1.08,-0.72,0.42,0.21,-0.9,-1.39,-1.1,-0.83,-0.72,-0.86,-1.37,-1.4,-0.26,-0.17,-1.13,-1.11,-0.09,0.59,0.79,0.55,-0.54,-1.24,-0.69,0.16,-0.6,-0.41,0.76,1.47,1.68,1.5,0.11,-1.0,-0.9,0.99,0.58,0.54,1.14,1.43,1.53,1.42,0.11,-0.96,-0.89,1.37,1.24,1.11,0.95,0.55,0.44,0.42,-0.56,-1.14,-0.52,1.44,1.48,1.33,0.59,-0.36,-0.74,-0.7,-1.26,-1.28,-0.1,1.46,1.46,1.28,0.55,-0.68,-1.31,-1.22,-1.46,-1.2,0.05,1.5,1.52,1.45,1.07,0.27,-0.06,-0.02,-0.73,-1.11,-0.49,1.21,1.23,1.28,1.34,1.23,1.33,1.29,0.11,-0.98,-0.98,0.57,0.29,0.5,1.16,1.49,1.64,1.51,0.34,-0.79,-1.03,-0.14,-0.77,-0.47,0.63,1.32,1.49,1.25,0.17,-0.87,-1.0,-0.42,-1.41,-1.33,-0.32,0.37,0.46,0.26,-0.47,-1.12,-0.83,0.15,-0.92,-1.45,-1.27,-1.16,-1.16,-1.16,-1.35,-1.33,-0.39,1.06,0.38,-0.21,-0.45,-0.5,-0.47,-0.48,-0.47,-0.12,0.79],[1.33,0.95,0.48,0.12,-0.01,0.03,0.07,0.17,0.5,1.08,0.83,-0.06,-0.69,-0.98,-1.04,-1.0,-1.04,-1.06,-0.7,0.25,0.21,-1.0,-1.42,-1.25,-1.01,-0.84,-1.03,-1.38,-1.35,-0.55,-0.23,-1.42,-1.41,-0.54,0.13,0.54,0.22,-0.55,-1.14,-1.05,-0.04,-0.94,-0.62,0.46,1.19,1.6,1.21,0.23,-0.8,-1.23,0.66,0.18,0.48,1.14,1.53,1.76,1.37,0.51,-0.62,-1.16,1.31,1.07,1.07,1.11,1.09,1.04,0.71,0.12,-0.73,-1.01,1.63,1.59,1.16,0.45,-0.16,-0.59,-0.81,-0.95,-1.12,-0.68,1.66,1.75,1.21,0.3,-0.48,-1.05,-1.27,-1.32,-1.28,-0.6,1.58,1.67,1.39,0.89,0.46,0.01,-0.37,-0.75,-1.18,-0.83,1.31,1.27,1.25,1.24,1.17,0.95,0.57,-0.01,-0.87,-1.04,0.76,0.47,0.79,1.34,1.6,1.73,1.53,0.87,-0.37,-1.23,0.24,-0.38,0.01,0.88,1.37,1.64,1.45,0.81,-0.41,-1.34,-0.25,-1.26,-1.08,-0.12,0.39,0.58,0.34,-0.2,-1.02,-1.38,-0.16,-1.33,-1.44,-0.79,-0.43,-0.35,-0.53,-0.82,-1.15,-1.03,0.8,-0.13,-0.67,-0.8,-0.89,-0.97,-0.95,-0.76,-0.47,0.14]],"5":[[-0.87,-1.15,-1.11,-1.07,-1.09,-1.12,-1.17,-1.15,-1.19,-0.36,-0.91,-1.11,-1.03,-1.01,-1.01,-0.98,-1.01,-0.92,-0.96,-0.24,-0.93,-1.08,-0.13,0.73,0.93,0.82,0.79,0.87,0.85,0.96,-0.88,-0.91,0.22,1.27,1.45,1.54,1.52,1.44,1.49,1.47,-0.91,-1.13,0.14,1.34,1.38,1.3,1.22,1.21,1.34,1.56,-0.95,-1.0,0.14,0.74,0.19,-0.26,-0.27,-0.2,0.13,1.02,-0.94,-1.09,-0.54,-0.58,-1.03,-1.15,-1.07,-1.13,-1.03,0.09,-0.47,-1.0,-1.05,-0.75,-0.47,-0.29,-0.22,-0.65,-1.2,-0.52,0.87,0.42,0.27,0.8,1.37,1.5,1.34,0.53,-0.99,-0.71,1.52,1.49,1.42,1.47,1.51,1.53,1.43,0.67,-0.97,-0.71,1.09,1.02,1.36,1.5,1.43,1.53,1.5,0.63,-0.92,-0.71,-0.81,-0.77,0.45,1.44,1.48,1.47,1.44,0.62,-0.93,-0.72,-1.02,-0.99,0.11,0.99,1.22,1.13,1.06,0.25,-0.96,-0.69,-0.69,-1.23,-0.91,-0.66,-0.72,-0.7,-0.59,-0.92,-1.19,-0.41,0.07,-0.88,-1.13,-1.05,-1.08,-1.11,-1.07,-1.13,-0.89,0.25,1.23,0.56,0.05,-0.08,-0.12,-0.1,-0.04,0.02,0.43,1.2],[-0.28,-1.01,-1.11,-1.11,-1.13,-1.15,-1.16,-1.17,-1.17,-0.58,-0.44,-1.25,-1.17,-0.87,-0.79,-0.83,-0.8,-0.79,-0.85,-0.24,-0.44,-1.12,-0.52,0.45,0.87,0.83,0.83,0.88,0.83,0.95,-0.4,-1.16,-0.34,0.99,1.59,1.6,1.59,1.59,1.62,1.54,-0.38,-1.21,-0.34,0.95,1.36,1.21,1.08,1.04,1.22,1.51,-0.49,-1.22,-0.37,0.51,0.31,-0.25,-0.44,-0.41,-0.16,0.8,-0.45,-1.22,-0.9,-0.64,-0.99,-1.27,-1.17,-1.17,-1.22,-0.22,-0.0,-0.82,-1.11,-0.85,-0.48,-0.23,-0.15,-0.45,-1.08,-0.83,1.09,0.58,0.29,0.6,1.12,1.45,1.45,0.74,-0.57,-0.91,1.6,1.49,1.45,1.53,1.57,1.58,1.62,1.04,-0.48,-0.95,1.03,0.84,1.13,1.45,1.52,1.48,1.51,0.98,-0.45,-0.9,-0.41,-0.9,0.01,1.22,1.59,1.53,1.58,1.02,-0.46,-0.92,-0.63,-1.26,-0.55,0.61,1.0,0.96,0.95,0.41,-0.72,-0.92,-0.19,-1.15,-1.18,-0.77,-0.67,-0.7,-0.64,-0.82,-1.19,-0.65,0.55,-0.6,-1.06,-1.14,-1.2,-1.19,-1.19,-1.2,-1.05,0.06,1.27,0.68,0.24,0.01,-0.08,-0.04,-0.06,-0.03,0.25,1.01],[0.02,-0.48,-0.57,-0.52,-0.5,-0.5,-0.5,-0.58,-0.66,0.05,-0.26,-0.95,-1.1,-1.1,-1.13,-1.14,-1.13,-1.18,-1.21,-0.35,-0.53,-1.22,-1.07,-0.65,-0.51,-0.53,-0.51,-0.53,-0.59,0.13,-0.43,-1.02,-0.37,0.73,1.2,1.15,1.1,1.17,1.1,1.29,-0.46,-1.09,-0.17,1.11,1.69,1.66,1.6,1.63,1.65,1.67,-0.52,-1.18,-0.13,1.04,1.29,1.0,0.81,0.82,1.04,1.47,-0.52,-1.15,-0.44,0.15,-0.12,-0.61,-0.73,-0.7,-0.36,0.69,-0.39,-1.13,-0.98,-0.78,-0.93,-1.01,-0.98,-1.1,-1.16,-0.18,0.2,-0.54,-0.7,-0.49,-0.12,0.22,0.29,-0.22,-1.05,-0.72,1.29,0.94,0.78,0.97,1.43,1.64,1.63,0.83,-0.53,-0.77,1.6,1.58,1.61,1.67,1.61,1.56,1.62,0.84,-0.55,-0.79,0.5,0.36,0.93,1.5,1.68,1.61,1.67,0.88,-0.49,-0.77,-0.53,-0.89,0.07,1.13,1.57,1.52,1.49,0.73,-0.53,-0.75,-0.65,-1.24,-0.6,0.29,0.63,0.58,0.57,-0.01,-0.86,-0.66,-0.06,-1.09,-1.25,-1.04,-0.99,-1.02,-0.96,-1.17,-1.33,-0.3,0.87,-0.15,-0.77,-0.95,-1.02,-1.0,-0.97,-0.93,-0.63,0.55],[0.77,0.25,-0.02,-0.11,-0.16,-0.19,-0.16,-0.16,-0.2,0.37,0.09,-0.79,-1.16,-1.08,-1.02,-1.07,-1.1,-1.08,-1.05,-0.2,-0.21,-1.25,-1.54,-1.0,-0.62,-0.61,-0.68,-0.68,-0.64,0.12,-0.04,-1.03,-1.08,0.15,0.97,1.13,1.05,1.0,0.99,1.28,-0.0,-0.93,-0.83,0.7,1.6,1.67,1.57,1.5,1.53,1.69,-0.13,-1.04,-0.91,0.53,1.08,0.82,0.63,0.61,0.79,1.34,-0.2,-1.16,-1.19,-0.3,-0.27,-0.75,-0.91,-0.89,-0.62,0.49,0.09,-0.92,-1.33,-0.87,-0.79,-0.87,-0.88,-1.06,-1.15,-0.29,0.7,-0.15,-0.67,-0.49,-0.06,0.36,0.38,-0.21,-1.02,-0.81,1.44,1.17,0.93,0.85,1.09,1.45,1.43,0.63,-0.64,-0.85,1.43,1.32,1.35,1.51,1.69,1.85,1.81,1.05,-0.38,-0.85,0.6,0.19,0.42,1.29,1.66,1.72,1.67,0.87,-0.46,-0.87,-0.21,-0.98,-0.69,0.64,1.32,1.41,1.29,0.48,-0.67,-0.87,-0.29,-1.28,-1.37,-0.45,0.1,0.21,0.13,-0.44,-1.15,-0.68,0.44,-0.65,-1.33,-1.27,-1.15,-1.14,-1.14,-1.27,-1.35,-0.21,1.39,0.76,0.02,-0.3,-0.32,-0.3,-0.28,-0.22,-0.05,0.89],[0.48,-0.02,-0.25,-0.19,-0.09,-0.07,-0.15,-0.31,-0.2,0.73,-0.42,-1.19,-1.34,-1.13,-0.9,-0.89,-0.98,-1.12,-0.97,0.19,-0.75,-1.51,-1.38,-0.84,-0.48,-0.45,-0.51,-0.62,-0.52,0.42,-0.54,-0.94,-0.41,0.64,1.18,1.26,1.24,1.18,1.19,1.43,-0.54,-0.82,-0.12,1.09,1.63,1.52,1.45,1.5,1.62,1.78,-0.76,-1.13,-0.54,0.53,0.84,0.36,0.11,0.33,0.78,1.48,-0.71,-1.28,-0.94,-0.11,0.11,-0.34,-0.63,-0.58,-0.17,0.88,-0.41,-1.27,-1.36,-0.83,-0.57,-0.57,-0.79,-1.22,-1.23,-0.01,0.29,-0.49,-0.73,-0.48,-0.22,-0.01,-0.19,-1.0,-1.46,-0.51,1.38,1.07,0.94,0.97,1.12,1.33,1.15,0.09,-0.88,-0.61,1.44,1.44,1.55,1.66,1.8,1.93,1.8,0.61,-0.6,-0.63,0.44,0.63,1.1,1.67,1.97,2.07,1.86,0.54,-0.64,-0.57,-0.26,-0.28,0.24,1.02,1.56,1.66,1.27,0.08,-0.9,-0.56,-0.65,-1.25,-1.01,-0.25,0.26,0.4,0.07,-0.77,-1.34,-0.59,-0.4,-1.28,-1.36,-0.87,-0.55,-0.45,-0.64,-1.05,-1.19,-0.2,0.73,-0.06,-0.5,-0.62,-0.69,-0.72,-0.66,-0.52,-0.17,0.83]],"6":[[1.14,-0.11,-0.99,-1.08,-1.12,-1.14,-1.18,-1.22,-0.9,0.6,0.19,-0.82,-1.15,-0.93,-0.89,-0.84,-0.7,-0.85,-1.14,-0.27,-0.12,-1.13,-0.67,0.47,0.97,1.0,1.02,0.53,-0.78,-0.58,-0.17,-1.16,-0.22,1.16,1.66,1.66,1.73,1.31,-0.28,-0.35,-0.18,-1.13,-0.29,1.25,1.74,1.58,1.65,1.47,0.92,0.95,-0.21,-1.13,-0.16,1.04,1.1,0.71,0.52,0.47,0.78,1.43,-0.24,-1.12,-0.4,0.01,-0.5,-0.87,-1.0,-0.95,-0.8,0.33,-0.3,-1.05,-1.01,-0.76,-0.94,-0.79,-0.73,-0.85,-1.12,-0.48,-0.32,-1.13,-0.88,0.0,0.64,1.1,1.09,0.63,-0.57,-0.7,-0.17,-1.14,-0.23,0.98,1.65,1.75,1.71,1.35,-0.27,-0.71,-0.21,-1.09,-0.22,1.22,1.67,1.61,1.64,1.38,-0.17,-0.74,-0.27,-1.14,-0.35,1.15,1.73,1.74,1.76,1.4,-0.24,-0.76,-0.09,-1.16,-0.51,0.72,1.29,1.42,1.34,0.91,-0.45,-0.7,0.2,-0.93,-1.11,-0.66,-0.66,-0.74,-0.68,-0.74,-1.0,-0.56,0.78,-0.44,-1.15,-1.15,-1.14,-1.11,-1.07,-1.08,-1.06,0.13,1.55,0.99,0.35,0.15,0.09,0.07,0.07,0.07,0.36,1.19],[1.18,0.15,-0.25,-0.49,-0.42,-0.42,-0.5,-0.38,0.08,1.18,0.08,-0.93,-1.07,-1.08,-0.93,-0.88,-0.93,-1.02,-0.97,0.41,-0.62,-1.29,-0.66,0.02,0.2,0.24,0.24,-0.44,-1.25,-0.07,-0.79,-1.23,0.13,1.27,1.44,1.48,1.44,0.43,-0.77,-0.06,-0.8,-1.14,0.45,1.62,1.78,1.77,1.73,0.96,0.17,0.58,-0.79,-1.23,0.5,1.48,1.24,0.99,0.96,0.77,0.74,1.28,-0.79,-1.26,0.15,0.64,0.04,-0.35,-0.37,-0.25,0.13,1.08,-0.78,-1.12,-0.57,-0.64,-0.82,-0.7,-0.81,-1.04,-1.03,0.28,-0.79,-1.14,-0.86,-0.39,0.05,0.25,0.23,-0.29,-1.08,-0.31,-0.76,-1.22,-0.16,0.91,1.35,1.43,1.38,0.55,-0.88,-0.4,-0.73,-1.18,0.26,1.47,1.75,1.81,1.74,0.84,-0.7,-0.5,-0.77,-1.13,0.37,1.54,1.73,1.81,1.73,0.81,-0.73,-0.48,-0.7,-1.21,0.11,1.21,1.44,1.5,1.41,0.47,-0.87,-0.5,-0.56,-1.15,-0.55,0.14,0.3,0.36,0.28,-0.38,-1.1,-0.3,-0.04,-0.83,-0.93,-0.79,-0.78,-0.8,-0.8,-0.98,-1.07,0.27,1.05,0.39,-0.07,-0.19,-0.14,-0.15,-0.17,-0.11,0.11,1.22],[1.36,0.64,0.23,0.07,0.03,0.03,0.04,0.22,0.67,1.45,0.39,-0.66,-1.06,-1.11,-1.07,-1.05,-1.12,-1.07,-0.68,0.59,-0.52,-1.21,-0.88,-0.54,-0.3,-0.21,-0.42,-0.89,-1.16,-0.07,-0.76,-1.11,0.22,1.06,1.35,1.39,1.22,0.07,-0.98,-0.39,-0.8,-0.87,0.72,1.65,1.91,1.94,1.79,0.64,-0.26,0.14,-0.85,-1.02,0.77,1.67,1.63,1.41,1.45,1.13,1.04,1.35,-0.76,-0.96,0.52,0.88,0.41,-0.1,-0.09,0.07,0.51,1.31,-0.73,-1.0,-0.4,-0.43,-0.78,-1.03,-1.03,-1.03,-0.76,0.39,-0.77,-1.19,-0.92,-0.63,-0.43,-0.25,-0.23,-0.8,-1.31,-0.42,-0.79,-1.11,-0.17,0.81,1.34,1.45,1.38,0.37,-0.9,-0.67,-0.75,-0.94,0.49,1.58,1.96,1.91,1.72,0.61,-0.76,-0.63,-0.84,-0.96,0.63,1.73,1.98,1.91,1.76,0.63,-0.79,-0.71,-0.82,-1.01,0.49,1.51,1.79,1.77,1.64,0.56,-0.82,-0.72,-0.7,-1.12,-0.19,0.54,0.83,0.84,0.71,-0.13,-1.03,-0.58,-0.34,-1.23,-1.12,-0.92,-0.87,-0.91,-0.93,-1.25,-1.21,-0.14,0.7,-0.25,-0.75,-0.82,-0.87,-0.89,-0.92,-0.87,-0.34,0.84],[1.46,0.81,0.08,-0.11,-0.15,-0.2,-0.16,0.01,0.41,1.39,0.57,-0.38,-0.95,-0.99,-0.91,-0.88,-0.85,-0.85,-0.8,0.52,-0.2,-1.22,-1.23,-0.79,-0.41,-0.3,-0.38,-0.77,-1.41,-0.27,-0.53,-1.28,-0.56,0.55,1.25,1.37,1.14,0.41,-0.88,-0.42,-0.61,-1.17,0.05,1.39,2.0,2.01,1.77,1.19,0.14,0.34,-0.58,-1.13,0.13,1.31,1.72,1.31,1.14,1.04,0.8,1.2,-0.53,-1.1,-0.1,0.43,0.38,-0.23,-0.42,-0.3,0.03,1.12,-0.49,-1.16,-0.6,-0.48,-0.56,-0.75,-0.89,-0.92,-0.85,0.28,-0.5,-1.34,-1.18,-0.71,-0.23,0.07,-0.03,-0.47,-1.23,-0.53,-0.56,-1.28,-0.67,0.36,1.18,1.47,1.26,0.54,-0.8,-0.6,-0.59,-1.11,0.06,1.31,2.01,2.06,1.83,1.1,-0.45,-0.55,-0.56,-1.06,0.04,1.32,2.06,2.06,1.87,1.15,-0.46,-0.6,-0.58,-1.14,-0.21,0.94,1.65,1.69,1.53,0.81,-0.73,-0.7,-0.33,-1.08,-0.65,-0.01,0.36,0.35,0.18,-0.33,-1.28,-0.5,0.27,-0.71,-1.12,-1.03,-0.94,-1.03,-1.09,-1.16,-1.32,0.06,1.28,0.58,-0.01,-0.13,-0.11,-0.16,-0.12,0.02,0.25,1.26]],"7":[[-1.22,-1.56,-1.44,-1.49,-1.43,-1.47,-1.49,-1.42,-1.41,-1.08,-1.15,-1.38,-1.31,-1.41,-1.35,-1.43,-1.37,-1.42,-1.56,-1.14,-0.36,-0.43,-0.39,-0.44,-0.44,-0.44,-0.48,-1.03,-1.51,-0.95,0.69,0.65,0.61,0.68,0.67,0.73,0.22,-0.84,-1.37,-0.5,1.06,0.93,1.01,1.01,0.94,0.83,-0.01,-1.15,-1.4,0.05,0.98,0.97,0.97,0.96,0.94,0.55,-0.66,-1.39,-1.13,0.48,0.97,1.03,0.94,0.98,0.98,-0.05,-1.16,-1.3,-0.58,0.84,0.94,1.01,0.97,0.97,0.68,-0.73,-1.46,-1.04,0.15,0.99,0.94,0.96,1.01,0.8,-0.05,-1.24,-1.22,-0.41,0.79,0.96,0.97,0.94,1.01,0.39,-0.86,-1.43,-0.86,0.27,1.03,0.95,1.0,0.97,0.77,-0.25,-1.32,-1.24,-0.34,0.75,0.96,0.97,0.98,0.96,0.39,-0.89,-1.41,-0.89,0.41,1.0,0.97,0.98,0.94,0.75,-0.13,-1.32,-1.27,-0.29,0.78,0.91,1.01,1.01,0.96,0.42,-0.89,-1.44,-0.82,0.45,0.97,0.96,0.97,0.98,0.78,-0.33,-1.29,-1.15,-0.15,0.79,0.97,0.98,0.95,0.96,0.62,-0.46,-0.83,-0.43,0.49,0.98,0.94,0.97,0.98,0.96],[-0.51,-0.93,-1.07,-0.99,-0.92,-0.96,-0.96,-0.95,-1.0,-0.87,-0.86,-1.4,-1.47,-1.43,-1.44,-1.43,-1.37,-1.47,-1.66,-1.47,-0.05,-0.42,-0.35,-0.3,-0.42,-0.38,-0.42,-0.93,-1.52,-1.26,0.75,0.68,0.78,0.81,0.73,0.76,0.43,-0.61,-1.48,-0.78,1.04,1.04,1.02,0.98,1.0,0.97,0.26,-0.97,-1.55,-0.29,0.96,1.0,0.91,0.92,1.03,0.7,-0.39,-1.45,-1.41,0.17,0.91,0.98,0.93,1.02,0.96,0.21,-1.03,-1.61,-0.94,0.64,0.97,0.94,0.96,1.03,0.68,-0.47,-1.49,-1.31,-0.16,0.89,0.97,1.0,1.0,0.91,0.2,-1.01,-1.55,-0.76,0.4,0.94,0.97,0.96,0.93,0.56,-0.57,-1.41,-1.17,-0.1,0.8,0.99,0.91,1.0,0.91,0.08,-1.18,-1.59,-0.73,0.41,0.92,0.94,0.99,1.01,0.61,-0.61,-1.54,-1.3,-0.13,0.79,0.96,0.98,0.95,0.9,0.04,-1.23,-1.59,-0.71,0.46,0.96,0.96,0.98,0.97,0.6,-0.59,-1.5,-1.26,-0.06,0.82,0.97,0.92,0.93,0.92,-0.01,-1.17,-1.47,-0.63,0.49,0.95,0.97,0.96,0.93,0.78,-0.2,-0.77,-0.58,0.26,0.85,0.93,0.93,0.95,0.96],[-0.92,-1.29,-1.31,-1.29,-1.3,-1.31,-1.26,-1.27,-1.35,-0.98,-0.92,-1.29,-1.31,-1.29,-1.3,-1.31,-1.26,-1.27,-1.35,-0.98,-0.83,-1.22,-1.2,-1.15,-1.15,-1.2,-1.19,-1.44,-1.72,-1.23,0.65,0.51,0.51,0.58,0.64,0.57,0.26,-0.71,-1.4,-0.6,1.04,1.02,1.0,1.04,1.08,0.93,0.21,-0.94,-1.38,-0.14,1.09,1.09,1.04,1.09,1.11,0.78,-0.41,-1.38,-1.2,0.34,1.08,0.98,0.99,1.08,0.95,0.27,-1.12,-1.48,-0.67,0.77,1.06,0.9,1.02,1.08,0.64,-0.42,-1.49,-1.12,0.03,1.02,1.05,0.95,1.1,0.97,0.17,-1.06,-1.38,-0.43,0.59,1.03,0.94,0.99,1.02,0.51,-0.57,-1.55,-1.0,0.21,0.9,1.01,1.01,1.09,0.82,-0.11,-1.12,-1.41,-0.34,0.72,1.09,1.09,0.98,1.08,0.46,-0.72,-1.46,-0.98,0.28,0.95,1.09,1.05,0.98,0.92,-0.07,-1.17,-1.41,-0.41,0.74,1.03,1.02,1.01,1.01,0.55,-0.73,-1.39,-0.93,0.24,0.99,1.06,1.0,1.04,0.83,-0.27,-1.33,-1.29,-0.27,0.91,1.0,1.01,0.98,1.04,0.61,-0.5,-1.08,-0.65,0.34,1.08,1.01,1.0,0.96,1.03],[-0.29,-0.75,-0.81,-0.83,-0.87,-0.75,-0.77,-0.74,-0.72,-0.63,-0.29,-0.75,-0.81,-0.83,-0.87,-0.75,-0.77,-0.74,-0.72,-0.63,-0.71,-1.27,-1.44,-1.48,-1.49,-1.35,-1.39,-1.58,-1.65,-1.38,-0.03,-0.44,-0.59,-0.6,-0.55,-0.5,-0.77,-1.38,-1.75,-1.31,1.14,1.03,0.97,1.02,1.11,0.97,0.35,-0.68,-1.29,-0.69,1.16,1.1,1.09,1.15,1.17,0.76,-0.08,-1.01,-1.27,-0.25,1.14,1.09,1.05,1.12,1.08,0.33,-0.68,-1.29,-1.0,0.28,1.14,1.09,1.05,1.04,0.81,-0.14,-1.18,-1.29,-0.44,0.82,1.13,1.1,1.16,0.96,0.29,-0.68,-1.37,-0.9,0.21,1.02,1.12,1.11,1.09,0.66,-0.32,-1.09,-1.2,-0.33,0.7,1.11,1.12,1.09,0.85,0.16,-0.9,-1.29,-0.71,0.3,0.97,1.12,1.08,1.03,0.59,-0.34,-1.28,-1.21,-0.17,0.74,1.1,1.08,1.04,0.9,0.17,-0.86,-1.36,-0.82,0.32,0.96,1.13,1.07,1.04,0.62,-0.43,-1.32,-1.13,-0.17,0.7,0.99,1.1,1.11,0.89,0.04,-1.06,-1.43,-0.63,0.43,0.98,1.03,1.07,1.11,0.75,-0.23,-1.06,-0.96,0.01,0.86,1.11,1.03,1.03,1.09],[-0.59,-0.99,-0.81,-0.61,-0.61,-0.7,-0.95,-1.05,-0.81,-0.41,-0.88,-1.37,-1.25,-1.06,-0.97,-1.06,-1.5,-1.77,-1.63,-1.17,-0.41,-0.83,-0.77,-0.65,-0.56,-0.72,-1.45,-1.88,-1.7,-1.19,0.79,0.66,0.66,0.63,0.64,0.32,-0.77,-1.41,-0.99,-0.46,1.21,1.21,1.21,1.21,1.06,0.53,-0.72,-1.34,-0.59,0.12,1.21,1.17,1.21,1.21,0.68,-0.06,-1.26,-1.68,-0.5,0.55,1.17,1.12,1.17,1.03,0.17,-0.66,-1.39,-1.41,-0.14,0.9,1.21,1.17,1.06,0.64,-0.48,-1.25,-1.1,-0.54,0.48,1.13,1.21,1.15,0.81,0.17,-0.95,-1.5,-0.74,0.17,0.86,1.21,1.21,1.06,0.37,-0.41,-1.26,-1.45,-0.3,0.68,1.03,1.12,1.21,0.97,-0.08,-0.97,-1.37,-1.12,0.1,1.03,1.13,1.08,1.21,0.84,-0.61,-1.55,-1.28,-0.56,0.5,1.17,1.21,1.13,0.92,0.24,-1.05,-1.7,-0.9,0.08,0.83,1.21,1.21,1.08,0.17,-0.79,-1.45,-1.43,-0.21,0.83,1.13,1.21,1.13,0.93,-0.12,-1.08,-1.25,-0.86,0.32,1.19,1.19,1.13,1.1,0.95,0.08,-0.63,-0.46,-0.01,0.72,1.19,1.06,0.97,1.08,1.13]],"8":[[1.34,0.22,-0.83,-1.19,-1.18,-1.11,-1.19,-1.16,-0.96,0.3,0.76,-0.71,-1.17,-0.92,-0.7,-0.8,-0.75,-0.76,-1.14,-0.57,0.36,-1.09,-0.92,0.25,1.04,1.09,1.11,0.88,-0.43,-0.86,0.31,-1.16,-0.59,1.03,1.67,1.71,1.66,1.54,0.06,-0.84,0.32,-1.2,-0.65,1.07,1.61,1.69,1.6,1.62,0.19,-0.87,0.44,-1.11,-0.79,0.66,1.34,1.49,1.35,1.22,-0.13,-0.83,0.97,-0.48,-1.13,-0.72,-0.4,-0.37,-0.34,-0.43,-1.03,-0.42,1.35,-0.0,-0.96,-1.13,-1.11,-1.16,-1.13,-1.13,-1.16,0.11,0.62,-0.78,-1.01,-0.33,-0.03,0.06,0.08,-0.13,-0.77,-0.58,0.11,-1.21,-0.61,1.04,1.48,1.53,1.5,1.39,0.23,-0.93,-0.02,-1.11,-0.48,1.38,1.7,1.62,1.7,1.55,0.4,-0.9,-0.05,-1.15,-0.49,1.38,1.65,1.66,1.71,1.54,0.37,-0.93,0.07,-1.22,-0.68,0.8,1.33,1.37,1.4,1.2,0.08,-0.94,0.47,-1.03,-1.21,-0.63,-0.58,-0.71,-0.6,-0.62,-1.04,-0.83,1.0,-0.27,-1.06,-1.17,-1.15,-1.08,-1.15,-1.21,-1.17,-0.13,1.59,1.01,0.44,0.14,0.07,0.11,0.13,0.08,0.23,1.09],[1.39,0.39,-0.41,-0.68,-0.72,-0.72,-0.71,-0.66,-0.45,0.73,1.0,-0.2,-0.91,-1.01,-0.94,-0.94,-0.97,-0.99,-0.88,0.35,0.35,-0.93,-1.08,-0.52,-0.15,-0.14,-0.13,-0.4,-0.94,-0.4,0.04,-1.12,-0.61,0.65,1.32,1.31,1.31,0.79,-0.42,-0.7,0.0,-1.1,-0.27,1.22,1.83,1.82,1.84,1.3,-0.1,-0.71,0.0,-1.06,-0.26,1.13,1.65,1.69,1.7,1.19,-0.18,-0.68,0.3,-0.84,-0.59,0.38,0.9,0.91,0.85,0.39,-0.66,-0.49,0.81,-0.46,-1.03,-0.83,-0.57,-0.58,-0.58,-0.76,-1.09,-0.03,0.94,-0.45,-1.11,-0.95,-0.77,-0.76,-0.76,-0.82,-0.95,0.16,0.22,-0.99,-0.73,0.17,0.51,0.47,0.48,0.24,-0.54,-0.4,-0.19,-1.15,-0.18,1.24,1.65,1.65,1.64,1.22,-0.03,-0.78,-0.28,-1.13,-0.02,1.48,1.87,1.78,1.81,1.42,0.18,-0.82,-0.29,-1.12,-0.06,1.32,1.69,1.63,1.63,1.21,-0.0,-0.85,-0.06,-1.02,-0.48,0.43,0.73,0.71,0.74,0.39,-0.55,-0.8,0.35,-0.76,-1.02,-0.8,-0.65,-0.68,-0.69,-0.83,-1.12,-0.36,1.1,0.21,-0.39,-0.6,-0.62,-0.61,-0.62,-0.6,-0.45,0.64],[1.68,1.09,0.41,-0.06,-0.14,-0.07,-0.09,-0.06,0.21,1.11,1.11,-0.11,-1.01,-1.23,-1.27,-1.22,-1.19,-1.19,-1.12,-0.05,0.51,-0.83,-1.22,-0.57,-0.12,-0.11,-0.1,-0.36,-0.95,-0.69,0.21,-1.05,-0.86,0.56,1.38,1.4,1.47,1.06,-0.13,-0.86,0.17,-1.08,-0.68,1.05,1.83,1.85,1.96,1.6,0.29,-0.85,0.18,-1.05,-0.69,1.0,1.88,1.82,1.86,1.44,0.16,-0.87,0.57,-0.75,-0.98,-0.03,0.68,0.73,0.75,0.41,-0.45,-0.64,1.1,-0.23,-1.09,-1.03,-0.82,-0.75,-0.73,-0.87,-1.06,-0.17,1.06,-0.29,-1.09,-1.03,-0.92,-0.86,-0.88,-0.97,-1.11,-0.19,0.38,-0.88,-0.95,0.04,0.55,0.63,0.61,0.31,-0.47,-0.71,-0.05,-1.06,-0.52,1.07,1.71,1.77,1.8,1.47,0.35,-0.88,-0.17,-1.17,-0.42,1.41,1.87,1.8,1.9,1.67,0.5,-0.91,-0.13,-1.15,-0.52,1.2,1.76,1.73,1.83,1.53,0.4,-0.93,0.08,-1.06,-0.91,0.21,0.72,0.77,0.82,0.53,-0.27,-0.96,0.53,-0.77,-1.33,-1.13,-0.96,-0.96,-0.97,-1.1,-1.28,-0.69,1.21,0.19,-0.64,-0.94,-0.92,-0.92,-0.97,-0.98,-0.79,0.37],[1.74,1.11,0.52,0.12,0.04,0.11,0.11,0.19,0.58,1.53,1.18,0.14,-0.64,-0.88,-0.88,-0.83,-0.83,-0.87,-0.55,0.84,0.52,-0.75,-1.29,-0.96,-0.66,-0.59,-0.66,-1.08,-1.26,0.07,0.12,-1.0,-0.85,0.3,1.02,1.16,0.93,-0.02,-0.98,-0.3,-0.02,-1.06,-0.53,1.13,2.01,2.18,1.94,0.7,-0.72,-0.42,0.06,-1.06,-0.66,1.01,1.86,1.97,1.77,0.65,-0.7,-0.35,0.42,-0.8,-0.94,-0.02,0.71,0.89,0.62,-0.17,-0.87,-0.0,0.84,-0.47,-1.14,-0.99,-0.52,-0.34,-0.62,-1.03,-1.07,0.39,0.95,-0.31,-1.13,-1.11,-0.97,-0.94,-1.02,-1.22,-1.13,0.41,0.37,-0.65,-0.85,-0.09,0.35,0.42,0.25,-0.34,-0.91,-0.04,-0.16,-0.95,-0.51,0.96,1.72,1.82,1.56,0.59,-0.62,-0.43,-0.26,-0.99,-0.34,1.4,2.05,2.05,1.94,1.0,-0.39,-0.58,-0.29,-1.12,-0.54,1.15,1.8,1.8,1.72,0.8,-0.54,-0.62,-0.1,-1.14,-1.0,0.16,0.67,0.67,0.62,-0.05,-0.9,-0.43,0.46,-0.77,-1.33,-1.12,-0.92,-0.94,-0.99,-1.18,-1.24,-0.0,1.45,0.68,0.06,-0.24,-0.26,-0.24,-0.23,-0.14,0.16,1.18],[1.69,1.26,0.78,0.42,0.44,0.45,0.49,0.68,1.05,1.7,1.03,0.17,-0.48,-0.95,-1.04,-1.1,-1.12,-0.9,-0.41,1.09,0.45,-0.62,-0.94,-1.08,-0.89,-0.88,-1.08,-1.27,-1.17,0.55,-0.1,-1.08,-0.6,0.03,0.89,1.09,0.61,-0.43,-1.27,0.08,-0.28,-1.24,-0.35,0.69,1.89,2.21,1.6,0.11,-1.24,-0.13,-0.12,-1.07,-0.18,0.89,2.13,2.49,1.88,0.36,-1.06,-0.1,0.15,-0.86,-0.35,0.4,1.35,1.62,1.14,-0.01,-1.02,0.18,0.55,-0.65,-0.84,-0.82,-0.45,-0.38,-0.63,-1.02,-1.07,0.67,0.54,-0.61,-0.97,-1.12,-0.92,-0.92,-1.1,-1.26,-1.05,0.75,0.13,-0.77,-0.73,-0.56,-0.07,0.01,-0.28,-0.74,-0.94,0.43,-0.14,-0.86,-0.35,0.23,0.93,1.09,0.72,-0.1,-0.83,0.1,-0.29,-0.86,0.2,1.22,2.1,2.34,1.94,0.66,-0.71,-0.22,-0.34,-0.96,0.15,1.27,2.2,2.46,2.0,0.64,-0.84,-0.37,-0.3,-1.14,-0.48,0.32,1.24,1.45,0.93,-0.19,-1.18,-0.33,0.03,-0.96,-0.82,-0.46,0.14,0.25,-0.1,-0.77,-1.19,-0.03,0.9,-0.03,-0.5,-0.8,-0.96,-0.98,-0.92,-0.77,-0.39,0.87]],"9":[[0.94,-0.1,-0.98,-1.19,-1.12,-1.13,-1.15,-1.23,-1.04,0.33,0.14,-0.95,-1.23,-0.88,-0.82,-0.88,-0.81,-0.84,-1.23,-0.47,-0.18,-1.2,-0.71,0.51,0.91,0.95,0.89,0.62,-0.57,-0.85,-0.41,-1.17,-0.35,1.28,1.62,1.65,1.59,1.25,-0.3,-0.76,-0.4,-1.06,-0.4,1.35,1.65,1.58,1.6,1.38,-0.17,-0.81,-0.34,-1.14,-0.45,1.29,1.66,1.64,1.56,1.21,-0.34,-0.82,-0.38,-1.17,-0.53,0.84,1.25,1.35,0.92,0.23,-0.84,-0.81,0.01,-1.06,-1.19,-0.81,-0.64,-0.74,-0.96,-1.02,-1.07,-0.82,0.82,-0.25,-0.94,-1.13,-0.96,-1.15,-0.7,-0.01,-0.47,-0.78,1.5,1.13,0.58,0.37,0.31,0.57,0.95,1.19,-0.2,-0.84,1.46,1.28,1.32,1.55,1.53,1.55,1.55,1.21,-0.24,-0.8,0.24,-0.56,-0.22,1.22,1.57,1.52,1.64,1.36,-0.29,-0.81,-0.01,-1.04,-0.8,0.47,1.25,1.27,1.26,0.9,-0.43,-0.8,0.23,-1.02,-1.15,-0.78,-0.73,-0.79,-0.67,-0.7,-1.12,-0.67,1.03,-0.16,-0.93,-1.17,-1.14,-1.08,-1.11,-1.13,-1.08,0.05,1.62,1.09,0.3,0.02,0.03,0.0,-0.1,-0.05,0.25,1.18],[1.4,0.68,-0.01,-0.29,-0.34,-0.33,-0.37,-0.37,-0.19,0.74,0.73,-0.48,-1.12,-1.15,-1.05,-1.09,-1.11,-1.11,-1.22,-0.35,0.12,-1.09,-1.17,-0.52,-0.15,-0.19,-0.17,-0.24,-0.87,-0.93,-0.17,-1.25,-0.75,0.57,1.23,1.25,1.27,0.95,-0.18,-1.03,-0.23,-1.28,-0.59,1.01,1.7,1.68,1.73,1.39,0.06,-1.02,-0.22,-1.27,-0.58,1.06,1.69,1.63,1.71,1.37,0.09,-1.01,-0.15,-1.25,-0.73,0.76,1.39,1.37,1.31,0.82,-0.29,-1.0,-0.03,-1.17,-1.03,-0.05,0.53,0.59,0.38,-0.18,-0.89,-1.07,0.45,-0.67,-1.14,-1.05,-0.89,-0.91,-0.94,-0.82,-0.89,-1.04,1.22,0.25,-0.42,-0.61,-0.68,-0.56,-0.13,0.28,-0.2,-0.96,1.54,1.18,0.88,0.78,0.71,0.75,1.05,1.15,0.1,-1.04,1.1,0.63,0.71,1.21,1.58,1.6,1.63,1.41,0.13,-1.02,0.39,-0.72,-0.54,0.62,1.4,1.44,1.46,1.18,-0.08,-1.01,0.27,-1.05,-1.13,-0.2,0.46,0.53,0.57,0.31,-0.55,-0.94,0.71,-0.56,-1.14,-1.07,-0.85,-0.77,-0.74,-0.82,-1.06,-0.58,1.45,0.62,-0.08,-0.38,-0.42,-0.39,-0.44,-0.42,-0.27,0.57],[1.31,0.52,-0.08,-0.34,-0.35,-0.41,-0.37,-0.27,-0.1,0.89,0.88,-0.27,-0.96,-1.07,-1.1,-1.17,-1.14,-1.07,-0.97,0.15,0.05,-1.05,-1.3,-0.76,-0.47,-0.49,-0.51,-0.68,-1.14,-0.56,-0.31,-1.18,-0.63,0.69,1.22,1.21,1.25,0.78,-0.45,-0.83,-0.35,-1.17,-0.3,1.26,1.74,1.75,1.8,1.22,-0.14,-0.82,-0.43,-1.22,-0.32,1.27,1.73,1.79,1.83,1.26,-0.12,-0.82,-0.42,-1.16,-0.35,1.19,1.73,1.75,1.61,0.92,-0.36,-0.83,-0.22,-1.12,-0.75,0.33,0.76,0.6,0.33,-0.17,-0.89,-0.84,0.24,-0.91,-1.27,-1.02,-0.87,-1.02,-1.01,-0.94,-0.99,-0.82,1.13,0.23,-0.52,-0.86,-0.8,-0.65,-0.14,0.16,-0.36,-0.83,1.71,1.41,1.08,0.94,0.93,1.0,1.3,1.09,-0.06,-0.79,1.06,0.66,0.89,1.46,1.78,1.76,1.81,1.34,-0.09,-0.79,0.2,-0.67,-0.17,1.0,1.61,1.65,1.71,1.15,-0.23,-0.81,0.01,-1.21,-1.02,0.06,0.59,0.7,0.75,0.31,-0.67,-0.77,0.56,-0.8,-1.34,-1.15,-1.08,-1.04,-0.99,-1.13,-1.34,-0.46,1.27,0.3,-0.52,-0.92,-0.91,-0.93,-0.94,-0.92,-0.67,0.54],[1.39,0.78,0.23,-0.08,-0.28,-0.32,-0.29,-0.16,0.23,1.09,0.69,-0.25,-0.9,-0.9,-0.96,-0.97,-0.95,-1.06,-0.89,0.06,0.09,-0.89,-1.26,-0.63,-0.36,-0.28,-0.29,-0.82,-1.21,-0.67,-0.25,-0.99,-0.77,0.61,1.25,1.42,1.36,0.39,-0.65,-0.87,-0.28,-0.93,-0.52,1.16,1.86,1.97,1.81,0.8,-0.39,-0.82,-0.28,-0.97,-0.57,1.19,1.89,1.96,1.72,0.69,-0.49,-0.8,-0.29,-1.05,-0.77,0.87,1.63,1.65,1.21,0.14,-0.89,-0.88,-0.05,-1.06,-1.32,-0.41,0.08,0.08,-0.19,-0.71,-1.15,-0.85,0.61,-0.44,-1.15,-1.17,-1.04,-0.83,-0.68,-0.81,-1.03,-0.8,1.5,0.86,0.14,-0.3,-0.35,-0.0,0.39,0.07,-0.56,-0.78,1.54,1.15,0.96,1.03,1.03,1.24,1.39,0.7,-0.31,-0.82,0.95,0.44,0.58,1.46,1.78,1.92,1.84,0.88,-0.38,-0.92,0.18,-0.67,-0.67,0.58,1.27,1.55,1.41,0.47,-0.66,-0.95,0.23,-0.92,-1.43,-0.71,-0.13,0.05,-0.08,-0.66,-1.19,-0.76,0.84,-0.29,-1.19,-1.23,-1.06,-1.06,-1.15,-1.24,-1.13,-0.1,1.64,0.94,0.25,-0.04,-0.09,-0.12,-0.16,-0.03,0.35,1.15],[1.66,1.06,0.33,-0.11,-0.23,-0.28,-0.25,-0.14,0.19,1.08,1.06,-0.1,-1.02,-1.28,-0.9,-0.8,-0.9,-1.13,-1.01,0.12,0.59,-0.74,-1.46,-1.32,-0.49,-0.27,-0.45,-1.07,-1.29,-0.45,0.21,-0.88,-0.97,-0.21,1.01,1.34,1.1,0.07,-0.67,-0.65,-0.0,-0.98,-0.7,0.44,1.81,2.07,1.87,0.63,-0.38,-0.74,-0.03,-1.03,-0.67,0.58,2.03,2.26,1.96,0.61,-0.42,-0.7,0.11,-1.03,-0.92,0.09,1.45,1.71,1.27,0.11,-0.71,-0.72,0.45,-0.97,-1.45,-1.06,-0.1,0.07,-0.23,-0.9,-1.28,-0.8,1.0,-0.26,-1.09,-1.22,-0.72,-0.48,-0.59,-1.05,-1.27,-0.77,1.74,1.08,0.19,-0.4,-0.4,0.07,0.18,-0.34,-0.72,-0.66,1.83,1.43,0.73,0.31,0.41,0.9,0.94,0.21,-0.4,-0.64,1.27,0.78,0.53,0.91,1.69,2.02,1.74,0.63,-0.29,-0.72,0.91,0.14,-0.12,0.48,1.6,1.88,1.48,0.35,-0.54,-0.75,0.73,-0.47,-1.23,-0.99,0.13,0.47,0.17,-0.64,-1.13,-0.71,0.95,-0.33,-1.29,-1.42,-0.67,-0.42,-0.6,-1.06,-1.15,-0.24,1.73,0.98,0.17,-0.35,-0.48,-0.51,-0.49,-0.49,-0.16,1.05]]}, DIG_T = 55, DGW = 10, DGH = 16;
+  /* ---------- 대전 화면(상대 덱 + 내 덱) 읽기 ----------
+     화면 배치는 2000×1125 스크린샷 기준 좌표. 초상화 비교는 카드 오른쪽 위 그림 부분만, 속성 아이콘 색으로 후보를 먼저 거름 */
+  const SA = { o: [748, 278, 95, 102.5, 172], m: [745, 620, 98, 103, 166], cell: [0.22, 0.03, 0.98, 0.62] };
   const SA_GW = 12;
-  let saCells = [], saLast = null, saRun = 0, saMsg = '';
-  const frameOf = (W, H) => { const s = Math.min(W / 2000, H / 1125); return { s, ox: W / 2 - 1000 * s, oy: H / 2 - 562.5 * s }; };
   /* 화면 위치 자동 맞춤: 대전 창에서 늘 같은 부분(창 테두리·제목·VS·버튼, 카드 그림은 뺌)을 70×106칸으로 줄인 견본 DLG와
      가장 잘 겹치는 크기·위치를 찾음. 해상도·화면 비율·창 제목줄이 달라도 맞음. 결과의 h = 속성 아이콘이 잡힌 카드 수(10장 중) */
   const DLG = {"box":[720,130,1280,978],"cw":70,"ch":106,"t":[36,37,37,37,37,37,38,39,40,42,45,49,53,57,60,62,63,65,66,66,66,66,65,64,64,63,63,62,61,60,59,58,58,58,57,57,56,56,55,54,53,53,53,52,52,51,50,50,49,49,48,48,47,47,47,46,46,45,45,44,44,43,43,42,42,41,41,40,40,38,37,37,38,38,38,38,39,39,40,43,45,48,52,55,59,62,64,65,66,67,68,68,67,67,67,66,65,64,64,63,62,61,61,60,59,59,59,59,58,56,56,56,55,54,53,53,53,52,51,51,50,49,49,49,48,48,47,47,46,45,45,44,44,43,43,43,42,41,40,40,38,38,38,38,38,39,40,41,41,43,45,48,51,54,58,61,64,65,67,68,68,68,69,69,68,68,68,67,67,67,66,65,63,63,62,62,61,61,60,59,58,58,57,57,55,55,54,54,53,52,52,51,51,50,49,49,48,48,47,47,46,45,45,44,44,44,44,43,41,41,39,40,40,40,40,40,41,41,42,43,45,48,51,54,57,60,63,65,66,68,69,69,70,70,70,70,70,69,69,69,68,67,66,66,65,65,64,63,63,61,61,60,59,59,58,57,56,56,55,54,54,53,52,52,51,51,50,49,49,48,47,47,46,46,76,106,133,44,42,42,40,40,41,41,41,41,40,42,43,44,45,48,51,54,56,59,62,65,67,69,70,71,71,72,72,72,73,72,73,72,71,71,70,69,69,68,68,67,66,65,64,63,62,61,61,60,58,58,57,56,56,55,54,54,53,52,51,51,50,49,48,48,47,47,51,169,112,45,43,42,40,41,42,42,42,42,42,43,44,45,46,49,51,53,56,59,62,64,67,69,70,72,72,73,74,98,117,86,158,152,155,96,132,168,76,100,165,133,105,162,136,135,126,65,136,62,61,60,59,58,58,57,56,55,54,54,53,53,52,51,50,49,49,48,73,69,92,46,44,43,42,42,42,42,43,43,44,45,45,46,48,49,51,54,57,59,62,65,67,70,71,73,74,75,78,173,182,88,196,203,195,148,170,199,80,149,133,197,160,194,202,170,170,69,185,91,64,63,62,61,60,59,58,58,56,56,55,54,54,53,53,51,51,50,49,48,48,47,45,44,43,44,44,44,45,45,46,46,47,48,49,51,52,54,57,60,63,66,68,71,73,75,76,78,108,152,147,138,225,201,195,134,203,211,83,140,183,184,132,191,187,171,182,158,184,69,67,66,65,64,63,62,61,60,60,59,58,57,56,55,55,54,53,52,50,50,49,47,46,45,45,45,45,46,46,46,47,47,48,49,50,51,53,55,57,60,63,66,68,70,73,75,76,76,91,108,109,99,89,100,117,104,137,136,85,82,93,99,93,88,101,105,75,73,105,71,69,68,67,66,65,64,63,62,61,60,60,59,59,58,56,55,55,53,52,51,50,49,48,47,45,46,47,47,47,47,48,48,49,50,52,53,54,57,59,61,64,67,70,72,75,77,79,80,81,83,84,84,85,85,85,85,85,84,84,84,83,83,82,81,80,78,78,77,76,74,73,72,70,69,68,67,66,65,64,63,62,61,60,59,57,56,56,54,53,52,51,49,48,48,48,49,49,49,49,50,50,50,51,52,53,54,55,57,58,61,63,65,68,70,71,73,74,75,74,74,74,73,72,71,71,71,70,70,69,70,70,69,68,68,68,67,68,67,68,67,67,67,67,68,67,67,66,65,65,64,63,63,63,61,60,59,58,56,55,54,53,52,50,49,49,48,49,49,49,48,49,49,49,50,51,53,54,57,59,59,61,110,138,107,129,110,114,102,125,85,123,93,96,103,53,80,48,51,59,71,47,47,47,72,63,51,51,68,56,54,78,58,55,54,52,54,53,55,55,56,55,56,57,56,57,56,57,56,55,53,54,53,52,51,47,48,48,47,48,48,49,48,50,50,51,53,55,58,61,64,66,139,197,132,175,152,156,150,180,139,169,151,156,167,101,105,49,52,120,120,53,49,58,77,75,109,100,62,95,78,107,82,63,65,67,66,64,61,58,55,53,51,51,50,49,48,48,47,47,48,48,47,48,48,44,46,48,47,48,48,50,50,53,56,57,58,60,63,64,66,66,104,140,96,124,106,113,100,113,69,92,62,63,81,53,75,45,44,51,62,45,45,48,73,46,58,59,74,69,63,91,69,69,69,70,70,70,72,71,70,67,65,62,58,54,52,49,47,46,46,45,44,43,42,44,46,48,50,51,53,57,59,60,61,62,63,64,65,67,69,72,74,76,77,79,81,83,83,83,84,84,84,70,68,68,67,68,69,76,69,68,68,67,65,65,65,65,65,65,72,81,83,82,80,80,79,79,77,76,75,73,72,71,70,68,64,60,56,52,49,46,45,43,42,46,52,52,50,57,60,61,63,64,64,63,64,66,67,70,72,74,76,78,81,83,85,88,90,92,94,96,96,92,90,89,88,90,93,95,89,89,88,88,87,88,88,90,90,93,93,91,90,89,88,86,84,82,80,79,78,76,74,73,73,72,70,68,67,62,55,53,48,43,42,47,53,51,52,60,64,65,66,67,66,68,68,69,70,72,75,77,79,81,83,85,87,90,92,94,96,97,98,100,102,105,105,105,106,106,106,106,106,106,103,100,100,99,97,96,95,94,92,91,90,89,87,86,84,82,81,79,79,77,77,76,75,72,71,67,64,55,54,44,43,51,54,58,136,176,179,181,182,182,182,180,182,183,183,184,184,184,185,186,188,188,189,189,190,191,192,193,193,194,194,193,193,193,195,195,196,195,194,194,194,194,193,193,193,193,192,191,191,191,191,190,188,188,187,188,187,187,187,186,184,185,184,183,182,180,178,135,51,46,43,54,59,143,248,247,248,248,248,247,246,242,239,236,237,247,248,248,247,248,245,244,244,242,239,241,245,245,247,249,248,246,224,191,230,230,233,230,231,235,218,243,249,238,241,247,248,243,246,245,248,247,247,247,248,248,248,247,247,247,246,239,236,238,230,220,218,246,135,48,44,57,62,188,246,178,149,235,248,248,247,222,211,204,205,228,246,236,146,165,239,240,218,233,240,244,245,235,246,245,221,127,146,186,208,213,229,238,244,239,226,240,247,194,128,215,248,243,234,245,248,247,245,246,244,245,177,150,236,227,231,233,213,212,209,178,193,243,183,49,44,57,63,187,238,89,93,190,239,206,183,170,183,164,201,197,236,201,66,60,203,180,161,156,192,223,239,234,228,232,147,89,84,192,214,231,246,244,220,236,229,223,238,110,88,131,237,226,201,222,213,223,231,239,230,232,95,94,179,168,210,201,177,172,192,185,212,235,183,50,45,55,61,187,244,146,120,206,184,172,169,169,163,158,158,156,230,224,104,110,158,136,142,141,151,194,224,226,218,230,190,87,143,198,194,185,178,175,185,213,205,210,235,178,98,163,192,206,201,184,187,209,211,209,219,238,134,100,147,132,163,171,175,178,192,228,219,234,183,51,48,64,66,189,244,212,207,169,161,141,124,126,125,128,136,167,231,224,201,181,122,120,146,164,169,165,203,211,222,227,207,188,187,177,168,153,147,152,135,153,150,185,230,220,201,196,211,215,197,171,175,162,187,203,223,238,194,183,124,186,209,183,208,226,208,199,194,233,187,63,60,64,67,189,236,207,220,154,154,155,149,124,119,127,125,176,234,214,219,211,99,119,133,144,165,173,175,196,238,226,215,206,190,165,161,150,147,128,112,111,142,204,229,204,207,194,212,197,203,199,178,159,185,228,234,228,201,211,148,183,206,228,213,202,191,172,171,233,189,66,62,65,68,190,245,215,191,157,171,160,156,149,134,130,123,161,232,224,186,127,103,120,152,151,160,166,166,165,237,226,188,166,125,131,149,160,171,140,130,130,154,215,229,213,191,181,198,194,200,192,186,170,180,228,235,236,168,166,165,180,195,184,197,202,195,199,189,235,188,66,62,67,71,191,246,179,137,160,165,155,160,183,158,131,152,178,233,226,139,95,103,115,125,160,158,151,151,175,222,226,180,128,115,130,163,153,160,159,160,130,143,210,229,191,140,170,193,196,201,194,170,162,156,212,231,238,133,123,166,172,165,193,176,179,185,189,159,233,189,69,65,66,69,190,245,98,138,135,181,195,201,188,162,140,197,211,234,210,107,69,114,136,157,170,168,137,140,176,228,227,160,204,133,139,158,195,204,192,181,135,146,194,229,135,155,130,170,190,214,224,198,144,149,198,228,238,109,158,156,177,203,217,204,166,158,155,126,232,189,68,62,65,69,190,246,186,136,129,164,201,209,205,177,163,201,207,234,236,127,98,103,162,200,207,206,150,128,195,235,226,203,120,150,141,192,220,216,204,149,123,143,192,229,192,124,160,167,200,230,237,205,128,153,201,222,235,131,116,162,193,224,195,198,189,167,158,135,231,188,65,61,64,68,190,242,193,179,135,158,202,205,193,175,169,197,203,234,215,169,153,99,142,197,188,197,139,122,144,218,225,175,87,121,147,161,211,215,198,133,138,151,187,229,172,135,152,125,195,220,227,166,122,142,191,224,232,137,131,148,165,201,215,218,152,156,154,139,231,188,65,60,61,66,189,224,177,171,139,128,153,170,135,122,171,201,207,227,198,170,178,127,122,153,179,147,153,163,170,192,222,136,102,84,123,148,132,126,120,112,145,170,188,222,143,135,151,128,154,182,155,119,148,190,224,221,216,131,131,138,130,152,148,133,138,171,141,138,225,187,61,57,59,64,188,216,172,147,118,143,137,127,113,120,157,191,177,213,185,163,160,152,147,149,165,159,160,184,179,163,218,163,101,141,146,124,137,122,92,104,152,155,170,215,162,136,169,143,165,165,169,150,159,183,191,206,210,149,131,132,137,143,128,140,166,154,161,130,215,187,61,57,65,68,190,206,148,127,150,140,118,124,157,140,174,163,158,194,171,151,148,140,149,158,161,171,185,204,179,170,210,160,145,154,150,151,160,158,126,134,166,176,148,210,167,161,193,173,167,173,161,162,158,177,188,184,201,136,125,129,135,167,176,166,149,190,154,128,196,188,66,62,66,69,190,197,138,118,144,128,135,150,141,160,131,131,144,178,167,171,140,132,146,193,180,173,193,192,186,147,203,149,135,119,130,199,208,192,174,127,184,173,136,205,181,185,183,188,201,195,190,155,135,170,171,163,187,134,127,126,154,176,149,126,112,167,156,117,180,188,65,62,68,71,190,187,128,119,100,133,169,160,120,158,129,96,105,159,163,178,158,148,179,192,184,187,180,150,122,90,195,135,106,136,139,171,188,188,159,134,130,110,101,200,168,197,188,208,198,205,177,145,128,117,113,128,179,150,175,173,180,166,154,117,99,139,109,84,162,189,67,63,70,72,190,176,116,108,93,89,118,108,115,112,103,94,86,147,161,202,161,154,168,161,152,135,122,107,93,82,191,107,114,112,114,140,138,121,113,107,112,79,76,195,179,181,170,163,164,140,136,133,114,108,89,112,170,186,222,163,165,146,127,114,108,106,103,73,152,190,68,64,71,74,191,163,80,82,70,65,65,69,107,105,110,102,83,142,139,157,115,96,84,71,85,107,120,112,105,78,189,104,111,64,59,57,54,81,96,101,104,90,72,189,124,123,108,83,73,70,98,115,115,104,95,105,158,153,157,95,81,64,68,98,115,100,92,83,147,190,70,65,71,74,192,155,112,106,92,53,46,75,94,122,130,108,96,139,105,127,102,98,51,53,99,97,128,116,121,94,187,84,111,94,84,50,57,122,136,128,123,119,77,184,104,111,96,72,51,71,95,120,138,131,138,108,145,117,112,94,56,51,121,129,128,131,132,91,148,190,71,66,72,76,192,154,126,140,165,68,42,52,69,79,91,84,80,137,106,124,157,166,49,46,69,73,89,85,81,75,187,98,133,150,127,49,59,69,87,90,85,70,64,184,108,121,166,106,45,51,64,78,100,89,91,103,143,127,148,161,65,46,60,85,90,98,81,69,142,190,72,67,72,77,193,194,159,169,176,152,146,145,130,121,134,140,142,156,156,160,177,185,150,147,145,127,126,139,140,129,195,141,175,175,160,149,162,155,141,133,146,131,127,200,139,174,180,165,147,146,137,125,126,150,164,133,185,163,173,173,146,145,149,142,132,150,139,144,162,190,73,67,73,77,193,221,199,198,198,208,209,209,183,169,173,170,167,188,202,198,197,197,208,208,205,169,173,170,167,169,208,199,198,197,200,208,200,194,172,170,176,173,163,212,201,198,198,203,209,209,191,171,171,175,173,171,214,198,198,198,205,205,205,180,172,173,169,167,190,191,73,69,74,79,190,234,211,211,211,211,212,212,211,211,211,211,210,226,224,211,211,211,211,211,211,211,211,211,210,210,235,216,211,211,211,211,210,210,210,210,210,210,212,237,212,211,211,211,211,211,211,210,210,210,209,218,231,211,210,210,211,211,210,210,209,209,209,208,222,131,74,69,75,79,190,249,250,251,251,250,251,251,251,251,251,251,251,251,251,251,251,251,251,251,251,251,251,251,204,186,187,187,188,189,189,190,191,191,190,190,191,191,191,190,190,190,190,190,189,188,187,186,185,184,182,181,179,178,176,175,173,171,170,168,166,163,162,159,125,79,74,71,75,80,191,250,234,202,195,250,251,251,251,251,251,233,212,190,180,196,186,198,175,176,184,198,251,251,167,135,137,138,140,141,141,142,144,144,144,144,144,144,144,144,143,142,142,141,141,140,138,136,134,131,128,126,123,120,118,115,112,110,106,103,99,95,92,88,84,80,77,73,76,80,191,250,243,163,186,251,251,251,250,251,251,235,216,184,175,177,188,193,190,169,176,181,251,246,154,135,136,138,139,140,141,142,143,144,144,144,144,144,144,144,143,143,142,141,141,140,138,136,134,131,129,126,124,121,118,116,113,110,107,104,100,96,93,90,86,83,85,98,76,80,190,249,236,234,229,250,251,251,251,251,251,248,243,234,226,233,233,233,243,219,233,231,246,167,135,136,138,139,140,140,142,143,144,145,145,145,145,145,145,145,144,143,143,142,141,141,139,136,134,132,130,127,124,121,118,116,113,110,107,104,109,128,148,170,195,219,238,247,76,80,190,249,249,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,245,164,133,134,135,137,138,141,140,140,142,143,143,145,144,143,143,143,142,142,141,140,140,139,138,136,134,132,131,129,126,124,124,132,150,170,189,213,233,246,251,252,252,251,250,248,247,73,77,103,118,120,123,124,126,129,131,133,135,137,140,141,143,145,147,148,149,151,151,152,145,132,133,135,136,138,137,240,234,140,143,144,163,251,197,142,144,144,143,143,143,142,142,141,140,139,143,153,169,188,206,224,239,250,252,252,252,252,252,252,252,252,252,251,249,248,247,72,75,79,83,86,89,92,95,98,101,104,107,109,113,116,118,121,123,125,128,130,131,132,133,135,137,138,140,141,139,177,251,180,146,143,222,246,141,146,147,147,147,149,154,168,184,202,217,233,246,252,252,252,252,252,252,252,253,252,252,252,252,252,252,252,251,249,248,248,246,78,80,83,87,90,93,95,98,100,103,106,108,111,114,117,120,122,124,127,128,130,132,133,135,137,138,140,141,142,143,134,235,237,145,170,252,193,190,227,225,200,223,238,250,251,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,251,250,248,248,248,246,79,82,88,94,91,104,101,101,107,105,108,111,114,117,120,122,125,127,130,131,133,135,137,139,140,142,143,144,145,147,150,181,252,201,231,246,202,218,216,213,243,251,251,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,251,250,249,248,248,247,246,83,86,90,93,93,97,99,102,105,107,110,112,114,117,120,122,125,127,129,131,132,134,136,141,151,167,185,200,218,234,245,223,237,250,252,216,233,230,230,238,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,250,250,251,248,247,247,246,247,246,82,84,86,90,93,95,98,101,104,106,109,112,115,118,121,124,126,133,149,166,184,206,223,237,246,248,249,249,248,249,249,247,214,252,244,208,218,215,242,238,251,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,230,217,249,180,223,230,211,246,246,83,85,89,91,94,96,99,102,105,107,112,122,141,162,185,206,225,240,247,248,248,248,249,249,249,249,249,249,249,249,249,249,228,234,214,236,233,230,243,231,249,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,252,251,251,244,243,248,240,241,241,239,246,246,83,86,90,93,98,114,136,162,184,207,229,243,247,247,248,248,248,248,248,249,249,249,249,249,249,249,249,249,249,249,249,249,247,217,207,225,226,225,223,216,251,252,252,252,252,251,250,249,249,249,249,249,249,249,249,249,249,249,248,247,247,246,244,244,244,244,243,243,246,246,133,161,184,211,233,243,246,247,246,247,247,247,247,248,248,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,247,242,222,221,221,229,248,252,252,252,252,246,131,95,93,93,93,93,93,93,93,93,93,92,93,93,93,92,92,92,92,92,92,92,94,235,246,244,245,246,246,246,246,247,247,247,247,247,247,247,248,248,248,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,250,251,251,251,251,252,247,136,88,86,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,88,235,246,246,247,247,247,247,248,247,247,247,248,248,248,248,248,248,248,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,249,250,250,250,250,250,250,251,251,252,143,88,86,121,99,121,85,84,84,84,84,84,93,130,136,133,134,147,128,131,146,134,136,85,87,236,246,248,248,248,248,248,248,248,248,248,248,249,248,249,248,249,249,249,249,250,250,250,249,250,250,249,249,249,249,249,249,249,249,250,250,250,250,250,250,251,251,251,251,251,97,86,85,110,193,114,84,83,83,83,83,83,91,134,132,144,167,147,151,153,146,164,161,85,87,237,248,248,248,248,170,105,104,104,104,105,104,105,104,105,105,105,105,105,105,105,105,105,105,106,105,106,105,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,105,86,84,84,107,123,108,83,83,83,83,83,83,86,113,132,120,124,140,125,126,141,125,134,84,86,221,247,248,248,171,87,85,84,84,84,84,84,84,84,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,84,83,83,83,83,83,83,83,83,83,83,83,83,83,84,84,83,83,84,84,85,84,84,84,86,203,248,247,226,88,84,83,83,82,82,82,82,82,84,88,83,83,84,84,83,83,84,83,82,81,84,83,90,84,84,84,85,90,84,84,88,94,88,84,84,84,84,84,84,83,85,83,82,81,82,85,90,88,88,87,84,82,81,90,95,84,85,84,87,91,100,105,101,89,85,202,247,248,225,86,85,74,77,85,83,83,84,83,101,84,93,103,86,91,73,80,87,83,86,79,82,84,101,95,105,84,92,72,85,83,88,108,100,98,89,83,98,102,82,83,71,80,83,101,85,100,134,125,106,111,98,81,76,71,88,82,84,93,112,143,133,141,164,119,85,202,248,248,225,87,86,75,67,95,127,114,123,127,160,196,203,197,91,82,87,72,83,124,155,132,126,152,170,202,199,83,74,81,69,104,130,165,163,167,183,195,206,184,78,68,80,72,130,118,133,155,150,132,172,202,170,79,55,67,73,124,126,154,177,184,166,202,208,165,84,202,248,248,225,87,115,110,126,165,144,147,135,138,140,185,191,181,85,122,104,127,176,183,172,153,167,188,188,190,178,79,125,96,151,182,193,173,164,135,172,192,195,163,79,120,86,134,151,157,192,177,174,167,147,198,145,84,126,91,141,189,203,202,192,192,191,187,205,141,84,203,248,248,225,86,160,204,183,128,148,158,159,138,115,134,152,157,85,176,206,181,171,152,129,130,142,123,122,131,184,78,189,194,204,190,190,165,152,141,120,174,165,163,81,184,192,162,165,190,172,128,135,131,136,158,156,94,190,205,183,218,220,214,206,202,182,151,144,136,83,203,248,247,224,86,146,219,206,136,153,144,140,172,136,131,129,156,85,164,220,196,157,175,168,169,144,146,106,120,177,78,180,202,196,197,189,169,160,152,125,164,179,185,81,185,204,179,172,171,165,146,131,127,159,177,172,94,198,205,201,195,188,183,176,167,167,161,171,149,83,202,247,248,225,87,160,188,150,133,141,130,165,169,124,115,130,179,86,186,212,168,168,184,169,176,146,145,119,130,167,78,188,202,174,162,173,173,182,169,141,165,205,187,81,182,180,146,161,176,169,169,159,161,157,174,172,94,180,175,142,149,180,188,192,169,165,169,144,152,83,203,248,247,225,87,159,127,118,142,111,139,190,167,133,134,114,184,86,176,148,148,156,175,150,183,180,178,148,175,161,78,176,143,154,181,190,190,189,168,141,146,199,186,81,165,129,134,155,166,174,162,149,149,141,159,160,93,157,129,148,168,188,193,163,169,188,162,147,139,83,202,247,248,225,87,128,116,89,144,146,204,211,175,130,121,112,191,86,126,169,123,152,172,214,215,195,184,165,197,186,78,126,197,140,187,183,200,222,208,164,135,191,180,80,120,210,113,133,154,194,195,178,132,130,128,144,92,119,205,126,145,172,220,224,214,199,166,143,129,83,202,248,248,225,87,149,116,114,149,170,214,218,211,178,117,133,199,87,184,146,134,133,194,223,227,220,191,154,182,197,78,185,135,197,193,214,231,227,213,155,142,187,176,79,173,112,116,120,156,214,219,207,130,135,134,140,92,160,122,161,147,212,226,225,214,173,142,122,118,83,203,248,247,224,87,139,126,123,144,134,206,213,195,140,97,118,203,86,149,92,101,130,184,223,217,199,167,152,178,194,78,165,134,167,180,201,223,219,189,147,149,157,161,79,137,82,100,93,159,210,219,182,121,133,178,172,91,143,128,139,133,170,229,222,186,136,131,116,123,82,202,248,248,225,87,126,131,128,114,96,141,136,119,107,92,112,188,86,108,97,82,123,158,161,155,126,134,149,163,177,78,139,134,140,173,197,197,178,167,147,173,183,168,78,103,102,92,123,133,158,158,131,148,163,221,169,90,132,130,124,129,112,124,155,109,99,130,152,129,82,203,248,247,225,86,126,133,123,115,101,106,116,120,131,100,114,194,84,142,114,108,114,155,152,133,103,130,131,149,147,77,163,155,188,179,161,197,180,149,149,182,185,156,77,146,108,135,143,152,144,148,169,160,150,164,155,88,121,116,130,130,107,125,131,104,111,133,146,122,82,202,247,248,225,86,124,156,135,130,123,123,146,118,112,115,148,161,83,135,136,118,136,125,136,146,141,140,133,133,128,75,155,181,189,144,167,163,164,117,155,169,181,154,76,168,165,181,179,152,142,150,188,137,138,159,138,86,111,92,114,140,127,125,146,123,119,146,144,110,82,202,248,248,225,86,123,172,162,158,144,152,174,120,102,123,135,135,80,130,140,114,119,123,166,148,141,131,104,115,109,74,157,180,159,158,197,182,161,152,119,148,155,135,75,162,160,140,157,162,172,169,191,157,160,155,125,84,104,83,105,121,151,140,134,94,76,140,126,103,82,202,248,248,224,86,118,167,164,150,188,218,200,160,130,138,112,97,74,124,127,100,94,158,164,143,119,130,117,90,88,73,157,190,160,155,178,179,186,167,156,129,123,97,74,144,155,154,169,166,185,166,153,137,128,97,79,82,97,82,88,110,123,142,139,139,121,99,90,81,82,201,247,248,225,86,113,167,144,145,154,157,145,127,109,109,99,80,71,112,101,95,72,93,109,105,110,105,100,90,74,71,155,187,136,137,142,144,139,127,115,111,94,79,73,125,150,137,148,142,131,119,123,108,107,75,64,80,90,68,70,93,109,102,105,120,103,103,72,68,81,202,248,247,224,86,94,103,93,87,77,66,87,104,123,113,105,73,69,87,69,65,57,60,62,81,105,113,115,90,71,70,127,138,99,74,65,64,92,106,107,105,102,71,72,96,93,93,80,67,64,89,105,100,97,95,61,77,71,58,46,54,55,58,85,100,96,92,92,64,81,201,247,248,225,86,62,90,82,73,46,46,146,130,133,120,135,66,67,63,84,79,67,41,45,92,106,146,135,136,86,70,70,86,83,67,44,62,145,154,130,117,128,66,70,70,84,81,65,47,78,136,153,140,120,118,69,70,71,81,73,57,45,82,114,133,145,119,121,69,81,202,248,248,225,86,61,92,103,79,45,43,62,76,74,79,80,60,67,66,84,97,77,38,43,56,73,81,74,76,58,70,73,82,90,78,42,47,58,81,84,84,72,54,70,74,83,87,75,43,53,60,72,85,81,67,54,69,78,81,93,62,45,52,60,72,86,75,62,55,81,202,247,248,225,86,118,132,136,140,145,142,139,120,114,116,116,108,75,122,135,125,146,150,143,144,115,116,114,116,106,72,129,139,120,148,143,142,131,114,115,130,112,104,76,128,138,127,147,148,143,140,121,115,123,113,94,85,123,140,132,145,144,137,125,115,108,114,116,89,81,202,248,248,225,86,166,195,194,204,209,210,207,172,177,175,171,168,88,180,194,195,205,210,211,205,172,176,172,172,168,79,193,194,195,206,207,207,198,173,176,174,172,161,80,200,194,196,208,210,209,199,174,173,174,169,148,94,199,194,197,209,205,200,191,174,173,177,173,138,82,202,248,247,224,87,78,75,76,76,77,76,77,76,76,75,75,74,79,76,75,76,77,77,77,77,76,76,76,75,74,79,75,75,76,76,77,77,77,76,76,76,76,75,80,75,75,76,77,77,77,76,76,76,76,75,75,80,74,75,76,76,77,76,76,76,76,75,75,75,84,201,247,248,225,87,84,84,84,84,84,84,84,83,83,83,83,83,83,83,84,84,84,84,84,83,83,83,83,83,82,82,83,84,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,85,202,248,248,224,86,84,78,73,75,74,76,73,72,73,72,75,73,74,72,72,72,72,72,72,72,72,72,72,72,77,82,82,82,77,73,73,73,74,75,74,75,74,73,73,79,77,73,73,73,73,75,73,74,74,73,73,78,77,73,73,73,73,74,73,74,74,73,73,79,84,202,247,248,225,86,84,58,51,57,48,61,50,50,51,51,61,49,56,52,48,48,48,48,48,48,48,48,48,48,55,82,82,81,69,68,68,68,69,73,73,78,94,74,68,71,69,67,68,68,68,72,73,76,90,83,68,70,69,68,68,68,68,71,74,73,90,87,69,71,82,202,248,248,225,86,84,60,58,48,48,61,49,47,49,91,138,92,97,97,134,98,109,48,47,47,47,47,47,47,54,82,82,81,68,68,125,140,130,143,133,131,170,100,70,69,68,67,116,146,135,142,139,126,162,144,70,69,68,67,108,146,141,145,140,115,169,152,71,70,82,202,248,248,224,86,84,58,56,51,48,55,58,51,51,112,142,112,122,107,134,113,125,48,48,48,48,48,48,48,54,82,82,81,68,68,134,142,141,153,136,129,160,99,72,69,68,67,126,146,146,152,143,126,176,106,73,69,69,67,116,146,154,154,144,117,153,146,74,70,82,202,247,248,225,86,84,58,48,56,52,49,60,63,63,66,62,57,65,52,62,53,55,48,48,48,48,48,48,48,54,82,82,81,68,68,74,78,77,78,82,95,114,83,68,69,68,67,72,78,76,77,82,90,125,103,68,69,69,67,72,78,77,76,83,85,122,115,69,70,82,202,248,247,225,86,84,64,52,53,59,54,54,63,63,56,53,60,52,52,52,52,52,52,52,52,52,52,52,52,60,83,83,82,71,68,69,69,70,73,71,72,72,69,68,71,71,67,68,68,69,72,70,71,72,68,67,71,71,68,68,68,68,72,71,71,73,69,68,72,83,202,247,248,225,87,85,83,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,83,84,84,84,81,77,76,76,76,76,76,76,76,76,76,79,80,76,76,75,75,75,75,75,75,75,75,79,80,77,75,75,75,75,75,75,75,75,76,80,85,203,248,248,226,90,88,86,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,86,86,86,86,86,86,86,86,86,86,86,86,86,86,86,85,86,85,85,85,85,85,85,86,86,85,85,86,86,86,86,87,89,203,248,248,248,228,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,215,213,203,205,213,214,214,204,209,214,203,197,199,199,197,202,212,209,205,214,214,213,205,203,213,215,216,216,228,248,248,249,248,249,248,249,248,249,248,248,249,249,249,249,248,249,248,249,248,249,249,248,248,248,249,249,248,249,248,249,249,248,249,249,249,249,248,248,249,248,247,247,244,231,235,245,247,245,234,239,231,229,242,243,229,228,237,233,245,247,245,235,230,244,247,248,248,249,249,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,245,243,243,243,241,241,240,236,222,225,237,238,229,226,227,235,240,241,234,225,225,228,237,237,225,221,234,243,246,247,248,248,248,248,248,249,249,249,249,249,249,249,249,249,249,249,249,248,228,222,219,210,242,214,228,206,228,249,249,249,249,249,249,249,249,249,249,249,248,245,143,128,127,127,127,126,126,126,123,122,123,124,122,123,122,124,125,125,124,121,122,121,123,123,121,123,125,208,244,248,249,248,248,248,248,248,248,248,248,248,248,249,249,249,249,249,249,247,112,133,154,147,234,159,178,127,191,249,249,249,248,248,248,248,249,249,249,248,248,242,122,105,105,106,105,105,105,105,105,106,105,105,105,105,104,105,104,105,105,104,105,105,104,105,105,105,105,182,240,248,248,248,248,248,248,248,248,248,249,249,249,249,249,249,249,249,248,248,206,190,194,203,248,185,207,191,230,249,249,249,249,249,249,249,249,249,249,249,248,242,124,108,107,107,107,107,107,130,135,135,126,149,140,108,125,135,137,117,138,132,109,107,107,106,107,107,107,180,241,248,248,248,248,248,243,249,248,249,249,249,249,249,249,249,248,248,248,248,248,248,248,248,248,248,248,248,248,248,249,249,249,249,249,249,248,249,249,249,249,242,125,111,109,109,109,109,109,160,188,191,169,185,164,110,138,201,176,174,183,180,116,108,109,108,108,110,110,180,241,248,249,248,248,248,247,243,248,249,249,249,249,249,239,149,146,146,146,146,146,146,145,146,184,218,218,219,219,219,219,219,219,207,249,249,248,249,249,249,248,241,127,113,112,111,111,111,112,164,152,172,166,204,190,119,159,153,177,128,181,179,117,111,112,111,111,112,113,179,240,247,248,248,248,248,248,248,244,244,244,240,249,249,235,139,137,139,182,188,172,168,137,138,204,252,252,252,252,252,252,252,252,219,249,249,249,249,249,249,249,242,129,115,114,114,114,114,114,149,170,157,115,163,115,115,139,174,161,127,193,195,119,114,114,113,114,115,114,173,238,248,249,249,249,249,248,248,248,248,248,249,249,249,235,139,137,138,175,177,154,163,137,138,204,252,252,252,252,252,252,252,252,219,249,249,249,249,249,249,248,241,131,117,117,117,116,115,116,116,117,116,117,116,116,116,116,117,117,117,118,116,116,117,116,116,116,116,116,168,227,246,248,248,248,248,248,249,248,249,249,249,249,249,236,139,138,138,137,137,137,137,138,138,193,238,237,237,237,237,237,237,237,211,249,249,248,249,249,249,248,243,132,118,118,118,117,117,117,117,117,117,117,117,117,116,116,117,117,117,117,117,116,117,117,117,117,117,118,172,221,237,248,248,248,248,248,240,241,240,240,243,240,242,240,225,228,228,228,228,228,228,228,229,229,229,229,229,229,229,229,230,229,238,249,249,248,249,248,249,248,246,216,205,204,202,197,187,184,187,196,186,183,182,183,182,181,185,194,194,184,179,179,181,178,178,180,190,183,202,226,243,248,248,248,248,248,237,243,242,241,243,242,241,242,243,242,243,244,246,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,247,245,245,245,244,239,225,223,230,224,223,223,233,229,225,235,242,242,235,225,228,232,224,222,223,231,223,227,242,247,248,248,248,247,243,245,246,244,244,244,245,245,245,246,244,244,245,247,248,248,248,248,248,249,249,248,248,248,249,248,248,248,248,248,249,248,248,248,248,248,248,248,248,248,247,246,241,232,228,226,231,226,231,243,245,246,246,247,246,245,243,231,227,231,226,228,234,241,247,247,248,248,248,242],"w":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,1,1,0,1,1,1,0,1,0,0,0,1,1,0,1,0,0,1,1,0,1,1,0,0,0,0,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,1,0,1,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,1,0,0,0,0,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,1,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,1,1,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,1,1,0,1,0,1,1,0,0,0,0,0,1,0,0,1,1,1,0,1,0,0,0,1,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,1,0,0,0,1,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,0,1,1,1,0,1,1,1,0,0,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,0,0,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,1,1,1,1,0,0,0,1,1,1,1,0,0,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,1,1,0,1,1,0,0,1,1,0,1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,1,0,0,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,0,1,0,0,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,0,0,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,0,1,1,0,0,0,1,1,1,1,1,1,1,1,1,0,1,0,0,0,0,0,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,1,0,1,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,1,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,1,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,1,1,1,1,0,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,0,1,0,1,1,0,1,0,1,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,1,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,1,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,1,0,1,1,1,0,1,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,0,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,1,1,0,1,1,1,1,0,1,1,1,0,0,0,0,0,1,1,0,0,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,0,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]};
@@ -459,213 +233,34 @@
         const w = PW * wf, h = w * cg.asp; if (yo * PHh + h > PHh) continue;
         const s = corr(cg.g, pGrid(p.S, (PW - w) / 2 + xo * PW, yo * PHh, w, h, SA_GW, cg.gh)); if (s > best) best = s;
       }
-      (st.learn[p.c] || []).forEach((L) => { if (L.gh === cg.gh) { const s = corr(cg.g, { v: Float32Array.from(L.v), m: new Uint8Array(L.v.length / 3).fill(1) }) + 0.05; if (s > best) best = s; } });
       out.push({ c: p.c, s: best });
     });
     return out.sort((a, b) => b.s - a.s);
-  }
-  function saLearn(side, i, id) { /* 인식한 칸을 고치면 그 카드 모습을 그 니케의 견본으로 기억(코스튬 대응) */
-    if (!side.startsWith('sa')) return;
-    const c = saCells[+side[2]] && saCells[+side[2]][side[3]] && saCells[+side[2]][side[3]][i], n = E.get(id); if (!c || !n || !n.bl) return;
-    const L = st.learn[n.bl] = (st.learn[n.bl] || []).slice(-4); L.push({ gh: c.gh, v: Array.from(c.g.v, (x) => Math.round(x)) });
-  }
-  /* 전투력 숫자 읽기 */
-  function readNum(D, f, key) {
-    const [x0, y0, x1, y1, inv] = SA[key], w = x1 - x0, h = y1 - y0, sx = f.ox + x0 * f.s, sy = f.oy + y0 * f.s;
-    let px;
-    if (D.cv) { /* 기준 크기(2000px 화면)로 다시 그려서 읽음: 해상도가 달라도 글자 모양이 견본과 같아지도록 */
-      const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
-      cx.drawImage(D.cv, sx, sy, w * f.s, h * f.s, 0, 0, w, h); px = cx.getImageData(0, 0, w, h).data;
-    }
-    const g = new Float32Array(w * h); let mn = 255, mx = 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let r, gg, b;
-      if (px) { const p = (y * w + x) * 4; r = px[p]; gg = px[p + 1]; b = px[p + 2]; } else { const p = ((Math.round(sy + y * f.s)) * D.W + Math.round(sx + x * f.s)) * 4; r = D.d[p]; gg = D.d[p + 1]; b = D.d[p + 2]; }
-      let v = 0.299 * r + 0.587 * gg + 0.114 * b; if (inv) v = 255 - v; g[y * w + x] = v; mn = Math.min(mn, v); mx = Math.max(mx, v);
-    }
-    const t = (mn + mx) / 2, ink = (x, y) => g[y * w + x] < t, segs = [];
-    for (let x = 0, s = -1; x <= w; x++) { let on = false; if (x < w) for (let y = 0; y < h; y++) if (ink(x, y)) { on = true; break; } if (on && s < 0) s = x; if (!on && s >= 0) { if (x - s >= 2) segs.push([s, x]); s = -1; } }
-    let txt = '', glyphs = [];
-    segs.forEach(([s, e]) => {
-      let r0 = -1, r1 = -1; for (let y = 0; y < h; y++) { let any = false; for (let x = s; x < e; x++) if (ink(x, y)) { any = true; break; } if (any) { if (r0 < 0) r0 = y; r1 = y; } }
-      if (r0 < 0 || r1 - r0 + 1 < 8) return;
-      const gh = r1 - r0 + 1, gw = e - s, v = new Float32Array(DGW * DGH);
-      for (let yy = 0; yy < DGH; yy++) { const a = Math.floor(yy * gh / DGH), b = Math.max(a + 1, Math.floor((yy + 1) * gh / DGH)); for (let xx = 0; xx < DGW; xx++) { const c = Math.floor(xx * gw / DGW), d = Math.max(c + 1, Math.floor((xx + 1) * gw / DGW)); let sm = 0, k = 0; for (let y = a; y < b; y++) for (let x = c; x < d; x++) { sm += g[(r0 + y) * w + s + x]; k++; } v[yy * DGW + xx] = sm / k; } }
-      let m = 0; v.forEach((x) => { m += x; }); m /= v.length; let sd = 0; v.forEach((x) => { sd += (x - m) ** 2; }); sd = Math.sqrt(sd / v.length) + 1e-6; for (let k = 0; k < v.length; k++) v[k] = (v[k] - m) / sd;
-      let best = '?', bd = DIG_T;
-      const test = (ch, T) => { let dd = 0; for (let k = 0; k < v.length; k++) dd += (v[k] - T[k]) ** 2; if (dd < bd) { bd = dd; best = ch; } };
-      Object.keys(DIG).forEach((ch) => DIG[ch].forEach((T) => test(ch, T))); Object.keys(st.dig).forEach((ch) => st.dig[ch].forEach((T) => test(ch, T)));
-      txt += best; glyphs.push(Array.from(v, (x) => Math.round(x * 100) / 100));
-    });
-    return { txt, glyphs };
-  }
-  function learnDigits(r, key, val) { /* 전투력 칸을 고치면, 글자 수가 같을 때 각 글자 모양을 기억 */
-    const G = saCells[r] && saCells[r]['g' + key]; val = String(val || '').replace(/\D/g, ''); if (!G || G.length !== val.length) return;
-    G.forEach((v, i) => { const L = st.dig[val[i]] = (st.dig[val[i]] || []).slice(-2); L.push(v); });
   }
   async function imgData(file) {
     const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = URL.createObjectURL(file); });
     const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
     return { d: g.getImageData(0, 0, cv.width, cv.height).data, W: cv.width, H: cv.height, cv };
   }
-  /* 대전 화면 한 장 → 상대·내 덱, 전투력. found = 속성 아이콘이 잡힌 카드 수(10장 중) */
-  function readShotSA(D, sy) {
-    const al = alignFrame(D), f = al.f, R = { opp: [], mine: [], cpO: '', cpM: '' }, C = { o: [], m: [] };
+  /* 대전 화면 한 장 → 상대·내 덱. found = 속성 아이콘이 잡힌 카드 수(10장 중) */
+  function readShotSA(D) {
+    const al = alignFrame(D), f = al.f, R = { opp: [], mine: [] };
     ['o', 'm'].forEach((row) => {
       const used = new Set();
       for (let i = 0; i < 5; i++) {
-        const rc = cardRect(f, row, i), es = elemOf(D, rc), cg = cellOf(D, rc); C[row].push(cg);
-        const top = matchSA(cg, es).filter((x) => !used.has(x.c))[0]; if (top) used.add(top.c);
-        let n = top ? pickVariant(top.c) : null;
-        if (n && row === 'm' && sy) { const own = (byCode[top.c] || []).find((x) => sy.pool.includes(x)); if (own) n = own; } /* 내 덱은 연동 정보로 애장품 여부를 정함 */
-        (row === 'o' ? R.opp : R.mine).push(n ? n.id : null);
+        const rc = cardRect(f, row, i), top = matchSA(cellOf(D, rc), elemOf(D, rc)).filter((x) => !used.has(x.c))[0]; if (top) used.add(top.c);
+        const n = top ? pickVariant(top.c) : null; (row === 'o' ? R.opp : R.mine).push(n ? n.id : null);
       }
     });
-    /* 전투력: 맞춘 위치에서 읽고, ?가 남거나 자릿수가 이상하면 위아래로 조금씩 옮겨 다시 읽음 */
-    const num = (key) => { let best = null; [0, -1, 1, -2, 2].some((dy) => { const r = readNum(D, { s: f.s, ox: f.ox, oy: f.oy + dy * 2 * f.s }, key), good = /^\d{6,8}$/.test(r.txt); if (!best || (good && !/^\d{6,8}$/.test(best.txt)) || (r.txt.split('?').length < best.txt.split('?').length && r.txt.length >= 6)) best = r; return good; }); return best; };
-    const no = num('cpo'), nm = num('cpm'); R.cpO = no.txt; R.cpM = nm.txt; C.go = no.glyphs; C.gm = nm.glyphs;
-    return { R, C, found: al.h };
-  }
-  const emptyRound = () => ({ opp: [null, null, null, null, null], mine: [null, null, null, null, null], cpO: '', cpM: '' });
-  let saTarget = null;
-  /* 스크린샷을 라운드에 넣음. start: 첫 장을 넣을 라운드(0~2), 나머지는 다음 라운드로 */
-  async function saRead(files, start) {
-    const run = ++saRun, box = $('#sa-msg'); saMsg = '스크린샷을 읽는 중…'; if (box) box.textContent = saMsg; await loadPorts(); if (run !== saRun) return;
-    if (!st.sa) { st.sa = [emptyRound(), emptyRound(), emptyRound()]; st.saId = Date.now(); }
-    const sy = synced(), bad = [], done = [];
-    for (let j = 0; j < files.length && start + j < 3; j++) {
-      const r = start + j, res = readShotSA(await imgData(files[j]), sy); if (run !== saRun) return;
-      if (res.found < 6) { bad.push(r + 1); continue; }
-      st.sa[r] = res.R; saCells[r] = res.C; done.push(r + 1);
-    }
-    save();
-    const next = st.sa.findIndex((x) => !x.opp.some(Boolean));
-    saMsg = (done.length ? 'ROUND 0' + done.join('·0') + '에 넣었습니다. ' : '') + (bad.length ? 'ROUND 0' + bad.join('·0') + ' 이미지에서 스페셜 아레나 대전 화면을 찾지 못했습니다. ' : '')
-      + (next >= 0 ? '다음 붙여넣기(Ctrl+V)는 ROUND 0' + (next + 1) + '에 들어갑니다.' : '틀린 칸은 눌러서 고치면 다음부터 그 모습을 기억합니다. 전투력의 ?도 고쳐 주세요.');
-    renderSA();
-  }
-  /* 붙여넣기 한 장: 고른 라운드 → 빈 라운드 → (3라운드가 다 찼으면) 새 경기로 보고 1라운드부터 */
-  function saPasteTarget() {
-    if (saTarget != null && typeof saTarget === 'number') { const t = saTarget; saTarget = null; return t; }
-    if (!st.sa) return 0;
-    const e = st.sa.findIndex((x) => !x.opp.some(Boolean)); if (e >= 0) return e;
-    st.sa = [emptyRound(), emptyRound(), emptyRound()]; st.saId = Date.now(); saCells = []; return 0;
-  }
-  const pOf = (r) => { if (!r || r.opp.filter(Boolean).length < 5 || r.mine.filter(Boolean).length < 5) return null; return E.predict(teamOf(r.mine), teamOf(r.opp), { cpMine: cpNum(r.cpM), cpTheirs: cpNum(r.cpO), record: st.rec[recKey(teamOf(r.mine), teamOf(r.opp))] || null, bias: realBias() }); };
-  /* 단일 덱 추천을 스페셜 아레나 라운드에서 열었으면, 다른 두 라운드 내 덱의 니케(캐릭터 기준)는 제외 */
-  function saExcluded() {
-    const ex = new Set(); if (st.saFrom == null || !st.sa) return ex;
-    st.sa.forEach((r, k) => { if (k !== st.saFrom) r.mine.forEach((id) => { const n = get(id); if (n) ex.add(n.bl || n.id); }); });
-    return ex;
-  }
-  const cpNum = (v) => (/\?/.test(String(v || '')) ? 0 : +String(v || '').replace(/\D/g, '') || 0); /* ?가 섞인 숫자는 모름(0)으로: 자릿수가 빠진 값으로 패널티를 잘못 매기지 않게 */
-  const best2 = (a, b, c) => a * b + a * c + b * c - 2 * a * b * c; /* 3판 2선승 */
-  function saPlan() {
-    if (!st.sa) return null;
-    const theirs = st.sa.map((r) => teamOf(r.opp));
-    if (theirs.some((t) => t.filter(Boolean).length < 5)) return null;
-    const sy = synced(), cur = st.sa.map((r) => teamOf(r.mine)), curOk = cur.every((t) => t.filter(Boolean).length === 5);
-    /* 니케별 전투력: 연동값, 없으면 지금 덱 전투력의 1/5 */
-    const cpOf = {}; st.sa.forEach((r) => { const v = cpNum(r.cpM); r.mine.forEach((id) => { if (id && v) cpOf[id] = v / 5; }); });
-    const cpTeam = (t) => t.reduce((a, n) => a + ((sy && invOf(sy, n) && invOf(sy, n).combat) || cpOf[n.id] || 0), 0);
-    const cpO = st.sa.map((r) => cpNum(r.cpO));
-    const pr = (t, k) => { const cm = cpTeam(t); return E.predict(t, theirs[k], { cpMine: cm, cpTheirs: cm ? cpO[k] : 0, record: st.rec[recKey(t, theirs[k])] || null, bias: realBias() }).p; };
-    const mine15 = [...new Set(cur.flat().filter(Boolean).map((n) => n.id))].map(get);
-    const pool = sy && sy.pool.length >= 15 ? sy.pool : mine15;
-    const key = (t) => t.map((n) => n.bl || n.id);
-    const C = [0, 1, 2].map((k) => {
-      const L = [], seen = new Set(), add = (t) => { const kk = t.map((n) => n.id).sort().join(','); if (seen.has(kk) || !E.chain(t).valid) return; seen.add(kk); L.push({ t, p: pr(t, k), ks: key(t) }); };
-      E.recommendTeams(pool, theirs[k], { top: 5, bias: realBias(), recordFor: (t) => st.rec[recKey(t, theirs[k])] || null }).owned.slice(0, 40).forEach((c) => add(c.team));
-      if (curOk) add(cur[k]);
-      if (mine15.length >= 10) { const ids = mine15; const rec = (s, acc) => { if (acc.length === 5) { add(E.arrange(acc, theirs[k])); return; } for (let i = s; i < ids.length; i++) { acc.push(ids[i]); rec(i + 1, acc); acc.pop(); } }; rec(0, []); }
-      const top = L.sort((a, b) => b.p - a.p).slice(0, 150);
-      if (curOk) { const c0 = L.find((x) => x.t === cur[k]) || { t: cur[k], p: pr(cur[k], k), ks: key(cur[k]) }; if (!top.includes(c0)) top.push(c0); } /* 지금 덱은 항상 비교 대상 */
-      return top;
-    });
-    let best = null;
-    C[0].forEach((a) => { const sa = new Set(a.ks); C[1].forEach((b) => { if (b.ks.some((x) => sa.has(x))) return; const sb = new Set(b.ks.concat(a.ks)); C[2].forEach((c) => { if (c.ks.some((x) => sb.has(x))) return; const v = best2(a.p, b.p, c.p); if (!best || v > best.v) best = { v, teams: [a.t, b.t, c.t], ps: [a.p, b.p, c.p] }; }); }); });
-    const now = curOk ? cur.map((t, k) => pr(t, k)) : null;
-    return { best, now, nowV: now ? best2(now[0], now[1], now[2]) : null, src: pool === mine15 ? 'mine15' : 'sync' };
-  }
-  function renderSA() {
-    if (built) setTimeout(renderDef, 0); /* 라운드 덱이 바뀌면 방어 덱 후보(알고 있는 내 니케)도 바뀜 */
-    const el = $('#ar-sa'); if (!el) return;
-    const head = '<div class="ar-row ar-sp"><h2 class="inline">스페셜 아레나 (3라운드)</h2>' + (st.sa ? '<button class="ghost sm" type="button" data-sa-clear>비우기</button>' : '') + '</div>'
-      + '<label class="sa-drop" id="sa-drop" style="display:block;margin-top:10px">ROUND 01·02·03 대전 화면 스크린샷을 한 장씩 Ctrl+V로 붙여넣거나, 3장을 한꺼번에 고르거나 끌어다 놓으세요<input type="file" id="sa-file" accept="image/*" multiple hidden></label><p class="muted" id="sa-msg" style="margin:8px 0 0">' + esc(saMsg) + '</p><div id="sa-watch" class="sa-watch">' + watchHtml() + '</div>' + histHtml();
-    if (!st.sa) { el.innerHTML = head; bindSA(); return; }
-    const sy = synced();
-    let html = head + '<div class="sa-rounds">' + st.sa.map((r, k) => {
-      const pr = pOf(r), q = (v) => /\?/.test(String(v || '')) ? ' q' : '';
-      return '<div class="sa-r"><h3>ROUND 0' + (k + 1) + (pr ? '<span class="sa-p">' + Math.round(pr.p * 100) + '%</span>' : '') + '</h3>'
-        + '<div class="sa-sides"><div class="sa-side"><div class="muted" style="font-size:12px">상대</div><div class="ar-slots">' + teamOf(r.opp).map((n, i) => slotHtml('sa' + k + 'o', n, i, null)).join('') + '</div>'
-        + '<label class="sa-cp">상대 전투력<input class="ar-in' + q(r.cpO) + '" data-sa-cp="' + k + 'o" value="' + esc(r.cpO || '') + '" inputmode="numeric"></label></div>'
-        + '<div class="sa-side"><div class="muted" style="font-size:12px">내 덱</div><div class="ar-slots">' + teamOf(r.mine).map((n, i) => slotHtml('sa' + k + 'm', n, i, sy)).join('') + '</div>'
-        + '<label class="sa-cp">내 전투력<input class="ar-in' + q(r.cpM) + '" data-sa-cp="' + k + 'm" value="' + esc(r.cpM || '') + '" inputmode="numeric"></label></div></div>'
-        + (pr ? '<div class="muted" style="font-size:12px">' + esc(LV_TXT[pr.level]) + (pr.cpWarn ? ' · 전투력 패널티 주의' : '') + '</div>' : '')
-        + '<div class="sa-resrow"><span class="muted">결과</span><button type="button" class="sa-rb' + (r.res === 'w' ? ' on w' : '') + '" data-sa-res="' + k + 'w">이김</button><button type="button" class="sa-rb' + (r.res === 'l' ? ' on l' : '') + '" data-sa-res="' + k + 'l">짐</button><button class="ghost sm" type="button" data-sa-ana="' + k + '">전투 결과 분석</button></div>'
-        + (r.ana ? anaHtml(r, k) : '')
-        + '<div class="ar-row"><button class="ghost sm" type="button" data-sa-send="' + k + '">이 라운드 자세히 보기</button><button class="ghost sm" type="button" data-sa-target="' + k + '">이 라운드에 다시 붙여넣기</button></div></div>';
-    }).join('') + '</div><div id="sa-plan"><p class="muted" style="margin:12px 0 0">추천 배치를 계산하는 중…</p></div>';
-    el.innerHTML = html; bindSA();
-    setTimeout(() => {
-      const P = saPlan(), box = $('#sa-plan'); if (!box) return; saLast = P;
-      if (!P || !P.best) { box.innerHTML = '<p class="muted" style="margin:12px 0 0">상대 3덱을 모두 채우면 지금 편성의 승률과 추천 배치를 보여줍니다.</p>'; return; }
-      const pc = (v) => Math.round(v * 100) + '%', up = P.nowV != null ? P.best.v - P.nowV : 0;
-      box.innerHTML = '<div class="sa-sum">' + (P.nowV != null ? '<div><small>지금 편성으로 2승 이상</small><b>' + pc(P.nowV) + '</b><small>라운드별 ' + P.now.map(pc).join(' · ') + '</small></div>' : '')
-        + '<div><small>추천 배치로 2승 이상</small><b class="' + (up >= 0.03 ? 'up' : '') + '">' + pc(P.best.v) + '</b><small>라운드별 ' + P.best.ps.map(pc).join(' · ') + '</small></div></div>'
-        + (P.nowV != null && up < 0.03 ? '<p class="muted" style="margin:10px 0 0">' + (up <= 0.005 ? '지금 편성이 찾은 배치 중 가장 좋습니다.' : '더 나은 배치가 있지만 차이가 ' + Math.round(up * 100) + '%p로 예측 오차보다 작아, 지금 편성을 유지해도 됩니다.') + '</p>'
-          : '<div class="sa-rounds">' + P.best.teams.map((t, k) => '<div class="sa-r"><h3>추천 ROUND 0' + (k + 1) + '<span class="sa-p">' + pc(P.best.ps[k]) + '</span></h3><div class="ar-slots">' + t.map((n, i) => slotHtml('rc', n, i, null).replace(/ data-slot="[^"]*"/, '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div></div>').join('') + '</div>'
-          + '<div class="ar-row ar-sp" style="margin-top:10px"><span class="muted">' + (P.src === 'mine15' ? '지금 3덱의 니케 15명을 다시 나눈 결과입니다. BlaBla 연동을 하면 보유 니케 전체에서 찾습니다.' : '연동된 보유 니케 전체에서 같은 니케가 겹치지 않게 찾았습니다.') + '</span><button class="primary" type="button" data-sa-apply>추천 배치를 내 덱에 적용</button></div>');
-    }, 30);
-  }
-  function bindSA() {
-    const f = $('#sa-file'), d = $('#sa-drop'); if (!f || f.dataset.b) return; f.dataset.b = 1;
-    f.addEventListener('change', (e) => { const L = [...(e.target.files || [])]; if (L.length) routeShots(L); e.target.value = ''; });
-    d.addEventListener('dragover', (e) => { e.preventDefault(); d.classList.add('on'); });
-    d.addEventListener('dragleave', () => d.classList.remove('on'));
-    d.addEventListener('drop', (e) => { e.preventDefault(); d.classList.remove('on'); const L = [...(e.dataTransfer.files || [])].filter((x) => x.type.startsWith('image/')); if (L.length) routeShots(L.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))); });
-    $('#ar-sa').querySelectorAll('[data-sa-cp]').forEach((inp) => inp.addEventListener('change', () => { const k = inp.dataset.saCp, r = +k[0]; learnDigits(r, k[1], inp.value); st.sa[r][k[1] === 'o' ? 'cpO' : 'cpM'] = inp.value.replace(/[^\d?]/g, ''); save(); renderSA(); }));
+    return { R, found: al.h };
   }
   document.addEventListener('paste', (e) => {
-    const t = document.getElementById('tab-arena'), sh = document.getElementById('ar-shot'), pk = document.getElementById('ar-pick');
-    if (!built || !t || !t.classList.contains('on') || (sh && !sh.hidden) || (pk && !pk.hidden)) return;
+    const t = document.getElementById('tab-arena'), pk = document.getElementById('ar-pick');
+    if (!built || !t || !t.classList.contains('on') || (pk && !pk.hidden)) return;
     const L = [...((e.clipboardData && e.clipboardData.items) || [])].filter((x) => x.kind === 'file' && x.type.startsWith('image/')).map((x) => x.getAsFile()).filter(Boolean);
     if (!L.length) return; e.preventDefault(); logImages(L);
   });
 
-
-  /* ---------- 실전 기록 · 실전 보정 ----------
-     st.hist: { key, t, mine, opp, cpM, cpO, p(보정 전 예측), res: 'w'|'l' }. 같은 key는 덮어씀(라운드 결과를 고쳐도 한 판) */
-  function addHist(h) {
-    const mine = teamOf(h.mine), opp = teamOf(h.opp);
-    h.p = E.predict(mine, opp, { cpMine: h.cpM || 0, cpTheirs: h.cpO || 0 }).p; h.t = h.t || Date.now();
-    const old = st.hist.findIndex((x) => x.key === h.key);
-    if (old >= 0) { recAdj(st.hist[old], -1); st.hist.splice(old, 1); }
-    if (h.res) { st.hist.push(h); recAdj(h, 1); }
-    st.hist = st.hist.slice(-300);
-  }
-  function recAdj(h, d) { const k = recKey(teamOf(h.mine), teamOf(h.opp)), r = st.rec[k] = st.rec[k] || { w: 0, l: 0 }; r[h.res] = Math.max(0, (r[h.res] || 0) + d); r.t = Date.now(); }
-  function setResult(k, v) {
-    const r = st.sa[k]; r.res = v;
-    addHist({ key: 'sa-' + (st.saId || 0) + '-' + k, mine: r.mine.slice(), opp: r.opp.slice(), cpM: cpNum(r.cpM), cpO: cpNum(r.cpO), res: v });
-    save();
-  }
-  /* 실전 기록 전체의 치우침: 예측 평균과 실제 승률의 로짓 차이. 판 수가 적으면 0 쪽으로 줄임(15판이면 절반) */
-  function realBias() {
-    const H = st.hist.filter((h) => h.res && h.p); if (H.length < 3) return 0;
-    const w = H.filter((h) => h.res === 'w').length, n = H.length, mp = H.reduce((a, h) => a + h.p, 0) / n;
-    const lg = (q) => Math.log(q / (1 - q)), act = (w + 1) / (n + 2);
-    return (lg(act) - lg(Math.max(0.02, Math.min(0.98, mp)))) * n / (n + 15);
-  }
-  function histHtml() {
-    const H = st.hist.filter((h) => h.res); if (!H.length) return '';
-    const w = H.filter((h) => h.res === 'w').length, mp = H.reduce((a, h) => a + (h.p || 0), 0) / H.length, b = realBias();
-    const hit = H.filter((h) => (h.p >= 0.5) === (h.res === 'w')).length;
-    const line = '실전 기록 ' + H.length + '판 ' + w + '승 ' + (H.length - w) + '패 · 예측 평균 ' + Math.round(mp * 100) + '% / 실제 ' + Math.round(w / H.length * 100) + '% · 예측 적중 ' + hit + '/' + H.length
-      + (b ? ' · 예측을 ' + (b > 0 ? '올려' : '낮춰') + ' 보정 중(50% 예측 → ' + Math.round(100 / (1 + Math.exp(-b))) + '%)' : (H.length < 3 ? ' · 3판부터 예측을 보정' : ''));
-    const rows = H.slice(-12).reverse().map((h) => '<li>' + new Date(h.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · ' + (h.res === 'w' ? '이김' : '짐') + ' · 예측 ' + Math.round(h.p * 100) + '% · ' + teamOf(h.mine).map((n) => (n ? esc(n.ko) : '?')).join('/') + ' vs ' + teamOf(h.opp).map((n) => (n ? esc(n.ko) : '?')).join('/') + '</li>').join('');
-    return '<details class="sa-hist"><summary>' + esc(line) + '</summary><ul style="margin:6px 0;padding-left:18px">' + rows + '</ul><button class="ghost sm" type="button" data-hist-clear>실전 기록 지우기</button></details>';
-  }
 
   /* ---------- 전투 결과(전투 기록) 화면 읽기 ----------
      2000×1125 기준: 왼쪽 열 = 나, 오른쪽 열 = 상대, 위에서부터 P1~P5(덱 순서와 같음). 초상화가 어두우면(DISCONNECTED) 전투불능.
@@ -724,28 +319,6 @@
     };
     const side = (S, px) => { const o = { dead: [], dealt: [], taken: [], heal: [] }; for (let i = 0; i < 5; i++) { o.dead.push(bright(px, 324 + 110 * i) < 0.2); o.dealt.push(bar(S, 372 + 110 * i)); o.taken.push(bar(S, 395 + 110 * i)); o.heal.push(bar(S, 417 + 110 * i)); } return o; };
     return { sc: al.sc, mine: side('L', 754), opp: side('R', 1157) };
-  }
-  /* 붙여넣은 화면 종류를 가려서 처리: 대전 화면(덱·전투력)이면 라운드에, 전투 결과 화면이면 분석에 */
-  async function routeShots(files) {
-    const box = $('#sa-msg'); saMsg = '스크린샷을 읽는 중…'; if (box) box.textContent = saMsg;
-    await loadPorts();
-    const fs = [];
-    for (const file of files) { const D = await imgData(file), ra = alignTo(D, RDLG), da = alignTo(D, DLG); fs.push({ file, D, ra, isRes: ra.sc > da.sc && ra.sc > 0.5 }); }
-    const res = fs.filter((x) => x.isRes), deck = fs.filter((x) => !x.isRes);
-    if (deck.length) { if (deck.length > 1) { st.sa = null; saCells = []; } await saRead(deck.map((x) => x.file), deck.length > 1 ? 0 : saPasteTarget()); }
-    for (const x of res) applyResult(readResult(x.D, x.ra));
-  }
-  /* 전투 결과 한 장을 라운드에: [전투 결과 분석]으로 고른 라운드 → 아직 분석 안 된 첫 라운드. 돌려주는 값 = 안내 문구(못 붙이면 null) */
-  function applyResult(R) {
-    let k = saTarget && saTarget.kind === 'res' ? saTarget.k : -1; saTarget = null;
-    if (k < 0 && st.sa) k = st.sa.findIndex((r) => r.mine.some(Boolean) && !r.ana);
-    if (k < 0) k = 0;
-    if (!st.sa || !st.sa[k] || !st.sa[k].mine.some(Boolean)) { saMsg = '전투 결과를 붙일 라운드가 없습니다. 먼저 그 경기의 대전 화면을 넣어 주세요.'; renderSA(); return null; }
-    const r = st.sa[k];
-    r.ana = analyze(r, R, k);
-    if (r.ana.res && r.res !== r.ana.res) setResult(k, r.ana.res);
-    saMsg = 'ROUND 0' + (k + 1) + ' 전투 결과를 분석했습니다' + (r.ana.res ? ' (' + (r.ana.res === 'w' ? '이김' : '짐') + ')' : '') + '. 다른 라운드 결과는 그 라운드의 [전투 결과 분석]을 누른 뒤 붙여넣어 주세요.'; save(); renderSA();
-    return 'ROUND 0' + (k + 1) + ' 전투 결과' + (r.ana.res ? ': ' + (r.ana.res === 'w' ? '이김' : '짐') : '') + ' — 기록에 넣었습니다.';
   }
 
   /* ---------- 게임 화면 인식 ----------
@@ -818,15 +391,9 @@
       const sig = blSig(readResult(F, al)); if (sig === WATCH.lastRes) return; WATCH.lastRes = sig;
       blWatch(F, al); return 'res';
     }
-    if (ra.sc > da.sc && ra.sc >= 0.75) {
-      const F = full(), k = F.W / Ds.W; let al = alignTo(F, RDLG, { s: ra.f.s * k, ox: ra.f.ox * k, oy: ra.f.oy * k }); if (al.sc < 0.75) al = alignTo(F, RDLG, null, true);
-      const R = readResult(F, al), sig = JSON.stringify([R.mine.dead, R.opp.dead, R.mine.dealt.map(Math.round), R.opp.dealt.map(Math.round)]);
-      if (sig === WATCH.lastRes) return; WATCH.lastRes = sig;
-      const m = applyResult(R); watchLog(m || '전투 결과 화면을 봤지만 붙일 라운드가 없습니다(먼저 대전 화면을 열어 주세요).', !!m, m ? 'ok' : 'w'); return 'res';
-    }
     if (da.sc < 0.75) return;
     if (st.ltab === 'add') return; /* 대전 화면(상대 덱)은 기록 검색에서만 씀 */
-    const res = readShotSA(full(), null); if (res.found < 6) return;
+    const res = readShotSA(full()); if (res.found < 6) return;
     searchDeck(res.R.opp, true);
     return 'deck';
   }
@@ -848,27 +415,6 @@
     if (!t || !t.classList.contains('on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (a && a.isContentEditable)) return;
     e.preventDefault(); watchNow();
   });
-  /* 대전 화면 한 장: 이미 넣은 상대(4명 이상 같음)면 그 라운드의 내 덱만 갱신, 새 상대면 빈 라운드에, 3라운드가 다 찼으면 새 경기로 */
-  function watchDeck(res) {
-    const R = res.R, same = (a, b) => a.filter((x) => x && b.includes(x)).length >= 4;
-    if (R.opp.filter(Boolean).length < 4) return null;
-    if (!st.sa) { st.sa = [emptyRound(), emptyRound(), emptyRound()]; st.saId = Date.now(); saCells = []; }
-    let k = st.sa.findIndex((r) => r.opp.some(Boolean) && same(r.opp, R.opp)), msg;
-    if (k >= 0) {
-      const r = st.sa[k];
-      if (R.mine.filter(Boolean).length < 4 || same(r.mine, R.mine)) return null; /* 바뀐 것 없음 */
-      r.mine = R.mine; if (R.cpM && !/\?/.test(R.cpM)) r.cpM = R.cpM; r.res = r.res || null; saCells[k] = res.C;
-      msg = 'ROUND 0' + (k + 1) + ' 내 덱이 바뀐 것을 반영했습니다.';
-    } else {
-      k = st.sa.findIndex((r) => !r.opp.some(Boolean));
-      if (k < 0) { st.sa = [emptyRound(), emptyRound(), emptyRound()]; st.saId = Date.now(); saCells = []; k = 0; }
-      st.sa[k] = R; saCells[k] = res.C;
-      msg = 'ROUND 0' + (k + 1) + ' 상대 덱을 읽었습니다: ' + teamOf(R.opp).map((n) => (n ? n.ko : '?')).join(' · ');
-    }
-    saMsg = msg; save(); renderSA();
-    if (st.sa.every((r) => r.opp.filter(Boolean).length === 5)) setTimeout(() => { const P = saLast; if (P && P.best) watchLog('상대 3덱을 모두 읽었습니다. 추천 배치로 2승 이상 ' + Math.round(P.best.v * 100) + '%' + (P.nowV != null ? ' (지금 편성 ' + Math.round(P.nowV * 100) + '%)' : ''), true); }, 400);
-    return msg;
-  }
   async function watchStart() {
     const md = navigator.mediaDevices;
     if (!md || !md.getDisplayMedia) { watchLog('이 브라우저는 화면 공유를 지원하지 않습니다. PC용 Chrome이나 Edge에서 열어 주세요.'); return; }
@@ -933,134 +479,6 @@
     WATCH.stream = WATCH.cap = WATCH.video = null;
     watchLog(typeof msg === 'string' ? msg : '인식을 멈췄습니다.');
   }
-  /* 왜 졌는지(이겼는지) + 고친 덱 */
-  const DEF = { pick: ['TAUNT', 'DMG_SHARE', 'INVULN'], aoe: ['INVULN', 'DMG_REDUCE', 'SHIELD', 'REVIVE'], dps: ['STUN', 'INVULN', 'DMG_REDUCE'] };
-  const DEF_KO = { TAUNT: '도발', DMG_SHARE: '피해 분배', INVULN: '무적', DMG_REDUCE: '받는 피해 감소', SHIELD: '보호막', REVIVE: '부활', STUN: '기절' };
-  function analyze(r, R, k) {
-    const mine = teamOf(r.mine), opp = teamOf(r.opp), out = [];
-    const aliveM = R.mine.dead.filter((d) => !d).length, aliveO = R.opp.dead.filter((d) => !d).length;
-    const res = aliveM === 0 ? 'l' : aliveO === 0 ? 'w' : aliveM > aliveO ? 'w' : aliveM < aliveO ? 'l' : null;
-    out.push([res !== 'l', '생존: 내 덱 ' + aliveM + '명 · 상대 ' + aliveO + '명' + (res ? ' → ' + (res === 'w' ? '승리' : '패배') : ' → 화면만으로는 승패를 모르겠습니다. 결과 버튼을 눌러 주세요')]);
-    const sum = (a) => a.reduce((x, y) => x + y, 0), dM = sum(R.mine.dealt), dO = sum(R.opp.dealt), all = dM + dO || 1;
-    const all10 = mine.map((n, i) => ({ n, side: 'm', v: R.mine.dealt[i] })).concat(opp.map((n, i) => ({ n, side: 'o', v: R.opp.dealt[i] })));
-    const top = all10.slice().sort((a, b) => b.v - a.v)[0];
-    if (top && top.n && top.v > 0) out.push([top.side === 'm', (top.side === 'o' ? '상대 ' : '내 ') + top.n.ko + ' 한 명이 양쪽 전체 딜의 ' + Math.round(top.v / all * 100) + '%를 넣었습니다']);
-    out.push([dM >= dO, '딜 합계: 내 덱 ' + Math.round(dM / all * 100) + '% · 상대 ' + Math.round(dO / all * 100) + '%']);
-    const tk = R.mine.taken.map((v, i) => ({ v, n: mine[i] })).sort((a, b) => b.v - a.v)[0];
-    if (tk && tk.n && tk.v > 0) out.push([true, '가장 많이 맞은 내 니케: ' + tk.n.ko]);
-    /* 가장 위협적인 상대 니케의 공격 방식과, 내 덱에 그걸 막을 수단이 있었는지 */
-    let threat = null;
-    const oTop = opp.map((n, i) => ({ n, v: R.opp.dealt[i] })).sort((a, b) => b.v - a.v)[0];
-    if (oTop && oTop.n && oTop.v / (dO || 1) >= 0.4) {
-      const t = oTop.n.t || {}; threat = t.NUKE_AOE ? 'aoe' : t.NUKE_PICK ? 'pick' : 'dps';
-      const has = mine.filter((n) => n && DEF[threat].some((x) => n.t && n.t[x])).map((n) => n.ko + '(' + DEF[threat].filter((x) => n.t && n.t[x]).map((x) => DEF_KO[x]).join('·') + ')');
-      out.push([has.length > 0 && res !== 'l', '상대 ' + oTop.n.ko + '은(는) ' + { aoe: '광역 버스트', pick: '단일·소수 저격 버스트', dps: '지속 딜' }[threat] + ' 위주입니다. ' + (has.length ? '내 덱의 대응 ' + has.join(', ') + '이(가) 있었지만 막지 못했습니다(버스트 순서가 늦었을 가능성).' : '내 덱에 이를 막을 ' + DEF[threat].map((x) => DEF_KO[x]).join('·') + ' 니케가 없었습니다.')]);
-    }
-    const gm = E.burstGauge(mine, {}, opp, {}), go = E.burstGauge(opp, {}, mine, {});
-    out.push([gm.idx <= go.idx, '버스트 수급(추정): 내 덱 ' + gm.label + ' · 상대 ' + go.label + (gm.idx > go.idx ? ' → 상대가 먼저 풀버스트했을 가능성이 큽니다' : gm.idx < go.idx ? ' → 내가 먼저' : ' → 비슷')]);
-    const cm = cpNum(r.cpM), co = cpNum(r.cpO); if (cm && co) out.push([cm >= co, '전투력: 내 덱이 상대의 ' + Math.round(cm / co * 100) + '%' + (cm >= co && res === 'l' ? ' (전투력이 높아도 졌으니 조합·버스트 순서 문제일 가능성이 큽니다)' : '')]);
-    /* 고친 덱: 이 라운드 상대에게, 다른 두 라운드 니케는 빼고, 위협을 막을 니케·먼저 버스트하는 덱에 가산점 */
-    let fix = null, fixWhy = '';
-    if (res === 'l' && opp.filter(Boolean).length === 5) {
-      const sy = synced(), ex = new Set(); st.sa.forEach((x, j) => { if (j !== k) x.mine.forEach((id) => { const n = get(id); if (n) ex.add(n.bl || n.id); }); });
-      const pool = ((sy && sy.pool.length >= 5) ? sy.pool : ALL).filter((n) => !ex.has(n.bl || n.id));
-      const rec = (t) => { const kk = recKey(t, opp), base = st.rec[kk] || { w: 0, l: 0 }; return t.map((n) => n && n.id).sort().join(',') === mine.map((n) => n && n.id).sort().join(',') ? { w: base.w, l: Math.max(1, base.l) } : base; };
-      const cands = E.recommendTeams(pool, opp, { top: 5, bias: realBias(), recordFor: rec }).owned.slice(0, 60);
-      const lost = mine.map((n) => n && n.id).sort().join(',');
-      const sc = (c) => { const def = threat ? c.team.filter((n) => DEF[threat].some((x) => n.t && n.t[x])).length : 0, g = E.burstGauge(c.team, {}, opp, {}).idx; return c.pr.p + 0.04 * Math.min(2, def) + (g < go.idx ? 0.05 : g === go.idx ? 0.02 : 0); };
-      const best = cands.filter((c) => c.key !== lost).sort((a, b) => sc(b) - sc(a))[0];
-      if (best) {
-        fix = best.team.map((n) => n.id);
-        const same = (a, b) => (a.bl || a.id) === (b.bl || b.id);
-        const outN = mine.filter((n) => n && !best.team.some((x) => same(x, n))).map((n) => n.ko), inN = best.team.filter((n) => !mine.some((x) => x && same(x, n))).map((n) => n.ko);
-        fixWhy = '예상 승률 ' + Math.round(best.pr.p * 100) + '%' + (outN.length ? ' · 빼기: ' + outN.join(', ') + ' · 넣기: ' + inN.join(', ') : '') + (sy ? '' : ' · BlaBla 연동이 없어 보유 여부는 확인하지 못했습니다');
-      }
-    }
-    return { res, out, bars: R, fix, fixWhy, t: Date.now() };
-  }
-  function anaHtml(r, k) {
-    const a = r.ana, mine = teamOf(r.mine), opp = teamOf(r.opp), mx = Math.max(1, ...a.bars.mine.dealt, ...a.bars.opp.dealt);
-    const rows = (L, B, cls) => L.map((n, i) => '<span class="' + (B.dead[i] ? 'sa-dead' : '') + '">' + (n ? esc(n.ko) : '?') + '</span><span class="sa-bar ' + cls + '"><i style="width:' + Math.round(B.dealt[i] / mx * 100) + '%"></i></span><span class="muted">' + (B.dead[i] ? '전투불능' : '생존') + '</span>').join('');
-    return '<div class="sa-ana"><h4>전투 결과 분석</h4><div class="muted" style="font-size:12px">딜량 (막대 길이 비교 · 줄 그은 이름은 전투불능)</div><div class="muted" style="font-size:12px">내 덱</div><div class="sa-bars">' + rows(mine, a.bars.mine, '') + '</div><div class="muted" style="font-size:12px">상대</div><div class="sa-bars">' + rows(opp, a.bars.opp, 'o') + '</div>'
-      + '<ul class="ar-why">' + a.out.map(([ok, t]) => '<li class="' + (ok ? '' : 'ar-no') + '">' + esc(t) + '</li>').join('') + '</ul>'
-      + (a.fix ? '<div><b>고친 덱 제안</b> <span class="muted">' + esc(a.fixWhy) + '</span></div><div class="ar-slots">' + teamOf(a.fix).map((n, i) => slotHtml('rc', n, i, null).replace(/ data-slot="[^"]*"/, '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div>'
-        + (a.applied ? '<p class="muted" style="margin:0">이 라운드 내 덱에 적용했습니다. 다음 경기 결과도 기록해 주세요.</p>' : '<button class="primary" type="button" data-sa-fix="' + k + '">이 덱으로 바꾸기</button>') : '') + '</div>';
-  }
-
-  /* ---------- 방어 덱 추천 ----------
-     공격하는 쪽은 내 방어 덱을 보고 카운터를 골라 옴 → 메타 공격 덱 중 상위 카운터 3개에 대한 방어 확률을 중심으로 고름.
-     스페셜 아레나: 니케가 겹치지 않는 3덱, 공격 측이 2승할 확률이 가장 낮은 조합 */
-  let defCache = { key: '', D: null, S: null };
-  function defPool() {
-    const sy = synced();
-    if (sy && sy.pool.length >= 15) return { pool: sy.pool, src: 'sync' };
-    const known = new Set(); (st.sa || []).forEach((r) => r.mine.forEach((id) => { if (id) known.add(id); })); st.mine.forEach((id) => { if (id) known.add(id); });
-    const L = [...known].map(get).filter(Boolean);
-    if (L.length >= 10) return { pool: L, src: 'known' };
-    return { pool: ALL, src: 'all' };
-  }
-  function renderDef() {
-    const el = $('#ar-def'); if (!el) return;
-    const mode = st.defMode || 'sa';
-    const head = '<div class="ar-row ar-sp"><h2 class="inline">방어 덱 추천</h2><div class="ar-seg"><button type="button" data-def-mode="sa" class="' + (mode === 'sa' ? 'on' : '') + '">스페셜 아레나 3덱</button><button type="button" data-def-mode="one" class="' + (mode === 'one' ? 'on' : '') + '">한 덱</button></div></div>'
-      + '<div style="height:10px"></div>';
-    el.innerHTML = head + '<p class="muted">계산 중…</p>';
-    setTimeout(() => {
-      const P = defPool(), key = P.src + ':' + P.pool.map((n) => n.id).sort().join(',') + ':' + realBias().toFixed(2);
-      if (defCache.key !== key) { const D = E.defenseTeams(P.pool, { exhaustive: P.src === 'known', bias: realBias() }); defCache = { key, D, S: null }; }
-      const D = defCache.D, L = P.src === 'all' ? D.all : D.owned;
-      const pc = (v) => Math.round(v * 100) + '%', lab = (k) => A.meta.teams[k].label;
-      const src = { sync: 'BlaBla 연동 보유 니케 기준', known: '스크린샷에 나온 내 니케 ' + P.pool.length + '명 기준 (BlaBla 연동을 하면 보유 니케 전체에서 찾습니다)', all: '모든 니케 기준 (보유 니케를 모름)' }[P.src];
-      const card = (c, title) => '<div class="ar-rc"><div class="ar-rh"><div>' + (title ? '<b>' + title + '</b> ' : '') + '<span class="muted">' + (c.base && A.meta.teams[c.base] ? (c.src === 'meta' ? '메타 덱 "' + esc(lab(c.base)) + '"' : '"' + esc(lab(c.base)) + '" 변형') : '보유 니케 조합') + '</span></div><div class="ar-pct">' + pc(1 - c.ev.counter) + '<small>카운터 상대 방어</small></div></div>'
-        + '<div class="ar-slots">' + c.team.map((n, i) => slotHtml('rc', n, i, null).replace(/ data-slot="[^"]*"/, '').replace(/<button type="button" class="x"[^>]*>×<\/button>/, '')).join('') + '</div>'
-        + '<ul class="ar-why"><li>메타 평균(채용률 가중) 방어 ' + pc(1 - c.ev.mean) + '</li><li class="' + (c.ev.worst.p >= 0.6 ? 'ar-no' : '') + '">가장 위험한 공격 덱: "' + esc(lab(c.ev.worst.key)) + '" (공격 성공 ' + pc(c.ev.worst.p) + ')</li>'
-        + (c.missing.length ? '<li class="ar-no">없는 니케: ' + c.missing.map((n) => esc(n.ko)).join(', ') + '</li>' : '') + '</ul></div>';
-      let body = '<p class="muted" style="margin:0 0 10px">' + esc(src) + '</p>';
-      if (mode === 'sa') {
-        if (!defCache.S) defCache.S = E.defenseSA(L);
-        const S = defCache.S;
-        body += S ? '<div class="sa-sum" style="margin:0 0 12px"><div><small>상대가 2승할 확률(각 덱의 카운터 기준)</small><b>' + pc(S.v) + '</b><small>방어 성공 ' + pc(1 - S.v) + '</small></div></div><div class="sa-rounds" style="margin-top:0">' + S.teams.map((c, i) => '<div>' + card(c, '방어 ' + (i + 1)) + '</div>').join('') + '</div>'
-          + '<p class="muted" style="margin:8px 0 0">3판 2선승이라, 한 덱을 버리더라도 두 덱을 확실히 단단하게 만드는 배치가 나올 수 있습니다.</p>'
-          : '<p class="muted">니케가 겹치지 않는 방어 3덱을 만들 수 없습니다(버스트 Ⅰ·Ⅱ·Ⅲ를 갖춘 15명이 필요).</p>';
-      } else {
-        const picked = []; L.forEach((c) => { if (picked.length >= 5) return; const ids = c.key.split(','); if (picked.some((q) => ids.filter((x) => q.key.split(',').includes(x)).length >= 4)) return; picked.push(c); });
-        body += picked.map((c, i) => card(c, i === 0 ? '추천' : '')).join('') || '<p class="muted">만들 수 있는 방어 덱이 없습니다.</p>';
-      }
-      el.innerHTML = head + body;
-    }, 30);
-  }
-
-  /* ---------- 전투 시뮬레이터 (js/arena-sim.js) ----------
-     위 "상대 방어 덱"과 "내 공격 덱"으로 실제 전투를 프레임 단위로 돌림: 한 판(배틀 로그·전투 기록) 또는 여러 판(승률) */
-  const EVK = { b1: 'Ⅰ 버스트', b2: 'Ⅱ 버스트', b3: 'Ⅲ 버스트', b0: '버스트', fb: '풀버스트 시작', inv: '무적', undy: '불굴', stun: '기절', revive: '부활', dispel: '버프 해제', dead: '전투불능' };
-  function renderSim(html) {
-    const el = $('#ar-sim'); if (!el) return;
-    const mine = teamOf(st.mine), opp = teamOf(st.opp), ok = mine.filter(Boolean).length === 5 && opp.filter(Boolean).length === 5, dur = st.simDur || 90;
-    el.innerHTML = '<div class="ar-row ar-sp"><h2 class="inline">전투 시뮬레이터</h2><div class="ar-seg"><button type="button" data-sim-dur="90" class="' + (dur === 90 ? 'on' : '') + '">챔피언 1분 30초</button><button type="button" data-sim-dur="300" class="' + (dur === 300 ? 'on' : '') + '">스페셜·루키 5분</button></div></div>'
-      + '<div style="height:10px"></div>'
-      + (ok ? '<div class="ar-row"><button class="primary" type="button" data-sim="one">한 판 보기</button><button class="ghost sm" type="button" data-sim="many">100판 돌리기</button></div>' : '<p class="muted">위 상대 덱과 내 덱 5명씩을 채우면 돌릴 수 있습니다. 스페셜 아레나 라운드는 [이 라운드 자세히 보기]로 넘겨 주세요.</p>')
-      + '<div id="sim-out">' + (html || '') + '</div>';
-  }
-  function simOpts(extra) {
-    const sy = synced(), mine = teamOf(st.mine), cpA = teamCP(mine, sy), cpB = +st.cpT || 0;
-    return Object.assign({ duration: st.simDur || 90, cpA: cpA && cpB ? cpA : 0, cpB: cpA && cpB ? cpB : 0 }, extra || {});
-  }
-  function runSim(kind) {
-    const Sim = window.NikkeSim, mine = teamOf(st.mine), opp = teamOf(st.opp); if (!Sim) return;
-    const nm = (id) => { const n = get(id); return n ? n.ko : '?'; };
-    if (kind === 'many') {
-      const t0 = performance.now(), r = Sim.series(mine, opp, simOpts({ n: 100, both: false })), ms = Math.round(performance.now() - t0);
-      renderSim('<div class="sa-sum"><div><small>공격 100판 (크리티컬·무작위 대상만 다름)</small><b>' + Math.round(r.attack * 100) + '승</b><small>' + ms + 'ms</small></div></div>'
-        + '<p class="muted" style="margin:8px 0 0">시뮬레이터는 크리티컬 말고는 거의 같은 흐름으로 흘러가서, 결과가 0이나 100 쪽으로 쏠리기 쉽습니다.</p>');
-      return;
-    }
-    st.simSeed = (st.simSeed || 0) + 1; save();
-    const r = Sim.simulate(mine, opp, simOpts({ seed: st.simSeed }));
-    const evs = r.log.filter((e) => EVK[e.e]).map((e) => '<div class="sim-ev' + (e.side === 'B' ? ' o' : '') + '"><b>' + e.t.toFixed(1) + '초</b><span>' + (e.who ? (e.side === 'B' ? '상대 ' : '내 ') + esc(nm(e.who)) + ' · ' : (e.side === 'B' ? '상대 ' : '내 덱 ')) + EVK[e.e] + (e.tg && e.e !== 'dead' ? ' → ' + esc(nm(e.tg)) : '') + (e.e === 'dead' && e.tg ? ' (처치: ' + (e.side === 'B' ? '내 ' : '상대 ') + esc(nm(e.tg)) + ')' : '') + '</span></div>').join('');
-    const side = (L, label, cls) => { const mx = Math.max(1, ...r.A.concat(r.B).map((x) => x.dealt)); return '<div><div class="muted" style="font-size:12px">' + label + '</div><div class="sa-bars">' + L.map((x) => '<span class="' + (x.dead ? 'sa-dead' : '') + '">' + esc(nm(x.id)) + '</span><span class="sa-bar ' + cls + '"><i style="width:' + Math.round(x.dealt / mx * 100) + '%"></i></span><span class="muted">' + (x.dead ? '전투불능' : '체력 ' + Math.round(x.hp * 100) + '%') + '</span>').join('') + '</div></div>'; };
-    renderSim('<div class="sa-sum"><div><small>결과 (' + st.simSeed + '번째 판)</small><b class="' + (r.winner === 'A' ? 'up' : '') + '">' + (r.winner === 'A' ? '승리' : '패배') + '</b><small>' + r.time.toFixed(1) + '초' + (r.timeout ? ' · 시간 종료(방어 측 승리로 처리)' : '') + '</small></div></div>'
-      + '<div class="sim-cols" style="margin-top:10px"><div><b>배틀 로그</b><div class="sim-log">' + (evs || '<p class="muted">기록할 사건이 없습니다.</p>') + '</div></div><div><b>전투 기록</b> <span class="muted">딜량 막대</span>' + side(r.A, '내 덱', '') + side(r.B, '상대', 'o') + '</div></div>');
-  }
 
   /* ---------- 실전기록: 내 PvP 대전 기록 검색 ----------
      기록 { w: 이긴 덱, l: 진 덱, m: 메모, t, s(처음 넣은 기록) } — 덱은 니케 id 목록, 데이터에 없는 니케는 '?이름'.
@@ -1099,7 +517,23 @@
     }
     return '?' + w;
   }
-  const deckOf = (s) => s.replace(/\(.*?\)/g, ' ').trim().split(/\s+/).map(tokOf).filter(Boolean);
+  /* 앞글자만 이어 쓴 덱(노블홍자스 = 노이즈 블랑 홍련 자칼 스화). 한 글자에 여러 니케가 맞으면 기록에 있는 덱과 가장 많이 겹치는 조합, 그다음 자주 나온 니케 */
+  let iniC = { n: -1, freq: {}, decks: [] };
+  function initialsOf(w) {
+    if (!/^[가-힣]{2,5}$/.test(w)) return null;
+    const recs = logGet().recs;
+    if (iniC.n !== recs.length) { const freq = {}, decks = []; recs.forEach((r) => [r.w, r.l].forEach((d) => { const c = d.map(canon); decks.push(c); c.forEach((x) => { freq[x] = (freq[x] || 0) + 1; }); })); iniC = { n: recs.length, freq, decks }; }
+    const cands = [...w].map((ch) => { const m = {}; Object.keys(AL).forEach((k) => { const n = !TYPO.has(k) && k[0] === ch && AL[k] && byKo[AL[k]]; if (n && !m[canon(n.id)]) m[canon(n.id)] = n.id; }); ALL.forEach((n) => { if (n.ko[0] === ch && !m[canon(n.id)]) m[canon(n.id)] = idOfDisp(dispOf(n)) || n.id; }); return Object.keys(m).map((c) => ({ c, id: m[c], f: iniC.freq[c] || 0 })).sort((a, b) => b.f - a.f).slice(0, 6); });
+    if (cands.some((L) => !L.length)) return null;
+    let best = null; const pick = [];
+    const go = (i) => {
+      if (i === cands.length) { const cs = pick.map((x) => x.c); if (new Set(cs).size < cs.length) return; let ov = 0; for (const d of iniC.decks) { let k = 0; for (const c of cs) if (d.indexOf(c) >= 0) k++; if (k > ov) ov = k; } const sc = ov * 1e6 + pick.reduce((a, x) => a + x.f, 0); if (!best || sc > best.sc) best = { sc, ids: pick.map((x) => x.id) }; return; }
+      for (const x of cands[i]) { pick[i] = x; go(i + 1); }
+    };
+    go(0);
+    return best ? best.ids : null;
+  }
+  const deckOf = (s) => { const W = s.replace(/\(.*?\)/g, ' ').trim().split(/\s+/).filter(Boolean); if (W.length === 1 && tokOf(W[0])[0] === '?') { const ini = initialsOf(W[0]); if (ini) return ini; } return W.map(tokOf).filter(Boolean); };
   function parseLine(l) {
     if (!l || l.indexOf('>') < 0) return null;
     const i = l.indexOf('>'), w = deckOf(l.slice(0, i)), lo = deckOf(l.slice(i + 1));
@@ -1109,12 +543,17 @@
   const nameOf = (tok) => { if (tok[0] === '?') return tok.slice(1); const n = E.get(tok); return n ? NICK[tok] || n.ko : tok; };
   const lineOf = (r) => r.w.map(nameOf).join(' ') + '>' + r.l.map(nameOf).join(' ') + (r.m ? ' (' + r.m + ')' : '');
 
+  let logClean = false;
   function logGet() {
     let L = null; try { L = JSON.parse(localStorage.getItem(LOGK) || 'null'); } catch (e) { /* 깨진 저장 */ }
-    if (!L || !Array.isArray(L.recs)) { const t0 = Date.UTC(2026, 11, 13); L = { v: 1, recs: SEED.split('\n').map(parseLine).filter(Boolean).map((r, i) => Object.assign(r, { t: t0 + i, s: 1 })) }; logSave(L); }
+    if (!L || !Array.isArray(L.recs)) { if (logClean === 0) return { v: 1, recs: [] }; logClean = 0; const t0 = Date.UTC(2026, 11, 13); L = { v: 1, recs: SEED.split('\n').map(parseLine).filter(Boolean).map((r, i) => Object.assign(r, { t: t0 + i, s: 1 })) }; logSave(L); logClean = true; }
+    if (!logClean) { logClean = true; const n = L.recs.length, h = L.recs.some((r) => 'h' in r); logSave(L); if (L.recs.length === n && !h) { /* 바뀐 것 없음 */ } } /* 예전에 들어간 같은 전투·딜량 값 정리(한 번) */
     return L;
   }
-  function logSave(L) { L.recs.forEach((r) => { delete r.h; }); try { localStorage.setItem(LOGK, JSON.stringify(L)); } catch (e) { /* 저장 불가 */ } }
+  const recKeyOf = (r) => r.w.join(',') + '>' + r.l.join(',');
+  const hasRec = (w, l) => { const k = recKeyOf({ w, l }); return logGet().recs.some((r) => recKeyOf(r) === k); };
+  /* 같은 전투(양쪽 구성과 순서가 모두 같음)는 하나만 남김. 순서가 다르면 다른 전투 */
+  function logSave(L) { const seen = new Set(); L.recs = L.recs.filter((r) => { delete r.h; const k = recKeyOf(r); if (seen.has(k)) return false; seen.add(k); return true; }); try { localStorage.setItem(LOGK, JSON.stringify(L)); } catch (e) { /* 저장 불가 */ } }
 
 
   /* 비교용: 애장품 있는 버전과 없는 버전은 같은 니케로(초상화 코드가 같음) */
@@ -1128,7 +567,8 @@
       if (dw <= 2) out[dw].push({ r, me: r.w, op: r.l, res: 'w' });
       if (dl <= 2) out[dl].push({ r, me: r.l, op: r.w, res: 'l' });
     });
-    out.forEach((L) => L.sort((a, b) => b.r.t - a.r.t));
+    const ord = { l: 0, m: 1, w: 2 }; /* 검색한 덱을 뚫은 판부터 */
+    out.forEach((L) => L.sort((a, b) => ord[a.res] - ord[b.res] || b.r.t - a.r.t));
     return out;
   }
   /* 니케 한 기: 니슬렁 탭 카드(포커레이드 카드) 모양. 그쪽 자료가 없으면 간단한 초상화 카드 */
@@ -1146,18 +586,19 @@
   const chip = (tok, hl) => { const n = tok[0] === '?' ? null : E.get(tok); return '<span class="lg-c' + (hl ? ' df' : '') + (n ? '' : ' uk') + '" style="--ec:' + (n ? ELC[n.e] || '#888' : '#888') + '" title="' + esc(n ? n.ko : '니케 데이터에 없는 이름') + '">' + esc(nameOf(tok)) + '</span>'; };
   const teamHtml = (toks, cls, Q) => '<span class="lg-tm ' + cls + '" role="button" tabindex="0" data-lq-set="' + esc(toks.join(',')) + '" title="이 조합으로 검색">' + toks.map((t) => pkCard(t, Q && !inDeck(Q, t) ? 'df' : '')).join('') + '</span>';
   /* 한 판: 왼쪽 = 검색한 쪽. 이긴 덱은 초록, 진 덱은 빨강 배경 */
+  /* 한 판: 왼쪽 = 상대한 덱, 오른쪽 = 검색한 덱(과 비슷한 덱). 이긴 쪽이 초록. 검색에 없던 니케는 주황 테두리 */
   function rowHtml(h, Q) {
     const me = Q.map((x) => h.me.find((t) => canon(t) === canon(x))).filter(Boolean).concat(h.me.filter((x) => !inDeck(Q, x))), gone = Q.filter((x) => !inDeck(h.me, x));
-    const a = h.res === 'l' ? 'l' : 'w', note = [h.res === 'm' ? '양쪽 다 비슷한 조합' : '', gone.length ? '빠짐: ' + gone.map(nameOf).map(esc).join(', ') : '', esc(h.r.m || '')].filter(Boolean).join(' · ');
-    return '<div class="lg-r">' + teamHtml(me, a, Q) + teamHtml(h.op, a === 'w' ? 'l' : 'w', null) + (note ? '<small class="lg-m">' + note + '</small>' : '') + '</div>';
+    const a = h.res === 'l' ? 'l' : 'w', note = [h.res === 'm' ? '양쪽 다 검색한 덱과 비슷함' : '', gone.length ? '빠짐: ' + gone.map(nameOf).map(esc).join(', ') : '', esc(h.r.m || '')].filter(Boolean).join(' · ');
+    return '<div class="lg-r">' + teamHtml(h.op, a === 'w' ? 'l' : 'w', null) + teamHtml(me, a, Q) + (note ? '<small class="lg-m">' + note + '</small>' : '') + '</div>';
   }
 
   let logT = 0, logBuilt = false, logSync = false, bulkT = 0, logMsg = { add: '', bulk: '' };
   const E5 = () => [null, null, null, null, null];
+  const TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   function logState() { /* 검색 덱 5개(1덱 루키 · 3덱 스페셜 · 5덱 챔피언) */
-    if (!Array.isArray(st.lqs) || st.lqs.length !== 5) { st.lqs = [E5(), E5(), E5(), E5(), E5()]; st.lqxs = [[], [], [], [], []]; if (Array.isArray(st.lq)) st.lqs[0] = st.lq.slice(0, 5); }
+    if (!Array.isArray(st.lqs) || st.lqs.length !== 5) { st.lqs = [E5(), E5(), E5(), E5(), E5()]; st.lqxs = [[], [], [], [], []]; }
     if (![1, 3, 5].includes(st.lmode)) st.lmode = 1;
-    if ((st.hist && st.hist.length) || st.sa || (st.rec && Object.keys(st.rec).length)) { st.hist = []; st.sa = null; st.rec = {}; save(); } /* 예전 카운터 화면이 남긴 전투력·승패 보정 자료는 지움 */
     if (st.ltab !== 'add') st.ltab = 'search';
   }
   const logQuery = (k) => { const seen = new Set(); return st.lqs[k].filter(Boolean).concat(st.lqxs[k] || []).filter((x) => !seen.has(canon(x)) && seen.add(canon(x))); };
@@ -1179,7 +620,7 @@
       let D; try { D = await imgData(file); } catch (e) { continue; }
       const ra = alignTo(D, RDLG, null, true);
       if (ra.sc >= 0.6 && blReal(D, ra.f)) { const q = blProcess(D, '', ra, true); if (!q.err) { searchDeck(q.R); n++; } continue; }
-      const res = readShotSA(D, null); if (res.found >= 6) { searchDeck(res.R.opp); n++; }
+      const res = readShotSA(D); if (res.found >= 6) { searchDeck(res.R.opp); n++; }
     }
     blMsg = n ? '' : '덱을 읽지 못했습니다(대전 화면이나 전투 기록 창 이미지를 넣어 주세요).'; renderLog();
   }
@@ -1188,8 +629,8 @@
     el.innerHTML = '<div class="card" id="lg-main"><div class="ar-row ar-sp"><div class="subtabs" id="lg-tabs" style="margin:0"><button type="button" data-ltab="search">기록 검색</button><button type="button" data-ltab="add">기록 추가</button></div><span class="muted" id="lg-n"></span></div>'
       + '<div class="sa-watch" id="lg-watch"></div><p class="muted" id="lg-blm" style="margin:6px 0 0"></p>'
       + '<div id="lg-ps"><div class="ar-seg" id="lg-mode" style="margin:10px 0"><button type="button" data-lmode="1">1덱 · 루키</button><button type="button" data-lmode="3">3덱 · 스페셜</button><button type="button" data-lmode="5">5덱 · 챔피언</button></div><div id="lg-decks"></div></div>'
-      + '<div id="lg-pa"><div class="lg-add" style="margin-top:10px"><div class="lg-tm w" style="display:block"><div class="ar-row ar-sp"><b>이긴 덱</b><button class="ghost sm" type="button" data-lclr="lw">비우기</button></div><div class="ar-slots" id="ar-lw" style="margin-top:6px"></div></div>'
-      + '<div class="lg-tm l" style="display:block"><div class="ar-row ar-sp"><b>진 덱</b><button class="ghost sm" type="button" data-lclr="ll">비우기</button></div><div class="ar-slots" id="ar-ll" style="margin-top:6px"></div></div></div>'
+      + '<div id="lg-pa"><div class="lg-add" style="margin-top:10px"><div class="lg-tm w" style="display:block"><div class="ar-row ar-sp"><b>이긴 덱</b><button class="ghost sm" type="button" data-lclr="lw" title="비우기" aria-label="비우기">' + TRASH + '</button></div><div class="ar-slots" id="ar-lw" style="margin-top:6px"></div></div>'
+      + '<div class="lg-tm l" style="display:block"><div class="ar-row ar-sp"><b>진 덱</b><button class="ghost sm" type="button" data-lclr="ll" title="비우기" aria-label="비우기">' + TRASH + '</button></div><div class="ar-slots" id="ar-ll" style="margin-top:6px"></div></div></div>'
       + '<textarea class="ar-in" id="lg-bulk" rows="2" style="margin-top:10px" placeholder="이긴 덱>진 덱 · 한 줄에 한 판 (예: 노이즈 블랑 홍련 자칼 스화>목단 나유타 베스티 네온 트리나)"></textarea>'
       + '<div class="ar-row" style="margin-top:6px"><button class="primary" type="button" data-log-add>기록 추가</button><span class="muted" id="lg-bm"></span></div><div id="lg-blq"></div></div></div>'
       + '<div class="card" id="lg-res" hidden></div>'
@@ -1223,7 +664,7 @@
     const dk = $('#lg-decks');
     if (+dk.dataset.n !== N) { /* 입력칸은 덱 수가 바뀔 때만 다시 만듦(치는 중에 초점을 잃지 않게) */
       dk.dataset.n = N; dk.className = 'lg-dks n' + N;
-      dk.innerHTML = Array.from({ length: N }, (_, k) => '<div class="lg-dk"><div class="ar-row" style="gap:6px;flex-wrap:nowrap">' + (N > 1 ? '<b style="white-space:nowrap">덱 ' + (k + 1) + '</b>' : '') + '<input class="ar-in lg-q" data-qk="' + k + '" type="search" autocomplete="off" placeholder="니케 5기 (예: 노이즈 블랑 홍련 자칼 스화)"><button class="ghost sm" type="button" data-qclr="' + k + '">비우기</button></div><div class="ar-slots" id="ar-q' + k + '" style="margin-top:8px"></div><small class="muted" data-qm="' + k + '"></small></div>').join('');
+      dk.innerHTML = Array.from({ length: N }, (_, k) => '<div class="lg-dk"><div class="ar-row" style="gap:6px;flex-wrap:nowrap">' + (N > 1 ? '<b style="white-space:nowrap">덱 ' + (k + 1) + '</b>' : '') + '<input class="ar-in lg-q" data-qk="' + k + '" type="search" autocomplete="off" placeholder="상대 덱 (예: 노이즈 블랑 홍련 자칼 스화 · 노블홍자스)"><button class="ghost sm" type="button" data-qclr="' + k + '" title="비우기" aria-label="비우기">' + TRASH + '</button></div><div class="ar-slots" id="ar-q' + k + '" style="margin-top:8px"></div><small class="muted" data-qm="' + k + '"></small></div>').join('');
     }
     for (let k = 0; k < N; k++) { renderSlots('q' + k); const m = dk.querySelector('[data-qm="' + k + '"]'); if (m) m.textContent = (st.lqxs[k] || []).length ? '선택 창에 없는 이름: ' + st.lqxs[k].map((x) => x.slice(1)).join(', ') : ''; }
     if (logSync) { logSync = false; const ta = $('#lg-bulk'); if (ta.value.split(/\r?\n/).filter((x) => x.trim()).length <= 1) ta.value = st.lw.concat(st.ll).some(Boolean) ? st.lw.filter(Boolean).map(nameOf).join(' ') + '>' + st.ll.filter(Boolean).map(nameOf).join(' ') : ''; }
@@ -1236,7 +677,7 @@
       h += '<div class="lg-sec">' + (N > 1 ? '<h2 class="inline">덱 ' + (k + 1) + '</h2>' : '') + T.map((R, j) => {
         if (j >= Q.length) return ''; /* 1기만 검색했는데 '1기 다른 조합'은 전체 기록이 됨 */
         const w = R.filter((x) => x.res === 'w').length, l = R.filter((x) => x.res === 'l').length;
-        return '<div class="lg-tier"><h3>' + lab[j] + ' <small>' + (R.length ? R.length + '판 · ' + w + '승 ' + l + '패' : '없음') + '</small></h3>' + R.slice(0, cap).map((x) => rowHtml(x, Q)).join('') + (R.length > cap ? '<small class="lg-m">외 ' + (R.length - cap) + '판 (1덱으로 검색하면 모두 보입니다)</small>' : '') + '</div>';
+        return '<div class="lg-tier"><h3>' + lab[j] + ' <small>' + (R.length ? '뚫음 ' + l + '판 · 막힘 ' + w + '판' : '없음') + '</small></h3>' + R.slice(0, cap).map((x, i, V) => (i === 0 || V[i - 1].res !== x.res ? '<div class="lg-gh ' + x.res + '">' + (x.res === 'l' ? '뚫은 덱' : x.res === 'w' ? '막힌 덱' : '비슷한 덱끼리') + '</div>' : '') + rowHtml(x, Q)).join('') + (R.length > cap ? '<small class="lg-m">외 ' + (R.length - cap) + '판 (1덱으로 검색하면 모두 보입니다)</small>' : '') + '</div>';
       }).join('') + '</div>';
     }
     $('#lg-res').innerHTML = h; $('#lg-res').hidden = !h; $('#lg-res').style.opacity = '';
@@ -1260,9 +701,9 @@
       if (!lines.length) { logMsg.bulk = '이긴 덱과 진 덱을 5기씩 넣어 주세요.'; renderLog(); return true; }
       const rs = lines.map((s) => { const r = parseLine(s); if (!r || r.w.length !== 5 || r.l.length !== 5) return null; const a = r.w.concat(r.l).filter((v) => /^\?[ㄱ-ㅎ]+$/.test(v)); a.forEach((v) => amb.add(v.slice(1))); return a.length ? null : r; }), bad = lines.filter((s, i) => !rs[i]); /* 5기씩이 아니거나 정해지지 않는 초성이 있는 줄은 넣지 않음 */
       const ok = rs.filter(Boolean), uk = new Set(), t0 = Date.now(); ok.forEach((r) => r.w.concat(r.l).forEach((v) => { if (v[0] === '?') uk.add(v.slice(1)); }));
-      if (ok.length) { const L = logGet(); ok.forEach((r, i) => { r.t = t0 + i; L.recs.push(r); }); logSave(L); }
+      let added = 0; if (ok.length) { const L = logGet(), n0 = L.recs.length; ok.forEach((r, i) => { r.t = t0 + i; L.recs.push(r); }); logSave(L); added = L.recs.length - n0; }
       ta.value = bad.join('\n'); if (!bad.length) { st.lw = E5(); st.ll = E5(); save(); }
-      logMsg.bulk = (ok.length ? ok.length + '판 추가.' : '') + (bad.length ? ' 못 넣은 ' + bad.length + '줄이 남았습니다(이긴 덱 5기>진 덱 5기' + (amb.size ? ', 여러 니케에 맞는 초성: ' + [...amb].join(', ') : '') + ').' : '') + (uk.size ? ' 선택 창에 없는 이름은 글자 그대로 저장: ' + [...uk].join(', ') : '');
+      logMsg.bulk = (ok.length ? added + '판 추가.' + (ok.length > added ? ' 이미 있는 전투 ' + (ok.length - added) + '판은 넣지 않음.' : '') : '') + (bad.length ? ' 못 넣은 ' + bad.length + '줄이 남았습니다(이긴 덱 5기>진 덱 5기' + (amb.size ? ', 여러 니케에 맞는 초성: ' + [...amb].join(', ') : '') + ').' : '') + (uk.size ? ' 선택 창에 없는 이름은 글자 그대로 저장: ' + [...uk].join(', ') : '');
       renderLog(); return true;
     }
     const del = t.closest('[data-log-del]'); if (del) {
@@ -1568,7 +1009,6 @@
     blMsg = ''; renderLog();
   }
   /* 같은 전투인지: 전투불능 칸과 딜·받은 피해·회복 막대 길이(기준 px)가 거의 같으면 같은 화면 */
-  const SEEN = [];
   const blSig = (R) => [R.mine, R.opp].map((o) => o.dead.map((d) => (d ? 1 : 0)).join('')).join('') + '|' + [R.mine, R.opp].map((o) => o.dealt.concat(o.taken, o.heal).join(',')).join(',');
   const sameSig = (a, b) => { if (!a || !b || a.indexOf('|') < 0 || b.indexOf('|') < 0) return a === b; const [da, va] = a.split('|'), [db, vb] = b.split('|'); if (da !== db) return false; const x = va.split(',').map(Number), y = vb.split(',').map(Number); return x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) <= 2.5); };
   /* 화면 한 장(이미지·게임 화면) → 판별 결과 q. al: 이미 찾은 창 위치(없으면 찾음) */
@@ -1583,8 +1023,7 @@
     const dl = R.mine.dead.filter(Boolean).length, dr = R.opp.dead.filter(Boolean).length;
     q.win = dl === 5 && dr < 5 ? 'R' : dr === 5 && dl < 5 ? 'L' : null; q.winAuto = q.win;
     if (noCommit) return q;
-    if (SEEN.some((h) => sameSig(h, q.hash))) q.dup = true; /* 딜량 막대는 저장하지 않고 이번에 열어 둔 동안만 기억 */
-    else if (q.win && q.L.every(Boolean) && q.R.every(Boolean)) blCommit(q, true);
+    if (q.win && q.L.every(Boolean) && q.R.every(Boolean)) blCommit(q, true);
     return q;
   }
   /* 인식 모드: 게임에서 연 전투 기록 창 → 실전기록 */
@@ -1602,7 +1041,8 @@
   }
   function blCommit(q, auto) {
     const w = q[q.win], l = q[q.win === 'L' ? 'R' : 'L'], L = logGet(), t = Date.now();
-    L.recs.push({ w: w.slice(), l: l.slice(), m: '', t }); logSave(L); q.added = t; q.auto = auto; SEEN.push(q.hash);
+    if (hasRec(w, l)) { q.dup = true; return; } /* 이미 있는 전투(구성·순서 같음) */
+    L.recs.push({ w: w.slice(), l: l.slice(), m: '', t }); logSave(L); q.added = t; q.auto = auto;
     /* 기억: 이름을 못 읽었는데 사람이 고른 칸은 그 이름 모양을, 살아 있는 칸에서 초상화가 약했으면(스킨 등) 그 모습을 */
     const mem = lmGet();
     ['L', 'R'].forEach((sd) => q.cells[sd].forEach((c, i) => {
@@ -1650,10 +1090,10 @@
     const ty = t.closest('[data-bl-type]'); if (ty) { const p = at(ty.dataset.blType); if (p && p.q) { const v = window.prompt('니케 이름이나 별명 (선택 창에 없는 니케도 됨)'); const tok = v && tokOf(v); if (tok) { p.q[p.sd][p.i] = tok; p.q.cells[p.sd][p.i].how = 'user'; renderLog(); } } return true; }
     const wn = t.closest('[data-bl-win]'); if (wn) { const q = BLQ[+wn.dataset.blWin.slice(0, -1)]; if (q) { q.win = wn.dataset.blWin.slice(-1); renderLog(); } return true; }
     const ad = t.closest('[data-bl-add]'); if (ad) { const q = BLQ[+ad.dataset.blAdd]; if (q && q.win && q.L.every(Boolean) && q.R.every(Boolean)) { blCommit(q, false); renderLog(); } return true; }
-    const un = t.closest('[data-bl-undo]'); if (un) { const q = BLQ[+un.dataset.blUndo]; if (q && q.added) { const L = logGet(), j = L.recs.findIndex((r) => r.t === q.added); if (j >= 0) { L.recs.splice(j, 1); logSave(L); } const si = SEEN.indexOf(q.hash); if (si >= 0) SEEN.splice(si, 1); q.added = null; q.auto = false; renderLog(); } return true; }
+    const un = t.closest('[data-bl-undo]'); if (un) { const q = BLQ[+un.dataset.blUndo]; if (q && q.added) { const L = logGet(), j = L.recs.findIndex((r) => r.t === q.added); if (j >= 0) { L.recs.splice(j, 1); logSave(L); } q.added = null; q.auto = false; renderLog(); } return true; }
     return false;
   }
 
 
-  window.doroArena = { show, _test: { pip: () => WATCH.pip, pipOpen: () => pipOpen(), dbg: () => ({ txtOverlap, blCell, blElem, rendered, txtSame, txtPart, DISP, DEL, matchBL, lmGet, BLG, inkSig, loadPorts, RDLG, alignTo, readResult }), blRead: (L) => blRead(L), view: () => st.view, st: () => st, logImages: (L) => logImages(L), blq: () => BLQ, lm: () => lmGet(), readResult: (D, al) => readResult(D, al), alignTo: (D, w, crop) => alignTo(D, w === 'res' ? RDLG : DLG, null, crop), alignFrame: (D) => alignFrame(D), imgData: (f) => imgData(f), readShotSA: (D) => readShotSA(D, null), watchClassify: (D, F) => watchClassify(D, F), watchState: () => WATCH, elemOf: (D, r) => elemOf(D, r), cardRect: (f, row, i) => cardRect(f, row, i) } }; /* _test: 인식 점검용 */
+  window.doroArena = { show, _test: { st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
 })();
