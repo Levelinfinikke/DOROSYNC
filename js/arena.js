@@ -67,6 +67,13 @@
     + '#tab-arena .lg-d{display:inline-flex;flex-wrap:wrap;gap:3px;cursor:pointer;border-radius:8px;padding:2px;outline:1px solid transparent}#tab-arena .lg-d:hover{outline-color:var(--accent)}#tab-arena .lg-vs{color:var(--muted);font-size:12px}'
     + '#tab-arena .lg-c{display:inline-block;padding:2px 7px;border-radius:6px;border-left:3px solid var(--ec);background:var(--input);font-size:13px;white-space:nowrap}#tab-arena .lg-c.df{background:var(--warn-bg);color:var(--warn-ink);font-weight:700}#tab-arena .lg-c.uk{border-left-style:dashed}'
     + '#tab-arena .lg-m{flex-basis:100%;color:var(--muted);font-size:12px}#tab-arena .lg-add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:760px){#tab-arena .lg-add{grid-template-columns:minmax(0,1fr)}}#tab-arena .lg-x{padding:2px 9px}#tab-arena textarea.ar-in{font-size:14px;resize:vertical}'
+    + '#tab-arena .ar-pk{display:inline-grid;justify-items:center;gap:2px;--cw:46px;vertical-align:top}#tab-arena .ar-pk em{font-style:normal;font-size:11px;line-height:1.2;max-width:calc(var(--cw) + 6px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#tab-arena .ar-pk .pk{cursor:inherit;touch-action:auto;transform:none}#tab-arena .ar-pk .pk-nm{display:none}'
+    + '#tab-arena .ar-pkf{display:block;width:var(--cw);aspect-ratio:9/16;position:relative;border-radius:6px;overflow:hidden;background:var(--input);border-top:3px solid var(--ec,#888)}#tab-arena .ar-pkf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}'
+    + '#tab-arena .ar-pk.df .pk,#tab-arena .ar-pk.df .ar-pkf{outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}#tab-arena .ar-pk.dead .pk,#tab-arena .ar-pk.dead .ar-pkf{filter:grayscale(1) brightness(.55)}#tab-arena .ar-pk.ask .ar-pkf{outline:2px dashed var(--warn-ink);outline-offset:1px}'
+    + '#tab-arena .lg-tm{display:inline-flex;gap:4px;padding:6px;border-radius:10px;border:1px solid var(--line)}#tab-arena .lg-tm[data-lq-set]{cursor:pointer}#tab-arena .lg-tm.w{background:color-mix(in srgb,var(--ok) 20%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}#tab-arena .lg-tm.l{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}'
+    + '#tab-arena .lg-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-template-columns:none}#tab-arena .lg-bl .lg-tm{--cw:56px;justify-content:center}#tab-arena .lg-bl .ar-pk{--cw:56px}#tab-arena .lg-cell{border:0;background:none;padding:0;margin:0;border-radius:6px!important;cursor:pointer;color:inherit;font:inherit}'
+    + '#tab-arena .lg-askr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#tab-arena .lg-askr img{height:26px;border-radius:4px}#tab-arena .lg-askr button{padding:2px 8px;font-size:12px}#tab-arena .lg-bl .lg-bg{margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}#tab-arena .lg-bl .lg-bs{flex:1 1 320px}#tab-arena .lg-bl .lg-tm{display:flex}#tab-arena #ar-lq{max-width:460px}#tab-arena .lg-add .ar-slots{max-width:420px}#tab-arena #lg-res[hidden]{display:none}'
+    + '#tab-arena .ar-s.pks{container-type:inline-size;aspect-ratio:9/16;border:0;background:none;overflow:visible}#tab-arena .ar-s.pks::after{display:none}#tab-arena .ar-s.pks .pk{--cw:100cqw;cursor:pointer;touch-action:auto;transform:none}#tab-arena .ar-s.pks .x{z-index:5}'
     + '#tab-arena .lg-bl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}#tab-arena .lg-bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:760px){#tab-arena .lg-bg{grid-template-columns:minmax(0,1fr)}}#tab-arena .lg-bs{display:grid;gap:6px;align-content:start}'
     + '#tab-arena .lg-bc{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px;border-radius:8px}#tab-arena .lg-bc>img{width:54px;height:55px;object-fit:cover;border-radius:6px}#tab-arena .lg-bc.dead>img{opacity:.75}#tab-arena .lg-bc.ask{background:var(--warn-bg)}'
     + '#tab-arena .lg-bn{display:grid;gap:4px;min-width:0}#tab-arena .lg-bn>img{max-width:100%;height:auto;max-height:30px;justify-self:start;border-radius:4px}#tab-arena .lg-ask{font-size:13px;font-weight:700;color:var(--warn-ink)}#tab-arena .lg-sug{display:flex;flex-wrap:wrap;gap:4px}#tab-arena .lg-sug button,#tab-arena .lg-bb button{padding:2px 8px;font-size:12px}#tab-arena .lg-bb{display:grid;gap:4px}';
@@ -123,8 +130,8 @@
       built = true;
       const metaKeys = Object.keys(A.meta.teams).sort((a, b) => A.meta.teams[b].pick - A.meta.teams[a].pick);
       root.innerHTML = '<div class="ar"><div class="subtabs" id="ar-views"><button type="button" data-view="counter">카운터</button><button type="button" data-view="log">실전기록</button></div><div id="ar-vc">'
-        + '<div class="card"><div class="ar-row ar-sp"><h2 class="inline">아레나 카운터<span class="ar-dev">관리자 미리보기</span></h2><span class="muted" id="ar-data"></span></div>'
-        + '<p class="muted" style="margin:6px 0 0">상대 방어 덱을 넣으면 이길 확률이 높은 공격 덱을 찾습니다. 스크린샷을 올리면 초상화로 5명을 자동 인식합니다.</p><div id="ar-sync"></div></div>'
+        + '<div class="card"><div class="ar-row ar-sp"><h2 class="inline">아레나 카운터</h2><span class="muted" id="ar-data"></span></div>'
+        + '<div id="ar-sync"></div></div>'
         + '<div class="card" id="ar-sa"></div>'
         + '<div class="card" id="ar-def"></div>'
         + '<div class="ar-g"><div>'
@@ -138,12 +145,6 @@
         + '<div class="card"><div class="ar-row ar-sp"><h2 class="inline">추천 공격 덱</h2><span class="muted" id="ar-stat"></span></div>'
         + '<div class="ar-seg" id="ar-mode" style="margin:10px 0"><button type="button" data-m="owned">내 보유 니케로</button><button type="button" data-m="all">모든 니케로</button></div>'
         + '<div id="ar-res"></div><div id="ar-goal"></div></div>'
-        + '<details class="card"><summary><b>추천 근거와 한계</b></summary><div class="muted" style="font-size:13.5px;line-height:1.7;margin-top:8px">'
-        + '<p><b>시뮬레이션 검증</b>: nikke-synergy가 메타 조합 21개를 서로 40회씩(공격 20·방어 20) 돌린 결과 420건. 내 덱과 상대 덱이 모두 그 조합과 같으면 결과를 그대로 씁니다. 챔피언 아레나 규칙(1분 30초)·양쪽 같은 육성(코어 7·스킬 10/10/10) 조건이라, 5분짜리 스페셜 아레나나 내 스킬·코어가 낮은 경우(빨간 숫자)에는 달라질 수 있습니다.</p>'
-        + '<p><b>처음 보는 조합</b>: 위 420건으로 학습한 모델(캐릭터 강도 + PvP 티어 + 스킬 태그 상성 + 비슷한 매치업)로 예측합니다. 승패가 갈린 경기 기준으로, 한쪽이 검증된 메타 조합이면 ' + CV.p1.acc + '%, 내 덱과 상대 덱이 모두 처음 보는 조합이면 ' + CV.p3.acc + '%를 맞췄습니다(해당 덱을 빼고 학습한 뒤 검증). 표시하는 승률은 이 검증에 맞춰 낮춰 잡은 값이라, 70%라고 나온 경기는 실제로도 약 70%를 이겼습니다. 시뮬레이션 조합이 21개뿐이라 그 밖의 니케는 정확도가 더 낮습니다.</p>'
-        + '<p><b>버스트 속도·스킬 타이밍</b>: 420건에서 먼저 풀버스트한 쪽이 63.6%를 이겼고, 64프레임(약 1초) 이상 빠르면 81%를 이겼습니다. 내 버스트 Ⅲ이 상대 방어 버스트(노아 무적 3초, 블랑 불굴 10초 등) 시간에 들어가면 승률이 35%로 떨어졌습니다. 시뮬레이션 검증 덱에는 실제 프레임을, 그 밖의 덱에는 버스트 수급 계산(프레임과 상관 0.89)을 참고로 보여줍니다.</p>'
-        + '<p><b>전투력</b>: 상대보다 약 15.5% 넘게 낮으면 PvP 스탯 패널티 때문에 어떤 조합도 불리합니다. 전투력 차이가 승률에 주는 영향은 데이터가 없어 경험칙으로 넣었습니다(시뮬레이션 검증 덱에도 똑같이 적용). 내 덱 전투력은 연동된 니케 전투력 합입니다.</p>'
-        + '<p><b>내 기록</b>: 이겼어요·졌어요를 누르면, 예측을 4판짜리 기록으로 보고 실제 승패를 더해 승률을 고칩니다.</p></div></details>'
         + '</div></div>'
         + '<div class="card" id="ar-sim"></div></div><div id="ar-vl" hidden></div></div>';
       root.addEventListener('click', onClick);
@@ -162,7 +163,8 @@
   }
   function slotHtml(side, n, i, sy) {
     if (!n) return '<button type="button" class="ar-s e" data-slot="' + side + i + '">P' + (i + 1) + '<br>＋</button>';
-    const s = side === 'mine' ? invOf(sy, n) : null, miss = side === 'mine' && sy && !s;
+    const s = side === 'mine' ? invOf(sy, n) : null, miss = side === 'mine' && sy && !s, raw = pkRaw(n, n.ko);
+    if (raw) return '<div class="ar-s pks' + (miss ? ' miss' : '') + '" role="button" tabindex="0" data-slot="' + side + i + '" title="' + esc(n.ko) + '">' + raw + '<button type="button" class="x" data-x="' + side + i + '" aria-label="비우기">×</button></div>';
     return '<div class="ar-s' + (miss ? ' miss' : '') + '" role="button" tabindex="0" data-slot="' + side + i + '" style="--ec:' + (ELC[n.e] || '#888') + '" title="' + esc(n.ko) + '">'
       + (img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<i class="ar-el"></i><span class="p">P' + (i + 1) + '</span><span class="b">' + PH[n.b] + '</span>'
       + '<span class="n">' + esc(n.ko) + '<small>' + (s ? fmt(s.combat) : esc(n.w + ' · ' + n.rank)) + '</small></span><button type="button" class="x" data-x="' + side + i + '" aria-label="비우기">×</button></div>';
@@ -771,14 +773,14 @@
     return 'ROUND 0' + (k + 1) + ' 전투 결과' + (r.ana.res ? ': ' + (r.ana.res === 'w' ? '이김' : '짐') : '') + ' — 기록에 넣었습니다.';
   }
 
-  /* ---------- 게임 화면 감시 ----------
+  /* ---------- 게임 화면 인식 ----------
      브라우저 화면 공유로 NIKKE 창을 받아 1초마다 작게 줄여 비교. 화면이 바뀌었다가 멈추면(연속 두 번 거의 같음) 그때만 판별:
        대전 화면 → 라운드에 넣고 추천 계산 / 전투 결과 화면 → 그 라운드 승패·분석
      게임에는 아무 입력도 보내지 않음(읽기만). 탭이 뒤로 가도 멈추지 않게 박자는 Worker 타이머, 화면은 ImageCapture로 받음 */
   const WATCH = { on: false, stream: null, cap: null, video: null, worker: null, busy: false, prev: null, changed: true, lastRes: '', log: [], n: 0, hint: {} };
   function watchHtml() {
-    return '<div class="ar-row" style="gap:8px;align-items:center">' + (WATCH.on ? '<button class="ghost sm" type="button" data-watch="stop">감시 멈추기</button><button class="ghost sm" type="button" data-watch="now" title="단축키 C (이 창이 앞에 있을 때)">지금 화면 읽기 (C)</button>' + (window.documentPictureInPicture ? '<button class="ghost sm" type="button" data-watch="pip" title="게임 위에 항상 떠 있는 작은 창">상태 창 띄우기</button>' : '') + '<span class="ar-dev">감시 중</span>' : '<button class="primary sm" type="button" data-watch="start">게임 화면 감시</button>')
-      + '<span class="muted" style="font-size:12px;flex:1;min-width:220px">' + (st.view === 'log' ? 'NIKKE 창을 화면 공유로 한 번 고른 뒤 게임에서 전투 기록 창을 하나씩 열면, 열 때마다 읽어 실전기록에 넣습니다(실전기록 탭을 열어 둔 동안). 게임 조작은 하지 않고 화면만 읽습니다.' : 'NIKKE 창을 화면 공유로 한 번 고르면, 이 탭이 열려 있는 동안 대전 화면은 라운드에 자동으로 넣어 추천하고, 전투 결과 화면은 승패·분석에 넣습니다. 게임 조작은 하지 않고 화면만 읽습니다.') + '</span></div>'
+    return '<div class="ar-row" style="gap:8px;align-items:center">' + (WATCH.on ? '<button class="ghost sm" type="button" data-watch="stop">인식 멈추기</button><button class="ghost sm" type="button" data-watch="now" title="단축키 C (이 창이 앞에 있을 때)">지금 화면 읽기 (C)</button>' + (window.documentPictureInPicture && !(WATCH.pip && !WATCH.pip.closed) ? '<button class="ghost sm" type="button" data-watch="pip">상태 창 다시 열기</button>' : '') + '<span class="ar-dev">인식 중</span>' : '<button class="primary sm" type="button" data-watch="start">게임 화면 인식</button>')
+      + '</div>'
       + (WATCH.log.length ? '<ul class="sa-wlog">' + WATCH.log.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '');
   }
   function watchLog(msg, ping, kind) {
@@ -896,7 +898,9 @@
     if (!md || !md.getDisplayMedia) { watchLog('이 브라우저는 화면 공유를 지원하지 않습니다. PC용 Chrome이나 Edge에서 열어 주세요.'); return; }
     const ask = md.getDisplayMedia({ video: { frameRate: 5 }, audio: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude' });
     try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* 알림 권한은 선택 */ }
-    let stream; try { stream = await ask; } catch (e) { watchLog('화면 공유를 취소했습니다.'); return; }
+    const pipP = pipOpen(true); /* 상태 창: 누른 직후(권한이 살아 있을 때) 같이 엶 */
+    let stream; try { stream = await ask; } catch (e) { pipP.then(pipClose); watchLog('화면 공유를 취소했습니다.'); return; }
+    await pipP;
     const tr = stream.getVideoTracks()[0]; if (!tr) return;
     WATCH.stream = stream; WATCH.cap = typeof ImageCapture !== 'undefined' ? new ImageCapture(tr) : null;
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; v.play().catch(() => {}); WATCH.video = v;
@@ -906,12 +910,12 @@
         (async () => { for (;;) { const { value, done } = await rd.read(); if (done) break; if (WATCH.reader !== rd) { value.close(); break; } const old = WATCH.frame; WATCH.frame = value; if (old) old.close(); } })().catch(() => {});
       } catch (e) { WATCH.reader = null; }
     }
-    tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 감시를 멈췄습니다.'));
+    tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 인식을 멈췄습니다.'));
     await loadPorts();
     WATCH.on = true; WATCH.prev = null; WATCH.changed = true; WATCH.lastRes = '';
     try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},250)'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
     catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, 250)) }; }
-    watchLog('감시를 시작했습니다' + (tr.label ? ': ' + tr.label.slice(0, 40) : '') + '. 이 탭은 닫지 말고 뒤로 두면 됩니다.');
+    watchLog('인식을 시작했습니다' + (tr.label ? ': ' + tr.label.slice(0, 40) : '') + '. 이 탭은 닫지 말고 뒤로 두면 됩니다.');
   }
   /* ---------- 상태 창: Chrome·Edge 문서 PIP(항상 위에 떠 있는 작은 창) ----------
      게임 위에서 인식 결과를 바로 보게 함. 창 안의 버튼·C 키로 지금 화면 읽기 */
@@ -920,37 +924,38 @@
     + '#l{list-style:none;margin:0;padding:0;display:grid;gap:3px;overflow:auto;flex:1}#l li{padding:4px 7px;border-radius:6px;background:#1d2129;border-left:3px solid #4a5263;word-break:keep-all}#l li small{color:#9aa5b8;margin-right:6px}'
     + '#l li.ok{border-left-color:#2fe06a}#l li.w{border-left-color:#ffb02e}#l li.new{animation:f 1.6s ease-out}@keyframes f{from{background:#2a3a2e}to{background:#1d2129}}#l li.w.new{animation-name:g}@keyframes g{from{background:#3d3220}to{background:#1d2129}}'
     + '#b{display:flex;gap:6px}#b button{flex:1;border:1px solid #3a4150;background:#1d2129;color:#e8edf6;border-radius:8px;padding:5px 8px;font:inherit;cursor:pointer}#b button:hover{border-color:#ffa31a}#b button:disabled{opacity:.45;cursor:default}';
-  async function pipOpen() {
+  function pipClose() { const w = WATCH.pip; WATCH.pip = null; if (w && !w.closed) { try { w.close(); } catch (e) { /* 무시 */ } } }
+  async function pipOpen(quiet) {
     const P = window.documentPictureInPicture;
-    if (!P) { watchLog('이 브라우저는 상태 창을 지원하지 않습니다. PC용 Chrome·Edge(116 이상)에서 열어 주세요.'); return; }
+    if (!P) return;
     if (WATCH.pip && !WATCH.pip.closed) { try { WATCH.pip.focus(); } catch (e) { /* 무시 */ } return; }
-    let w; try { w = await P.requestWindow({ width: 380, height: 230 }); } catch (e) { watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
+    let w; try { w = await P.requestWindow({ width: 380, height: 230 }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
     WATCH.pip = w; const d = w.document;
-    d.title = 'DOROSYNC 감시';
+    d.title = 'DOROSYNC 인식';
     const st0 = d.createElement('style'); st0.textContent = PIP_CSS; d.head.appendChild(st0);
-    d.body.innerHTML = '<div id="h"></div><ul id="l"></ul><div id="b"><button type="button" data-p="now" title="단축키 C">지금 읽기 (C)</button><button type="button" data-p="stop">감시 멈추기</button></div>';
+    d.body.innerHTML = '<div id="h"></div><ul id="l"></ul><div id="b"><button type="button" data-p="now" title="단축키 C">지금 읽기 (C)</button><button type="button" data-p="stop">인식 멈추기</button></div>';
     d.body.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
     d.addEventListener('keydown', (e) => { if ((e.key === 'c' || e.key === 'C' || e.key === 'ㅊ') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); watchNow(); } });
-    w.addEventListener('pagehide', () => { if (WATCH.pip === w) WATCH.pip = null; });
+    w.addEventListener('pagehide', () => { if (WATCH.pip === w) { WATCH.pip = null; ['#sa-watch', '#lg-watch'].forEach((q) => { const b = $(q); if (b) b.innerHTML = watchHtml(); }); } });
     pipPaint(false);
   }
   function pipPaint(fresh) {
     const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, h = d.getElementById('h'), l = d.getElementById('l'); if (!h || !l) return;
     const pend = BLQ.filter((q) => !q.err && !q.added && !q.dup).length;
-    h.innerHTML = (WATCH.on ? '<b class="on">● 감시 중</b>' : '<b>감시 꺼짐 · DOROSYNC 탭에서 다시 켜 주세요</b>') + (st.view === 'log' ? '<span>실전기록에 넣기</span>' : '<span>스페셜 아레나 라운드</span>')
+    h.innerHTML = (WATCH.on ? '<b class="on">● 인식 중</b>' : '<b>인식 꺼짐 · DOROSYNC 탭에서 다시 켜 주세요</b>') + (st.view === 'log' ? '<span>실전기록에 넣기</span>' : '<span>스페셜 아레나 라운드</span>')
       + '<span>이번에 기록 <b>' + (WATCH.added || 0) + '</b>판</span>' + (pend ? '<span class="w">확인 필요 ' + pend + '판</span>' : '');
     l.innerHTML = (WATCH.pl || []).map((x, i) => '<li class="' + x.k + (fresh && i === 0 ? ' new' : '') + '"><small>' + esc(x.t) + '</small>' + esc(x.m) + '</li>').join('') || '<li>게임에서 전투 기록 창을 열면 여기에 결과가 나옵니다.</li>';
     d.querySelectorAll('#b button').forEach((b) => { b.disabled = !WATCH.on; });
   }
   function watchStop(msg) {
-    WATCH.on = false;
+    WATCH.on = false; pipClose();
     if (WATCH.worker) { WATCH.worker.terminate(); WATCH.worker = null; }
     if (WATCH.stream) WATCH.stream.getTracks().forEach((t) => t.stop());
     if (WATCH.reader) { WATCH.reader.cancel().catch(() => {}); WATCH.reader = null; }
     if (WATCH.clone) { WATCH.clone.stop(); WATCH.clone = null; }
     if (WATCH.frame) { WATCH.frame.close(); WATCH.frame = null; }
     WATCH.stream = WATCH.cap = WATCH.video = null;
-    watchLog(typeof msg === 'string' ? msg : '감시를 멈췄습니다.');
+    watchLog(typeof msg === 'string' ? msg : '인식을 멈췄습니다.');
   }
   /* 왜 졌는지(이겼는지) + 고친 덱 */
   const DEF = { pick: ['TAUNT', 'DMG_SHARE', 'INVULN'], aoe: ['INVULN', 'DMG_REDUCE', 'SHIELD', 'REVIVE'], dps: ['STUN', 'INVULN', 'DMG_REDUCE'] };
@@ -1022,7 +1027,7 @@
     const el = $('#ar-def'); if (!el) return;
     const mode = st.defMode || 'sa';
     const head = '<div class="ar-row ar-sp"><h2 class="inline">방어 덱 추천</h2><div class="ar-seg"><button type="button" data-def-mode="sa" class="' + (mode === 'sa' ? 'on' : '') + '">스페셜 아레나 3덱</button><button type="button" data-def-mode="one" class="' + (mode === 'one' ? 'on' : '') + '">한 덱</button></div></div>'
-      + '<p class="muted" style="margin:6px 0 10px">공격하는 쪽은 내 방어 덱을 보고 카운터를 골라 옵니다. 그래서 메타 공격 덱 21개 중 <b>가장 잘 먹히는 카운터 3개</b>를 만났을 때의 방어 확률을 기준으로 골랐습니다.</p>';
+      + '<div style="height:10px"></div>';
     el.innerHTML = head + '<p class="muted">계산 중…</p>';
     setTimeout(() => {
       const P = defPool(), key = P.src + ':' + P.pool.map((n) => n.id).sort().join(',') + ':' + realBias().toFixed(2);
@@ -1055,9 +1060,8 @@
   function renderSim(html) {
     const el = $('#ar-sim'); if (!el) return;
     const mine = teamOf(st.mine), opp = teamOf(st.opp), ok = mine.filter(Boolean).length === 5 && opp.filter(Boolean).length === 5, dur = st.simDur || 90;
-    el.innerHTML = '<div class="ar-row ar-sp"><h2 class="inline">전투 시뮬레이터 <span class="ar-dev">2단계</span></h2><div class="ar-seg"><button type="button" data-sim-dur="90" class="' + (dur === 90 ? 'on' : '') + '">챔피언 1분 30초</button><button type="button" data-sim-dur="300" class="' + (dur === 300 ? 'on' : '') + '">스페셜·루키 5분</button></div></div>'
-      + '<p class="muted" style="margin:6px 0 10px">위의 <b>상대 방어 덱</b>과 <b>내 공격 덱</b>으로 전투를 직접 돌립니다. 사격·타게팅 규칙, 버스트 게이지와 Ⅰ→Ⅱ→Ⅲ, 풀버스트, 버스트 스킬, 그리고 스킬 원문에서 뽑은 니케 155명의 패시브(일반 공격 N회·풀차지·마지막 탄환·피격·체력 조건·풀버스트 시작/종료 등)를 넣었습니다. '
-      + '시뮬레이션 매치업 절반으로 맞추고 나머지 절반으로 검증하면 승패 일치가 약 73%입니다(위 승률 예측은 71~79%). 니케 고유 중첩 상태, 엄폐물, 탄 퍼짐은 아직 없습니다.</p>'
+    el.innerHTML = '<div class="ar-row ar-sp"><h2 class="inline">전투 시뮬레이터</h2><div class="ar-seg"><button type="button" data-sim-dur="90" class="' + (dur === 90 ? 'on' : '') + '">챔피언 1분 30초</button><button type="button" data-sim-dur="300" class="' + (dur === 300 ? 'on' : '') + '">스페셜·루키 5분</button></div></div>'
+      + '<div style="height:10px"></div>'
       + (ok ? '<div class="ar-row"><button class="primary" type="button" data-sim="one">한 판 보기</button><button class="ghost sm" type="button" data-sim="many">100판 돌리기</button></div>' : '<p class="muted">위 상대 덱과 내 덱 5명씩을 채우면 돌릴 수 있습니다. 스페셜 아레나 라운드는 [이 라운드 자세히 보기]로 넘겨 주세요.</p>')
       + '<div id="sim-out">' + (html || '') + '</div>';
   }
@@ -1145,13 +1149,25 @@
     out.forEach((L) => L.sort((a, b) => b.r.t - a.r.t));
     return out;
   }
+  /* 니케 한 기: 니슬렁 탭 카드(포커레이드 카드) 모양. 그쪽 자료가 없으면 간단한 초상화 카드 */
+  let dexMap = null;
+  function pkRaw(n, label) {
+    if (!n || !window.doroRaid || !window.doroRaidData) return '';
+    if (!dexMap) { const m = {}; try { (window.doroRaidData().list || []).forEach((x) => { if (x.code) m[String(x.code)] = x; }); } catch (e) { /* 아직 준비 전 */ } if (Object.keys(m).length) dexMap = m; else return ''; }
+    const x = dexMap[String(n.bl)]; if (!x) return '';
+    try { return window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n })); } catch (e) { return ''; }
+  }
+  function pkCard(tok, cls) {
+    const n = tok && tok[0] !== '?' ? E.get(tok) : null, nm = nameOf(tok), raw = pkRaw(n);
+    return '<span class="ar-pk ' + (cls || '') + '" title="' + esc(n ? n.ko : nm) + '">' + (raw || '<span class="ar-pkf" style="--ec:' + (n ? ELC[n.e] || '#888' : '#888') + '">' + (n && img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '</span>') + '<em>' + esc(nm) + '</em></span>';
+  }
   const chip = (tok, hl) => { const n = tok[0] === '?' ? null : E.get(tok); return '<span class="lg-c' + (hl ? ' df' : '') + (n ? '' : ' uk') + '" style="--ec:' + (n ? ELC[n.e] || '#888' : '#888') + '" title="' + esc(n ? n.ko : '니케 데이터에 없는 이름') + '">' + esc(nameOf(tok)) + '</span>'; };
-  const deckHtml = (toks, Q) => '<span class="lg-d" role="button" tabindex="0" data-lq-set="' + esc(toks.join(',')) + '" title="이 조합으로 검색">' + toks.map((t) => chip(t, Q && !inDeck(Q, t))).join('') + '</span>';
-  const RES = { w: ['승', '이 조합이 이김'], l: ['패', '이 조합이 짐'], m: ['양쪽', '양쪽 덱이 똑같이 비슷함 · 왼쪽 덱이 이김'] };
+  const teamHtml = (toks, cls, Q) => '<span class="lg-tm ' + cls + '" role="button" tabindex="0" data-lq-set="' + esc(toks.join(',')) + '" title="이 조합으로 검색">' + toks.map((t) => pkCard(t, Q && !inDeck(Q, t) ? 'df' : '')).join('') + '</span>';
+  /* 한 판: 왼쪽 = 검색한 쪽. 이긴 덱은 초록, 진 덱은 빨강 배경 */
   function rowHtml(h, Q) {
     const me = Q.map((x) => h.me.find((t) => canon(t) === canon(x))).filter(Boolean).concat(h.me.filter((x) => !inDeck(Q, x))), gone = Q.filter((x) => !inDeck(h.me, x));
-    return '<div class="lg-r"><b class="lg-res ' + h.res + '" title="' + RES[h.res][1] + '">' + RES[h.res][0] + '</b><div class="lg-ds">' + deckHtml(me, Q) + '<span class="lg-vs">vs</span>' + deckHtml(h.op, null)
-      + ((note) => (note ? '<small class="lg-m">' + note + '</small>' : ''))([h.res === 'm' ? '양쪽 덱이 똑같이 비슷해 승패를 세지 않음 · 왼쪽 덱이 이김' : '', gone.length ? '빠진 니케: ' + gone.map(nameOf).map(esc).join(', ') : '', esc(h.r.m || '')].filter(Boolean).join(' · ')) + '</div></div>';
+    const a = h.res === 'l' ? 'l' : 'w', note = [h.res === 'm' ? '양쪽 다 비슷한 조합' : '', gone.length ? '빠짐: ' + gone.map(nameOf).map(esc).join(', ') : '', esc(h.r.m || '')].filter(Boolean).join(' · ');
+    return '<div class="lg-r">' + teamHtml(me, a, Q) + teamHtml(h.op, a === 'w' ? 'l' : 'w', null) + (note ? '<small class="lg-m">' + note + '</small>' : '') + '</div>';
   }
 
   let logBuilt = false, logMsg = { add: '', bulk: '' };
@@ -1164,19 +1180,19 @@
   function buildLog() {
     const el = $('#ar-vl'); if (!el || logBuilt) return; logBuilt = true;
     el.innerHTML = '<div class="card"><div class="ar-row ar-sp"><h2 class="inline">실전기록 검색</h2><span class="muted" id="lg-n"></span></div>'
-      + '<p class="muted" style="margin:6px 0 10px">니케 5기를 넣으면 그 조합과 싸운 기록을 보여 줍니다. 순서는 상관없고, 같은 조합 → 1기 다른 조합 → 2기 다른 조합 순서로 찾습니다. 결과의 덱을 누르면 그 덱으로 다시 검색합니다.</p>'
-      + '<input class="ar-in" id="lg-q" type="search" autocomplete="off" placeholder="별명·이름·초성을 띄어 써서 (예: 노이즈 블랑 홍련 자칼 스화)">'
+      + '<div style="height:10px"></div>'
+      + '<input class="ar-in" id="lg-q" type="search" autocomplete="off" placeholder="니케 5기 (예: 노이즈 블랑 홍련 자칼 스화)">'
       + '<div class="ar-slots" id="ar-lq" style="margin-top:10px"></div>'
       + '<div class="ar-row ar-sp" style="margin-top:8px"><span class="muted" id="lg-qm"></span><button class="ghost sm" type="button" data-lclr="lq">비우기</button></div></div>'
       + '<div class="card" id="lg-res"></div>'
-      + '<div class="card"><h2 class="inline">전투 기록 스크린샷으로 추가</h2><p class="muted" style="margin:6px 0 10px">게임의 [전투 기록] 창(양쪽 니케 10기) 이미지를 넣으면 니케와 승패를 읽어 바로 기록에 넣습니다. 전투불능 5기인 쪽이 진 쪽입니다. 이름이 잘렸거나 스킨이라 모르는 칸만 골라 달라고 하고, 고른 모습은 다음부터 기억합니다.</p>'
-      + '<label class="sa-drop" id="lg-drop">이미지를 끌어 놓거나 눌러서 고르기 · Ctrl+V 붙여넣기 (여러 장 가능)<input type="file" id="lg-file" accept="image/*" multiple hidden></label><div class="sa-watch" id="lg-watch"></div><p class="muted" id="lg-blm" style="margin:6px 0 0"></p><div id="lg-blq"></div></div>'
-      + '<div class="card"><h2 class="inline">기록 추가</h2><p class="muted" style="margin:6px 0 10px">칸을 누르면 니케 선택 창이 뜹니다(이름·초성 검색). 한 기를 고르면 다음 빈칸으로 넘어갑니다.</p>'
-      + '<div class="lg-add"><div><div class="ar-row ar-sp"><b>이긴 덱</b><button class="ghost sm" type="button" data-lclr="lw">비우기</button></div><div class="ar-slots" id="ar-lw" style="margin-top:6px"></div></div>'
-      + '<div><div class="ar-row ar-sp"><b>진 덱</b><button class="ghost sm" type="button" data-lclr="ll">비우기</button></div><div class="ar-slots" id="ar-ll" style="margin-top:6px"></div></div></div>'
+      + '<div class="card"><h2 class="inline">전투 기록 넣기</h2><div style="height:10px"></div>'
+      + '<label class="sa-drop" id="lg-drop" style="display:block">전투 기록 창 이미지 · 끌어 놓기 / 눌러서 고르기 / Ctrl+V<input type="file" id="lg-file" accept="image/*" multiple hidden></label><div class="sa-watch" id="lg-watch"></div><p class="muted" id="lg-blm" style="margin:6px 0 0"></p><div id="lg-blq"></div></div>'
+      + '<details class="card"><summary><b>직접 추가</b></summary><div style="height:10px"></div>'
+      + '<div class="lg-add"><div class="lg-tm w" style="display:block"><div class="ar-row ar-sp"><b>이긴 덱</b><button class="ghost sm" type="button" data-lclr="lw">비우기</button></div><div class="ar-slots" id="ar-lw" style="margin-top:6px"></div></div>'
+      + '<div class="lg-tm l" style="display:block"><div class="ar-row ar-sp"><b>진 덱</b><button class="ghost sm" type="button" data-lclr="ll">비우기</button></div><div class="ar-slots" id="ar-ll" style="margin-top:6px"></div></div></div>'
       + '<div class="ar-row" style="margin-top:10px"><input class="ar-in" id="lg-memo" type="text" placeholder="메모 (선택)" style="flex:1 1 220px;width:auto"><button class="primary" type="button" data-log-add>기록 추가</button></div><p class="muted" id="lg-am" style="margin:6px 0 0"></p>'
-      + '<details style="margin-top:10px"><summary>여러 판을 글로 한 번에 넣기</summary><p class="muted" style="margin:6px 0">한 줄에 한 판, <b>이긴 덱&gt;진 덱</b>. 별명·이름·초성(하나로 정해질 때)을 알아듣고, 괄호 안은 메모로 남깁니다.</p>'
-      + '<textarea class="ar-in" id="lg-bulk" rows="5" placeholder="노이즈 블랑 홍련 자칼 스화>목단 나유타 베스티 네온 트리나"></textarea><div class="ar-row" style="margin-top:6px"><button class="ghost sm" type="button" data-log-bulk>글로 추가</button><span class="muted" id="lg-bm"></span></div></details></div>'
+      + '<details style="margin-top:10px"><summary>글로 여러 판 넣기 (이긴 덱&gt;진 덱)</summary><div style="height:6px"></div>'
+      + '<textarea class="ar-in" id="lg-bulk" rows="5" placeholder="노이즈 블랑 홍련 자칼 스화>목단 나유타 베스티 네온 트리나"></textarea><div class="ar-row" style="margin-top:6px"><button class="ghost sm" type="button" data-log-bulk>글로 추가</button><span class="muted" id="lg-bm"></span></div></details></details>'
       + '<details class="card" id="lg-allw"><summary><b>전체 기록</b> <span class="muted" id="lg-alln"></span></summary><div class="ar-row" style="margin:10px 0"><button class="ghost sm" type="button" data-log-copy>전체를 글로 복사</button><span class="muted" id="lg-cm"></span></div><div id="lg-all"></div></details>';
     $('#lg-q').addEventListener('input', (e) => {
       const toks = e.target.value.trim() ? deckOf(e.target.value) : [], ids = toks.filter((x) => x[0] !== '?'), uk = toks.filter((x) => x[0] === '?');
@@ -1196,21 +1212,21 @@
     $('#lg-n').textContent = '기록 ' + L.recs.length + '판';
     $('#lg-qm').textContent = (st.lqx || []).length ? '선택 창에 없는 이름: ' + st.lqx.map((x) => x.slice(1)).join(', ') + ' (글자 그대로 찾음)' : '';
     let h = '';
-    if (!Q.length) h = '<p class="muted" style="margin:0">위에 니케를 넣으면 결과가 나옵니다.</p>';
+    if (!Q.length) h = '';
     else {
       const T = logSearch(Q), lab = [Q.length >= 5 ? '같은 조합' : '검색한 니케 모두 포함', '1기 다른 조합', '2기 다른 조합'];
       h = T.map((R, k) => {
         const w = R.filter((x) => x.res === 'w').length, l = R.filter((x) => x.res === 'l').length;
-        return '<div class="lg-tier"><h3>' + lab[k] + ' <small>' + (R.length ? R.length + '판 · 이 조합 ' + w + '승 ' + l + '패' : '없음') + '</small></h3>' + R.map((x) => rowHtml(x, Q)).join('') + '</div>';
+        return '<div class="lg-tier"><h3>' + lab[k] + ' <small>' + (R.length ? R.length + '판 · ' + w + '승 ' + l + '패' : '없음') + '</small></h3>' + R.map((x) => rowHtml(x, Q)).join('') + '</div>';
       }).join('');
     }
-    $('#lg-res').innerHTML = '<h2 class="inline">검색 결과</h2>' + h;
+    $('#lg-res').innerHTML = h; $('#lg-res').hidden = !h;
     $('#lg-blm').textContent = blMsg; $('#lg-blq').innerHTML = blHtml(); $('#lg-watch').innerHTML = watchHtml(); pipPaint(false);
     $('#lg-am').textContent = logMsg.add; $('#lg-bm').textContent = logMsg.bulk;
     $('#lg-alln').textContent = L.recs.length + '판';
     const all = $('#lg-all');
-    all.innerHTML = $('#lg-allw').open ? L.recs.slice().sort((a, b) => b.t - a.t).map((r) => '<div class="lg-r"><b class="lg-res w" title="왼쪽이 이김">&gt;</b><div class="lg-ds">' + deckHtml(r.w, null) + '<span class="lg-vs">&gt;</span>' + deckHtml(r.l, null)
-      + (r.m || !r.s ? '<small class="lg-m">' + esc(r.m || '') + (r.m && !r.s ? ' · ' : '') + (r.s ? '' : new Date(r.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</small>' : '') + '</div><button class="ghost sm lg-x" type="button" data-log-del="' + r.t + '" aria-label="이 기록 지우기">×</button></div>').join('') : '';
+    all.innerHTML = $('#lg-allw').open ? L.recs.slice().sort((a, b) => b.t - a.t).map((r) => '<div class="lg-r">' + teamHtml(r.w, 'w', null) + teamHtml(r.l, 'l', null)
+      + '<small class="lg-m" style="flex:1 1 80px">' + esc(r.m || '') + (r.m && !r.s ? ' · ' : '') + (r.s ? '' : new Date(r.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</small><button class="ghost sm lg-x" type="button" data-log-del="' + r.t + '" aria-label="이 기록 지우기">×</button></div>').join('') : '';
   }
   function logClick(t) {
     if (blClick(t)) return true;
@@ -1548,13 +1564,13 @@
     const f = al.f, R = readResult(D, al), mem = lmGet(), q = { name, hash: blSig(R), L: [], R: [], cells: { L: [], R: [] } };
     ['L', 'R'].forEach((sd, s) => { for (let i = 0; i < 5; i++) { const c = blCell(D, f, s, i, (sd === 'L' ? R.mine : R.opp).dead[i], mem); q.cells[sd].push(c); q[sd].push(c.id); } });
     const dl = R.mine.dead.filter(Boolean).length, dr = R.opp.dead.filter(Boolean).length;
-    q.win = dl === 5 && dr < 5 ? 'R' : dr === 5 && dl < 5 ? 'L' : null;
+    q.win = dl === 5 && dr < 5 ? 'R' : dr === 5 && dl < 5 ? 'L' : null; q.winAuto = q.win;
     const dup = logGet().recs.find((r) => sameSig(r.h, q.hash));
     if (dup) q.dup = dup.t;
     else if (q.win && q.L.every(Boolean) && q.R.every(Boolean)) blCommit(q, true);
     return q;
   }
-  /* 감시 모드: 게임에서 연 전투 기록 창 → 실전기록 */
+  /* 인식 모드: 게임에서 연 전투 기록 창 → 실전기록 */
   async function blWatch(D, al) {
     await loadPorts();
     const q = blProcess(D, '게임 화면 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), al);
@@ -1592,23 +1608,21 @@
   const blArr = (side) => { const q = BLQ[+side.slice(1, -1)]; return q ? q[side.slice(-1)] : [null, null, null, null, null]; };
   function blPicked(side, i) { const q = BLQ[+side.slice(1, -1)]; if (q) { const c = q.cells[side.slice(-1)][i]; if (c) c.how = 'user'; } }
   function blHtml() {
-    if (!BLQ.length) return '';
     return BLQ.map((q, k) => {
-      if (q.err) return '<div class="lg-bl"><div class="ar-row ar-sp"><b>' + esc(q.name) + '</b><button class="ghost sm" type="button" data-bl-x="' + k + '">닫기</button></div><p class="muted" style="margin:6px 0 0">' + esc(q.err) + '</p></div>';
-      const need = ['L', 'R'].reduce((a, sd) => a + q[sd].filter((x) => !x).length, 0);
-      const st0 = q.added ? (q.auto ? '자동으로 기록에 넣었습니다.' : '기록에 넣었습니다.') : q.dup ? '이미 넣은 화면입니다(같은 이미지).' : need ? '확인이 필요한 칸 ' + need + '개: 눌러서 골라 주세요.' : !q.win ? '어느 쪽이 이겼는지 골라 주세요(둘 다 전투불능 5기가 아님).' : '확인 후 [기록 추가]를 눌러 주세요.';
-      const side = (sd) => '<div class="lg-bs"><div class="ar-row ar-sp"><b>' + (sd === 'L' ? '왼쪽' : '오른쪽') + '</b>' + (q.win ? '<b class="lg-res ' + (q.win === sd ? 'w' : 'l') + '">' + (q.win === sd ? '승' : '패') + '</b>' : '') + '</div>'
-        + q.cells[sd].map((c, i) => { const id = q[sd][i], lock = q.added || q.dup;
-          const lab = !id ? '<span class="lg-ask">확인 필요</span>' : chip(id, false);
-          const how = !id ? '' : c.how === 'name' ? '이름' : c.how === 'part' ? '이름 일부' : c.how === 'port' ? '초상화' : c.how === 'user' ? '직접' : '';
-          return '<div class="lg-bc' + (id ? '' : ' ask') + (c.dead ? ' dead' : '') + '"><img alt="" src="' + c.pt + '"><div class="lg-bn"><img alt="" src="' + c.nm + '"><div class="ar-row" style="gap:4px">' + lab + (how ? '<small class="muted">' + how + '</small>' : '') + '</div>'
-            + (!id && c.sug.length && !lock ? '<div class="lg-sug">' + c.sug.map((s) => '<button type="button" class="ghost sm" data-bl-sug="' + k + sd + i + ':' + esc(s) + '">' + esc(nameOf(s)) + '</button>').join('') + '</div>' : '') + '</div>'
-            + (lock ? '' : '<span class="lg-bb"><button type="button" class="ghost sm" data-slot="b' + k + sd + i + '">고르기</button><button type="button" class="ghost sm" data-bl-type="' + k + sd + i + '" title="선택 창에 없는 니케">직접</button></span>') + '</div>';
-        }).join('') + '</div>';
-      return '<div class="lg-bl"><div class="ar-row ar-sp"><b>' + esc(q.name) + '</b><span class="ar-row" style="gap:6px">' + (q.added ? '<button class="ghost sm" type="button" data-bl-undo="' + k + '">되돌리기</button>' : '') + '<button class="ghost sm" type="button" data-bl-x="' + k + '">닫기</button></span></div>'
-        + '<p class="muted" style="margin:4px 0 8px">' + st0 + '</p><div class="lg-bg">' + side('L') + side('R') + '</div>'
-        + (q.added || q.dup ? '' : '<div class="ar-row" style="margin-top:8px"><span class="ar-seg"><button type="button" class="' + (q.win === 'L' ? 'on' : '') + '" data-bl-win="' + k + 'L">왼쪽 이김</button><button type="button" class="' + (q.win === 'R' ? 'on' : '') + '" data-bl-win="' + k + 'R">오른쪽 이김</button></span><button class="primary" type="button" data-bl-add="' + k + '"' + (need || !q.win ? ' disabled' : '') + '>기록 추가</button></div>')
-        + '</div>';
+      const close = '<button class="ghost sm" type="button" data-bl-x="' + k + '" aria-label="닫기">×</button>';
+      if (q.err) return '<div class="lg-bl"><div class="ar-row ar-sp"><span class="muted">' + esc(q.name) + ' · ' + esc(q.err) + '</span>' + close + '</div></div>';
+      const need = ['L', 'R'].reduce((a, sd) => a + q[sd].filter((x) => !x).length, 0), lock = q.added || q.dup;
+      const st0 = q.added ? '기록함' : q.dup ? '이미 기록한 전투' : need ? need + '칸 확인 필요' : !q.win ? '이긴 쪽을 골라 주세요' : '';
+      const side = (sd) => {
+        const cells = q.cells[sd].map((c, i) => { const id = q[sd][i];
+          const inner = id ? pkCard(id, c.dead ? 'dead' : '') : '<span class="ar-pk ask"><span class="ar-pkf"><img alt="" src="' + c.pt + '"></span><em>?</em></span>';
+          return lock ? inner : '<button type="button" class="lg-cell" data-slot="b' + k + sd + i + '" title="눌러서 고르기">' + inner + '</button>'; }).join('');
+        const asks = lock ? '' : q.cells[sd].map((c, i) => (q[sd][i] ? '' : '<div class="lg-askr"><img alt="" src="' + c.nm + '">' + c.sug.map((s) => '<button type="button" class="ghost sm" data-bl-sug="' + k + sd + i + ':' + esc(s) + '">' + esc(nameOf(s)) + '</button>').join('') + '<button type="button" class="ghost sm" data-bl-type="' + k + sd + i + '">직접 입력</button></div>')).join('');
+        return '<div class="lg-bs"><div class="lg-tm ' + (q.win ? (q.win === sd ? 'w' : 'l') : 'u') + '">' + cells + '</div>' + asks + '</div>';
+      };
+      return '<div class="lg-bl"><div class="ar-row ar-sp"><span class="' + (need && !lock ? 'lg-ask' : 'muted') + '">' + st0 + '</span><span class="ar-row" style="gap:6px">'
+        + (lock ? '' : (q.winAuto ? '' : '<span class="ar-seg"><button type="button" class="' + (q.win === 'L' ? 'on' : '') + '" data-bl-win="' + k + 'L">왼쪽 승</button><button type="button" class="' + (q.win === 'R' ? 'on' : '') + '" data-bl-win="' + k + 'R">오른쪽 승</button></span>') + '<button class="primary sm" type="button" data-bl-add="' + k + '"' + (need || !q.win ? ' disabled' : '') + '>기록 추가</button>')
+        + (q.added ? '<button class="ghost sm" type="button" data-bl-undo="' + k + '">되돌리기</button>' : '') + close + '</span></div><div class="lg-bg">' + side('L') + side('R') + '</div></div>';
     }).join('');
   }
   function blClick(t) {
