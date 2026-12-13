@@ -305,7 +305,7 @@
     const m = pickBox(), q = m.querySelector('#ar-pq').value.trim().replace(/\s+/g, '').toLowerCase(), sy = synced();
     m.querySelector('#ar-pph').innerHTML = [['all', '전체'], ['1', 'Ⅰ'], ['2', 'Ⅱ'], ['3', 'Ⅲ']].map(([v, l]) => '<button type="button" data-ph="' + v + '" class="' + (pk.ph === v ? 'on' : '') + '">' + l + '</button>').join('') + (sy ? '<button type="button" data-ph="own" class="' + (pk.own ? 'on' : '') + '">보유만</button>' : '');
     const isCho = q && /^[ㄱ-ㅎ]+$/.test(q);
-    const hit = (n) => { if (!q) return true; const nm = n.ko.replace(/\s+/g, '').toLowerCase(), nk = (NICK[n.id] || '').toLowerCase(); /* 실전기록 별명(스화·프바…)도 찾음 */ return isCho ? cho(nm).includes(q) || (nk && cho(nk).includes(q)) : nm.includes(q) || (nk && nk.includes(q)) || (n.en || '').toLowerCase().includes(q) || (n.s || []).some((s) => s.includes(q)); };
+    const hit = (n) => { if (!q) return true; const nm = n.ko.replace(/\s+/g, '').toLowerCase(), nk = NICKS[n.id] || []; /* 실전기록 별명(스화·프바…)도 찾음 */ return isCho ? cho(nm).includes(q) || nk.some((k) => cho(k).includes(q)) : nm.includes(q) || nk.some((k) => k.includes(q)) || (n.en || '').toLowerCase().includes(q) || (n.s || []).some((s) => s.includes(q)); };
     const list = ALL.filter((n) => (pk.ph === 'all' || n.b === +pk.ph || n.b === 0) && (!pk.own || (sy && sy.info[n.id])) && hit(n)).sort((a, b) => (RANKS[a.rank] - RANKS[b.rank]) || a.ko.localeCompare(b.ko, 'ko'));
     m.querySelector('#ar-pg').innerHTML = list.map((n) => '<button type="button" class="ar-pc' + (sy && sy.info[n.id] ? ' own' : '') + '" data-id="' + esc(n.id) + '" style="--ec:' + (ELC[n.e] || '#888') + '" title="' + esc(n.ko) + '">' + (img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<i></i><span>' + esc(n.ko) + ' ' + PH[n.b] + '</span></button>').join('') || '<p class="muted">찾는 니케가 없습니다.</p>';
   }
@@ -1094,14 +1094,20 @@
   const LSIDE = { lq: '검색할 니케', lw: '이긴 덱', ll: '진 덱' };
   /* 기록에 쓰는 별명 → 니케 이름(데이터의 ko). null = 데이터에 없는 니케 */
   const AL = { 아니스: '아니스 : 스타', SR아니스: '아니스', 센티: '센티 +', 프바: '프리바티 +', 리버: '리버렐리오', 베스티: '베스티 : 택티컬 업', 노아: '노아', 트리나: '트리나',
-    드레이크빌런: '드레이크 : 그레이트 빌런', 드레이크: '드레이크 +', 클이든: '메이든 : 아이스 로즈', 세이렌: null, 목단: '목단 +', 홍련: '홍련 : 신살', 헬름: '헬름 +',
+    드레이크빌런: '드레이크 : 그레이트 빌런', 드레이크: '드레이크 +', 클이든: '메이든 : 아이스 로즈', 세이렌: '리틀 머메이드', 목단: '목단 +', 홍련: '홍련 : 신살', 헬름: '헬름 +',
     스화: '스노우 화이트 : 헤비암즈', 자칼: '자칼', 블랑: '블랑', 비스킷: '비스킷', 네온: '네온 : 비전 아이', 루마니: '루마니', 라플: '라플라스 : 얼티밋 히어로', 애라플: '라플라스 +',
     마리안: '마리안 : 퀸', 신데: '신데렐라', 길티: '길티', 노이즈: '노이즈', 미하라: '미하라 : 본딩 체인', 소다: '소다', 나유타: '나유타', 레후: '레드 후드', 로산나: '로산나 +',
-    브래디: '브래디 : 산타 슈톨렌', 에이드: '에이드 : 에이전트 바니', 마나: '마나', 라푼젤: '라푼젤', 삼푼젤: '라푼젤 : 생츄어리', 플로라: '플로라 +',
+    브래디: '브래디 : 산타 슈톨렌', 에이드: '에이드 : 에이전트 바니', 마나: '마나', 라푼젤: '라푼젤', 삼푼젤: '라푼젤 : 퓨어 그레이스', 푼젤: '라푼젤 : 퓨어 그레이스', 플로라: '플로라 +',
     신: '신데렐라', 센: '센티 +', 푸바: '프리바티 +', 트니라: '트리나' };
+  /* 사용자 별명 목록(2026-12-13). 앞에서 이미 정한 별명(홍련·라플·신데 등)은 그대로 둠 */
+  Object.entries({ '라피 : 레드 후드': '라피', '엠마 : 택티컬 업': '택엠마', '베스티 : 택티컬 업': '택스티', '은화 : 택티컬 업': '택은화', '네온 : 비전 아이': '네네온', '라플라스 : 얼티밋 히어로': '풍플라스 풍플',
+    '드레이크 : 그레이트 빌런': '풍드황 풍드끼', '아니스 : 스파클링 서머': '수니스', '아니스 : 스타': '돌니스', '레드 후드': '레드호동 레듀듀', '스노우 화이트 : 헤비암즈': '각스화 각설 수화 백설',
+    '신데렐라': '렐루 선데', '신데렐라 : 크리스탈 웨이브': '수렐루 비데', '도로시 : 세렌디피티': '수로시 수도세', '홍련': '홍북이', '홍련 : 흑영': '흑련 흑북이', '홍련 : 신살': '홍삼 삼북이 갑북이',
+    '리버렐리오': '해파리 버렐리 버렐루 버', '에밀리아': '에밀 에미 애미', '앵커 : 이노센트 메이드': '메앵', '솔린 : 프로스트 티켓': '프솔린', '미하라 : 본딩 체인': '마허라', '마리안 : 퀸': '모앵 모앵이 모엥 모엥이',
+    '드레이크 +': '드끼 드황', '앨리스': '앨끼 핑그림', '소다 : 트윙클링 바니': '바소다' }).forEach(([ko, L]) => L.split(' ').forEach((k) => { if (!(k in AL)) AL[k] = ko; }));
   const TYPO = new Set(['신', '센', '푸바', '트니라']); /* 줄임·오타: 읽기만 하고 표시에는 안 씀 */
   const byKo = {}; ALL.forEach((n) => { byKo[n.ko] = n; });
-  const NICK = {}; Object.keys(AL).forEach((k) => { const n = AL[k] && byKo[AL[k]]; if (n && !TYPO.has(k) && !NICK[n.id]) NICK[n.id] = k; });
+  const NICK = {}, NICKS = {}; Object.keys(AL).forEach((k) => { const n = AL[k] && byKo[AL[k]]; if (n && !TYPO.has(k)) { if (!NICK[n.id]) NICK[n.id] = k; (NICKS[n.id] = NICKS[n.id] || []).push(k.toLowerCase()); } });
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function tokOf(w) {
     w = String(w || '').trim(); if (!w) return null;
@@ -1136,7 +1142,7 @@
   const logQuery = () => { const seen = new Set(); return st.lq.filter(Boolean).concat(st.lqx || []).filter((x) => !seen.has(canon(x)) && seen.add(canon(x))); };
   function logQueryTouched() { st.lqx = []; const q = $('#lg-q'); if (q) q.value = ''; }
   /* 비교용: 애장품 있는 버전과 없는 버전은 같은 니케로(초상화 코드가 같음) */
-  const canon = (tok) => { if (tok[0] === '?') return tok; const n = E.get(tok); return n && n.bl ? 'c' + n.bl : tok; };
+  const canon = (tok) => { if (tok[0] === '?') { const t = tokOf(tok.slice(1)); if (t[0] === '?') return tok; tok = t; } /* 글자로 저장된 이름도 나중에 별명이 생기면 같은 니케로 */ const n = E.get(tok); return n && n.bl ? 'c' + n.bl : tok; };
   const inDeck = (deck, x) => deck.some((t) => canon(t) === canon(x));
   function logSearch(Q) {
     const out = [[], [], []];
@@ -1170,7 +1176,7 @@
     return '<div class="lg-r">' + teamHtml(me, a, Q) + teamHtml(h.op, a === 'w' ? 'l' : 'w', null) + (note ? '<small class="lg-m">' + note + '</small>' : '') + '</div>';
   }
 
-  let logBuilt = false, logMsg = { add: '', bulk: '' };
+  let logT = 0, logBuilt = false, logMsg = { add: '', bulk: '' };
   function renderView() {
     const v = st.view === 'log' ? 'log' : 'counter';
     document.querySelectorAll('#ar-views button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
@@ -1196,8 +1202,11 @@
       + '<details class="card" id="lg-allw"><summary><b>전체 기록</b> <span class="muted" id="lg-alln"></span></summary><div class="ar-row" style="margin:10px 0"><button class="ghost sm" type="button" data-log-copy>전체를 글로 복사</button><span class="muted" id="lg-cm"></span></div><div id="lg-all"></div></details>';
     $('#lg-q').addEventListener('input', (e) => {
       const toks = e.target.value.trim() ? deckOf(e.target.value) : [], ids = toks.filter((x) => x[0] !== '?'), uk = toks.filter((x) => x[0] === '?');
-      st.lq = [0, 1, 2, 3, 4].map((i) => ids[i] || null); st.lqx = uk; save(); renderLog();
+      st.lq = [0, 1, 2, 3, 4].map((i) => ids[i] || null); st.lqx = uk; save(); renderSlots('lq');
+      /* 검색은 타자가 멈추고 1초 뒤에(다시 치면 취소). Enter는 바로 */
+      clearTimeout(logT); $('#lg-res').style.opacity = '.4'; logT = setTimeout(renderLog, 1000);
     });
+    $('#lg-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(logT); renderLog(); } });
     $('#lg-allw').addEventListener('toggle', () => renderLog());
     $('#lg-file').addEventListener('change', (e) => { const L = [...(e.target.files || [])]; e.target.value = ''; if (L.length) blRead(L); });
     const dz = $('#lg-drop');
@@ -1220,7 +1229,7 @@
         return '<div class="lg-tier"><h3>' + lab[k] + ' <small>' + (R.length ? R.length + '판 · ' + w + '승 ' + l + '패' : '없음') + '</small></h3>' + R.map((x) => rowHtml(x, Q)).join('') + '</div>';
       }).join('');
     }
-    $('#lg-res').innerHTML = h; $('#lg-res').hidden = !h;
+    $('#lg-res').innerHTML = h; $('#lg-res').hidden = !h; $('#lg-res').style.opacity = '';
     $('#lg-blm').textContent = blMsg; $('#lg-blq').innerHTML = blHtml(); $('#lg-watch').innerHTML = watchHtml(); pipPaint(false);
     $('#lg-am').textContent = logMsg.add; $('#lg-bm').textContent = logMsg.bulk;
     $('#lg-alln').textContent = L.recs.length + '판';
