@@ -195,18 +195,21 @@ async function onUser(u) {
 }
 
 /* ---------- 동기화 ---------- */
-let pushT = 0, lastPush = 0, pushing = false;
+let pushT = 0, lastPush = 0, pushing = false, conflict = false; /* conflict: '어느 데이터를 쓸까요?'를 고르기 전에는 자동 저장을 멈춤(고르는 사이 클라우드를 덮어쓰지 않게) */
+/* 돌려주는 값: 저장했거나 저장할 것이 없으면 true, 실패하면 false */
 async function push(force) {
-  if (!user || !profile || pushing) return;
+  if (!user || !profile || pushing) return false;
+  if (conflict && !force) return false;
   const snap = snapshot(), h = hashOf(snap), m = meta();
-  if (!force && h === m.h) return;
+  if (!force && h === m.h) return true;
   pushing = true;
   try {
     const now = Date.now();
     await rest('PATCH', '/users/' + user.uid + '?updateMask.fieldPaths=data&updateMask.fieldPaths=updatedAt', { fields: fieldsOf({ data: snap, updatedAt: now }) }, await tok());
     setMeta(Object.assign(meta(), { uid: user.uid, ts: now, h })); lastPush = now;
     if (!$('#acct-modal') || !$('#acct-modal').hidden) render();
-  } catch (e) { console.warn('[DOROSYNC] 클라우드 저장 실패', e); } finally { pushing = false; }
+    return true;
+  } catch (e) { console.warn('[DOROSYNC] 클라우드 저장 실패', e); return false; } finally { pushing = false; }
 }
 function schedule() {
   if (!user || !profile) return;
@@ -244,6 +247,7 @@ function undoBar() {
   clearTimeout(undoBar.t); undoBar.t = setTimeout(() => { if (b.isConnected) b.remove(); }, 60000);
 }
 async function reconcile(d) {
+  conflict = false;
   const cloud = d.data || {}, cts = d.updatedAt || 0, ch = hashOf(cloud);
   const snap = snapshot(), lh = hashOf(snap), m = meta();
   const cloudEmpty = !Object.keys(cloud).length, localEmpty = !Object.keys(snap).length;
@@ -254,6 +258,7 @@ async function reconcile(d) {
   if (!localChanged && cloudNewer) return apply(cloud, cts);
   if (localChanged && !cloudNewer) return push(true);
   /* 둘 다 바뀜(또는 이 기기 첫 로그인) → 사용자에게 선택 */
+  conflict = true;
   ui(); $('#acct-modal').hidden = false;
   $('#acct-ttl').textContent = '어느 데이터를 쓸까요?';
   $('#acct-body').innerHTML = '<p>이 기기의 데이터와 클라우드에 저장된 데이터가 다릅니다.</p>' +
@@ -344,15 +349,19 @@ async function onClick(e) {
       msg('비밀번호를 설정했습니다. 이제 아이디 ' + profile.username + ' + 비밀번호로도 로그인할 수 있어요.'); render();
     }
     else if (act === 'pwreset') { await A.sendPasswordResetEmail(auth, user.email); msg(user.email + '로 비밀번호 변경 링크를 보냈습니다.'); }
-    else if (act === 'sync') { await push(true); msg('클라우드에 저장했습니다.'); }
+    else if (act === 'sync') { if (await push(true)) msg('클라우드에 저장했습니다.'); else msg('클라우드에 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.', 1); }
     else if (act === 'pull') { const d = docFields(await rest('GET', '/users/' + user.uid, null, await tok())); if (d && d.data) apply(d.data, d.updatedAt || Date.now()); }
-    else if (act === 'use-cloud') { const c = reconcile.cloud; if (c) { undoSave('cloud', snapshot()); apply(c.cloud, c.cts); } }
-    else if (act === 'use-local') { const c = reconcile.cloud; if (c) undoSave('local', c.cloud); await push(true); close(); undoBar(); }
+    else if (act === 'use-cloud') { const c = reconcile.cloud; if (c) { undoSave('cloud', snapshot()); conflict = false; apply(c.cloud, c.cts); } }
+    else if (act === 'use-local') { const c = reconcile.cloud; if (c) undoSave('local', c.cloud); if (!(await push(true))) throw new Error('클라우드에 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'); conflict = false; close(); undoBar(); }
     else if (act === 'undo-pick') await undoRun();
     else if (act === 'logout') { await push(false); await A.signOut(auth); view = 'login'; msg('로그아웃했습니다. 이 기기의 데이터는 그대로 남아 있습니다.'); }
     else if (act === 'delete') {
       if (!confirm('정말 계정을 삭제할까요? 서버의 모든 정보가 지워지고 되돌릴 수 없습니다.')) return;
+      /* 계정 삭제는 최근에 로그인한 상태에서만 됨(Firebase 규칙). 데이터부터 지우고 계정 삭제가 거부되면 반쯤 지워진 계정이 남으므로 먼저 확인 */
+      const last = Date.parse((user.metadata && user.metadata.lastSignInTime) || '') || 0;
+      if (!last || Date.now() - last > 4 * 60000) throw new Error(ERR['auth/requires-recent-login']);
       const t = await tok(), name = profile.username;
+      try { await fetch(WORKER + '/arena', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ wipe: 1 }) }); } catch (e) { /* 아레나 기록 삭제 실패는 계정 삭제를 막지 않음 */ }
       await rest('DELETE', '/usernames/' + name, null, t);
       await rest('DELETE', '/users/' + user.uid, null, t);
       await user.delete();
