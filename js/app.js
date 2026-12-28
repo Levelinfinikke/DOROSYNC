@@ -3797,7 +3797,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const x = Math.max(pl, Math.min(sr.width - w - pl, tr.left + tr.width / 2 - sr.left - w / 2));
     sub.style.paddingLeft = Math.round(x) + 'px';
   }
-  addEventListener('resize', () => { subUp(''); subAlign(curGrp); });
+  { let w0 = window.innerWidth; addEventListener('resize', () => { if (window.innerWidth !== w0) { w0 = window.innerWidth; subUp(''); } subAlign(curGrp); }); } /* 주소창이 접히고 펴질 때(높이만 바뀜)는 닫지 않음 */
   /* 휴대폰: 하단 메뉴의 싱크로·아레나를 누르면 그 탭 바로 위에 하위 탭이 세로로 뜸. 같은 탭을 다시 누르거나 바깥을 누르거나 화면을 밀면 닫힘 */
   const MOB = matchMedia('(max-width:760px)'), SUBG = { main: 1, arena: 1 }; let subOn = '', subY = 0;
   function subUp(grp) {
@@ -3831,7 +3831,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* 안드로이드: 홈 화면에 추가한 앱이 스크린샷 '공유' 목록에 뜨게(manifest share_target). sw.js는 그 요청만 처리 */
   if (/Android/.test(navigator.userAgent) && 'serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261213a')).then(() => loadJs('js/arena.js?v=20261228i'));
+  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261213a')).then(() => loadJs('js/arena.js?v=20261228k'));
   function showTab(name) {
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }

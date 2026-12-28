@@ -112,10 +112,9 @@
     '#tab-arena .lg-in{flex:1 1 84px;min-width:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:2px}',
     '#tab-arena .lg-evs{display:grid;justify-items:end;min-width:0;font-size:12.5px;line-height:1.25;color:var(--muted)}',
     '#tab-arena .lg-ev{white-space:nowrap}',
-    '#tab-arena .lg-ev b,#tab-arena .lg-nb b{color:var(--ink)}',
+    '#tab-arena .lg-ev b{color:var(--ink)}',
     '#tab-arena .lg-ev.e0 b{color:var(--ok);font-size:18px;font-weight:800}',
-    '#tab-arena .lg-nb{display:inline-flex;align-items:center;gap:3px;padding:3px 0;border:0;background:none;box-shadow:none;color:var(--muted);font:inherit;font-size:11.5px;white-space:nowrap;cursor:pointer}#tab-arena .lg-nb:hover{color:var(--ink)}#tab-arena .lg-nb svg{transition:transform .15s}#tab-arena .lg-nb[aria-expanded=true] svg{transform:rotate(180deg)}',
-    '@container(max-width:400px){#tab-arena .lg-ev.e0+.lg-nb .n{display:none}}@container(max-width:350px){#tab-arena .lg-nb:first-child{display:grid;grid-template-columns:auto auto;justify-items:end;gap:0 3px}#tab-arena .lg-nb:first-child .n{grid-area:1/1/2/3;font-size:12.5px}#tab-arena .lg-nb:first-child .n b{color:var(--ok);font-size:16px}}', /* 좁은 카드: 같은 덱 전적이 있으면 비슷한 덱 숫자는 펼쳤을 때만, 없으면 숫자를 위 줄에 */
+    '#tab-arena .lg-nb{display:inline-flex;align-items:center;gap:3px;margin:-6px -4px -6px 0;padding:6px 4px 6px 0;border:0;background:none;box-shadow:none;color:var(--muted);font:inherit;font-size:12.5px;line-height:1.25;white-space:nowrap;cursor:pointer}#tab-arena .lg-nb:hover svg{color:var(--ink)}#tab-arena .lg-nb svg{flex:none;transition:transform .15s}#tab-arena .lg-nb[aria-expanded=true] svg{transform:rotate(180deg)}#tab-arena .lg-ev.e1 b{color:var(--ok);font-size:16px;font-weight:800}#tab-arena .lg-ev.e1 small{margin-right:4px;font-size:11px}#tab-arena .lg-nr>h4{grid-column:1/-1;margin:0;font-size:12px;font-weight:600;color:var(--muted)}',
     '#tab-arena .lg-nr{flex:1 1 100%;--cw:30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:6px 14px;max-height:300px;overflow:auto;padding:8px 3px 3px;border-top:1px solid var(--line)}#tab-arena .lg-nr>div{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}#tab-arena .lg-nd{display:flex;gap:4px}#tab-arena .lg-nr .ar-pk em{font-size:9.5px}#tab-arena .lg-nr .lg-ev b{color:var(--ok)}',
     '#tab-arena .lg-cd>.lg-est{flex:1 1 100%;font-size:12.5px}',
     '#tab-arena .lg-op{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 10px}#tab-arena .lg-op .ar-seg button{font-size:13px;padding:5px 12px}',
@@ -1073,14 +1072,15 @@
   }
   const exact = (c) => (c.w[0] > c.l[0] ? 1 : 0); /* 바로 그 덱을 이긴 기록이 있으면 먼저 */
   const I_CHEV = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  /* 전적: 검색한 바로 그 덱 상대는 크게, 비슷한 덱(1·2기 다름) 상대는 펼치면 어떤 덱이었는지 */
+  /* 전적 한 줄: 검색한 바로 그 덱 상대 기록. 없으면 비슷한 덱(1·2기 다름) 상대 기록을 '비슷'으로. 비슷한 덱 기록이 있으면 누를 수 있고, 펼치면 어떤 덱이었는지 */
   const NEARX = new Map(), NOPEN = new Set();
   const evHtml = (c, Q) => {
-    const w = c.w[1] + c.w[2], l = c.l[1] + c.l[2]; let h = c.w[0] || c.l[0] ? '<span class="lg-ev e0"><b>' + c.w[0] + '승</b> ' + c.l[0] + '패</span>' : '';
-    if (w || l) { const k = setKey(Q) + '|' + setKey(c.deck); NEARX.set(k, { c, Q }); h += '<button type="button" class="lg-nb" data-near="' + esc(k) + '" aria-expanded="' + NOPEN.has(k) + '"><span>비슷한 덱</span><span class="n"><b>' + w + '승</b> ' + l + '패</span>' + I_CHEV + '</button>'; }
-    return h;
+    const w = c.w[1] + c.w[2], l = c.l[1] + c.l[2], x = c.w[0] || c.l[0], ev = (k, a, b, t) => '<span class="lg-ev ' + k + '">' + t + '<b>' + a + '승</b> ' + b + '패</span>';
+    const h = x ? ev('e0', c.w[0], c.l[0], '') : w || l ? ev('e1', w, l, '<small>비슷</small>') : ''; if (!(w || l)) return h;
+    const k = setKey(Q) + '|' + setKey(c.deck); NEARX.set(k, { c, Q, w, l });
+    return '<button type="button" class="lg-nb" data-near="' + esc(k) + '" aria-expanded="' + NOPEN.has(k) + '" title="비슷한 덱 상대 기록">' + h + I_CHEV + '</button>';
   };
-  const nearHtml = (k) => { const x = NEARX.get(k); if (!x) return ''; return '<div class="lg-nr">' + [...x.c.near.values()].sort((a, b) => (b.w > 0) - (a.w > 0) || a.j - b.j || b.w - a.w || a.l - b.l).slice(0, 30).map((o) => '<div><span class="lg-nd">' + o.deck.map((t) => pkCard(t, inDeck(x.Q, t) ? '' : 'df')).join('') + '</span><span class="lg-ev">' + (o.w ? '<b>' + o.w + '승</b> ' : '') + (o.l ? o.l + '패' : '') + '</span></div>').join('') + '</div>'; };
+  const nearHtml = (k) => { const x = NEARX.get(k); if (!x) return ''; return '<div class="lg-nr"><h4>비슷한 덱 상대 ' + x.w + '승 ' + x.l + '패</h4>' + [...x.c.near.values()].sort((a, b) => (b.w > 0) - (a.w > 0) || a.j - b.j || b.w - a.w || a.l - b.l).slice(0, 30).map((o) => '<div><span class="lg-nd">' + o.deck.map((t) => pkCard(t, inDeck(x.Q, t) ? '' : 'df')).join('') + '</span><span class="lg-ev">' + (o.w ? '<b>' + o.w + '승</b> ' : '') + (o.l ? o.l + '패' : '') + '</span></div>').join('') + '</div>'; };
   let statC = { n: -1 };
   function nikStats() { /* 니케별 승·패, 덱 목록(대체 니케 고를 때) */
     const R = logAll(); if (statC.n === R.length) return statC;
