@@ -2669,6 +2669,9 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const sv = srvChips(), p = qSum(q.ev), m = { d: sv.d + p.d, r: sv.r + p.r, o: uid };
     if (m.d !== l.d || m.r !== l.r || l.o !== uid) chipSave(m);
     if (q.ev.length) chipFlush(800);
+    /* 내가 올린 아레나 기록이 개추를 받았으면(칩은 서버가 이미 넣음) 새로 받은 만큼 알림 */
+    const up = Math.floor(+(a.doc && a.doc.arUp) || 0), UK = 'dorosync-arup', o = lsJ(UK, {}), was = o.u === uid ? +o.n || 0 : 0;
+    if (up > was) setTimeout(() => toast('내 아레나 기록이 개추 ' + (up - was) + '번을 받아 싱크칩 ' + ((up - was) * 100).toLocaleString('ko-KR') + '개를 받았습니다', 6000), 1500); if (up !== was) lsS(UK, { u: uid, n: up });
   });
   /* 가챠 머신 하루 상한(한국 시간 자정 기준): 싱크칩(환산) 100,000 · DORO칩 100. 둘 중 하나라도 채우면 컴플리트 → 그날 뽑기 종료. 서버도 같은 상한으로 검사 */
   const GM_CAP = { d: 100000, r: 100 }, GM_SRC = { ssr: 1, label: 1, cap: 1, streak: 1 }, GM_K = 'dorosync-gmday';
@@ -3810,7 +3813,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     Promise.all(L.map((k) => loadJs(GJS[k]))).then(() => { if (curTab !== sec) return; if (sec === 'game') renderLobby(); else if (sec === 'dex') renderDex(); else gameMount(sec); }).catch(() => { if (curTab === sec && el && (sec === 'game' || !el.querySelector('.gjs-w'))) return; if (curTab === sec && el) el.innerHTML = '<p class="muted" style="padding:24px;text-align:center">게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; });
   }
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
-  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261213a')).then(() => loadJs('js/arena.js?v=20261228g'));
+  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261213a')).then(() => loadJs('js/arena.js?v=20261228h'));
   function showTab(name) {
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
