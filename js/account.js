@@ -195,6 +195,7 @@ async function onUser(u) {
 }
 
 /* ---------- 동기화 ---------- */
+let held = false; /* 아레나 화면 인식 중: 기록이 이어서 들어오므로 5분에 한 번만 저장 */
 let pushT = 0, lastPush = 0, pushing = false, conflict = false; /* conflict: '어느 데이터를 쓸까요?'를 고르기 전에는 자동 저장을 멈춤(고르는 사이 클라우드를 덮어쓰지 않게) */
 /* 돌려주는 값: 저장했거나 저장할 것이 없으면 true, 실패하면 false */
 async function push(force) {
@@ -214,7 +215,7 @@ async function push(force) {
 function schedule() {
   if (!user || !profile) return;
   clearTimeout(pushT);
-  const wait = Math.max(4000, 15000 - (Date.now() - lastPush));
+  const wait = Math.max(4000, (held ? 300000 : 15000) - (Date.now() - lastPush));
   pushT = setTimeout(() => push(false), wait);
 }
 function apply(data, ts) {
@@ -385,6 +386,7 @@ async function onClick(e) {
     get user() { return user && profile ? { uid: user.uid, username: profile.username } : null; },
     get doc() { return profile; },
     token: () => tok(),
+    hold(on) { if (held === !!on) return; held = !!on; if (!held) schedule(); },
     /* 내 문서의 일부 필드 저장: patch({ auto: {...}, autoDue: '...' }) */
     async patch(obj) {
       if (!user || !profile) throw new Error('login');

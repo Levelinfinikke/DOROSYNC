@@ -245,7 +245,7 @@
     const root = document.getElementById('tab-arena'); if (!root) return;
     if (!document.getElementById('ar-css')) { const s = document.createElement('style'); s.id = 'ar-css'; s.textContent = CSS + BLINK + '#tab-arena #lg-st{padding:3px 8px;border-radius:8px}'; document.head.appendChild(s); }
     if (!built) { built = true; root.innerHTML = '<div class="ar"><div id="ar-vl"></div></div>'; root.addEventListener('click', onClick); }
-    cfgSync(); renderLog(); sharedLoad(); logShared(); /* 탭을 열 때마다(1분에 한 번까지) 서버 기록을 다시 받음 */
+    cfgSync(); renderLog(); sharedLoad(); logShared(); /* 탭을 열 때마다(5분에 한 번까지) 서버 기록을 다시 받음 */
   }
   function slotHtml(side, n, i) {
     if (!n) return '<span class="lg-sl"><button type="button" class="ar-s e" data-slot="' + side + i + '" aria-label="니케 고르기"></button><em>&nbsp;</em></span>';
@@ -603,7 +603,7 @@
       const L = b.rows.reduce((a, r) => a.concat(r.C), []), n = L.filter((c) => c.id).length, t = '(' + n + '/' + L.length + ') ', q = b.q;
       if (n < L.length) return b.wait ? [t + '니케 인식 중…', 'i'] : n < L.length / 2 ? [t + '이름이 잘 안 보입니다. 게임 창을 키워 주세요(한국어만 가능).', 'w'] : [t + '? 칸의 니케를 골라 주세요', 'w'];
       if (!q) return [t + '인식 완료', 'ok'];
-      return q.added ? [t + '기록했습니다', 'ok'] : q.dup ? [t + '이미 기록한 전투입니다', 'i'] : q.nologin ? [t + '로그인하면 기록됩니다', 'w'] : !q.win ? ['이긴 쪽을 골라 주세요', 'w'] : [t + '기록 추가를 눌러 주세요', 'w'];
+      return q.added ? [t + '기록했습니다', 'ok'] : q.dup ? [t + DUPT[q.dup], 'i'] : q.nologin ? [t + '로그인하면 기록됩니다', 'w'] : !q.win ? ['이긴 쪽을 골라 주세요', 'w'] : [t + '기록 추가를 눌러 주세요', 'w'];
     }
     if (WATCH.why && stuck()) return [WATCH.why === 'deck' ? '대전 화면입니다. 전투 기록 창을 열어 주세요.' : WATCH.why === 'small' ? '이름이 잘 안 보입니다. 게임 창을 키워 주세요(한국어만 가능).' : reg ? '결과 화면이 아닙니다. 전투 기록 창을 열어 주세요.' : '대전 화면이 아닙니다.', 'w'];
     return [reg ? '전투 기록 창을 기다리는 중' : '대전 화면을 기다리는 중', 'i'];
@@ -754,6 +754,7 @@
     }
     tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 인식을 멈췄습니다.'));
     loadPorts(); await nameFont(); lnWarm(); /* 초상화는 비슷한 이름을 가릴 때만 쓰므로 기다리지 않음 */
+    if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(true);
     WATCH.on = true; WATCH.prev = WATCH.seen = WATCH.cur = WATCH.view = null; WATCH.why = ''; WATCH.noT = 0; WATCH.stT = Date.now(); WATCH.changed = true; WATCH.lastRes = '';
     try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},' + TICK + ')'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
     catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, TICK)) }; }
@@ -780,7 +781,7 @@
     const st0 = d.createElement('style'); pkRaw(ALL[0]); /* 카드 모양(.pk) 스타일은 사이트 것을 그대로 옮김 */
     let pc = ''; for (const x of document.styleSheets) { try { for (const r of x.cssRules) if (/(^|[\s,])\.pk[\s.{:-]|keyframes pk/.test(r.cssText.slice(0, 120)) && !/^[.#](rd|hv|pp|ar)/.test(r.cssText)) pc += r.cssText; } catch (e) { /* 다른 사이트 스타일 */ } }
     const bs = d.createElement('base'); bs.href = document.baseURI; d.head.appendChild(bs); st0.textContent = pc + PIP_CSS; d.head.appendChild(st0);
-    d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="d"></div><div id="f"></div><div id="b"><button type="button" data-p="now" title="이 창을 한 번 누르면 C 키로도 읽습니다">지금 읽기 (C)</button><button type="button" data-p="stop">멈추기</button></div>';
+    d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="d"></div><div id="f"></div><div id="b"><button type="button" data-p="now" title="이 창을 한 번 누르면 C 키로도 읽습니다">지금 읽기 (C)</button><button type="button" data-p="stop">끝내기</button></div>';
     d.body.addEventListener('click', (e) => { const fx = e.target.closest('[data-bl-sug],[data-bl-win],[data-sask]'); if (fx) { pipFix(fx); return; } const sl = e.target.closest('[data-sel]'); if (sl) { WATCH.sel = sl.dataset.sel; pipLive(liveBoard()); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
     d.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && !e.isComposing) { const id = tokOf(e.target.value.trim()); if (id && id[0] !== '?') pipSet(e.target.dataset.at, id); else e.target.select(); } return; } if (isC(e)) { e.preventDefault(); watchNow(); } });
     ['focus', 'blur'].forEach((n) => w.addEventListener(n, pipPaint));
@@ -806,17 +807,19 @@
     const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, c = d.getElementById('c'); if (!c) return;
     const pend = BLQ.filter(openQ).length; c.textContent = '기록 ' + (WATCH.added || 0) + '판' + (pend > 1 ? ' · 확인 ' + pend : '');
     const nb = d.querySelector('[data-p=now]'); if (nb) { nb.classList.toggle('go', !!WATCH.now); const t = d.hasFocus() ? '지금 읽기 (C)' : '지금 읽기'; if (nb.textContent !== t) nb.textContent = t; } /* C는 이 창이 선택돼 있을 때만 들으므로 그때만 (C)를 보임 */
+    const sb = d.querySelector('[data-p=stop]'), np = pendN(), s = np ? '끝내고 올리기 (' + np + ')' : '끝내기'; if (sb && sb.textContent !== s) sb.textContent = s;
     d.querySelectorAll('#b button').forEach((b) => { b.disabled = !WATCH.on; });
   }
   function watchStop(msg) {
-    WATCH.on = false; WATCH.now = false; blink('x'); pipClose();
+    WATCH.on = false; WATCH.now = false; blink('x'); pipClose(); if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(false);
+    const m0 = typeof msg === 'string' ? msg : '인식을 멈췄습니다.', np = pend().length; if (np) flushUp().then((n) => { if (!WATCH.on) watchLog(n < 0 ? np + '판을 아직 못 올렸습니다. 다음에 다시 올립니다.' : m0 + ' ' + np + '판을 올렸습니다.'); });
     if (WATCH.worker) { WATCH.worker.terminate(); WATCH.worker = null; }
     if (WATCH.stream) WATCH.stream.getTracks().forEach((t) => t.stop());
     if (WATCH.reader) { WATCH.reader.cancel().catch(() => {}); WATCH.reader = null; }
     if (WATCH.clone) { WATCH.clone.stop(); WATCH.clone = null; }
     if (WATCH.frame) { WATCH.frame.close(); WATCH.frame = null; }
     if (WATCH.video) WATCH.video.remove(); WATCH.stream = WATCH.cap = WATCH.video = null;
-    watchLog(typeof msg === 'string' ? msg : '인식을 멈췄습니다.');
+    watchLog(m0 + (np ? ' ' + np + '판 올리는 중…' : ''));
   }
 
   /* ---------- 실전기록: 내 PvP 대전 기록 검색 ----------
@@ -931,16 +934,36 @@
   const me = () => (window.doroAccount && window.doroAccount.user) || null;
   async function api(body) {
     let t = ''; try { t = await window.doroAccount.token(); } catch (e) { /* 로그인 안 됨 */ } if (!t) return { ok: false, error: 'login' };
-    try { const u = me(); if (u && body.add) { body.nick = u.username || ''; if (window.doroPf) body.prof = window.doroPf.now(); } const r = await fetch(ARENA_API, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await r.json(); } catch (e) { return { ok: false, error: 'network' }; }
+    try { const u = me(); if (u && body.add) { body.nick = u.username || ''; if (window.doroPf) body.prof = window.doroPf.now(); } const r = await fetch(ARENA_API, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!body.add && body.add.length <= UPN }); return await r.json(); } catch (e) { return { ok: false, error: 'network' }; }
   }
   async function sharedLoad() {
     if (window.doroPf) window.doroPf.sync(); /* 내 프로필이 바뀌었으면 서버에 */
-    if (Date.now() - sharedAt < 60000) return; sharedAt = Date.now();
+    if (Date.now() - sharedAt < 300000) return; sharedAt = Date.now();
     try { const j = await (await fetch(ARENA_API)).json(); if (j && j.ok && Array.isArray(j.recs)) { SHARED = j.recs.filter((r) => Array.isArray(r.w) && Array.isArray(r.l)); SHUS = Array.isArray(j.users) ? j.users : []; SHU = new Map(); SHARED.forEach((r) => { if (SHUS[r.u]) SHU.set(recKeyOf(r), r.u); }); HIDE = new Set(Array.isArray(j.hide) ? j.hide : []); voteSet(j.votes); renderLog(); } } catch (e) { /* 서버를 못 읽으면 내 기록만 */ }
     /* 아직 서버에 못 올린 내 기록(로그인 전에 쌓였거나 올리다 실패한 것)을 올림 */
-    const L = logGet(); if (me() && !L.up && (await upload(L.recs.filter((r) => !r.s)))) { const L2 = logGet(); L2.up = 1; logSave(L2); }
+    if (!WATCH.on) await flushUp();
   }
   /* 서버에 올리기: 한 번에 100판씩. 실패하면 false(다음에 다시 올리도록 표시) */
+  /* 올리기: 한 판마다 보내지 않고 모아서 한 번에(p = 아직 안 올린 기록, 이 브라우저에는 바로 저장돼 있음).
+     화면 인식 중 → 인식을 끝낼 때(그 전이라도 10분 또는 50판마다) · 직접 추가 → 8초 뒤 · 못 보내고 닫으면 다음에 아레나를 열 때 */
+  const UPN = 50; let upT = 0, upB = null, upBad = false; /* upBad: 방금 실패함 → 10분 뒤에만 다시(판마다 다시 보내지 않게) */
+  const pend = () => { const L = logGet(); return me() ? L.recs.filter((r) => !r.s && (r.p || !L.up)) : []; };
+  let pnC = -1; const pendN = () => (pnC < 0 ? (pnC = pend().length) : pnC); /* 상태 창이 자주 물어보므로 기록이 바뀔 때만 다시 셈 */
+  function upSoon() {
+    if (upBad && upT) return; if (WATCH.on && pend().length >= UPN) { flushUp(); return; } if (upT && WATCH.on) return;
+    clearTimeout(upT); upT = setTimeout(flushUp, WATCH.on ? 600000 : 8000);
+  }
+  function flushUp() {
+    clearTimeout(upT); upT = 0; if (upB) return upB; const P = pend(); if (!P.length) return Promise.resolve(0);
+    return (upB = (async () => {
+      const ok = await upload(P), K = new Set(P.map(recKeyOf)); upB = null; upBad = !ok; if (!ok) { if (!upT) upT = setTimeout(flushUp, 600000); return -1; }
+      const L = logGet(); L.up = 1; L.recs.forEach((r) => { const k = recKeyOf(r); if (K.delete(k)) delete r.p; }); logSave(L);
+      if (K.size) api({ del: [...K] }); /* 보내는 사이 되돌린 기록 */
+      if (L.recs.some((r) => r.p)) upSoon(); live(); return P.length;
+    })());
+  }
+  window.addEventListener('pagehide', () => { if (pend().length) flushUp(); });
+  window.addEventListener('doroacct', () => { pnC = -1; if (built && !WATCH.on && me()) flushUp(); });
   async function upload(list) {
     for (let i = 0; i < list.length; i += 100) {
       const j = await api({ add: list.slice(i, i + 100).map((r) => ({ w: r.w, l: r.l, a: r.a || '' })) });
@@ -981,18 +1004,21 @@
   let ownC = { d: null, s: null };
   function owned() { const d = window.doroBL && window.doroBL.data, L = d && d.nikkes; if (ownC.d === L) return ownC.s; ownC = { d: L, s: L && L.length >= 20 ? new Set(L.map((x) => 'c' + x.code)) : null }; return ownC.s; }
   const lacks = (deck) => { const O = owned(); return O ? deck.filter((t) => { const c = canon(t); return /^c\d/.test(c) && !O.has(c); }) : []; };
+  /* 이미 있는 전투: 내가 기록한 것 / 다른 유저가 올렸거나 사이트에 처음부터 있는 것 */
+  const DUPT = { me: '이미 기록된 전투입니다.', srv: '이미 서버에 존재하는 기록입니다.' };
+  const isMine = (w, l) => { const k = recKeyOf({ w, l }); return logGet().recs.some((r) => !r.s && recKeyOf(r) === k); };
   const hasRec = (w, l) => { const k = recKeyOf({ w, l }); return logAll().some((r) => recKeyOf(r) === k); };
   /* 기록 넣기(로그인한 유저만): 이 브라우저와 서버에. 돌려주는 값 = 넣은 판 수, -1이면 로그인 필요 */
   function logAdd(list) {
     if (!me()) return -1;
     const L = logGet(), n0 = L.recs.length, t0 = Date.now(), fresh = list.filter((r) => !hasRec(r.w, r.l));
-    fresh.forEach((r, i) => L.recs.push({ w: r.w, l: r.l, a: r.a || '', m: r.m || '', t: r.t || t0 + i })); logSave(L);
+    fresh.forEach((r, i) => L.recs.push({ w: r.w, l: r.l, a: r.a || '', m: r.m || '', t: r.t || t0 + i, p: 1 })); logSave(L);
     const n = L.recs.length - n0;
-    if (n) upload(fresh).then((ok) => { if (!ok) { const L2 = logGet(); L2.up = 0; logSave(L2); } }); /* 실패하면 다음에 탭을 열 때 다시 올림 */
+    if (n) upSoon();
     return n;
   }
   /* 같은 전투(양쪽 구성과 순서가 모두 같음)는 하나만 남김. 순서가 다르면 다른 전투 */
-  function logSave(L) { const seen = new Set(); L.recs = L.recs.filter((r) => { delete r.h; const k = recKeyOf(r); if (seen.has(k)) return false; seen.add(k); return true; }); try { localStorage.setItem(LOGK, JSON.stringify(L)); } catch (e) { /* 저장 불가 */ } }
+  function logSave(L) { pnC = -1; const seen = new Set(); L.recs = L.recs.filter((r) => { delete r.h; const k = recKeyOf(r); if (seen.has(k)) return false; seen.add(k); return true; }); try { localStorage.setItem(LOGK, JSON.stringify(L)); } catch (e) { /* 저장 불가 */ } }
 
 
   /* 비교용: 같은 니케는 초상화 코드로 */
@@ -1437,8 +1463,8 @@
     const nr = t.closest('[data-newr]'); if (nr) { NEWD.res = NEWD.res === nr.dataset.newr ? '' : nr.dataset.newr; renderLog(); return true; }
     if (t.closest('[data-newadd]')) {
       if (!NEWD.a.every(Boolean) || !NEWD.d.every(Boolean) || !NEWD.res) return true;
-      const aw = NEWD.res === 'a', n = logAdd([{ w: (aw ? NEWD.a : NEWD.d).slice(), l: (aw ? NEWD.d : NEWD.a).slice(), a: aw ? 'w' : 'l' }]);
-      logNote = n < 0 ? '로그인하면 기록을 추가할 수 있습니다.' : n ? '1판 추가' : '이미 있는 전투입니다'; if (n >= 0) { NEWD.a = E5(); NEWD.d = E5(); NEWD.res = ''; } renderLog(); return true;
+      const aw = NEWD.res === 'a', RW = [(aw ? NEWD.a : NEWD.d).slice(), (aw ? NEWD.d : NEWD.a).slice()], n = logAdd([{ w: RW[0], l: RW[1], a: aw ? 'w' : 'l' }]);
+      logNote = n < 0 ? '로그인하면 기록을 추가할 수 있습니다.' : n ? '1판 추가' : DUPT[isMine(...RW) ? 'me' : 'srv']; if (n >= 0) { NEWD.a = E5(); NEWD.d = E5(); NEWD.res = ''; } renderLog(); return true;
     }
     const mo = t.closest('[data-more]'); if (mo) { const k = mo.dataset.more; MORE[k] = Math.min(+mo.dataset.n, (MORE[k] || (k === 'all' ? 60 : capOf(st.lqs.length))) + 40); renderLog(); return true; }
     if (t.closest('[data-exopen]')) { st.exOpen = !st.exOpen; renderLog(); return true; }
@@ -1727,7 +1753,7 @@
   function blSay(q) {
     if (WATCH.on && !q.added) return; /* 확인 필요·이미 기록함 등은 현황 한 줄로 */
     const need = q.L.concat(q.R).filter((x) => !x).length, deck = (a) => a.map((x) => (x ? nameOf(x) : '?')).join(' ');
-    if (q.dup) watchLog('이미 기록한 전투입니다.');
+    if (q.dup) watchLog(DUPT[q.dup]);
     else if (q.nologin) watchLog('전투 기록을 읽었습니다. 로그인하면 기록됩니다.', true, 'w');
     else if (q.added) { WATCH.added = (WATCH.added || 0) + 1; watchLog('인식 완료 · 기록함: ' + deck(q[q.win]) + ' > ' + deck(q[q.win === 'L' ? 'R' : 'L']), true, 'ok'); }
     else watchLog('전투 기록을 읽었습니다. ' + (need ? '확인이 필요한 칸 ' + need + '개' : '') + (need && !q.win ? ', ' : '') + (!q.win ? '승패 선택' : '') + ' — 실전기록에서 골라 주세요.', true, 'w');
@@ -1755,7 +1781,7 @@
   }
   function blCommit(q, auto) {
     const w = q[q.win], l = q[q.win === 'L' ? 'R' : 'L'], t = Date.now();
-    if (hasRec(w, l)) { q.dup = true; return; } /* 이미 있는 전투(구성·순서 같음) */
+    if (hasRec(w, l)) { q.dup = isMine(w, l) ? 'me' : 'srv'; return; } /* 이미 있는 전투(구성·순서 같음) */
     if (!me()) { q.nologin = true; return; } q.nologin = false;
     logAdd([{ w: w.slice(), l: l.slice(), a: q.win === 'L' ? 'w' : 'l', t }]); q.added = t; q.auto = auto; /* 전투 기록 창은 왼쪽이 공격, 오른쪽이 방어 */
     /* 기억: 살아 있는 칸에서 초상화가 약했으면(스킨 등) 그 모습을 */
@@ -1773,7 +1799,7 @@
       const close = '<button class="ghost sm" type="button" data-bl-x="' + k + '" aria-label="닫기">×</button>';
       if (q.err) return '<div class="lg-bl"><div class="ar-row ar-sp"><span class="muted">' + esc(q.name) + ' · ' + esc(q.err) + '</span>' + close + '</div></div>';
       const need = ['L', 'R'].reduce((a, sd) => a + q[sd].filter((x) => !x).length, 0), lock = q.added || q.dup;
-      const st0 = q.added ? '기록함' : q.dup ? '이미 기록한 전투' : q.nologin ? '로그인하면 기록할 수 있습니다' : need ? need + '칸 확인 필요' : !q.win ? '이긴 쪽을 골라 주세요' : '';
+      const st0 = q.added ? '기록함' : q.dup ? DUPT[q.dup] : q.nologin ? '로그인하면 기록할 수 있습니다' : need ? need + '칸 확인 필요' : !q.win ? '이긴 쪽을 골라 주세요' : '';
       const side = (sd) => {
         const cells = q.cells[sd].map((c, i) => { const id = q[sd][i];
           const inner = id ? pkCard(id, c.dead ? 'dead' : '') : '<span class="ar-pk ask">' + askCard(c.pt) + '<em>?</em></span>';
@@ -1793,7 +1819,7 @@
     const ty = t.closest('[data-bl-type]'); if (ty) { const p = at(ty.dataset.blType); if (p && p.q) { const v = window.prompt('니케 이름이나 별명 (선택 창에 없는 니케도 됨)'); const tok = v && tokOf(v); if (tok) { p.q[p.sd][p.i] = tok; p.q.cells[p.sd][p.i].how = 'user'; renderLog(); } } return true; }
     const wn = t.closest('[data-bl-win]'); if (wn) { const q = BLQ[+wn.dataset.blWin.slice(0, -1)]; if (q) { q.win = wn.dataset.blWin.slice(-1); renderLog(); } return true; }
     const ad = t.closest('[data-bl-add]'); if (ad) { const q = BLQ[+ad.dataset.blAdd]; if (q && q.win && q.L.every(Boolean) && q.R.every(Boolean)) { blCommit(q, false); renderLog(); } return true; }
-    const un = t.closest('[data-bl-undo]'); if (un) { const q = BLQ[+un.dataset.blUndo]; if (q && q.added) { const L = logGet(), j = L.recs.findIndex((r) => r.t === q.added); if (j >= 0) { const key = recKeyOf(L.recs[j]); L.recs.splice(j, 1); logSave(L); if (me()) api({ del: [key] }); } q.added = null; q.auto = false; renderLog(); } return true; }
+    const un = t.closest('[data-bl-undo]'); if (un) { const q = BLQ[+un.dataset.blUndo]; if (q && q.added) { const L = logGet(), j = L.recs.findIndex((r) => r.t === q.added); if (j >= 0) { const r0 = L.recs[j], key = recKeyOf(r0); L.recs.splice(j, 1); logSave(L); if (me() && !r0.p) api({ del: [key] }); live(); } q.added = null; q.auto = false; renderLog(); } return true; }
     return false;
   }
 

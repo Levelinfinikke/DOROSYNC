@@ -37,7 +37,7 @@ export default {
       'Access-Control-Max-Age': '86400',
       'Vary': 'Origin',
     };
-    const out = (status, body, extra) => new Response(JSON.stringify(body), {
+    const out = (status, body, extra) => new Response(typeof body === 'string' ? body : JSON.stringify(body), {
       status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors, ...(extra || {}) },
     });
 
@@ -792,9 +792,11 @@ let TV_MEM = null;
 async function siteTv(env) { const now = Date.now(); if (TV_MEM && now - TV_MEM.t < 30000) return TV_MEM.tv; const st = await fsGet('meta/site', await saHead(env)); let tv = null; try { const c = st && st.f.j ? JSON.parse(st.f.j) : null; tv = c ? { tv: c.tv || null, nk: c.nk || [], packs: c.packs || [], gacha: c.gacha || [], sets: Array.isArray(c.sets) ? c.sets : null } : null; } catch (e) { tv = null; } TV_MEM = { t: now, tv }; return tv; }
 async function siteImg(id, env, out) {
   if (!/^[a-z0-9]{8,24}$/.test(id) || !env.FIREBASE_SA) return out(404, { ok: false, error: 'not found' });
+  const ck = new Request('https://cache.dorosync/img/' + id); try { const c = await caches.default.match(ck); if (c) return c; } catch (e) { /* 캐시 없음 */ } /* 방문자마다 Firestore에서 다시 읽지 않게 */
   const d = await fsGet('img/' + id, await saHead(env)); if (!d || !d.f.b) return out(404, { ok: false, error: 'not found' });
   const bin = atob(d.f.b), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  return new Response(u8, { status: 200, headers: { 'Content-Type': /^image\/(webp|jpeg|png)$/.test(d.f.t) ? d.f.t : 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' } });
+  const rs = new Response(u8, { status: 200, headers: { 'Content-Type': /^image\/(webp|jpeg|png)$/.test(d.f.t) ? d.f.t : 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' } });
+  try { const c = new Response(rs.clone().body, rs); c.headers.set('X-Cache', 'HIT'); await caches.default.put(ck, c); } catch (e) { /* 캐시 저장 실패는 무시 */ } return rs;
 }
 async function adminSite(b, H0, out) {
   const H = Object.assign({ 'Content-Type': 'application/json' }, H0), now = Date.now();
@@ -884,7 +886,8 @@ async function feedback(req, env, out) {
  * arena/<uid>: 그 유저가 올린 기록 j(JSON [{w,l,a,t}]), n(판 수), nick(로그인 아이디, 관리자만 봄), ban(차단), at,
  *   남에게 보이는 프로필 nk(닉네임)·pf(니케)·fr(테두리)·pn(1 = 닉네임 그대로, 0 = 가운데를 가림). 아직 안 보낸 유저는 올린 사람 표시가 없음
  *   w 이긴 덱 · l 진 덱(니케 id 5개씩), a 공격한 쪽('w' 이긴 쪽 · 'l' 진 쪽 · '' 모름)
- * GET  /arena                 모든 유저 기록(차단된 유저 제외, 같은 전투는 먼저 올린 유저 것 하나). recs[].u = users[] 번호(올린 유저 {n, pf, fr}). 1분 캐시
+ * GET  /arena                 모든 유저 기록(차단된 유저 제외, 같은 전투는 먼저 올린 유저 것 하나). recs[].u = users[] 번호(올린 유저 {n, pf, fr}). 2분 캐시
+ *   다시 읽을 때는 지난번 뒤로 바뀐 유저 문서만 읽음(up = 마지막으로 바뀐 때). 12시간마다 한 번 전체를 다시 읽음. arena 문서를 고칠 때는 꼭 up도 함께 써야 함(commit이 넣음)
  * POST /arena {prof:{pf,fr,pn}} 내 프로필 갱신(기록을 올린 적이 있을 때만 저장). add와 함께 보내면 같이 저장
  * POST /arena {add:[{w,l,a}]} 로그인한 유저가 자기 기록 추가(한 번에 100판) · {del:['w>l', …]} 자기 기록 삭제 · {wipe:1} 자기 기록 전부 삭제
  * POST /arena {vote:'덱|상대 덱', v:1|-1|0, r:['w>l', …]} 로그인한 유저의 개추·비추(카운터 덱 하나에 계정당 한 표, 0 = 취소)
@@ -895,9 +898,12 @@ async function feedback(req, env, out) {
  * arenavotes/_sum: 투표 합계 v(JSON {키:[개추,비추]}), 숨긴 전투 hide(JSON [키]) · arenavotes/<uid>: 그 유저의 투표 v(JSON {키:1|-1})
  *   합계를 한 문서에 모아 두어, 조회할 때 유저 수만큼 읽지 않음. 유저 문서와 합계는 한 번에(커밋 하나로) 씀
  * 유저의 쓰기는 ban 필드를 건드리지 않고(updateMask), 읽은 뒤 문서가 바뀌었으면 다시 읽어 씀(updateTime 조건) */
+const ARENA_TTL = 120000, ARENA_FULL = 43200000, ARENA_BACK = 120000; /* 목록 캐시 2분 · 전체 다시 읽기 12시간 · 겹쳐 읽는 시간(커밋이 늦은 것 대비) */
+let ARENA_ST = null; /* { t 읽은 때, full 전체를 읽은 때, L 유저 문서들 } */
 let ARENA_MEM = null, ARENA_OWN = null; /* ARENA_OWN: 기록 키 → 처음 올린 유저(5분) */
 const ARENA_UP = 100; /* 내 기록이 개추받을 때마다 받는 싱크칩 */
 const ARENA_KEY = () => new Request('https://cache.dorosync/arena/v1');
+const ARENA_STK = () => new Request('https://cache.dorosync/arena/st1');
 const arenaDrop = async () => { ARENA_MEM = null; ARENA_OWN = null; try { await caches.default.delete(ARENA_KEY()); } catch (e) { /* 캐시 없음 */ } };
 async function arena(req, env, out) {
   if (!env.FIREBASE_SA) return out(503, { ok: false, error: 'not_ready' });
@@ -906,6 +912,17 @@ async function arena(req, env, out) {
   const head = async () => Object.assign({ 'Content-Type': 'application/json' }, await saHead(env));
   /* 읽기 실패(429·5xx)를 '기록 없음'으로 보지 않도록, 실패하면 예외 */
   const all = async (H) => { const L = []; let pt = ''; for (let i = 0; i < 20; i++) { const res = await fetch(FS + '/arena?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), { headers: H }); if (!res.ok) throw new Error('read'); const r = await res.json(); (r.documents || []).forEach((d) => { const o = {}; Object.entries(d.fields || {}).forEach(([k, v]) => { o[k] = dec(v); }); o.uid = d.name.split('/').pop(); L.push(o); }); pt = r.nextPageToken; if (!pt) break; } return L; };
+  /* 모든 유저 문서: 가지고 있는 것에 그 뒤 바뀐 문서만 더함 → 유저가 늘어도 읽기 수가 늘지 않음 */
+  const allNew = async (H) => {
+    const now = Date.now(); if (!ARENA_ST) { try { const c = await caches.default.match(ARENA_STK()); if (c) { const s = await c.json(); if (s && Array.isArray(s.L)) ARENA_ST = s; } } catch (e) { /* 캐시 없음 */ } }
+    let S = ARENA_ST; if (!S || now - S.full > ARENA_FULL) S = { t: now, full: now, L: await all(H) };
+    else {
+      const res = await fetch(FS + ':runQuery', { method: 'POST', headers: H, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'arena' }], where: { fieldFilter: { field: { fieldPath: 'up' }, op: 'GREATER_THAN', value: { integerValue: String(S.t - ARENA_BACK) } } } } }) }); if (!res.ok) throw new Error('read');
+      const m = new Map(S.L.map((u) => [u.uid, u])); (await res.json()).forEach((x) => { if (!x.document) return; const o = {}; Object.entries(x.document.fields || {}).forEach(([k, v]) => { o[k] = dec(v); }); o.uid = x.document.name.split('/').pop(); m.set(o.uid, o); }); S = { t: now, full: S.full, L: [...m.values()] };
+    }
+    ARENA_ST = S; try { await caches.default.put(ARENA_STK(), new Response(JSON.stringify(S), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=43200' } })); } catch (e) { /* 캐시 저장 실패는 무시 */ }
+    return S.L;
+  };
   const one = async (H, id, col) => { const res = await fetch(FS + '/' + (col || 'arena') + '/' + id, { headers: H }); if (res.status === 404) return null; if (!res.ok) throw new Error('read'); const d = await res.json(), f = {}; Object.entries(d.fields || {}).forEach(([k, v]) => { f[k] = dec(v); }); return { updateTime: d.updateTime, f }; };
   const obj = (j) => { try { const o = JSON.parse(j || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }, arr = (j) => { try { const a = JSON.parse(j || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const wr = (path, fields, cur) => ({ update: { name: FS_DOC(path), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: cur ? { updateTime: cur.updateTime } : { exists: false } });
@@ -917,7 +934,7 @@ async function arena(req, env, out) {
   const ownerOf = async (H, keys, me) => {
     const find = () => { for (const k of keys) { const o = ARENA_OWN.m.get(k); if (o && o.uid !== me) return { k, uid: o.uid }; } return null; }, age = () => Date.now() - ARENA_OWN.t;
     if (ARENA_OWN && age() < 300000) { const o = find(); if (o || age() < 15000 || keys.every((k) => ARENA_OWN.m.has(k))) return o; } /* 모르는 기록(방금 올라온 것)이 있으면 다시 읽음 */
-    const m = new Map(); (await all(H)).forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r), t = r.t || 0, o = m.get(k); if (!o || t < o.t) m.set(k, { uid: u.uid, t }); }); });
+    const m = new Map(); (await allNew(H)).forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r), t = r.t || 0, o = m.get(k); if (!o || t < o.t) m.set(k, { uid: u.uid, t }); }); });
     ARENA_OWN = { t: Date.now(), m }; return find();
   };
   /* 올린 유저에게 싱크칩(표와 한 번에 저장). 계정 문서가 없으면 null */
@@ -928,18 +945,18 @@ async function arena(req, env, out) {
   /* 기록 옆에 보일 프로필. 닉네임은 계정에 저장된 인게임 닉네임만 쓰고, 없으면 가린 아이디 */
   const profOf = async (H, id, b) => { const d = await one(H, id, 'users'), f = (d && d.f) || {}, nk = String(f.nickname || '').slice(0, 24), pp = pfFrOf(b && typeof b === 'object' ? b : {}, f.raidFrames); return { nk: nk || maskNick(String(f.username || '').slice(0, 24)), pf: pp[0], fr: String(pp[1] || ''), pn: nk && +b.pn ? 1 : 0 }; };
   const pubOf = (u) => ({ n: ((nk) => (u.pn ? nk : maskNick(nk)))(ADMIN_UIDS.includes(u.uid) && RANK_ALIAS[u.nk] ? RANK_ALIAS[u.nk] : u.nk), pf: u.pf || '', fr: u.fr || '' });
-  const commit = async (H, id, fields, mask, pre) => (await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes: [Object.assign({ update: { name: FS_DOC('arena/' + id), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: mask } }, pre ? { currentDocument: pre } : {})] }) })).status;
+  const commit = async (H, id, f0, m0, pre, fields = Object.assign({ up: Date.now() }, f0), mask = m0.concat('up')) => (await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes: [Object.assign({ update: { name: FS_DOC('arena/' + id), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: mask } }, pre ? { currentDocument: pre } : {})] }) })).status;
   if (req.method === 'GET') {
-    const now = Date.now(); if (ARENA_MEM && now - ARENA_MEM.t < 60000) return out(200, ARENA_MEM.b);
-    try { const c = await caches.default.match(ARENA_KEY()); if (c) { const m = await c.json(); if (m && m.t && now - m.t < 60000) { ARENA_MEM = m; return out(200, m.b); } } } catch (e) { /* 캐시 없음 */ }
-    let L, sm; try { const H = await head(); [L, sm] = await Promise.all([all(H), one(H, '_sum', 'arenavotes')]); } catch (e) { return ARENA_MEM ? out(200, ARENA_MEM.b) : out(502, { ok: false, error: 'read' }); } /* 못 읽으면 지난 결과, 없으면 오류(빈 목록을 저장해 두지 않음) */
+    const now = Date.now(); if (ARENA_MEM && now - ARENA_MEM.t < ARENA_TTL) return out(200, ARENA_MEM.b, { 'X-Cache': 'MEM' });
+    try { const c = await caches.default.match(ARENA_KEY()); if (c) { const t = +c.headers.get('X-T') || 0; if (now - t < ARENA_TTL) { ARENA_MEM = { t, b: await c.text() }; return out(200, ARENA_MEM.b, { 'X-Cache': 'HIT' }); } } } catch (e) { /* 캐시 없음 */ }
+    let L, sm; const f0 = (ARENA_ST || {}).full; try { const H = await head(); [L, sm] = await Promise.all([allNew(H), one(H, '_sum', 'arenavotes')]); } catch (e) { return ARENA_MEM ? out(200, ARENA_MEM.b) : out(502, { ok: false, error: 'read' }); } /* 못 읽으면 지난 결과, 없으면 오류(빈 목록을 저장해 두지 않음) */
     const hide = arr(sm && sm.f.hide), HS = new Set(hide), best = new Map(), users = [], uix = new Map();
     L.forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r), t = r.t || 0, o = best.get(k); if (!HS.has(k) && (!o || t < o.t)) best.set(k, { r, t, u }); }); });
     const uOf = (u) => { if (!u.nk) return -1; if (!uix.has(u.uid)) { uix.set(u.uid, users.length); users.push(pubOf(u)); } return uix.get(u.uid); };
     const recs = [...best.values()].map(({ r, t, u }) => { const o = { w: r.w, l: r.l, a: r.a || '', t }, i = uOf(u); if (i >= 0) o.u = i; return o; });
-    ARENA_MEM = { t: now, b: { ok: true, recs, users, votes: obj(sm && sm.f.v), hide } };
-    try { await caches.default.put(ARENA_KEY(), new Response(JSON.stringify(ARENA_MEM), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=60' } })); } catch (e) { /* 캐시 저장 실패는 무시 */ }
-    return out(200, ARENA_MEM.b);
+    ARENA_MEM = { t: now, b: JSON.stringify({ ok: true, recs, users, votes: obj(sm && sm.f.v), hide }) }; /* 글자로 두어 캐시에서 줄 때 다시 풀고 묶지 않음 */
+    try { await caches.default.put(ARENA_KEY(), new Response(ARENA_MEM.b, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=120', 'X-T': String(now) } })); } catch (e) { /* 캐시 저장 실패는 무시 */ }
+    return out(200, ARENA_MEM.b, { 'X-Cache': ARENA_ST.full === now || (f0 !== ARENA_ST.full && ARENA_ST.full === ARENA_ST.t) ? 'FULL' : 'PART' }); /* FULL = 유저 문서 전체를 읽음, PART = 바뀐 것만 읽음 */
   }
   if (req.method !== 'POST') return out(405, { ok: false, error: 'method' });
   if (!rlHit('arena:' + ipOf(req), 60000, 40)) return out(429, { ok: false, error: 'rate' });
@@ -995,7 +1012,7 @@ async function arena(req, env, out) {
       if (Array.isArray(body.del)) { const D = new Set(body.del.filter((x) => typeof x === 'string').slice(0, 200)), n0 = recs.length; recs = recs.filter((r) => !D.has(keyOf(r))); removed += n0 - recs.length; }
       if (!added && !removed) return out(200, { ok: true, added: 0, removed: 0, n: recs.length });
       const st = await commit(H, uid, Object.assign({ j: JSON.stringify(recs), n: recs.length, nick: String(body.nick || f.nick || '').slice(0, 24), at: now }, PR), ['j', 'n', 'nick', 'at'].concat(Object.keys(PR)), cur ? { updateTime: cur.updateTime } : { exists: false });
-      if (st === 200) return out(200, { ok: true, added, removed, n: recs.length }); /* 다른 유저에게는 1분 캐시가 지난 뒤 보임 */
+      if (st === 200) return out(200, { ok: true, added, removed, n: recs.length }); /* 다른 유저에게는 2분 캐시가 지난 뒤 보임 */
       if (st !== 400 && st !== 409) return out(502, { ok: false, error: 'save' });
     }
     return out(409, { ok: false, error: 'busy' });
