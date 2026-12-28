@@ -2568,6 +2568,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     return e && t >= 1 && t <= 15 ? e[0] + ' ' + e[1][t - 1] + '%' : '?';
   };
   const BL_UNL = '<svg class="icb-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 14.5l-1.8 1.8a3.5 3.5 0 0 1-5-5L5.5 8.5"/><path d="M14.5 9.5l1.8-1.8a3.5 3.5 0 0 1 5 5l-2.8 2.8"/><path d="M8 3v2.5M3 8h2.5M16 21v-2.5M21 16h-2.5"/></svg>';
+  /* renderMe가 처음 열 때부터 쓰므로 여기(앞쪽)에 둠 */
+  const PN_K = 'dorosync-raid-pn', pnOn = () => { try { return localStorage.getItem(PN_K) === '1' ? 1 : 0; } catch (e) { return 0; } };
   const doroBL = window.doroBL = { data: null, win: null, tok: '', timer: 0, fixPend: null, fixTimer: 0, fixTick: 0, sel: null };
   try { const sv = JSON.parse(localStorage.getItem(BLK) || 'null'); if (sv && sv.nikkes) doroBL.data = sv; } catch (e) { /* 저장된 정보 없음 */ }
   /* ---- 싱크칩: 사이트 게임으로 얻는 재화. 싱크칩 10 = 실버칩 2 = 골드칩 1, DORO칩은 별도 ---- */
@@ -4705,7 +4707,6 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* 포커레이드 입구 오른쪽의 실시간 랭킹(1분마다 새로 읽음 · 로그인 없이도 보임) */
   const lbRk = { t: 0, j: null, busy: 0 };
   /* 순위표·아레나 기록에 보이는 내 프로필(니케·테두리·닉네임 표시 여부). 바뀌었을 때만 아레나 서버에 알림 */
-  const PN_K = 'dorosync-raid-pn', pnOn = () => { try { return localStorage.getItem(PN_K) === '1' ? 1 : 0; } catch (e) { return 0; } };
   window.doroPf = { img: (c) => BL_IMG(c), fr: (k) => FRM_IMG(k), now: () => ({ pf: String((blPfp() || {}).code || ''), fr: frmNow() || '', pn: pnOn() }), nick: () => (doroBL.data && doroBL.data.me && doroBL.data.me.role) || '',
     async sync() {
       const a = window.doroAccount, K = 'dorosync-arprof'; if (!a || !a.user || !a.doc || !doroBL.data) return; const p = window.doroPf.now(), k = JSON.stringify([a.user.uid, p.pf, p.fr, p.pn, a.doc.nickname || '']);
