@@ -4613,8 +4613,8 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         if (window.doroTabs && window.doroTabs.art) art.tabs = window.doroTabs.art();
         art.gctier = '<span class="lb-trs">' + ['SSS', 'SS', 'S', 'A', 'B'].map((t, q) => '<i style="--c:' + ['#ff7f7f', '#ffbf7f', '#ffdf7f', '#ffff7f', '#bfff7f'][q] + '"><b>' + t + '</b>' + '<u></u>'.repeat(5 - q) + '</i>').join('') + '</span>';
         if (window.doro2048 && window.doro2048.art) art.g48 = window.doro2048.art();
-        { /* 내 카드 표지: 최근 픽업 니케 3명의 카드(출시 순으로 가운데 → 왼쪽 → 오른쪽) */
-          let G3 = []; try { G3 = (cfgGet().gacha || []).filter((m) => m && m.n).sort((p, q) => (q.s || 0) - (p.s || 0)).slice(0, 3).sort((p, q) => (p.s || 0) - (q.s || 0)); } catch (e) { G3 = []; }
+        { /* 내 카드 표지: 픽업 최신순 3명의 카드(가운데 1번 → 왼쪽 2번 → 오른쪽 3번) */
+          let G3 = []; try { G3 = pickupRecent(3); } catch (e) { G3 = []; }
           const pc = (m, q) => { const n = [1, 11, 4][q], f = L.find((x) => (m.code && String(x.code) === String(m.code)) || x.n === m.n); if (f) return cd(f, n); return cd({ n: m.n, c: m.corp || '?', e: m.el || '?', w: m.wp || '?', b: m.bu || '?', t: '', code: '', img: nkFace(m.n) || cfgImg(m.face) || '', tbd: 1 }, n); };
           if (G3.length >= 3) art.dex = '<span class="lb-fan lb-pkc">' + [G3[1], G3[0], G3[2]].map(pc).join('') + '</span>';
           if (window.doroPack && window.doroPack.art) { const up = window.doroUpcoming && window.doroUpcoming(); art.pack = '<span class="lb-pks">' + ['co:엘리시온', 'mid', 'pil'].map((k) => (k === 'mid' ? (up && window.doroPack.artNk ? window.doroPack.artNk({ n: up.n, cover: up.cover, face: up.img }) : window.doroPack.art('std')) : window.doroPack.art(k))).join('') + '</span>'; } /* 가운데: 출시 예정 니케 중 가장 먼저 나오는 니케의 팩 */ } }
@@ -4838,6 +4838,13 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   window.doroTierAdmin = () => { tierData(); return { nikkes: trNikkes(), base: trBase(), builtin: trBuiltin(), LV: TR_LV, COL: TR_COL, code: nkCode, pool: GC_POOL, face: nkFace, isPu: (n) => trPuSet.has(n), names: BLN, linked: () => { const d = typeof doroBL !== 'undefined' && doroBL && doroBL.data; return ((d && d.nikkes) || []).map((x) => ({ code: String(x.code), name: x.name || BLN[x.code] || '', known: !!BLN[x.code], combat: x.combat || 0 })); } }; };
   function cfgDate(ms) { if (!ms) return ''; const k = new Date(ms + 9 * 3600000); return (k.getUTCMonth() + 1) + '/' + k.getUTCDate() + '(' + '일월화수목금토'[k.getUTCDay()] + ') ' + String(k.getUTCHours()).padStart(2, '0') + ':' + String(k.getUTCMinutes()).padStart(2, '0'); }
   window.doroCfg = { get: cfgGet, img: cfgImg, feat: cfgFeat, apply: cfgApply, load: cfgLoad, def: cfgDef, date: cfgDate, face: (n) => nkFace(n) }; cfgCss(); try { nkExtraApply(); } catch (e) { /* 무시 */ } cfgLoad();
+  /* 픽업 최신순 n명: 가챠 머신(시작일) + 관리 탭에 등록된 신규 니케(머신을 지워도 남음, 날짜는 코드 순서로 추정) + 지난 픽업 기록 */
+  function pickupRecent(n) { const c = cfgGet(), M = new Map(), add = (m, t) => { if (m && m.n && !M.has(m.n)) M.set(m.n, { m, t }); };
+    (c.gacha || []).forEach((m) => { if (m && m.s) add(m, m.s); });
+    const nk = (c.nk || []).filter((x) => x && x.n), hist = GC_HIST.filter((r) => !r[4]), at = (r) => Date.parse(r[0] + 'T00:00:00+09:00'), dated = nk.filter((x) => M.has(x.n)).map((x) => ({ c: +x.code, t: M.get(x.n).t }));
+    nk.filter((x) => !M.has(x.n)).forEach((x) => { const k = +x.code, up = dated.filter((d) => d.c > k).map((d) => d.t), dn = dated.filter((d) => d.c < k).map((d) => d.t); add(x, up.length ? Math.min(...up) - 10000 + k : dn.length ? Math.max(...dn) + k : at(hist[hist.length - 1]) + k); });
+    hist.slice().reverse().forEach((r) => add({ n: r[1], code: nkCode(r[1]) || '' }, at(r)));
+    return [...M.values()].sort((a, b) => b.t - a.t).slice(0, n).map((x) => x.m); }
   /* 가챠 머신에 올린 니케 전부(2048에서 고를 수 있음, 최신 출시 순) */
   window.doroPickupList = () => { const seen = new Set(), U = cfgGet().gacha.filter((x) => x && x.n && !seen.has(x.n) && seen.add(x.n)).sort((a, b) => (b.s || 0) - (a.s || 0)); return U.map((m) => { const k = nkCode(m.n); return { n: m.n, code: k, s: m.s || 0, e: m.e || 0, img: m.face ? cfgImg(m.face) : k ? BL_IMG(k) : cfgImg(m.cover) }; }); };
   /* 출시 예정(아직 시작 전) 중 가장 먼저 나오는 니케: 2048 표지 */
