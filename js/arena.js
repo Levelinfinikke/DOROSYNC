@@ -1098,7 +1098,7 @@
     const C = SHUS.map((u, i) => ({ u, i, n: 0 })); SHARED.forEach((r) => { if (C[r.u]) C[r.u].n++; }); const A = C.filter((x) => x.n).sort((a, b) => b.n - a.n), L = A.slice(0, 10), m = myUp(), me1 = A.find((x) => x.i === m);
     const rk = (x) => A.findIndex((y) => y.n === x.n) + 1, li = (x) => '<li' + (x === me1 ? ' class="me"' : '') + '><b>' + rk(x) + '</b>' + whoHtml(x.u) + '<small>' + x.n + '개</small></li>', up = me1 && A.filter((x) => x.n > me1.n).pop();
     const tip = up ? '<b>' + (up.n - me1.n) + '개</b>만 더 올리면 ' + rk(up) + '위입니다.' : !me1 && A.length < 10 ? '한 판만 등록해도 순위에 올라갑니다.' : '';
-    return '<p class="lg-n">지휘관님 덕분에 현재까지 <b>' + n + '</b>개의 기록이 모였습니다.</p>' + (L.length ? '<ol class="lg-up">' + L.map(li).join('') + (me1 && L.indexOf(me1) < 0 ? li(me1) : '') + '</ol>' : '') + (tip ? '<p class="lg-ut">' + tip + '</p>' : '');
+    return '<p class="lg-n">지휘관님 덕분에 현재까지 <b>' + n + '</b>개의 기록이 모였어요!</p>' + (L.length ? '<ol class="lg-up">' + L.map(li).join('') + (me1 && L.indexOf(me1) < 0 ? li(me1) : '') + '</ol>' : '') + (tip ? '<p class="lg-ut">' + tip + '</p>' : '');
   }
   /* 모든 기록(내 것 + 서버). 바뀌지 않았으면 전에 만든 목록을 그대로 씀(고치지 말 것) */
   let allC = { raw: 0 };
