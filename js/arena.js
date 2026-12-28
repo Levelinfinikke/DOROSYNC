@@ -505,19 +505,33 @@
           n++; sa += v; sb += t; saa += v * v; sbb += t * t; sab += v * t;
         }
       }
-      if (n < 50) return -2;
-      const va = saa - sa * sa / n, vb = sbb - sb * sb / n; return va > 0 && vb > 0 ? (sab - sa * sb / n) / Math.sqrt(va * vb) : -2;
+      if (n < (step > 4 ? 12 : 50)) return -2;
+      const va = saa - sa * sa / n, vb = sbb - sb * sb / n, ab = sab - sa * sb / n; if (va <= 0 || vb <= 0) return -2;
+      if (crop === 'wide' && (ab < 0.55 * vb || ab > 1.6 * vb)) return -2; /* 명암의 세기까지 창과 비슷해야 함(흐린 배경의 가로 경계선도 모양만은 비슷하게 나옴) */
+      return ab / Math.sqrt(va * vb);
     };
     let best = null;
     const tryF = (s, ox, oy, step) => { const sc = score(s, ox, oy, step); if (!best || sc > best.sc) best = { s, ox, oy, sc }; };
     if (hint) { for (let k = -1; k <= 1; k++) { const s = hint.s * (1 + k * 0.005); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) tryF(s, hint.ox + dx * 2 * s, hint.oy + dy * 2 * s, 2); } return { f: { s: best.s, ox: best.ox, oy: best.oy }, sc: best.sc }; }
-    const seeds = [[H / 1125, 1000, 562.5], [W / 2000, 1000, 562.5]]; if (H > W * 1.4) seeds.push([W / 633, 1000, 562.5]); /* 휴대폰 세로 화면: 창이 화면 폭에 맞춰짐(9:16 화면 = 기준 폭 633) */
-    if (crop) { const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2; seeds.push([W / (bx1 - bx0), cx, cy], [H / (by1 - by0), cx, cy]); }
+    if (crop === 'wide') { /* 게임 창이 화면 어디에 어떤 크기로 있어도: 듬성듬성 전체를 훑어 크기마다 좋은 자리 4곳을 고른 뒤 그 주변을 자세히 */
+      const top = [], sM = Math.min(W / (bx1 - bx0), H / (by1 - by0)) * 1.02, sm = Math.max(0.12, 0.45 * (D.k || 1)); /* 이보다 작은 창은 이름 글자를 읽을 수 없음 */
+      for (let s = sM; s >= sm; s *= 0.955) { const st = 28 * s, L = []; for (let y = 0; y + (by1 - by0) * s <= H + st; y += st) for (let x = 0; x + (bx1 - bx0) * s <= W + st; x += st) { const ox = x - bx0 * s, oy = y - by0 * s, v = score(s, ox, oy, 7); if (v > 0.3) L.push([v, s, ox, oy]); }
+        L.sort((a, b) => b[0] - a[0]); let n = 0; for (const c of L) { if (top.some((t) => t[1] === s && Math.hypot(t[2] - c[2], t[3] - c[3]) < 60 * s)) continue; top.push(c); if (++n === 4) break; } }
+      const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2; let win = null;
+      top.forEach(([, s0, x0, y0]) => { best = { s: s0, ox: x0, oy: y0, sc: -2 }; [[0.02, 8], [0.01, 4], [0.005, 2]].forEach(([ds, d]) => { const b = best; for (let k = -2; k <= 2; k++) { const s = b.s * (1 + k * ds), ox = b.ox + cx * (b.s - s), oy = b.oy + cy * (b.s - s); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) tryF(s, ox + dx * d * s, oy + dy * d * s, 3); } }); if (!win || best.sc > win.sc) win = best; }); best = win;
+      if (!best) return { f: { s: 1, ox: 0, oy: 0 }, sc: -2 };
+    }
+    const seeds = crop === 'wide' ? [] : [[H / 1125, 1000, 562.5], [W / 2000, 1000, 562.5]]; if (H > W * 1.4 && crop !== 'wide') seeds.push([W / 633, 1000, 562.5]); /* 휴대폰 세로 화면: 창이 화면 폭에 맞춰짐(9:16 화면 = 기준 폭 633) */
+    if (crop === true) { const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2; seeds.push([W / (bx1 - bx0), cx, cy], [H / (by1 - by0), cx, cy]); }
     seeds.forEach(([s0, cx, cy]) => { for (let k = 0.86; k <= 1.1401; k += 0.02) { const s = s0 * k, ox0 = W / 2 - cx * s, oy0 = H / 2 - cy * s; for (let dy = -12; dy <= 12; dy++) for (let dx = -10; dx <= 10; dx++) tryF(s, ox0 + dx * 10 * s, oy0 + dy * 10 * s, 2); } });
     const c = best; best = null;
     for (let k = -4; k <= 4; k++) { const s = c.s * (1 + k * 0.005); for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) tryF(s, c.ox + dx * 2 * s, c.oy + dy * 2 * s, 1); }
     return { f: { s: best.s, ox: best.ox, oy: best.oy }, sc: best.sc };
   }
+  /* 창 찾기: 먼저 화면 가운데(전체 화면·창 모드), 확실하지 않으면 화면 전체 */
+  const WSURE = 0.985, findWin = (D, TPL, crop) => { const a = alignTo(D, TPL, null, crop); if (a.sc >= WSURE) return a; const b = alignTo(D, TPL, null, 'wide'); return b.sc > a.sc ? b : a; };
+  /* 창을 찾을 때 쓰는 줄인 화면의 폭: 옆으로 긴 화면(울트라와이드·모니터 두 개)은 높이가 540은 되게 */
+  const dsW = (src) => { const w = src.videoWidth || src.displayWidth || src.width, h = src.videoHeight || src.displayHeight || src.height; return Math.max(960, Math.round(540 * w / h)); };
   function readResult(D, al) {
     al = al || alignTo(D, RDLG);
     const f = al.f, X = (x) => f.ox + x * f.s, Y = (y) => f.oy + y * f.s;
@@ -558,7 +572,7 @@
     const sw = src.videoWidth || src.displayWidth || src.width, sh = src.videoHeight || src.displayHeight || src.height; if (!sw || !sh) return null;
     const k = Math.min(1, maxW / sw), cv = document.createElement('canvas'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
     const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, cv.width, cv.height);
-    return { d: g.getImageData(0, 0, cv.width, cv.height).data, W: cv.width, H: cv.height, cv };
+    return { d: g.getImageData(0, 0, cv.width, cv.height).data, W: cv.width, H: cv.height, cv, k };
   }
   /* 화면 한 장 { img, own(다 쓰면 닫을 것) }:
      ① 트랙에서 직접 받은 마지막 프레임(MediaStreamTrackProcessor, 탭이 뒤로 가도 계속 옴) ② 비디오 요소 ③ grabFrame(화면이 멈춰 있으면 안 끝나므로 1초 제한) */
@@ -580,7 +594,7 @@
       WATCH.still = (WATCH.still || 0) + 1; if (WATCH.still < 2) return; /* 0.5초 멈춰 있으면 판별(전투 기록 창은 1초쯤만 떠 있음) */
       /* 창 안의 그림만 바뀐 경우(다음 라운드 기록 등)는 전체 차이가 작음 → 마지막으로 본 화면과 달라진 점이 0.8% 넘으면, 알고 있는 창 위치만 가볍게 다시 봄 */
       let cheap = false; if (!WATCH.changed) { const J = WATCH.seen; let c = 0; if (J && J.length === L.length) for (let i = 0; i < L.length; i++) if (Math.abs(L[i] - J[i]) > 14) c++; cheap = c > L.length * 0.008; }
-      if (WATCH.changed || cheap) { WATCH.changed = false; WATCH.seen = L; const r = watchClassify(frameOfSrc(src, 960), () => frameOfSrc(src, 3840), { cheap }); if (r === 'later') WATCH.changed = true; if (r !== 'same') return; } /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
+      if (WATCH.changed || cheap) { WATCH.changed = false; WATCH.seen = L; const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { cheap }); if (r === 'later') WATCH.changed = true; if (r !== 'same') return; } /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
       if (WATCH.cur && WATCH.still % 2 === 0) watchMore(frameOfSrc(src, 3840));
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
     finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; if (WATCH.want) { WATCH.want = false; watchNow(); } }
@@ -590,7 +604,7 @@
   function watchClassify(Ds, full, o) {
     o = o || {};
     if (!Ds || Ds.W < 400) return;
-    full = full || (() => Ds);
+    { const f0 = full || (() => Ds); let f1 = null; full = () => f1 || (f1 = f0()); }
     /* 창 위치 찾기는 무거움(약 0.3초씩): 한 번 찾은 위치(같은 화면 크기)는 기억해 그 주변만 보고, 전체 탐색은 1.2초에 한 번까지.
        미룬 경우 'later'를 돌려주면 같은 화면을 다음 박자에 다시 봄 */
     const H = WATCH.hint, now = Date.now(), fresh = H.W === Ds.W && H.H === Ds.H;
@@ -598,23 +612,24 @@
     const look = (TPL, key) => (H[key] ? alignTo(Ds, TPL, H[key]) : { sc: -1 });
     let ra = look(RDLG, 'r'), da = look(DLG, 'd');
     /* 실제 대전·결과 화면은 제 견본과 0.95 이상, 관계없는 화면은 0.5 안팎 → 0.75 기준 */
-    if (Math.max(ra.sc, da.sc) < 0.75) {
-      if (o.cheap) return;
+    /* 제 위치면 0.99 이상. 기억한 위치에서 0.985가 안 되면 위치를 잘못 기억한 것일 수 있어(창이 열리는 중이었거나 비슷한 다른 화면) 전체에서 다시 찾아 나은 쪽을 씀 */
+    const best = (x, TPL, key) => { if (x.sc >= WSURE) return x; const y = key === 'd' && st.ltab === 'r' ? alignTo(Ds, TPL) : findWin(Ds, TPL); if (y.sc > x.sc) x = y; H[key] = x.sc >= 0.9 ? x.f : null; return x; };
+    if (Math.max(ra.sc, da.sc) < WSURE) {
+      if (o.cheap && (H.r || H.d) && Math.max(ra.sc, da.sc) < 0.75) return;
       if (now - H.t < 1200) return 'later';
       H.t = now;
-      if (ra.sc < 0.75) { ra = alignTo(Ds, RDLG); if (ra.sc >= 0.75) H.r = ra.f; }
-      if (da.sc < 0.75) { da = alignTo(Ds, DLG); if (da.sc >= 0.75) H.d = da.f; }
+      ra = best(ra, RDLG, 'r'); if (ra.sc < WSURE) da = best(da, DLG, 'd');
     }
-    if (ra.sc > da.sc && ra.sc >= 0.75 && !blReal(Ds, ra.f)) ra = { sc: -1 }; /* 윤곽만 비슷한 다른 창 */
+    if (ra.sc > da.sc && ra.sc >= 0.75 && !blReal(Ds, ra.f) && !blReal(full(), { s: ra.f.s * full().W / Ds.W, ox: ra.f.ox * full().W / Ds.W, oy: ra.f.oy * full().W / Ds.W })) ra = { sc: -1 }; /* 윤곽만 비슷한 다른 창 */
     if (ra.sc > da.sc && ra.sc >= 0.75) { /* 실전기록 탭: 전투 기록 창을 기록으로 */
       const F = full(), k = F.W / Ds.W; let al = alignTo(F, RDLG, { s: ra.f.s * k, ox: ra.f.ox * k, oy: ra.f.oy * k });
-      if (al.sc < 0.75) al = alignTo(F, RDLG, null, true);
+      if (al.sc < WSURE) { const x = findWin(F, RDLG, true); if (x.sc > al.sc) al = x; }
       const sig = blSig(readResult(F, al)); if (sig === WATCH.lastRes) return 'same'; WATCH.lastRes = sig;
       blWatch(F, al, o.force); return 'res';
     }
     if (da.sc < 0.75) { WATCH.lastRes = ''; return; } /* 기록 창을 닫음 → 같은 기록을 다시 열면 다시 읽음 */
     if (st.ltab === 'r') { if (o.force) watchLog('대전 화면은 검색 탭에서 읽습니다. 등록 탭에서는 전투 기록 창을 열어 주세요.', false, 'w'); return 'deck'; } /* 대전 화면(상대 덱)은 검색 탭에서만 */
-    const F = full(), k = F.W / Ds.W; let al = alignTo(F, DLG, { s: da.f.s * k, ox: da.f.ox * k, oy: da.f.oy * k }); if (al.sc < 0.75) al = alignTo(F, DLG);
+    const F = full(), k = F.W / Ds.W; let al = alignTo(F, DLG, { s: da.f.s * k, ox: da.f.ox * k, oy: da.f.oy * k }); if (al.sc < WSURE) { const x = findWin(F, DLG); if (x.sc > al.sc) al = x; }
     const res = readShotSA(F, al); if (res.found < 6) return;
     watchKeep('deck', res.C, res.f, '', searchDeck(res.C, { ping: true, force: o.force }));
     return 'deck';
@@ -626,7 +641,7 @@
     try {
       got = await watchGrab(); if (!got) { watchLog('화면을 아직 받지 못했습니다. 게임 창이 최소화되어 있으면 다시 띄워 주세요.', false, 'w'); return; }
       const src = got.img; WATCH.hint.t = 0; WATCH.lastRes = ''; WATCH.cur = null;
-      const r = watchClassify(frameOfSrc(src, 960), () => frameOfSrc(src, 3840), { force: true });
+      const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { force: true });
       if (!r) watchLog('지금 화면에서 전투 기록 창이나 대전 화면을 찾지 못했습니다. 창 전체가 가려지지 않게 해 주세요.', false, 'w');
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e), false, 'w'); }
     finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; WATCH.want = false; }
@@ -638,10 +653,10 @@
     if (!t || !t.classList.contains('on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (a && a.isContentEditable)) return;
     e.preventDefault(); watchNow();
   });
-  /* 휴대폰: 안드로이드 브라우저는 화면 공유를 지원하지 않음(예전 버전은 함수만 있고 항상 거절). 아이폰은 iOS 27부터 Safari에 있음 → 있으면 버튼을 보임.
+  /* 휴대폰: 안드로이드 브라우저는 화면 공유를 지원하지 않음(예전 버전은 함수만 있고 항상 거절). 아이폰은 iOS 27부터 Safari에 있지만 게임으로 넘어가면 꺼짐 → 휴대폰에서는 버튼을 숨김.
      둘 다 되는 방법: 스크린샷·화면 녹화 불러오기, 복사한 스크린샷 붙여넣기 · 안드로이드 앱(홈 화면에 추가)은 스크린샷 '공유' 목록에 뜸(sw.js) */
   const PHONE = /Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  const canWatch = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android/.test(navigator.userAgent);
+  const canWatch = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !PHONE;
   const canPaste = () => PHONE && !!(navigator.clipboard && navigator.clipboard.read);
   let flashT = 0; function flash(m) { blMsg = m; const e = $('#lg-st'); if (e) e.textContent = m; clearTimeout(flashT); flashT = setTimeout(() => { if (blMsg !== m) return; blMsg = ''; const x = $('#lg-st'); if (x) x.textContent = WATCH.on ? WATCH.log[0] || '' : ''; }, 6000); }
   async function watchStart() {
@@ -956,10 +971,10 @@
     blMsg = '이미지를 읽는 중…'; renderLog(); loadPorts(); await nameFont(); const bl = []; let n = 0;
     for (const file of files) {
       let D; try { D = await imgData(file); } catch (e) { continue; }
-      const ra = alignTo(D, RDLG, null, true);
+      const ra = findWin(D, RDLG, true);
       if (ra.sc >= 0.6 && blReal(D, ra.f)) { if (st.ltab === 'r') bl.push(blProcess(D, file.name || '붙여넣은 이미지', ra)); else { const q = blProcess(D, '', ra, true, 'R'); if (!q.err) searchDeck(q.cells.R); } n++; continue; } /* 등록 탭: 기록으로 · 검색 탭: 방어(오른쪽) 덱으로 검색 */
       if (st.ltab === 'r') continue;
-      const da = alignTo(D, DLG); if (da.sc < 0.7) continue; const res = readShotSA(D, da); if (res.found >= 6) { searchDeck(res.C); n++; }
+      const da = findWin(D, DLG); if (da.sc < 0.7) continue; const res = readShotSA(D, da); if (res.found >= 6) { searchDeck(res.C); n++; }
     }
     BLQ = bl.concat(BLQ).slice(0, 20);
     if (blMsg === '이미지를 읽는 중…' || !n) blMsg = n ? '' : '읽지 못했습니다. 전투 기록 창이나 대전 화면 이미지를 넣어 주세요.'; renderLog();
@@ -991,7 +1006,7 @@
         const L = gray(); if (!L) continue; let df = 999, c = L.length; if (prev) { df = 0; for (let i = 0; i < L.length; i++) df += Math.abs(L[i] - prev[i]); df /= L.length; } prev = L;
         if (df > 3) { still = 0; seen = null; WATCH.cur = null; continue; } still++;
         if (seen) { c = 0; for (let i = 0; i < L.length; i++) if (Math.abs(L[i] - seen[i]) > 14) c++; }
-        if (c > L.length * 0.008) { seen = L; WATCH.hint.t = 0; const x = watchClassify(frameOfSrc(v, 960), () => frameOfSrc(v, 3840), {}); if (x === 'res' || x === 'deck') n++; }
+        if (c > L.length * 0.008) { seen = L; WATCH.hint.t = 0; const x = watchClassify(frameOfSrc(v, dsW(v)), () => frameOfSrc(v, 3840), {}); if (x === 'res' || x === 'deck') n++; }
         else if (WATCH.cur && still % 2 === 0) watchMore(frameOfSrc(v, 3840)); /* 흘러가는 긴 이름 */
         await new Promise((res) => setTimeout(res, 0));
       }
@@ -1300,7 +1315,7 @@
     const PS = tri.map((x) => x.d), pick = (k) => { const p = pl.find((x) => x.k === k); return p && p.x ? p.x.deck : null; };
     return [
       ['상대 덱을 입력하세요', '이름 첫 글자만 이어 써도 됩니다. 빈칸을 눌러 골라도 됩니다.', bar([...'자블마비홍'].map((c, i) => '<span style="animation-delay:' + (0.4 + i * 0.28) + 's">' + c + '</span>').join('')) + '<div style="--cw:48px">' + dk(Q, 'o', 2, 0.12) + '</div>'],
-      [PHONE ? '스크린샷·화면 녹화로도 됩니다' : '스크린샷으로도 됩니다', !PHONE ? '대전 화면 이미지나 녹화 영상을 넣으면 상대 덱을 읽어 옵니다.' : /Android/.test(navigator.userAgent) ? '이미지 버튼으로 넣거나, 이 사이트를 홈 화면에 추가한 뒤 스크린샷의 공유에서 도로싱크를 고르세요.' : '이미지 버튼으로 넣거나, 스크린샷을 복사한 뒤 붙여넣기 버튼을 누르세요.' + (canWatch() ? ' 모니터 버튼으로 화면을 공유할 수도 있습니다.' : ''), '<div class="av-shot" style="--cw:20px">' + dk(Q, 'o', 0) + 'VS' + dk(cd, '', 0) + '</div><div style="--cw:46px">' + dk(Q, 'o', 1.9, 0.12) + '</div>'],
+      [PHONE ? '스크린샷·화면 녹화로도 됩니다' : '스크린샷으로도 됩니다', !PHONE ? '대전 화면 이미지나 녹화 영상을 넣으면 상대 덱을 읽어 옵니다.' : /Android/.test(navigator.userAgent) ? '이미지 버튼으로 넣거나, 이 사이트를 홈 화면에 추가한 뒤 스크린샷의 공유에서 도로싱크를 고르세요.' : '이미지 버튼으로 넣거나, 스크린샷을 복사한 뒤 붙여넣기 버튼을 누르세요.', '<div class="av-shot" style="--cw:20px">' + dk(Q, 'o', 0) + 'VS' + dk(cd, '', 0) + '</div><div style="--cw:46px">' + dk(Q, 'o', 1.9, 0.12) + '</div>'],
       ['이 덱을 실제로 이긴 덱이 나옵니다', '기록을 올린 유저도 함께 보입니다. 통했으면 개추, 아니면 비추를 눌러 주세요.', '<div style="--cw:40px">' + dk(Q, 'o', 0) + '</div>' + up(1, '<div style="--cw:46px">' + dk(cd, 'c', 1, 0.1) + '</div>') + (best ? up(2, '<div class="av-tag">' + (best.w[0] ? '<b>' + best.w[0] + '승</b> ' + best.l[0] + '패' : '비슷한 덱 <b>' + (best.w[1] + best.w[2]) + '승</b> ' + (best.l[1] + best.l[2]) + '패') + '</div>') : '')],
       ['여러 덱도 한 번에', '+ 로 상대 덱을 더하면 니케가 겹치지 않게, 3덱 중 이기기 쉬운 2덱을 골라 줍니다. 3덱 모두 고르게 바꿀 수도 있습니다.', PS.map((d, k) => '<div class="av-row" style="--cw:24px">' + up(0.2 + k * 0.3, dk(d, 'o', 0)) + '<span class="av-tag">→</span>' + (pick(k) ? up(1.6 + k * 0.4, dk(pick(k), 'c', 0)) : '<span class="av-tag" style="width:145px;text-align:center">-</span>') + '</div>').join('')],
       ['내 전투도 등록해 주세요', '등록 탭에서 두 덱과 이긴 쪽을 고르면 됩니다(로그인 필요). 내 기록이 개추받으면 싱크칩 100개를 받습니다.', '<div class="av-row" style="--cw:26px">' + dk(cd, 'c', 0.2, 0.08) + '<span class="av-tag">→</span>' + dk(Q, 'o', 0.8, 0.08) + '</div><div class="av-bt"><span class="p" style="--d:2s">공격 승</span><span>방어 승</span></div><div class="av-bt"><span class="p" style="--d:3s">추가</span></div>']
