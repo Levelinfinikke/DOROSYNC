@@ -389,6 +389,7 @@
     return out.sort((a, b) => b.s - a.s);
   }
   function saLearn(k, i, id) { /* 인식해서 채운 검색 덱의 칸을 고치면, 그 카드 모습을 고른 니케의 견본으로 */
+    { const c0 = SAC[k] && SAC[k][i]; if (!c0 || !c0.g) return; } /* 전투 기록 창에서 읽은 칸은 카드 그림이 없음 */
     const c = SAC[k] && SAC[k][i], n = E.get(id); if (!c || !n) return;
     const m = lmGet(); m.sa = m.sa || {}; const A = m.sa[saKey(n)] = (m.sa[saKey(n)] || []).slice(-2); A.push({ gh: c.gh, v: b64(c.g.v) }); lmSave(m);
   }
@@ -561,11 +562,45 @@
        대전 화면 → 라운드에 넣고 추천 계산 / 전투 결과 화면 → 그 라운드 승패·분석
      게임에는 아무 입력도 보내지 않음(읽기만). 탭이 뒤로 가도 멈추지 않게 박자는 Worker 타이머, 화면은 ImageCapture로 받음 */
   const WATCH = { on: false, stream: null, cap: null, video: null, worker: null, busy: false, prev: null, changed: true, lastRes: '', log: [], n: 0, hint: {} };
+  /* 현황 한 줄: 목록에 쌓지 않고 같은 자리에서 글만 바뀜(상태 창 맨 위 · 사이트의 상태 줄).
+     WATCH.view = 지금 화면에서 읽은 것({ q 전투 기록 } | { k, C 검색 덱 }), WATCH.why = 못 읽은 이유, WATCH.stT = 화면이 멈춘 때 */
+  const STUCK = 5000, stuck = () => Date.now() - (WATCH.stT || 0) >= STUCK;
+  const unsure = (c) => (c.sug || []).slice(0, 2).map(nameOf).join(' / ') || '후보 없음';
+  function liveText() {
+    if (!WATCH.on) return ['', 'i'];
+    const reg = st.ltab === 'r', v = WATCH.view;
+    if (WATCH.noT && Date.now() - WATCH.noT >= STUCK) return ['게임 화면이 들어오지 않습니다. 게임 창이 최소화되어 있으면 다시 띄워 주세요.', 'w'];
+    if (v) {
+      const L = v.q ? v.q.cells.L.map((c, i) => ({ c, ok: v.q.L[i], at: '왼쪽 ' + (i + 1) })).concat(v.q.cells.R.map((c, i) => ({ c, ok: v.q.R[i], at: '오른쪽 ' + (i + 1) }))) : v.C.map((c, i) => ({ c, ok: (st.lqs[v.k] || [])[i] || c.id, at: (i + 1) + '번' }));
+      const miss = L.filter((x) => !x.ok), n = '(' + (L.length - miss.length) + '/' + L.length + ') ';
+      if (miss.length) return WATCH.cur && !stuck() ? [n + '니케 인식 중…', 'i'] : miss.length > L.length / 2 ? [n + '이름이 잘 안 보입니다. 게임 창을 키우고, 게임 언어가 한국어인지 확인해 주세요.', 'w'] : [n + '니케를 읽었습니다. 불확실: ' + miss.map((x) => x.at + '(' + unsure(x.c) + ')').join(', '), 'w'];
+      if (v.q && v.q.dup) return [n + '이미 기록한 전투입니다.', 'ok'];
+      if (v.q && v.q.nologin) return [n + '모두 읽었습니다. 로그인하면 기록됩니다.', 'w'];
+      if (v.q && !v.q.win) return [n + '모두 읽었습니다. 승패를 알 수 없으니 이긴 쪽을 골라 주세요.', 'w'];
+      return [n + (v.q ? v.q.added ? '인식 완료 · 기록했습니다.' : '모두 읽었습니다. 기록 추가를 눌러 주세요.' : '인식 완료'), 'ok'];
+    }
+    if (WATCH.why && stuck()) return [WATCH.why === 'deck' ? '대전 화면입니다. 등록하려면 전투 기록 창을 열어 주세요.' : WATCH.why === 'small' ? '창은 찾았지만 이름을 읽지 못했습니다. 게임 창을 키우고, 게임 언어가 한국어인지 확인해 주세요.' : reg ? '결과 화면이 아닙니다. 전투 기록 창을 열어 주세요.' : '대전 화면이나 전투 기록 창이 아닙니다.', 'w'];
+    return [reg ? '전투 기록 창을 기다리는 중' : '대전 화면을 기다리는 중', 'i'];
+  }
+  /* 직접 골라야 하는 칸: 멈춘 화면을 5초 다시 읽어 봐도 모르거나 화면이 넘어간 뒤에만 */
+  function liveAsk() {
+    if (!WATCH.on) return null; const wait = (x) => WATCH.cur && x && !stuck();
+    if (st.ltab === 'r') { const k = BLQ.findIndex((q) => !q.err && !q.added && !q.dup && !q.nologin && (!q.win || !q.L.every(Boolean) || !q.R.every(Boolean))), q = BLQ[k]; if (!q || wait(WATCH.cur && WATCH.cur.q === q)) return null;
+      const A = []; ['L', 'R'].forEach((sd) => q.cells[sd].forEach((c, i) => { if (!q[sd][i]) A.push({ key: 'data-bl-sug="' + k + sd + i + ':', at: k + sd + i, nm: c.nm, sug: c.sug || [], t: (sd === 'L' ? '왼쪽 ' : '오른쪽 ') + (i + 1) }); }));
+      return { id: q.hash, k, A, win: q.win }; }
+    for (let k = SASK.length - 1; k >= 0; k--) { const A = (SASK[k] || []).filter((a) => st.lqs[k] && !st.lqs[k][a.i]); if (A.length && !wait(WATCH.cur && WATCH.cur.k === k)) return { id: 'd' + k, A: A.map((a) => ({ key: 'data-sask="' + k + ':' + a.i + ':', at: 'd' + k + a.i, nm: a.nm, sug: a.sug, t: (a.i + 1) + '번' })), win: 1 }; }
+    return null;
+  }
+  function live() {
+    const [t, k] = liveText(); if (t !== WATCH.live) { WATCH.live = t; WATCH.liveK = k; const e = $('#lg-st'); if (e && !blMsg) e.textContent = stLine(); }
+    pipLive();
+  }
+  const stLine = () => (WATCH.on ? WATCH.live || '' : WATCH.log[0] || '');
   function watchLog(msg, ping, kind) {
     const tm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     WATCH.log.unshift(tm + ' · ' + msg); WATCH.log = WATCH.log.slice(0, 6);
     WATCH.pl = [{ t: tm, m: msg, k: kind || 'i' }].concat(WATCH.pl || []).slice(0, 5); pipPaint(true);
-    const sl = $('#lg-st'); if (sl && !blMsg) sl.textContent = WATCH.log[0]; const wb = $('#lg-wb'); if (wb) { wb.classList.toggle('on', WATCH.on); $('#lg-now').hidden = !WATCH.on; }
+    const sl = $('#lg-st'); if (sl && !blMsg) sl.textContent = WATCH.on && WATCH.live ? WATCH.live : WATCH.log[0]; const wb = $('#lg-wb'); if (wb) { wb.classList.toggle('on', WATCH.on); $('#lg-now').hidden = !WATCH.on; }
     if (ping && document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') { try { new Notification('DOROSYNC 아레나', { body: msg, tag: 'doro-arena-' + (++WATCH.n) }); } catch (e) { /* 알림 실패는 무시 */ } }
   }
   function frameOfSrc(src, maxW) {
@@ -585,19 +620,19 @@
   async function watchTick() {
     if (!WATCH.on || WATCH.busy) return; WATCH.busy = true; let got = null, src = null;
     try {
-      got = await watchGrab(); if (!got) return; src = got.img;
+      got = await watchGrab(); if (!got) { WATCH.noT = WATCH.noT || Date.now(); return; } WATCH.noT = 0; src = got.img;
       const th = frameOfSrc(src, 64); if (!th) return;
       const L = new Float32Array(th.W * th.H); for (let i = 0; i < L.length; i++) L[i] = 0.299 * th.d[i * 4] + 0.587 * th.d[i * 4 + 1] + 0.114 * th.d[i * 4 + 2];
       let diff = 999; const P = WATCH.prev; if (P && P.length === L.length) { diff = 0; for (let i = 0; i < L.length; i++) diff += Math.abs(L[i] - P[i]); diff /= L.length; }
       WATCH.prev = L;
-      if (diff > 3) { WATCH.changed = true; WATCH.cur = null; WATCH.still = 0; return; } /* 아직 움직이는 중 */
+      if (diff > 3) { WATCH.changed = true; WATCH.cur = WATCH.view = null; WATCH.why = ''; WATCH.still = 0; WATCH.stT = Date.now(); return; } /* 아직 움직이는 중 */
       WATCH.still = (WATCH.still || 0) + 1; if (WATCH.still < 2) return; /* 0.5초 멈춰 있으면 판별(전투 기록 창은 1초쯤만 떠 있음) */
       /* 창 안의 그림만 바뀐 경우(다음 라운드 기록 등)는 전체 차이가 작음 → 마지막으로 본 화면과 달라진 점이 0.8% 넘으면, 알고 있는 창 위치만 가볍게 다시 봄 */
       let cheap = false; if (!WATCH.changed) { const J = WATCH.seen; let c = 0; if (J && J.length === L.length) for (let i = 0; i < L.length; i++) if (Math.abs(L[i] - J[i]) > 14) c++; cheap = c > L.length * 0.008; }
       if (WATCH.changed || cheap) { WATCH.changed = false; WATCH.seen = L; const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { cheap }); if (r === 'later') WATCH.changed = true; if (r !== 'same') return; } /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
       if (WATCH.cur && WATCH.still % 2 === 0) watchMore(frameOfSrc(src, 3840));
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
-    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; if (WATCH.want) { WATCH.want = false; watchNow(); } }
+    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; live(); if (WATCH.want) { WATCH.want = false; watchNow(); } }
   }
   /* Ds = 작게 줄인 화면(종류 판별용), full() = 원래 크기 화면(읽기용, 필요할 때만 만듦).
      o.cheap = 이미 아는 창 위치만 확인, o.force = [지금 읽기] → 'res'|'deck' 읽음, 'same' 방금 본 화면, 'later' 다음에 다시, 없음 = 찾지 못함 */
@@ -615,7 +650,7 @@
     /* 제 위치면 0.99 이상. 기억한 위치에서 0.985가 안 되면 위치를 잘못 기억한 것일 수 있어(창이 열리는 중이었거나 비슷한 다른 화면) 전체에서 다시 찾아 나은 쪽을 씀 */
     const best = (x, TPL, key) => { if (x.sc >= WSURE) return x; const y = key === 'd' && st.ltab === 'r' ? alignTo(Ds, TPL) : findWin(Ds, TPL); if (y.sc > x.sc) x = y; H[key] = x.sc >= 0.9 ? x.f : null; return x; };
     if (Math.max(ra.sc, da.sc) < WSURE) {
-      if (o.cheap && (H.r || H.d) && Math.max(ra.sc, da.sc) < 0.75) return;
+      if (o.cheap && (H.r || H.d) && Math.max(ra.sc, da.sc) < 0.75) { WATCH.view = WATCH.cur = null; WATCH.why = 'none'; return; }
       if (now - H.t < 1200) return 'later';
       H.t = now;
       ra = best(ra, RDLG, 'r'); if (ra.sc < WSURE) da = best(da, DLG, 'd');
@@ -624,13 +659,14 @@
     if (ra.sc > da.sc && ra.sc >= 0.75) { /* 실전기록 탭: 전투 기록 창을 기록으로 */
       const F = full(), k = F.W / Ds.W; let al = alignTo(F, RDLG, { s: ra.f.s * k, ox: ra.f.ox * k, oy: ra.f.oy * k });
       if (al.sc < WSURE) { const x = findWin(F, RDLG, true); if (x.sc > al.sc) al = x; }
-      const sig = blSig(readResult(F, al)); if (sig === WATCH.lastRes) return 'same'; WATCH.lastRes = sig;
+      const sig = blSig(readResult(F, al)); if (sig === WATCH.lastRes) return 'same'; WATCH.lastRes = sig; WATCH.view = null; WATCH.why = '';
       blWatch(F, al, o.force); return 'res';
     }
-    if (da.sc < 0.75) { WATCH.lastRes = ''; return; } /* 기록 창을 닫음 → 같은 기록을 다시 열면 다시 읽음 */
-    if (st.ltab === 'r') { if (o.force) watchLog('대전 화면은 검색 탭에서 읽습니다. 등록 탭에서는 전투 기록 창을 열어 주세요.', false, 'w'); return 'deck'; } /* 대전 화면(상대 덱)은 검색 탭에서만 */
+    if (da.sc < 0.75) { WATCH.lastRes = ''; WATCH.view = null; WATCH.why = 'none'; return; } /* 기록 창을 닫음 → 같은 기록을 다시 열면 다시 읽음 */
+    WATCH.view = null; WATCH.why = '';
+    if (st.ltab === 'r') { WATCH.why = 'deck'; if (o.force) watchLog('대전 화면은 검색 탭에서 읽습니다. 등록 탭에서는 전투 기록 창을 열어 주세요.', false, 'w'); return 'deck'; } /* 대전 화면(상대 덱)은 검색 탭에서만 */
     const F = full(), k = F.W / Ds.W; let al = alignTo(F, DLG, { s: da.f.s * k, ox: da.f.ox * k, oy: da.f.oy * k }); if (al.sc < WSURE) { const x = findWin(F, DLG); if (x.sc > al.sc) al = x; }
-    const res = readShotSA(F, al); if (res.found < 6) return;
+    const res = readShotSA(F, al); if (res.found < 6) { WATCH.why = 'none'; return; }
     watchKeep('deck', res.C, res.f, '', searchDeck(res.C, { ping: true, force: o.force }));
     return 'deck';
   }
@@ -644,7 +680,7 @@
       const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { force: true });
       if (!r) watchLog('지금 화면에서 전투 기록 창이나 대전 화면을 찾지 못했습니다. 창 전체가 가려지지 않게 해 주세요.', false, 'w');
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e), false, 'w'); }
-    finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; WATCH.want = false; }
+    finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; WATCH.want = false; live(); }
   }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'c' && e.key !== 'C' && e.key !== 'ㅊ') return;
@@ -658,7 +694,7 @@
   const PHONE = /Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const canWatch = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !PHONE;
   const canPaste = () => PHONE && !!(navigator.clipboard && navigator.clipboard.read);
-  let flashT = 0; function flash(m) { blMsg = m; const e = $('#lg-st'); if (e) e.textContent = m; clearTimeout(flashT); flashT = setTimeout(() => { if (blMsg !== m) return; blMsg = ''; const x = $('#lg-st'); if (x) x.textContent = WATCH.on ? WATCH.log[0] || '' : ''; }, 6000); }
+  let flashT = 0; function flash(m) { blMsg = m; const e = $('#lg-st'); if (e) e.textContent = m; clearTimeout(flashT); flashT = setTimeout(() => { if (blMsg !== m) return; blMsg = ''; const x = $('#lg-st'); if (x) x.textContent = WATCH.on ? stLine() : ''; }, 6000); }
   async function watchStart() {
     const md = navigator.mediaDevices;
     if (!md || !md.getDisplayMedia) { watchLog('이 브라우저는 화면 공유를 지원하지 않습니다. 스크린샷이나 화면 녹화를 넣어 주세요.'); return; }
@@ -678,7 +714,7 @@
     }
     tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 인식을 멈췄습니다.'));
     loadPorts(); await nameFont(); /* 초상화는 비슷한 이름을 가릴 때만 쓰므로 기다리지 않음 */
-    WATCH.on = true; WATCH.prev = WATCH.seen = WATCH.cur = null; WATCH.changed = true; WATCH.lastRes = '';
+    WATCH.on = true; WATCH.prev = WATCH.seen = WATCH.cur = WATCH.view = null; WATCH.why = ''; WATCH.noT = 0; WATCH.stT = Date.now(); WATCH.changed = true; WATCH.lastRes = '';
     try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},250)'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
     catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, 250)) }; }
     watchLog('인식을 시작했습니다' + (tr.label ? ': ' + tr.label.slice(0, 40) : '') + '. 이 탭은 닫지 말고 뒤로 두면 됩니다.');
@@ -689,21 +725,33 @@
     + '#h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:#9aa5b8}#h b{color:#e8edf6}#h b.on{color:#2fe06a}#h .w{color:#ffb02e;font-weight:700}'
     + '#l{list-style:none;margin:0;padding:0;display:grid;gap:3px;overflow:auto;flex:1}#l li{padding:4px 7px;border-radius:6px;background:#1d2129;border-left:3px solid #4a5263;word-break:keep-all}#l li small{color:#9aa5b8;margin-right:6px}'
     + '#l li.ok{border-left-color:#2fe06a}#l li.w{border-left-color:#ffb02e}#l li.new{animation:f 1.6s ease-out}@keyframes f{from{background:#2a3a2e}to{background:#1d2129}}#l li.w.new{animation-name:g}@keyframes g{from{background:#3d3220}to{background:#1d2129}}'
+    + '#n{padding:6px 9px;border-radius:8px;background:#1d2129;font-weight:700;word-break:keep-all}#n.w{color:#ffb02e}#n.ok{color:#2fe06a}#f{display:grid;gap:6px}#f:empty{display:none}#f .r{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#f .r>span{font-size:12px;color:#9aa5b8}#f img{height:24px;border-radius:4px}#f button{border:1px solid #3a4150;background:#262c37;color:#e8edf6;border-radius:8px;padding:3px 9px;font:inherit;cursor:pointer}#f button:hover{border-color:#ffa31a}#f input{width:84px;padding:3px 7px;border:1px solid #3a4150;border-radius:8px;background:#14171d;color:#e8edf6;font:inherit}'
     + '#b{display:flex;gap:6px}#b button{flex:1;border:1px solid #3a4150;background:#1d2129;color:#e8edf6;border-radius:8px;padding:5px 8px;font:inherit;cursor:pointer}#b button:hover{border-color:#ffa31a}#b button:disabled{opacity:.45;cursor:default}';
   function pipClose() { const w = WATCH.pip; WATCH.pip = null; if (w && !w.closed) { try { w.close(); } catch (e) { /* 무시 */ } } }
   async function pipOpen(quiet) {
     const P = window.documentPictureInPicture;
     if (!P) return;
     if (WATCH.pip && !WATCH.pip.closed) { try { WATCH.pip.focus(); } catch (e) { /* 무시 */ } return; }
-    let w; try { w = await P.requestWindow({ width: 380, height: 230 }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
+    let w; try { w = await P.requestWindow({ width: 380, height: 280 }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
     WATCH.pip = w; const d = w.document;
     d.title = 'DOROSYNC 인식';
     const st0 = d.createElement('style'); st0.textContent = PIP_CSS; d.head.appendChild(st0);
-    d.body.innerHTML = '<div id="h"></div><ul id="l"></ul><div id="b"><button type="button" data-p="now" title="단축키 C">지금 읽기 (C)</button><button type="button" data-p="stop">인식 멈추기</button></div>';
-    d.body.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
-    d.addEventListener('keydown', (e) => { if ((e.key === 'c' || e.key === 'C' || e.key === 'ㅊ') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); watchNow(); } });
+    d.body.innerHTML = '<div id="h"></div><div id="n"></div><div id="f"></div><ul id="l"></ul><div id="b"><button type="button" data-p="now" title="단축키 C">지금 읽기 (C)</button><button type="button" data-p="stop">인식 멈추기</button></div>';
+    d.body.addEventListener('click', (e) => { if (e.target.closest('#f button')) { pipFix(e.target.closest('#f button')); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
+    d.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && !e.isComposing) { const id = tokOf(e.target.value.trim()); if (id && id[0] !== '?') pipSet(e.target.dataset.at, id); else e.target.select(); } return; } if ((e.key === 'c' || e.key === 'C' || e.key === 'ㅊ') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); watchNow(); } });
     w.addEventListener('pagehide', () => { if (WATCH.pip === w) WATCH.pip = null; });
-    pipPaint(false);
+    WATCH.askK = null; pipPaint(false); pipLive();
+  }
+  /* 상태 창에서 헷갈린 칸 고치기: 마지막 칸까지 고르면 바로 기록 */
+  function pipDone(k) { const q = BLQ[k]; if (q && !q.added && !q.dup && q.win && q.L.every(Boolean) && q.R.every(Boolean)) { blCommit(q, false); blSay(q); renderLog(); } live(); }
+  function pipFix(b) { const m = /^(\d+)/.exec(b.dataset.blSug || b.dataset.blWin || ''); if (b.dataset.blSug || b.dataset.blWin) { blClick(b); pipDone(+m[1]); } else if (b.dataset.sask) { saskPick(b); live(); } }
+  function pipSet(at, id) { if (at[0] === 'd') saskPick({ dataset: { sask: at.slice(1, -1) + ':' + at.slice(-1) + ':' + id } }); else { const m = /^(\d+)([LR])(\d)$/.exec(at), q = m && BLQ[+m[1]]; if (!q) return; q[m[2]][+m[3]] = id; q.cells[m[2]][+m[3]].how = 'user'; renderLog(); pipDone(+m[1]); } live(); }
+  function pipLive() {
+    const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, n = d.getElementById('n'), f = d.getElementById('f'); if (!n || !f) return;
+    const t = WATCH.live || ''; if (n.textContent !== t) n.textContent = t; n.className = WATCH.liveK || ''; n.hidden = !t;
+    const a = liveAsk(), key = a ? a.id + '|' + a.win + '|' + a.A.map((x) => x.at + x.sug.join()).join(';') : ''; if (key === WATCH.askK) return; WATCH.askK = key; /* 바뀔 때만 다시 그림(입력 중인 글자가 지워지지 않게) */
+    f.innerHTML = !a ? '' : a.A.slice(0, 4).map((x) => '<div class="r"><span>' + x.t + '</span>' + (x.nm ? '<img alt="" src="' + x.nm + '">' : '') + x.sug.slice(0, 3).map((id) => '<button type="button" ' + x.key + esc(id) + '">' + esc(nameOf(id)) + '</button>').join('') + '<input type="text" placeholder="이름 입력" data-at="' + x.at + '"></div>').join('')
+      + (a.win ? '' : '<div class="r"><span>이긴 쪽</span><button type="button" data-bl-win="' + a.k + 'L">왼쪽</button><button type="button" data-bl-win="' + a.k + 'R">오른쪽</button></div>');
   }
   function pipPaint(fresh) {
     const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, h = d.getElementById('h'), l = d.getElementById('l'); if (!h || !l) return;
@@ -953,9 +1001,10 @@
     st.lqxs = (D.length ? D : [[]]).map((d) => d.filter((x) => x && x[0] === '?')); SAC = []; SASK = []; save();
   }
   /* 화면·이미지에서 읽은 상대 덱 → 빈 검색 덱에(없으면 새 덱, 5덱이 다 찼으면 처음부터) */
+  function saskPick(b) { const [k, i, id] = b.dataset.sask.split(':'); if (!st.lqs[+k]) return; st.lqs[+k][+i] = id; saLearn(+k, +i, id); const c = SAC[+k] && SAC[+k][+i]; if (c) c.how = 'user'; logQueryTouched(); save(); renderLog(); }
   let SASK = []; /* 검색 덱 k에서 이름을 못 읽은 칸: { i, nm 이름 그림, sug 후보 } */
   function searchDeck(C, o) { /* C = 칸 5개({ id, sug, nm }), o.into = 이 덱의 빈칸을 채움, o.force = 이미 있는 덱이어도 알림 → 덱 번호(못 넣으면 -1) */
-    o = o || {}; const say = (m, kd) => { if (o.ping) watchLog(m, kd === 'ok', kd); else if (kd !== 'ok') flash(m); };
+    o = o || {}; const say = (m, kd) => { if (o.ping) { if (!WATCH.on || kd === 'ok') watchLog(m, kd === 'ok', kd); } else if (kd !== 'ok') flash(m); };
     const ids = C.map((c) => c.id || null), got = ids.filter(Boolean); logState();
     const asks = () => C.map((c, i) => ({ i, nm: c.nm, sug: (c.sug || []).filter((x) => !got.some((y) => canon(y) === canon(x))) })).filter((a) => !ids[a.i] && a.nm);
     const done = (k) => { st.lqxs[k] = []; SAC[k] = C; SASK[k] = asks(); save(); renderLog(); const miss = ids.filter((x) => !x).length; say((miss ? '덱 ' + (k + 1) + ' · ' + got.length + '명 읽음, ' + miss + '칸은 아래에서 골라 주세요: ' : '인식 완료 · 덱 ' + (k + 1) + ' 검색: ') + got.map(nameOf).join(' '), miss ? 'w' : 'ok'); return k; };
@@ -1180,7 +1229,7 @@
     const R = logAll(), N = st.lqs.length;
     renderDecks();
     const wb = $('#lg-wb'); wb.classList.toggle('on', WATCH.on); $('#lg-now').hidden = !WATCH.on; wb.title = WATCH.on ? '게임 화면 인식 멈추기' : '게임 화면 인식';
-    $('#lg-st').textContent = blMsg || logNote || (WATCH.on ? WATCH.log[0] || '' : '');
+    $('#lg-st').textContent = blMsg || logNote || (WATCH.on ? stLine() : '');
     /* 기록 추가: 공격 덱 → 방어 덱, 이긴 쪽 */
     const ap = $('#lg-addp'), full = NEWD.a.every(Boolean) && NEWD.d.every(Boolean), cls = (sd) => (NEWD.res ? (NEWD.res === sd ? 'w' : 'l') : 'u');
     const reg = st.ltab === 'r';
@@ -1271,7 +1320,7 @@
     if (t.closest('[data-arlogin]')) { if (window.doroAccount) window.doroAccount.open(); return true; }
     const x = t.closest('[data-x]'); if (x && x.dataset.x[0] === 'q') logQueryTouched();
     const set = t.closest('[data-lq-set]'); if (set) { const q = $('#lg-q'); q.value = ''; q.style.height = ''; st.ltab = 's'; setDecks([set.dataset.lqSet.split(',')]); renderLog(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
-    const sq = t.closest('[data-sask]'); if (sq) { const [k, i, id] = sq.dataset.sask.split(':'); if (st.lqs[+k]) { st.lqs[+k][+i] = id; saLearn(+k, +i, id); const c = SAC[+k] && SAC[+k][+i]; if (c) c.how = 'user'; logQueryTouched(); save(); renderLog(); } return true; }
+    const sq = t.closest('[data-sask]'); if (sq) { saskPick(sq); return true; }
     const qd = t.closest('[data-qdel]'); if (qd) { const k = +qd.dataset.qdel; logQueryTouched(); SAC = []; SASK = []; if (st.lqs.length > 1) { st.lqs.splice(k, 1); st.lqxs.splice(k, 1); } else { st.lqs = [E5()]; st.lqxs = [[]]; } save(); renderLog(); return true; }
     if (t.closest('[data-qadd]')) { st.lqs.push(E5()); st.lqxs.push([]); save(); renderLog(); openPick('q' + (st.lqs.length - 1), 0); return true; }
     if (t.closest('[data-log-add]')) { addNew(); return true; }
@@ -1573,6 +1622,7 @@
   }
   /* 인식 모드: 게임에서 연 전투 기록 창 → 실전기록 */
   function blSay(q) {
+    if (WATCH.on && !q.added) return; /* 확인 필요·이미 기록함 등은 현황 한 줄로 */
     const need = q.L.concat(q.R).filter((x) => !x).length, deck = (a) => a.map((x) => (x ? nameOf(x) : '?')).join(' ');
     if (q.dup) watchLog('이미 기록한 전투입니다.');
     else if (q.nologin) watchLog('전투 기록을 읽었습니다. 로그인하면 기록됩니다.', true, 'w');
@@ -1583,12 +1633,13 @@
     const reg = st.ltab === 'r', q = blProcess(D, '게임 화면 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), al, !reg, reg ? null : 'R');
     if (q.err) { watchLog(q.err, false, 'w'); return; }
     if (!reg) { watchKeep('log', q.cells.R, al.f, q.hash, searchDeck(q.cells.R, { ping: true, force })); return; } /* 검색 탭: 방어(오른쪽) 덱으로 검색 */
-    if (!q.dup && BLQ.some((x) => !x.err && !x.added && sameSig(x.hash, q.hash))) { watchLog('이미 읽은 전투 기록입니다(실전기록에서 확인을 기다리는 중).'); return; }
-    BLQ.unshift(q); BLQ = BLQ.slice(0, 20); renderLog(); blSay(q);
+    const was = q.dup ? null : BLQ.find((x) => !x.err && !x.added && sameSig(x.hash, q.hash)); if (was) { WATCH.view = { q: was }; if (!WATCH.on) watchLog('이미 읽은 전투 기록입니다(실전기록에서 확인을 기다리는 중).'); return; }
+    WATCH.view = { q };
+    if (!(WATCH.on && q.dup)) { BLQ.unshift(q); BLQ = BLQ.slice(0, 20); } renderLog(); blSay(q);
     WATCH.cur = q.L.concat(q.R).some((x) => !x) ? { t: 'rec', q, f: al.f, sig: q.hash, end: Date.now() + 9000 } : null;
   }
   /* 못 읽은 칸이 있으면 같은 화면이 떠 있는 동안(9초까지) 그 칸만 다시 읽음: 긴 이름은 옆으로 흘러가며 다른 부분이 보임 */
-  function watchKeep(t, C, f, sig, k) { WATCH.cur = k >= 0 && C.some((c) => !c.id) ? { t, C, f, sig, k, end: Date.now() + 9000 } : null; }
+  function watchKeep(t, C, f, sig, k) { WATCH.view = k >= 0 ? { k, C } : null; if (k < 0) WATCH.why = 'small'; WATCH.cur = k >= 0 && C.some((c) => !c.id) ? { t, C, f, sig, k, end: Date.now() + 9000 } : null; }
   function watchMore(F) {
     const u = WATCH.cur; if (!u) return; if (Date.now() > u.end) { WATCH.cur = null; return; }
     if (u.t !== 'deck' && !sameSig(u.sig, blSig(readResult(F, { f: u.f, sc: 1 })))) return;
