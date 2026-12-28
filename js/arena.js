@@ -179,7 +179,7 @@
     '@media(max-width:600px){#tab-arena .lg-fc{--l:52px;font-size:11px}#tab-arena .lg-fc .r{gap:8px}#tab-arena .lg-fc .ln{left:calc(var(--l) + 8px)}#tab-arena .lg-fc .t>i{width:5px;height:5px;margin:-2.5px}#tab-arena .lg-he .lg-dd{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#tab-arena .lg-bt>b{width:auto}}',
     '@media(max-width:600px){#tab-arena .lg-tb2{--g:16px minmax(0,1fr) 24px 40px 42px;margin:0 -6px}#tab-arena .lg-tb2.nk{--g:20px minmax(0,1fr) 30px 54px 52px}#tab-arena :is(.lg-th,.lg-td){gap:5px;padding:7px 6px}#tab-arena .lg-tb2 :is(.cn,.cx,.cf){display:none}#tab-arena .lg-tb2.dk .lg-tn{width:22px;height:22px;font-size:12px}#tab-arena .lg-td{font-size:13px}#tab-arena .lg-td :is(.cp,.no){font-size:11.5px}#tab-arena .lg-th button{font-size:11.5px;padding:5px 0}#tab-arena .lg-th button.on::after{content:""}#tab-arena .dk5{gap:2px;--cw:min(36px,calc((100vw - 214px)/5))}#tab-arena .dk5 .ar-pk em{font-size:8.5px;max-width:var(--cw)}#tab-arena .lg-dx{padding:12px 10px 14px;gap:14px}#tab-arena .lg-dx>*{min-width:0}#tab-arena .lg-cmf input{font-size:16px}#tab-arena .lg-dx .lg-gb{--cw:min(38px,calc((100vw - 150px)/5))}#tab-arena .lg-pp.sm{--cw:min(50px,calc((100vw - 96px)/5))}#tab-arena .lg-rkh .ar-seg button{padding:7px 13px}}',
     /* 아래쪽: 전체 기록 · 관리 */
-    '#tab-arena .lg-n{margin:26px 0 12px;text-align:center;font-size:15px;word-break:keep-all}#tab-arena .lg-n b{color:var(--accent-text)}#tab-arena .lg-up{list-style:none;max-width:340px;margin:0 auto;padding:0;display:grid}#tab-arena .lg-up li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 4px;font-size:13.5px}#tab-arena .lg-up li+li{border-top:1px solid var(--line)}#tab-arena .lg-up li>b{text-align:center;color:var(--muted)}#tab-arena .lg-up li:nth-child(-n+3)>b{color:var(--accent-text)}#tab-arena .lg-up .lg-who{gap:10px;font-size:13.5px;color:var(--ink)}#tab-arena .lg-up .lg-who i{width:26px;height:26px;margin:4px}#tab-arena .lg-up small{color:var(--muted);font-size:13px}',
+    '#tab-arena .lg-n{margin:26px 0 12px;text-align:center;font-size:15px;word-break:keep-all}#tab-arena .lg-n b{color:var(--accent-text)}#tab-arena .lg-up{list-style:none;max-width:340px;margin:0 auto;padding:0;display:grid}#tab-arena .lg-up li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 4px;font-size:13.5px}#tab-arena .lg-up li+li{border-top:1px solid var(--line)}#tab-arena .lg-up li>b{text-align:center;color:var(--muted)}#tab-arena .lg-up li:nth-child(-n+3)>b{color:var(--accent-text)}#tab-arena .lg-up .lg-who{gap:10px;font-size:13.5px;color:var(--ink)}#tab-arena .lg-up .lg-who i{width:26px;height:26px;margin:4px}#tab-arena .lg-up small{color:var(--muted);font-size:13px}#tab-arena .lg-up li.me{border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent)}#tab-arena .lg-ut{margin:12px 0 0;text-align:center;font-size:13.5px;color:var(--muted)}#tab-arena .lg-ut b{color:var(--accent-text)}#tab-arena .lg-inv{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:18px 0 0;font-size:14px;color:var(--muted)}#tab-arena .lg-rgb{min-height:34px;margin-left:6px;padding:0 14px;border:1px solid var(--accent);border-radius:99px!important;background:none;box-shadow:none;color:var(--accent-text);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}#tab-arena .lg-rgb:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}',
     /* 니케 선택 창(본문 밖에 붙음) */
     '#ar-pick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}',
     '#ar-pick[hidden]{display:none}',
@@ -197,6 +197,7 @@
     '#ar-help[hidden]{display:none}',
     '.av{width:min(560px,100%);max-height:96vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px}',
     '.av-st{position:relative;height:min(400px,60vh);cursor:pointer;overflow:hidden;background:#10151d;color:#e8edf6;--ink:#e8edf6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}',
+    '#ar-help .av-nv button.hot{color:var(--accent-text);box-shadow:inset 0 0 0 1.5px var(--accent);animation:avHot 1.8s infinite}@keyframes avHot{0%{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%,to{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 9px transparent}}.av-in.wd{width:min(330px,88vw)}.av-in.sm{height:38px;font-size:14.5px}.av-in.sm b{white-space:nowrap}.av-ch .av-sl{display:grid}.av-ch .av-sl>span{grid-area:1/1;display:grid;justify-items:center;gap:6px}.av-ch .av-sl b{display:grid;place-items:center;min-width:28px;height:28px;box-sizing:border-box;padding:0 5px;border-radius:8px;background:#ffb21c;color:#1a0f05;font-size:14px;white-space:nowrap;animation:avPop .35s var(--d) both}',
     '.av-hd{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px}.av-nv{flex:1;display:flex;flex-wrap:wrap;gap:4px}#ar-help .av-nv button{min-height:32px;padding:0 10px;border:0;border-radius:99px;background:none;box-shadow:none;color:var(--muted);font-size:13.5px;font-weight:600}#ar-help .av-nv button.on{background:var(--accent);color:#1a0f05}#ar-help .av-cl{flex:none;align-self:flex-start;display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted)}',
     '.av-cp{margin:0;padding:15px 16px 0;text-align:center;font-size:16px;font-weight:600;line-height:1.4;word-break:keep-all}.av-pg{position:absolute;left:0;bottom:0;z-index:5;width:100%;height:3px;background:#ffb21c;transform-origin:0 0;animation:avPg var(--t) linear both}@keyframes avPg{from{transform:scaleX(0)}}.av-st.pz,.av-st.pz *,.av-st.pz *::after{animation-play-state:paused!important}.av-st.pz::before{content:"";position:absolute;left:50%;top:50%;z-index:6;width:64px;height:64px;margin:-32px;border-radius:50%;background:linear-gradient(#fff,#fff) 23px 21px/6px 22px no-repeat,linear-gradient(#fff,#fff) 35px 21px/6px 22px no-repeat,rgba(0,0,0,.7)}',
     '.av-ft{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 14px 14px}.av-ft button{min-height:42px;min-width:84px}.av-ft>:first-child{justify-self:start}.av-ft>:last-child{justify-self:end}.av-ft button:disabled{visibility:hidden}.av-no{font-size:13.5px;color:var(--muted)}',
@@ -1087,10 +1088,17 @@
   }
   /* 기록을 올린 유저: 프로필 니케·테두리·닉네임(닉네임 표시를 켜지 않은 유저는 서버가 가운데를 가림). */
   const whoHtml = (u) => { const P = window.doroPf; return '<span class="lg-who"><i>' + (P && u.pf ? '<img alt="" loading="lazy" src="' + esc(P.img(u.pf)) + '" onerror="this.remove()">' : '') + (P && u.fr ? '<img class="f" alt="" loading="lazy" src="' + esc(P.fr(u.fr)) + '" onerror="this.remove()">' : '') + '</i><b>' + esc(u.n) + '</b></span>'; };
-  /* 등록 탭 아래: 모인 기록 수와 많이 올린 유저 10명(같은 수면 같은 등수) */
+  /* 서버 목록에서 내 번호: 이 브라우저(계정)의 기록과 가장 많이 겹치는 유저. 서버는 누구 것인지 알려 주지 않음 */
+  function myUp() {
+    if (!signed()) return -1; const K = new Set(logGet().recs.filter((r) => !r.s).map(recKeyOf)), c = {}; let all = 0, best = -1; if (!K.size) return -1;
+    SHARED.forEach((r) => { if (r.u == null || !SHUS[r.u] || !K.has(recKeyOf(r))) return; all++; c[r.u] = (c[r.u] || 0) + 1; if (best < 0 || c[r.u] > c[best]) best = r.u; }); return best >= 0 && c[best] * 2 > all ? best : -1;
+  }
+  /* 등록 탭 아래: 모인 기록 수와 많이 올린 유저 10명(같은 수면 같은 등수). 내 줄은 색을 넣고, 10위 밖이면 아래에 따로 */
   function upHtml(n) {
-    const C = SHUS.map((u) => ({ u, n: 0 })); SHARED.forEach((r) => { if (C[r.u]) C[r.u].n++; }); const L = C.filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 10);
-    return '<p class="lg-n">지휘관님 덕분에 현재까지 <b>' + n + '</b>개의 기록이 모였습니다.</p>' + (L.length ? '<ol class="lg-up">' + L.map((x) => '<li><b>' + (L.findIndex((y) => y.n === x.n) + 1) + '</b>' + whoHtml(x.u) + '<small>' + x.n + '개</small></li>').join('') + '</ol>' : '');
+    const C = SHUS.map((u, i) => ({ u, i, n: 0 })); SHARED.forEach((r) => { if (C[r.u]) C[r.u].n++; }); const A = C.filter((x) => x.n).sort((a, b) => b.n - a.n), L = A.slice(0, 10), m = myUp(), me1 = A.find((x) => x.i === m);
+    const rk = (x) => A.findIndex((y) => y.n === x.n) + 1, li = (x) => '<li' + (x === me1 ? ' class="me"' : '') + '><b>' + rk(x) + '</b>' + whoHtml(x.u) + '<small>' + x.n + '개</small></li>', up = me1 && A.filter((x) => x.n > me1.n).pop();
+    const tip = up ? '<b>' + (up.n - me1.n) + '개</b>만 더 올리면 ' + rk(up) + '위입니다.' : !me1 && A.length < 10 ? '한 판만 등록해도 순위에 올라갑니다.' : '';
+    return '<p class="lg-n">지휘관님 덕분에 현재까지 <b>' + n + '</b>개의 기록이 모였습니다.</p>' + (L.length ? '<ol class="lg-up">' + L.map(li).join('') + (me1 && L.indexOf(me1) < 0 ? li(me1) : '') + '</ol>' : '') + (tip ? '<p class="lg-ut">' + tip + '</p>' : '');
   }
   /* 모든 기록(내 것 + 서버). 바뀌지 않았으면 전에 만든 목록을 그대로 씀(고치지 말 것) */
   let allC = { raw: 0 };
@@ -1233,7 +1241,7 @@
   }
 
   let logT = 0, logBuilt = false, logNote = '';
-  const TABS = (x) => (x === 'r' || x === 't' ? x : 's'); /* 검색 · 등록 · 순위 */
+  const TABS = (x) => (x === 'r' || x === 't' ? x : 's'); /* 검색 · 티어 · 등록 */
   const MORE = {}; /* 결과 더 보기: '덱:단계' → 보여 줄 판 수 */
   const E5 = () => [null, null, null, null, null];
   const IC = (d) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -1329,7 +1337,7 @@
   }
   function buildLog() {
     const el = $('#ar-vl'); if (!el || logBuilt) return; logBuilt = true; logState();
-    el.innerHTML = '<div class="lg"><div class="lg-hd"><div class="subtabs" id="lg-tabs"><button type="button" data-ltab="s">검색</button><button type="button" data-ltab="r">등록</button><button type="button" data-ltab="t">티어</button></div><span class="lg-hr"><button type="button" class="lg-q" data-arhelp title="사용법 보기" aria-label="사용법 보기">?</button><button type="button" class="lg-xb" data-exopen>안 키운 니케<b></b></button></span></div><div class="lg-bar" id="lg-bar">' + I_SEARCH + '<textarea id="lg-q" rows="1" autocomplete="off" spellcheck="false" aria-label="상대 덱 검색"></textarea><button type="button" class="lg-ib" data-lclear id="lg-cl" title="지우기" aria-label="검색 지우기" hidden>' + IC('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>'
+    el.innerHTML = '<div class="lg"><div class="lg-hd"><div class="subtabs" id="lg-tabs"><button type="button" data-ltab="s">검색</button><button type="button" data-ltab="t">티어</button><button type="button" data-ltab="r">등록</button></div><span class="lg-hr"><button type="button" class="lg-q" data-arhelp title="사용법 보기" aria-label="사용법 보기">?</button><button type="button" class="lg-xb" data-exopen>안 키운 니케<b></b></button></span></div><div class="lg-bar" id="lg-bar">' + I_SEARCH + '<textarea id="lg-q" rows="1" autocomplete="off" spellcheck="false" aria-label="상대 덱 검색"></textarea><button type="button" class="lg-ib" data-lclear id="lg-cl" title="지우기" aria-label="검색 지우기" hidden>' + IC('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>'
       + '<button type="button" class="lg-ib" data-watch="toggle" id="lg-wb" title="게임 화면 인식" aria-label="게임 화면 인식">' + I_SCREEN + '</button>'
       + (canPaste() ? '<button type="button" class="lg-ib" data-lpaste title="복사한 스크린샷 붙여넣기" aria-label="복사한 스크린샷 붙여넣기">' + I_PASTE + '</button>' : '')
       + '<label class="lg-ib" title="스크린샷·화면 녹화 불러오기" aria-label="스크린샷·화면 녹화 불러오기">' + I_IMG + '<input type="file" id="lg-file" accept="image/*,video/*" multiple hidden></label></div>'
@@ -1682,8 +1690,9 @@
     const QS = st.lqs.map((_, k) => logQuery(k)), anyQ = QS.some((Q) => Q.length);
     if (!reg && !rank && anyQ) {
       const RS = QS.map((Q) => (Q.length >= 3 ? recsFor(Q) : []));
-      const idxQ = QS.map((Q, k) => k).filter((k) => QS[k].length), NQ = idxQ.length, noRec = (k) => '<p class="lg-none">' + (N > 1 ? '상대 ' + (k + 1) + ' · ' : '') + ((st.lqxs[k] || []).length && QS[k].length < 3 ? '\'' + esc(st.lqxs[k].map((x) => x.slice(1)).join(', ')) + '\' 니케를 찾지 못했습니다' : QS[k].length < 3 ? '니케를 3명 이상 넣으면 이기는 덱이 나옵니다' : '이 상대를 이긴 기록이 아직 없습니다') + '</p>' + (NQ === 1 && QS[k].length === 5 && !(st.lqxs[k] || []).length ? fallback(QS[k]) : '');
+      const idxQ = QS.map((Q, k) => k).filter((k) => QS[k].length), NQ = idxQ.length, noRec = (k) => '<p class="lg-none">' + (N > 1 ? '상대 ' + (k + 1) + ' · ' : '') + ((st.lqxs[k] || []).length && QS[k].length < 3 ? '\'' + esc(st.lqxs[k].map((x) => x.slice(1)).join(', ')) + '\' 니케를 찾지 못했습니다' : QS[k].length < 3 ? '니케를 3명 이상 넣으면 이기는 덱이 나옵니다' : '이 상대를 이긴 기록이 아직 없습니다' + (QS[k].length === 5 ? ' ' + goReg('첫 기록 올리기') : '')) + '</p>' + (NQ === 1 && QS[k].length === 5 && !(st.lqxs[k] || []).length ? fallback(QS[k]) : '');
       const histOf = (k) => { const Q = QS[k], T = logSearch(Q), V = T.slice(0, Q.length).reduce((a, x) => a.concat(x), []), l = V.filter((x) => x.res === 'l').length, w = V.filter((x) => x.res === 'w').length, open = DT[k] != null ? DT[k] : !RS[k].length && V.length > 0; return V.length ? '<details class="lg-dt" data-dt="' + k + '"' + (open ? ' open' : '') + '><summary>전투 기록 · 뚫음 ' + l + ' · 막힘 ' + w + '</summary><div class="lg-db">' + (open ? battlesHtml(k, T) : '') + '</div></details>' : ''; };
+      const goReg = (t) => '<button type="button" class="lg-rgb" data-goreg>' + t + '</button>';
       const listOf = (k) => { const R3 = RS[k], cap = MORE['r' + k] || 3; return R3.length ? '<div class="lg-ls">' + R3.slice(0, cap).map((x, i) => recHtml(x, i + 1, i === 0, QS[k])).join('') + '</div>' + (R3.length > cap ? '<button type="button" class="lg-lk" data-more="r' + k + '" data-n="' + R3.length + '">' + (R3.length - cap) + '덱 더 보기</button>' : '') : noRec(k); };
       const os = NQ === 1 && QS[idxQ[0]].length === 5 ? deckStats().dk.get(setKey(QS[idxQ[0]])) : null, guess = idxQ.map((k) => guessHtml(k, QS[k])).join('');
       h = guess; if (NQ === 1) h += '<div class="lg-sec solo"><div class="lg-hh"><h2>이기는 덱' + (os && os.n >= 3 ? '<small>상대 승률 ' + pct([os.w, os.n]) + ' · ' + os.n + '판' + (os.n >= 5 ? ' · ' + tierNm(deckTier(os)) : '') + '</small>' : '') + '</h2></div>' + listOf(idxQ[0]) + histOf(idxQ[0]) + '</div>';
@@ -1700,6 +1709,7 @@
         ALTR = () => idxQ.map((k) => '<div class="lg-sec"><div class="lg-hh"><h2>상대 ' + (k + 1) + '</h2></div>' + listOf(k) + histOf(k) + '</div>').join('');
         h += '<details class="lg-dt" data-alt' + (ALTO ? ' open' : '') + '><summary>상대별 다른 후보</summary><div class="lg-alt">' + (ALTO ? ALTR() : '') + '</div></details>';
       }
+      if (idxQ.some((k) => QS[k].length === 5 && RS[k].length)) h += '<p class="lg-inv">이 상대와 싸우셨나요? ' + goReg('결과 등록하기') + '</p>';
     } else if (rank) h = rankHtml();
     else if (!reg) { /* 아무것도 안 넣었을 때: 지금 핫한 덱·방덱 순위(누르면 검색) */
       const dfL = (c) => '방어 <b>' + c.d[0] + '승</b> ' + (c.d[1] - c.d[0]) + '패 · ' + pct(c.d), dfN = (c, i) => ['<b class="lg-no">' + (i + 1) + '</b>', dfL(c)], sec = (t, L, f, cl) => (L.length ? '<div class="lg-sec"><div class="lg-hh"><h2>' + t + '</h2></div><div class="lg-pops' + (cl || '') + '">' + L.map((c, i) => { const [no, sm] = f(c, i); return '<div class="lg-pp' + (no && !i ? ' n1' : '') + '" role="button" tabindex="0" data-lq-set="' + esc(c.deck.join(',')) + '" title="이 덱의 카운터 찾기">' + no + '<span>' + c.deck.map((t2) => pkCard(t2)).join('') + '</span><small>' + sm + '</small></div>'; }).join('') + '</div></div>' : '');
@@ -1799,6 +1809,7 @@
     if (cmClick(t)) return true;
     if (t.closest('[data-arhelp]')) { helpOpen(); return true; }
     if (t.closest('[data-lclear]')) { const q = $('#lg-q'); q.value = ''; q.style.height = ''; logNote = ''; clearTimeout(logT); setDecks([]); renderLog(); q.focus(); return true; }
+    if (t.closest('[data-goreg]')) { mode('r'); window.scrollTo(0, 0); return true; }
     const gs = t.closest('[data-guess]'); if (gs) { const [k, ids] = gs.dataset.guess.split(':'); if (st.lqs[+k]) { st.lqs[+k] = ids.split(','); st.lqxs[+k] = []; logQueryTouched(); SAC[+k] = null; SASK[+k] = []; save(); renderLog(); } return true; }
     const sx = t.closest('[data-sx]'); if (sx && (t.closest('[data-sxb]') || !t.closest('button,a,input,.lg-nr'))) { SX = SX === sx.dataset.sx ? '' : sx.dataset.sx; const y = sx.getBoundingClientRect().top; renderLog(); const e = [...document.querySelectorAll('#tab-arena [data-sx]')].find((n) => n.dataset.sx === sx.dataset.sx); if (e) window.scrollBy(0, e.getBoundingClientRect().top - y); return true; }
 
@@ -1825,26 +1836,26 @@
     if (t.closest('[data-exopen]')) { openPick('ex', 0); return true; }
     return false;
   }
-  /* ---------- 사용법: 한 장면씩 '다음'으로 넘김. 장면 = [이름, 그림, [[순서 글, 불 켜지는 때(초)], …]]. 카드와 승패는 실제 기록 ---------- */
+  /* ---------- 사용법: 한 장면씩 '다음'으로 넘김. 장면 = [이름, 영상, 길이(초), 한 줄 설명]. 카드와 승패는 실제 기록 ---------- */
   let hvI = 0, hvBack = null;
   function helpScenes() {
     const Q = withBase(() => deckOf('자블마비홍')), card = (t, d) => pkCard(t).replace('class="ar-pk', 'style="--d:' + d.toFixed(2) + 's" class="ar-pk'), dk = (d, cls, d0, step) => '<div class="av-dk ' + cls + '">' + d.map((t, i) => card(t, d0 + i * (step || 0))).join('') + '</div>';
     const up = (d, h) => '<div class="av-up" style="--d:' + d + 's">' + h + '</div>', ph = (a, b, h) => '<div class="av-ph" style="--a:' + a + 's;--b:' + b + 's">' + h + '</div>';
-    const tap = (d, h) => '<span class="av-tap" style="--d:' + d + 's">' + h + '</span>', bar = (t, a, b) => '<div class="av-in">' + I_SEARCH + '<b>' + t + '</b>' + (a || '') + (b || '') + '</div>', tabs = (on, d) => '<div class="av-tabs">' + ['검색', '등록', '티어'].map((t) => (t === on ? '<span class="on av-tap" style="--d:' + d + 's">' : '<span>') + t + '</span>').join('') + '</div>';
+    const tap = (d, h) => '<span class="av-tap" style="--d:' + d + 's">' + h + '</span>', tabs = (on, d) => '<div class="av-tabs">' + ['검색', '티어', '등록'].map((t) => (t === on ? '<span class="on av-tap" style="--d:' + d + 's">' : '<span>') + t + '</span>').join('') + '</div>';
     /* 실제 게임 화면(assets/img/ar-h1~3.webp, 닉네임·유니온은 덮어 둠). x·y = 누르는 자리(%), a = 나오는 때 */
     const gm = (n, a, x, y) => '<div class="av-gm" style="--x:' + x + '%;--y:' + y + '%;--z:1.45;--d:' + (a + 0.5) + 's"><img src="assets/img/ar-h' + n + '.webp" alt=""><i class="av-hit" style="--d:' + (a + 1.3) + 's"></i></div>';
     const g3 = (a) => '<div class="av-gm sc" style="--z:1;--d:0s;--sd:' + (a + 0.4) + 's"><img src="assets/img/ar-h3.webp" alt=""></div>';
     const win = (c) => (c.w[0] || c.l[0] ? [c.w[0], c.l[0]] : [c.w[1] + c.w[2], c.l[1] + c.l[2]]), CS = counters(Q).slice(0, 2), cd = CS[0] ? CS[0].deck : withBase(() => deckOf('목단 노아 스화 헬름 트리나'));
     const rec = (c, k) => '<div class="av-rec' + (k ? '' : ' top') + '" style="--cw:28px">' + dk(c.deck, '', 0) + '<div><span class="av-tag"><b>' + win(c)[0] + '승</b> ' + win(c)[1] + '패</span></div></div>';
+    const SQ = withBase(() => parseDecks('노이즈레듀듀홍북이블자')[0]);
     /* 상태 창: a초까지 기다리는 중 → 10칸을 읽음 → e초에 기록함. 두 덱은 게임 화면 3과 같음 */
     const GD = [['자칼', '노아', '마리안 : 퀸', '비스킷', '센티'], ['아니스 : 스타', '노아', '프리바티', '홍련 : 신살', '베스티 : 택티컬 업']].map((d) => d.map((x) => byKo[x].id)), sx = (a, b, t, c) => '<span class="av-sx" style="--a:' + a + 's;--b:' + b + 's' + (c ? ';color:' + c : '') + '">' + t + '</span>';
     const pip = (a, e) => '<div class="av-pip" style="--e:' + e + 's"><div class="h"><span class="av-ts">' + sx(0, a, '전투 기록 창을 기다리는 중') + sx(a, e, '(10/10) 니케 인식 중…', '#5ab8ff') + sx(e, 99, '(10/10) 기록했습니다', '#2fe06a') + '</span><span>' + sx(0, e, '기록 0판') + sx(e, 99, '기록 1판') + '</span></div>'
       + GD.map((d, k) => '<div class="r' + (k ? ' l' : '') + '"><span>' + (k ? '방어<b>패</b>' : '공격<b>승</b>') + '</span>' + d.map((t, i) => '<span class="c">' + card(t, a + 0.1 + (k * 5 + i) * 0.07) + '</span>').join('') + '</div>').join('') + '<div class="b"><span>지금 읽기</span><span>' + sx(0, e, '끝내기') + sx(e, 99, '끝내고 올리기 (1)') + '</span></div></div>';
-    /* 여러 덱: 자주 나온 덱 중 겹치지 않는 카운터가 모두 있는 셋 */
-    const all = popular(20).map((c) => ({ d: c.deck, R: counters(c.deck).slice(0, 8).map((x) => ({ deck: x.deck, p: x.p, no: [], c: x })) })); let tri = all.slice(0, 3);
-    for (let a = 0, bn = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) for (let c = b + 1; c < all.length; c++) { const T = [all[a], all[b], all[c]]; if (bn === 3 || new Set(T.flatMap((x) => x.d.map(canon))).size < 15) continue; const n = (planFor(T.map((x) => x.R)) || []).length; if (n > bn) { bn = n; tri = T; } }
+    /* 여러 덱: 실제로 검색했을 때 나오는 덱과 추천 */
+    const TW = ['노홍루블자', '은플베로엠', '베나비헬아'], tri = withBase(() => parseDecks(TW.join(' '))).map((d) => ({ d, R: counters(d).slice(0, 10).map((x) => ({ deck: x.deck, p: x.p, no: [], c: x })) }));
     const p1 = planFor(tri.map((x) => x.R), 2) || [], off = Math.max(0, [0, 1, 2].findIndex((k) => !p1.some((p) => p.k === k))), S2 = p1.slice().sort((a, b) => a.x.p - b.x.p).map((p) => p.k).slice(1).concat(off), p2 = planFor(tri.map((x, k) => (S2.includes(k) ? x.R : [])), 2) || [];
-    const multi = (p, d0, tp) => '<div class="av-col"><div class="av-tabs">' + tri.map((_, k) => '<span class="' + (p.some((x) => x.k === k) ? 'on' : '') + (k === tp ? ' av-tap" style="--d:4.2s' : '') + '">상대 ' + (k + 1) + '</span>').join('') + '</div>' + tri.map((x, k) => { const y = p.find((q) => q.k === k); return '<div class="av-row" style="--cw:24px">' + dk(x.d, 'o', 0) + '<span class="av-tag">→</span><div class="av-xw">' + (y ? up(d0 + k * 0.3, dk(y.x.deck, 'c', 0)) : dk(x.d, '" style="visibility:hidden', 0) + '<span class="av-x" style="--d:' + (d0 + 0.9) + 's"></span>') + '</div></div>'; }).join('') + '</div>';
+    const multi = (p, d0, tp, dt) => '<div class="av-col"><div class="av-in wd sm">' + I_SEARCH + '<b>' + TW.map((w, k) => '<span style="animation-delay:' + k * dt + 's">' + w + '</span>').join(' ') + '</b></div><div class="av-tabs">' + tri.map((_, k) => '<span class="' + (p.some((x) => x.k === k) ? 'on' : '') + (k === tp ? ' av-tap" style="--d:5.6s' : '') + '">상대 ' + (k + 1) + '</span>').join('') + '</div>' + tri.map((x, k) => { const y = p.find((q) => q.k === k); return '<div class="av-row" style="--cw:24px">' + dk(x.d, 'o', k * dt + (dt ? 0.2 : 0)) + '<span class="av-tag">→</span><div class="av-xw">' + (y ? up(d0 + k * 0.3, dk(y.x.deck, 'c', 0)) : dk(x.d, '" style="visibility:hidden', 0) + '<span class="av-x" style="--d:' + (d0 + 0.9) + 's"></span>') + '</div></div>'; }).join('') + '</div>';
     /* 이기는 덱: 누르면 3버스트가 켜지는 때를 비교 */
     const fa = burstTime(cd, Q, false), fb = burstTime(Q, cd, true), fr = (r) => (r && r.cast.length ? r.cast[r.cast.length - 1].f : 0), fm = Math.max(fr(fa), fr(fb)), fl = (t, c, r) => '<span><b>' + t + '</b><i><u class="' + c + '" style="width:' + Math.round(fr(r) / fm * 100) + '%"></u></i>' + fr(r) + 'f</span>';
     /* 안 키운 니케: 1위 덱에만 있는 니케를 고르면 1·2위가 바뀜 */
@@ -1853,29 +1864,30 @@
     const best = [...deckStats().dk.values()].filter((o) => o.n >= 5).map((o) => ({ o, t: deckTier(o) })).sort((a, b) => GN.indexOf(a.t) - GN.indexOf(b.t) || b.o.n - a.o.n).slice(0, 3), he = best[0] ? hardEasy(best[0].o.k) : {};
     /* [이름, 영상, 길이(초), 한 줄 설명] */
     return [
-      ['검색', ph(0, 6, bar([...'자블마비홍'].map((c, i) => '<span style="animation-delay:' + (0.5 + i * 0.5) + 's">' + c + '</span>').join('')) + '<div class="av-ch" style="--cw:46px">' + Q.map((t, i) => '<span><b style="--d:' + (0.7 + i * 0.5) + 's">' + '자블마비홍'[i] + '</b>' + card(t, 0.7 + i * 0.5) + '</span>').join('') + '</div>' + (CS[0] ? up(3.4, rec(CS[0], 0)) : ''))
-        + ph(6, 99, '<div class="av-ch" style="--cw:46px">' + Q.map((t, i) => '<span class="av-pl">' + (i ? '+' : tap(6.6, '+') + card(t, 7.2)) + '</span>').join('') + '</div>'), 9, '첫 글자만 써도 됩니다'],
+      ['검색', ph(0, 9.4, '<div class="av-in wd">' + I_SEARCH + '<b>' + [['노', 0.5], ['이', 2.2], ['즈', 2.5], ['레', 3.8], ['듀', 4.1], ['듀', 4.4], ['홍', 5.5], ['북', 5.8], ['이', 6.1], ['블', 7.2], ['자', 7.8]].map(([c, d]) => '<span style="animation-delay:' + d + 's">' + c + '</span>').join('') + '</b></div>'
+        + '<div class="av-ch" style="--cw:' + (PHONE ? 46 : 50) + 'px">' + [['노이즈', 2.7], ['레듀듀', 4.6], ['홍북이', 6.3], ['블', 7.4], ['자', 8]].map(([w, d], i) => '<span class="av-sl">' + (i ? '' : '<span class="av-sx" style="--a:.7s;--b:' + d + 's"><b>노</b>' + card(byKo['노아'].id, 0.7) + '</span>') + '<span><b style="--d:' + d + 's">' + w + '</b>' + card(SQ[i], d) + '</span></span>').join('') + '</div>')
+        + ph(9.4, 99, '<div class="av-ch" style="--cw:46px">' + SQ.map((t, i) => '<span class="av-pl">' + (i ? '+' : tap(10, '+') + card(t, 10.6)) + '</span>').join('') + '</div>'), 12.4, '상대할 덱을 검색하세요.'],
+      ['결과', '<div class="av-col"><div class="av-row" style="--cw:24px"><span class="av-tag">상대</span>' + dk(Q, 'o', 0) + '</div>' + CS.map((c, k) => up(0.3 + k * 0.3, k ? rec(c, k) : tap(2, rec(c, k)) + (fm ? '<div class="av-more" style="--d:2.4s"><small>3버스트</small>' + fl('이 덱', 'a', fa) + fl('상대', 'b', fb) + '</div>' : ''))).join('') + '</div>', 7, '덱을 눌러 자세히 보세요.'],
+      ['여러 덱', ph(0, 6.1, multi(p1, 3.2, off, 0.8)) + ph(6.1, 99, multi(p2, 6.4, -1, 0)), 10.4, '싸울 상대를 고르세요.'],
+      ['티어', '<div class="av-col">' + tabs('티어', 0.5) + best.slice(0, 1).map((x) => up(1.1, tap(2.4, '<div class="av-row av-tr" style="--cw:26px"><b class="av-tn t' + x.t + '">' + x.t + '</b>' + dk(x.o.deck, '', 0) + '<span class="av-tag"><b>' + pct([x.o.w, x.o.n]) + '</b> ' + x.o.n + '판</span></div>'))).join('')
+        + up(3, '<div class="av-hs" style="--cw:22px"><span>상대하기 어려운 덱</span><span>상대하기 쉬운 덱</span>' + [0, 1].map((k) => ['hard', 'easy'].map((w, j) => (he[w] && he[w][k] ? dk(he[w][k].o.deck, j ? 'c' : 'o', 0) : '<span></span>')).join('')).join('') + '</div>') + '</div>', 8, '덱과 니케의 순위를 확인하세요.'],
+      ['안 키운 니케', ph(0, 4, '<div class="av-hd2"><span>?</span><span class="av-tap" style="--d:.6s">안 키운 니케</span></div>' + up(1.3, '<div class="av-ch av-gr" style="--cw:46px">' + GR.map((t) => (t === nx ? '<span class="av-tap" style="--d:2.3s">' + card(t, 0) + '<i class="x" style="--d:2.5s">안 키움</i></span>' : '<span>' + card(t, 0) + '</span>')).join('') + '</div>'))
+        + ph(4, 99, CS[1] ? '<div class="av-sw"><div style="--d:4.9s;--m:calc(100% + 8px)">' + rec(CS[0], 1) + '</div><div style="--d:4.9s;--m:calc(-100% - 8px)">' + rec(CS[1], 1) + '</div></div>' : ''), 8, '안 키운 니케가 든 덱은 뒤로 미룹니다.'],
       PHONE ? null /* 휴대폰은 화면 공유가 안 됨 */
         : ['등록', ph(0, 2, tabs('등록', 0.4) + '<div class="av-bt"><span class="p" style="--d:1.1s">' + I_SCREEN + '화면 공유</span><span>' + I_IMG + '이미지</span></div>') + ph(2, 4.4, '<div class="av-sel"><b>공유할 창 선택</b><div><span class="av-win p" style="--d:2.6s"><i class="g">VS</i>NIKKE</span><span class="av-win"><i></i>다른 창</span></div><span class="av-ok av-tap" style="--d:3.5s">공유</span></div>')
-          + ph(4.4, 99, '<div class="av-wt"><div class="av-wl">' + ph(4.4, 7, gm(1, 4.4, 84.4, 24.7)) + ph(7, 9.6, gm(2, 7, 19.1, 35.3)) + ph(9.6, 99, g3(9.6)) + '</div>' + pip(11.2, 12.6) + '</div>'), 17, '전투 기록 창을 열면 저절로 기록됩니다'],
-      ['이기는 덱', '<div class="av-col"><div class="av-row" style="--cw:24px"><span class="av-tag">상대</span>' + dk(Q, 'o', 0) + '</div>' + CS.map((c, k) => up(0.3 + k * 0.3, k ? rec(c, k) : tap(2, rec(c, k)) + (fm ? '<div class="av-more" style="--d:2.4s"><small>3버스트</small>' + fl('이 덱', 'a', fa) + fl('상대', 'b', fb) + '</div>' : ''))).join('') + '</div>', 7, '누르면 자세히 나옵니다'],
-      ['여러 덱', ph(0, 4.7, multi(p1, 0.8, off)) + ph(4.7, 99, multi(p2, 5, -1)), 9, '싸울 상대를 고를 수 있습니다'],
-      ['안 키운 니케', ph(0, 4, '<div class="av-hd2"><span>?</span><span class="av-tap" style="--d:.6s">안 키운 니케</span></div>' + up(1.3, '<div class="av-ch av-gr" style="--cw:46px">' + GR.map((t) => (t === nx ? '<span class="av-tap" style="--d:2.3s">' + card(t, 0) + '<i class="x" style="--d:2.5s">안 키움</i></span>' : '<span>' + card(t, 0) + '</span>')).join('') + '</div>'))
-        + ph(4, 99, CS[1] ? '<div class="av-sw"><div style="--d:4.9s;--m:calc(100% + 8px)">' + rec(CS[0], 1) + '</div><div style="--d:4.9s;--m:calc(-100% - 8px)">' + rec(CS[1], 1) + '</div></div>' : ''), 8, '이 니케가 든 덱은 뒤로 밀립니다'],
-      ['티어', '<div class="av-col">' + tabs('티어', 0.5) + best.slice(0, 1).map((x) => up(1.1, tap(2.4, '<div class="av-row av-tr" style="--cw:26px"><b class="av-tn t' + x.t + '">' + x.t + '</b>' + dk(x.o.deck, '', 0) + '<span class="av-tag"><b>' + pct([x.o.w, x.o.n]) + '</b> ' + x.o.n + '판</span></div>'))).join('')
-        + up(3, '<div class="av-hs" style="--cw:22px"><span>상대하기 어려운 덱</span><span>상대하기 쉬운 덱</span>' + [0, 1].map((k) => ['hard', 'easy'].map((w, j) => (he[w] && he[w][k] ? dk(he[w][k].o.deck, j ? 'c' : 'o', 0) : '<span></span>')).join('')).join('') + '</div>') + '</div>', 8, '덱과 니케의 순위입니다']
+          + ph(4.4, 99, '<div class="av-wt"><div class="av-wl">' + ph(4.4, 7, gm(1, 4.4, 84.4, 24.7)) + ph(7, 9.6, gm(2, 7, 19.1, 35.3)) + ph(9.6, 99, g3(9.6)) + '</div>' + pip(11.2, 12.6) + '</div>'), 17, '전투 기록만 열면 등록됩니다. 모일수록 추천이 정확해집니다.']
     ].filter(Boolean);
   }
   function helpShow(i) {
     const m = document.getElementById('ar-help'), S = helpShow.S, N = S.length; hvI = Math.max(0, Math.min(N - 1, i)); const s = S[hvI];
-    m.querySelector('.av-nv').innerHTML = S.map((x, k) => '<button type="button" data-avi="' + k + '"' + (k === hvI ? ' class="on" aria-current="step"' : '') + '>' + x[0] + '</button>').join('');
+    m.querySelector('.av-nv').innerHTML = S.map((x, k) => '<button type="button" data-avi="' + k + '"' + (k === hvI ? ' class="on" aria-current="step"' : x[0] === '등록' ? ' class="hot"' : '') + '>' + x[0] + '</button>').join('');
     m.querySelector('.av-cp').textContent = s[3]; helpPlay();
-    m.querySelector('.av-no').textContent = (hvI + 1) + ' / ' + N; m.querySelector('[data-av="-1"]').disabled = !hvI; m.querySelector('[data-av="1"]').textContent = hvI === N - 1 ? '시작하기' : '다음';
+    m.querySelector('.av-no').textContent = (hvI + 1) + ' / ' + N; m.querySelector('[data-av="-1"]').disabled = !hvI; m.querySelector('[data-av="1"]').textContent = hvI < N - 1 ? '다음' : s[0] === '등록' ? '등록하러 가기' : '시작하기';
   }
   /* 영상 재생: 아래 진행 막대가 끝까지 차면 처음부터 다시. 영상을 누르면 멈춤·이어 보기 */
   function helpPlay() { const e = document.querySelector('#ar-help .av-st'), s = helpShow.S[hvI]; e.classList.remove('pz'); e.innerHTML = s[1] + '<i class="av-pg" style="--t:' + s[2] + 's"></i>'; }
   function helpClose() { const m = document.getElementById('ar-help'); if (!m || m.hidden) return; m.hidden = true; m.querySelector('.av-st').innerHTML = ''; if (hvBack && hvBack.isConnected) hvBack.focus(); }
-  const helpGo = (d) => { if (hvI + d >= helpShow.S.length) helpClose(); else helpShow(hvI + d); };
+  const helpGo = (d) => { if (hvI + d >= helpShow.S.length) { const go = helpShow.S[hvI][0] === '등록'; helpClose(); if (go) mode('r'); } else helpShow(hvI + d); };
   function helpOpen() {
     let m = document.getElementById('ar-help');
     if (!m) {
