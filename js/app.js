@@ -3801,12 +3801,13 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   function showTab(name) {
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
-    if ((name === 'admin' || name === 'arena') && !(window.doroAdmin && window.doroAdmin.ok())) name = 'main'; /* 아레나 카운터: 개발 중이라 관리자만 */
+    if (name === 'admin' && !(window.doroAdmin && window.doroAdmin.ok())) name = 'main';
     if (name === 'gc' || name === 'gccs' || name === 'gcco' || name === 'gcdata' || name === 'gcm') name = 'gcmg'; // 가챠 탭은 없어짐: 가챠 머신은 니슬렁에서
     if (name === 'raid' || name === 'dex' || name === 'pack' || name === 'plinko' || name === 'tabs' || name === 'g48') { let ok = false; try { ok = dexOk(); } catch (e) { /* 초기화 전 */ } if (!ok) name = 'game'; } const sec = name === 'gcmg' ? 'gcm' : name; if (sec === 'gcm' && curTab !== 'gcm') gmMount.wantFs = true; /* 모바일: 가챠 머신에 들어오면 바로 전체화면 */ curTab = sec; /* gcmg: 니슬렁 탭에서 여는 가챠 머신(같은 화면) */
     const grp = GRP[name] || name;
     if (lastGrp[grp]) lastGrp[grp] = name;
     $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === grp));
+    { const t = $('#tabs'), b = t && t.querySelector('button.on'); if (b && t.scrollWidth > t.clientWidth) { const r = b.getBoundingClientRect(), q = t.getBoundingClientRect(); t.scrollLeft += r.left - q.left - (q.width - r.width) / 2; } } /* 모바일: 고른 탭이 화면 밖에 있으면 보이게 */
     $$('#subtabs button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === (RULES[name] ? 'rules' : name)); b.hidden = b.dataset.grp !== grp; });
     { let rn = $('#rules-nav'); if (!rn) { rn = document.createElement('div'); rn.id = 'rules-nav'; rn.innerHTML = Object.keys(RULES).map((k) => '<button type="button" data-go="' + k + '">' + RULES[k] + '</button>').join(''); const tg = $('#tab-main'); tg.parentNode.insertBefore(rn, tg); } rn.hidden = !RULES[name]; rn.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.go === name)); }
     $('#subtabs').classList.toggle('show', grp === 'main');
@@ -4814,7 +4815,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     return { gacha: Array.isArray(c.gacha) && c.gacha.length ? c.gacha : d.gacha, raid: { nm: (c.raid && c.raid.nm) || d.raid.nm, img: (c.raid && c.raid.img) || '' }, notice: c.notice || '', frames: c.frames || {}, tiers: c.tiers || null, nk: Array.isArray(c.nk) ? c.nk : [], packs: Array.isArray(c.packs) ? c.packs : [], sets: Array.isArray(c.sets) ? c.sets : null, season: ss && ss.end > now ? ss : d.season.end > now ? d.season : ss, srvSeason: ss, srv: !!(s && s.srv), saved: !!(s && s.cfg) }; }
   function cfgGet() { if (!cfgGet.c) { let s = null; try { s = JSON.parse(localStorage.getItem('dorosync-cfg') || 'null'); } catch (e) { /* 저장 불가 */ } cfgGet.c = cfgMerge(cfgDef(), s); } return cfgGet.c; }
   function cfgImg(v) { v = String(v || ''); return v.startsWith('img:') ? BL_WORKER + '/img/' + v.slice(4) : v; }
-  function cfgCss() { const c = cfgGet(), st = document.documentElement.style; try { const now = Date.now(); document.documentElement.classList.toggle('xmas', (c.gacha || []).some((m) => m && /산타|슈톨렌|루돌프|크리스마스|홀리/.test(m.n || '') && (!m.e || now < m.e))); } catch (e) { /* 무시 */ } /* 크리스마스 픽업 기간: 사이트 제목 DORO를 하양·빨강·하양·초록으로 */ if (c.raid.img) st.setProperty('--rd-boss', 'url("' + new URL(cfgImg(c.raid.img), location.href).href + '")'); else st.removeProperty('--rd-boss'); }
+  function cfgCss() { const c = cfgGet(), st = document.documentElement.style; try { const now = Date.now(); document.documentElement.classList.toggle('xmas', (c.gacha || []).some((m) => m && /산타|슈톨렌|루돌프|크리스마스|홀리/.test(m.n || '') && (!m.e || now < m.e))); } catch (e) { /* 무시 */ } /* 크리스마스 픽업 기간: 로비 등 꾸밈 */ if (c.raid.img) st.setProperty('--rd-boss', 'url("' + new URL(cfgImg(c.raid.img), location.href).href + '")'); else st.removeProperty('--rd-boss'); }
   function cfgApply(s) { try { localStorage.setItem('dorosync-cfg', JSON.stringify(s)); } catch (e) { /* 저장 불가 */ } cfgGet.c = cfgMerge(cfgDef(), s); cfgCss(); try { nkExtraApply(); } catch (e) { /* 초기화 전 */ } window.dispatchEvent(new Event('dorocfg')); try { acctPfp(); } catch (e) { /* 초기화 전 */ } try { trRebuild(); } catch (e) { /* 초기화 전 */ } if (curTab === 'game') renderLobby(); }
   function cfgLoad() { return fetch(BL_WORKER + '/config').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.ok) cfgApply({ cfg: j.cfg, season: j.season, srv: 1 }); return j; }).catch(() => null); }
   /* 대표 픽업: 고정한 것 > 진행 중(가장 최근에 시작) > 곧 시작 > 목록 첫째. 니슬렁 표지·2048 타일이 함께 씀 */
@@ -4850,13 +4851,13 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* 출시 예정(아직 시작 전) 중 가장 먼저 나오는 니케: 2048 표지 */
   window.doroUpcoming = () => { const now = Date.now(), m = cfgGet().gacha.filter((x) => x.s && now < x.s).sort((a, b) => a.s - b.s)[0]; if (!m) return null; const k = nkCode(m.n); return { n: m.n, code: k, cover: cfgImg(m.cover), img: m.face ? cfgImg(m.face) : k ? BL_IMG(k) : cfgImg(m.cover) }; };
   window.doroPickup = () => { const m = cfgFeat().m, k = nkCode(m.n); return { n: m.n, code: k, img: m.face ? cfgImg(m.face) : k ? BL_IMG(k) : cfgImg(m.cover) }; };
-  /* 아레나 카운터(관리자 전용): 데이터·엔진·화면을 탭을 처음 열 때 차례로 불러옴 */
+  /* 아레나 카운터: 데이터·화면을 탭을 처음 열 때 차례로 불러옴 */
   function arenaMount() {
     if (window.doroArena) { window.doroArena.show(); return; }
     if (arenaMount.w) return; arenaMount.w = 1;
     const el = $('#tab-arena'); if (el && !el.innerHTML) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오는 중…</p></div>';
     const load = (src) => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
-    ['js/arena-data.js?v=20261213a', 'js/arena.js?v=20261214c'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
+    ['js/arena-data.js?v=20261213a', 'js/arena.js?v=20261228d'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
       .then(() => { arenaMount.w = 0; if (curTab === 'arena' || $('#tab-arena').classList.contains('on')) window.doroArena.show(); })
       .catch(() => { arenaMount.w = 0; if (el) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오지 못했습니다. 새로고침해 주세요.</p></div>'; });
   }
