@@ -59,7 +59,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     m.cpsAt = cps;
     m.fac = inp.power > 0 ? inp.power / cps(m.S0) : 1;
     m.boss = D.boss.concat(inp.noFut ? [] : futBoss(D.boss, inp.trail || D.trail, m.startMs)); m.relD = m.boss.filter((r) => r[7]).map((r) => r[7]).sort((a, b) => a - b); m.qt = D.qt; m.skip = D.skip || 18; m._tot = new Map();
-    m.tm = inp.tm && inp.tm.avg > 0 ? inp.tm : null; m.need = bossNeed(m);
+    m.tm = inp.tm && inp.tm.avg > 0 ? inp.tm : null; m.clr = inp.clr || null; m.need = bossNeed(m);
     m.BG = bossGains(m);
     m.autoL = !(m.L0 >= 1);
     m.avgL = lupd(m, m.S0, 1);
@@ -148,7 +148,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   /* 연동한 니케로 짠 보스별 조합의 전투력 ÷ 1군 전투력. 약점을 모르는 보스(예상 챕터)는 다섯 코드의 평균 */
   const tmOf = (m, r) => { const t = m.tm; if (!t) return 1; return t[t.w[String(r[2]).replace(' (STAGE)', '')]] || t.avg || 1; };
   /* 보스마다 필요한 1군 기준 전투력: 판정 투력 ÷ 조합 비율. 챕터는 순서대로만 열리므로 앞선 보스까지의 최댓값 */
-  function bossNeed(m) { const o = {}, mx = {}; m.boss.slice().sort((a, b) => a[5] - b[5]).forEach((r) => { o[r[0]] = mx[r[1]] = Math.max(mx[r[1]] || 0, r[4] / tmOf(m, r)); }); return o; }
+  const isClr = (m, r) => !!m.clr && r[5] <= (m.clr[r[1]] || 0); /* 실제로 잡은 보스(m.clr = 모드별 진행 스테이지): 투력과 관계없이 이미 잡은 것, 뒤 보스의 순서 조건에서도 뺌 */
+  function bossNeed(m) { const o = {}, mx = {}; m.boss.slice().sort((a, b) => a[5] - b[5]).forEach((r) => { o[r[0]] = isClr(m, r) ? 0 : mx[r[1]] = Math.max(mx[r[1]] || 0, r[4] / tmOf(m, r)); }); return o; }
   const CLR = 0.88; // 실제 클리어는 기준전투력의 약 88%에서 가능(유저 클리어 기록 기준)
   function totAt(m, s, t) {
     const rd = m.relD || [], tt = t || 0; let nr = 0; while (nr < rd.length && rd[nr] <= tt) nr++;
@@ -379,9 +380,9 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const out = [];
     const rows = tr.rows;
     for (const r of m.boss) {
-      const thr = m.need[r[0]] * CLR * (1 + m.G), rel = r[7] || 0;
+      const won = isClr(m, r), thr = (won ? r[4] / tmOf(m, r) : m.need[r[0]]) * CLR * (1 + m.G), rel = r[7] || 0;
       let day = null;
-      if (!rel && tr.p0 >= thr) day = 0;
+      if (won || (!rel && tr.p0 >= thr)) day = 0;
       else {
         for (const x of rows) { if (x.t >= rel && x.power >= thr) { day = x.t; break; } }
       }
@@ -1474,7 +1475,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     etcHSync(s);
     if (Array.isArray(o.em)) o.em.forEach((m) => { const e = s.etc.find((x) => x.name === m[0]); if (e) e.max = m[1]; });
     if (Array.isArray(o.ce)) o.ce.forEach((c) => s.etc.push(mkEtc({ cper: c[0], cname: c[1], price: c[2], use: !!c[3], comp: (c[4] || []).map((x) => ({ t: x[0], q: x[1] })), max: c[5] || 0, editing: false })));
-    s.ver = st.ver;
+    s.ver = st.ver; s.tm = st.tm; s.clr = st.clr; s.fixClr = st.fixClr; /* 내 계정의 조합·클리어 기록은 그대로 */
     return s;
   }
   function makePin(slot, snap, label) {
@@ -1598,6 +1599,17 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     tmMemo = { L, v }; return v;
   }
   function tmRatio() { try { const v = tmTeams(), t5 = v && doroBL.data.me && doroBL.data.me.top5; if (!(t5 > 0)) return null; const o = {}; let s = 0; Object.keys(v).forEach((e) => { o[e] = v[e].p / t5; s += o[e] / 5; }); o.avg = s; o.w = BWK; return o; } catch (e) { return null; } }
+  /* 실제로 잡은 보스까지의 스테이지 수(모드별): 연동한 진행 스테이지와 '예측이 빗나갔나요?'에서 고른 보스 중 더 뒤쪽 */
+  function bossClr() {
+    const o = {}, up = (r) => { o[r[1]] = Math.max(o[r[1]] || 0, r[5]); }, d = typeof doroBL === 'undefined' ? null : doroBL.data;
+    D.boss.forEach((r) => {
+      if (r[0] === st.fixClr) up(r);
+      const c = d && d.clear && d.clear[r[1] === '하드' ? 'hard' : 'normal'], q = /^(\d+)-(\d+)/.exec(r[2]); if (!c || !q) return;
+      const pg = +c.progress || 0, ch = Math.floor(pg / 1000) % 1000;
+      if (c.chapter != null && +q[1] <= c.chapter) up(r); else if (pg && (+q[1] < ch || (+q[1] === ch && +q[2] <= pg % 1000))) up(r);
+    });
+    return o.노말 || o.하드 ? o : null;
+  }
   function recalc0() {
     const pr = problems();
     const box = $('#result');
@@ -1608,7 +1620,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     }
     const warn = [];
     if (st.S0 < 200) warn.push('200 싱크로 레벨 미만은 레벨업 비용표가 없어 정확하지 않습니다(1군의 오버작+소장품+스킬작 완료 후 사용).');
-    st.tm = tmRatio();
+    st.tm = tmRatio(); st.clr = bossClr();
     M = E.buildModel(st, D);
     TR = E.simulate(M, null, true);
     const t = TR;
@@ -1877,7 +1889,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         extra = ' 1군 전투력은 ' + fmt(np) + '(으)로 추정해 입력했습니다.';
       }
     } else if (sc >= 1) P = M.fac * M.cpsAt(Math.min(1500, sc));
-    const gHi = P / (M.need[c[0]] * DoroEngine.CLR) - 1;
+    const gHi = P / (c[4] / tmr * DoroEngine.CLR) - 1; st.fixClr = c[0];
     let g = Math.min(0, Math.max(-0.9, Math.floor(gHi * 1000) / 1000)), note = ''; // 0.1% 단위 커스텀 값(내림 → 해당 보스는 확실히 클리어)
     if (gHi < -0.9) note = ' 선택한 보스를 잡으려면 -90%보다 큰 차이가 필요합니다. 1군 전투력과 현재 싱크로를 확인해 주세요.';
     const old = st.G, sel = $('#u-G');
@@ -1923,7 +1935,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   function workerURL() {
     const s = document.getElementById('wsrc');
     if (s) return URL.createObjectURL(new Blob([s.textContent], { type: 'text/javascript' }));
-    return 'js/worker.js?v=20261229w';
+    return 'js/worker.js?v=20261229y';
   }
 
   function runOpt() {
@@ -2197,7 +2209,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     '<div><h3>기본 흐름</h3><ul><li>시작 날짜를 1일차로 보고 기본 수급 재화는 1일차부터 반영합니다. 패키지(과금)는 시작 날짜 다음 날(2일차)부터 구매합니다.</li><li>입력한 보유 재화는 시작 시점에 더하고, 이후 매일 아래 순서로 계산합니다.<ol><li>당일 획득 재화 + 보관 중인 상자를 당일 전초기지 Lv의 1h 값으로 환산합니다.</li><li>그 값으로 올릴 수 있는 싱크로 레벨을 구하고, 레벨까지 모자란 재화만큼만 상자를 엽니다.</li><li>남은 상자는 보관되어, 전초기지 Lv이 오른 뒤 더 높은 가치로 쓰입니다.</li></ol></li><li>코더·배데·크레딧 중 가장 부족한 재화가 레벨업을 막습니다(셋 중 최소).</li><li>도달 판정은 해당일 종료 시점의 누적 지급량 ≥ 필요량이며, 최대 1500일까지 계산합니다.</li></ul></div>',
     '<div><h3>패키지 구매</h3><ul><li><b>구매 주기</b><ul><li>일일: 매일 / 주간: 설정한 요일 / 월간: 매월 N일</li><li>(기간): 2일차부터 N일 간격 / 월정액: 2일차부터 적용 일수마다(만료 다음 날 자동 재구매)</li><li>1회: 2일차에 구매. 구매 횟수를 늘리면 그 횟수만큼 2일차에 한꺼번에 구매하고, 비워 두면 1회만 구매합니다.</li></ul></li><li><b>구매 중단·제한</b><ul><li>패키지가 주는 재화가 모두 목표에 도달하면 더 구매하지 않습니다(과금 최소화).</li><li>최대 구매 횟수를 넣으면 그 횟수까지만 구매합니다(월정액은 시작 횟수 기준). 비어 있거나 \'-\'이면 제한이 없습니다.</li></ul></li><li><b>재화선택형</b>(커스텀 패키지, 월정액, 백업마스터): 선택한 재화 하나에 기준h × 비율을 지급합니다. 비율은 코더 1 : 배데 1 : 크레딧 3으로 고정이고, 월정액 적용 일수도 30일로 고정입니다.</li><li><b>패키지 탭 순서</b>: 재화상자 대비 효율 순이며, 전체 재화 효율이 아닙니다. 자세한 사항은 <a href="https://docs.google.com/spreadsheets/d/1qUSwYnpDtWAD_aq_4L6dC6py2vM19WtLed2AGKSdIPk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">니케 과금 재화 효율표</a>를 확인하세요.</li></ul></div>',
     '<div><h3>기타 패키지</h3><ul><li>싱크 재화가 없는 패키지(쥬얼·티켓·몰드 등)입니다. 싱크로 레벨 계산에는 영향이 없고, 과금액에만 더해집니다.</li><li>체크하면 해당 주기마다 필수로 구매한다고 보고, 구매 내역에 \'기타·필수\'로 표시합니다.</li><li>구매 횟수(최대)를 비우면 \'-\'로 표시되며 제한 없이 구매합니다. 1회 주기는 입력한 횟수만큼 2일차에 구매합니다.</li><li>직접 추가한 패키지의 이름 앞 주기(월간·주간·일일·1회·(기간)·월정액)는 선택한 주기에 맞춰 자동으로 붙습니다.</li></ul></div>',
-    '<div><h3>전초기지 레벨 · 보스 클리어</h3><ul><li><b>예상 전투력</b> = 평균 유저 전투력표(싱크로 Lv별) × 1군 전투력 보정계수. 1군 전투력을 입력하면 현재 싱크로 기준으로 곡선 전체가 보정됩니다.</li><li><b>보스별 조합</b>: 연동하면 보스마다 1버 1명, 2버 1명, 약점 우월코드 3버 딜러 2명, 버퍼 1명으로 짠 조합의 전투력을 씁니다. 자리마다 전투력이 가장 높은 니케를 고르고, 연동하지 않으면 입력한 1군 전투력을 그대로 씁니다.</li><li><b>클리어 판정</b>: 예상 전투력 ≥ 보스 판정 투력 × (1+투력차)이면 클리어로 봅니다. 판정 투력은 기준전투력의 88%입니다(실제 클리어 기록 기준). 보스 트라이는 매일 한다고 가정합니다.</li><li><b>전초기지 Lv</b> = 1 + 내림((노말 클리어 스테이지 + 하드 클리어 스테이지) ÷ 5). 챕터는 모드별 순서대로만 열리므로 같은 모드에서 앞선 보스의 판정 투력 최댓값을 씁니다.</li><li><b>방지턱</b>(하드 15~50장 보스): <a href="https://enikk.app/campaign" target="_blank" rel="noopener noreferrer">enikk</a> KR 최저 20위 평균 전투력 기준 보정계수를 반영합니다. 노말 방지턱은 하드 계수를 준용한 추정입니다.</li><li>전초기지 Lv이 오르면 다음 날부터 재화상자 가치와 일일 수급량이 늘어납니다.</li></ul></div>',
+    '<div><h3>전초기지 레벨 · 보스 클리어</h3><ul><li><b>예상 전투력</b> = 평균 유저 전투력표(싱크로 Lv별) × 1군 전투력 보정계수. 1군 전투력을 입력하면 현재 싱크로 기준으로 곡선 전체가 보정됩니다.</li><li><b>보스별 조합</b>: 연동하면 보스마다 1버 1명, 2버 1명, 약점 우월코드 3버 딜러 2명, 버퍼 1명으로 짠 조합의 전투력을 씁니다. 자리마다 전투력이 가장 높은 니케를 고르고, 연동하지 않으면 입력한 1군 전투력을 그대로 씁니다.</li><li><b>클리어 판정</b>: 예상 전투력 ≥ 보스 판정 투력 × (1+투력차)이면 클리어로 봅니다. 판정 투력은 기준전투력의 88%입니다(실제 클리어 기록 기준). 보스 트라이는 매일 한다고 가정합니다.</li><li><b>이미 잡은 보스</b>: 연동한 진행 스테이지까지의 보스와 보스 탭의 [예측이 빗나갔나요?]에서 고른 보스까지는 예상 투력과 관계없이 잡은 것으로 봅니다.</li><li><b>전초기지 Lv</b> = 1 + 내림((노말 클리어 스테이지 + 하드 클리어 스테이지) ÷ 5). 챕터는 모드별 순서대로만 열리므로 같은 모드에서 앞선 보스의 판정 투력 최댓값을 씁니다.</li><li><b>방지턱</b>(하드 15~50장 보스): <a href="https://enikk.app/campaign" target="_blank" rel="noopener noreferrer">enikk</a> KR 최저 20위 평균 전투력 기준 보정계수를 반영합니다. 노말 방지턱은 하드 계수를 준용한 추정입니다.</li><li>전초기지 Lv이 오르면 다음 날부터 재화상자 가치와 일일 수급량이 늘어납니다.</li></ul></div>',
     '<div><h3>보스 탭</h3><ul><li>예상 날짜는 예상 투력이 판정 투력 × (1+투력차) 이상이 되는 첫 날입니다. 1500일 안에 도달하지 못하면 \'미도달\'로 표시합니다.</li><li>시작 시점에 이미 클리어 가능한 보스는 기본으로 생략하며, 우측 상단의 \'모든 보스 표시\'를 체크하면 함께 보여 줍니다.</li><li>방지턱 보스는 붉은 배경으로 표시합니다. 한섭 최저클 평균은 하드 보스의 enikk KR 참고값입니다.</li><li>49·50챕터는 개방 직후라 신뢰도가 낮습니다.</li></ul></div>',
     '<div><h3>최적 조합 탐색</h3><ul><li>[패키지] 탭에서 체크한 패키지가 후보입니다. 스텝업5도 다른 패키지처럼 후보로 계산합니다.</li><li>월정액·커스텀1·커스텀2는 없음/코더/배데/크레딧 중 하나를 고르는 슬롯이라, 기본 13개 기준 조합은 65,536가지입니다. 조합이 50만 가지를 넘으면 느려지므로 최대 17개를 권장하고, 비효율 패키지는 구매 횟수를 조절하세요.</li><li>비용이 같으면 가장 빠른 조합을 고르고, 비용이 늘어도 일수가 줄지 않는 조합은 제외해 곡선을 만듭니다.</li><li>효율 구간(초록색)은 돈을 더 쓸수록 1만원당 줄어드는 일수가 점점 줄어드는 지점만 남긴 것으로, 멈추기 좋은 후보입니다.</li></ul></div>',
     '<div><h3>일일 수급량 · 기본 항목</h3><ul><li>[일일 수급] 탭에서 항목별로 켜고 끄며, 주기와 h값도 직접 고칠 수 있습니다. 표의 h는 전초기지 Lv의 1h 기준 값입니다.</li><li><b>로그인</b>: 매일 코더·배데·크레딧 각 24h.</li><li><b>일일 퀘스트</b>: 매일 크레딧 2h + 코더 50개. <b>주간 퀘스트</b>: 7일 주기 크레딧 16h.</li><li><b>고철상점</b>: 매주 상점을 턴다고 가정합니다(7일 주기 코더 36h · 배데 36h · 크레딧 72h + 크레딧 500,000). 굿 팀워크 박스는 80만 장비 경험치 + 80만 크레딧으로 서로 상쇄되어 계산하지 않았습니다.</li><li><b>챔피언 아레나 응원</b>: 2주(14일)마다 응원 6회, 1회당 크레딧 6h(최대 36h). 적중을 반반으로 보고 기댓값 크레딧 18h로 계산합니다.</li><li><b style="color:#e5484d">장비 경험치(크레딧 소모)</b>: 매일 장비 경험치만큼 크레딧을 차감합니다. 자세한 기준은 아래 [장비 경험치] 항목을 보세요.</li><li><b>시뮬레이션 룸</b>: 일일 배데 18h, 월평균 5일 풀버스트(재화 2배) 가정 = 일일 배데 21h.</li><li><b>레벨인피 출석</b>: 30일 주기 코더 9h + 30개, 배데 6h, 크레딧 9h(기본 체크).</li></ul></div>',
@@ -3005,7 +3017,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const d = doroBL.data; if (!d) return;
     const m = d.me || {};
     blFill('u-S0', m.synchro); blFill('u-L0', m.outpost); blFill('u-power', m.top5);
-    const { best } = blPick();
+    st.fixClr = 0; /* 새로 연동한 기록이 기준 */ const { best } = blPick();
     doroBL.fixPend = best ? { no: best.row[0], sc: best.c.lv, pc: best.c.power } : null;
     blTryFix(true);
   }
@@ -3940,7 +3952,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const b = $('#btn-reset');
     if (!rsT) { b.textContent = '한 번 더 누르면 초기화'; rsT = setTimeout(() => { rsT = 0; b.innerHTML = RS_ICO; }, 3000); return; }
     clearTimeout(rsT); rsT = 0; b.innerHTML = RS_ICO;
-    Object.assign(st, { S0: 200, T: 600, L0: '', sortie: 3, power: 0, start: todayStr(), G: -0.35, must: false, boxes: [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], loose: [0, 0, 0] });
+    Object.assign(st, { S0: 200, T: 600, L0: '', sortie: 3, power: 0, start: todayStr(), G: -0.35, fixClr: 0, must: false, boxes: [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], loose: [0, 0, 0] });
     save(); init();
     toast('유저 정보를 초기화했습니다.');
   });

@@ -48,7 +48,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     m.cpsAt = cps;
     m.fac = inp.power > 0 ? inp.power / cps(m.S0) : 1;
     m.boss = D.boss.concat(inp.noFut ? [] : futBoss(D.boss, inp.trail || D.trail, m.startMs)); m.relD = m.boss.filter((r) => r[7]).map((r) => r[7]).sort((a, b) => a - b); m.qt = D.qt; m.skip = D.skip || 18; m._tot = new Map();
-    m.tm = inp.tm && inp.tm.avg > 0 ? inp.tm : null; m.need = bossNeed(m);
+    m.tm = inp.tm && inp.tm.avg > 0 ? inp.tm : null; m.clr = inp.clr || null; m.need = bossNeed(m);
     m.BG = bossGains(m);
     m.autoL = !(m.L0 >= 1);
     m.avgL = lupd(m, m.S0, 1);
@@ -137,7 +137,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   /* 연동한 니케로 짠 보스별 조합의 전투력 ÷ 1군 전투력. 약점을 모르는 보스(예상 챕터)는 다섯 코드의 평균 */
   const tmOf = (m, r) => { const t = m.tm; if (!t) return 1; return t[t.w[String(r[2]).replace(' (STAGE)', '')]] || t.avg || 1; };
   /* 보스마다 필요한 1군 기준 전투력: 판정 투력 ÷ 조합 비율. 챕터는 순서대로만 열리므로 앞선 보스까지의 최댓값 */
-  function bossNeed(m) { const o = {}, mx = {}; m.boss.slice().sort((a, b) => a[5] - b[5]).forEach((r) => { o[r[0]] = mx[r[1]] = Math.max(mx[r[1]] || 0, r[4] / tmOf(m, r)); }); return o; }
+  const isClr = (m, r) => !!m.clr && r[5] <= (m.clr[r[1]] || 0); /* 실제로 잡은 보스(m.clr = 모드별 진행 스테이지): 투력과 관계없이 이미 잡은 것, 뒤 보스의 순서 조건에서도 뺌 */
+  function bossNeed(m) { const o = {}, mx = {}; m.boss.slice().sort((a, b) => a[5] - b[5]).forEach((r) => { o[r[0]] = isClr(m, r) ? 0 : mx[r[1]] = Math.max(mx[r[1]] || 0, r[4] / tmOf(m, r)); }); return o; }
   const CLR = 0.88; // 실제 클리어는 기준전투력의 약 88%에서 가능(유저 클리어 기록 기준)
   function totAt(m, s, t) {
     const rd = m.relD || [], tt = t || 0; let nr = 0; while (nr < rd.length && rd[nr] <= tt) nr++;
@@ -368,9 +369,9 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const out = [];
     const rows = tr.rows;
     for (const r of m.boss) {
-      const thr = m.need[r[0]] * CLR * (1 + m.G), rel = r[7] || 0;
+      const won = isClr(m, r), thr = (won ? r[4] / tmOf(m, r) : m.need[r[0]]) * CLR * (1 + m.G), rel = r[7] || 0;
       let day = null;
-      if (!rel && tr.p0 >= thr) day = 0;
+      if (won || (!rel && tr.p0 >= thr)) day = 0;
       else {
         for (const x of rows) { if (x.t >= rel && x.power >= thr) { day = x.t; break; } }
       }
