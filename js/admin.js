@@ -42,13 +42,13 @@
     const root = document.getElementById('tab-admin'); if (!root) return;
     if (!document.getElementById('adm-css')) { const st = document.createElement('style'); st.id = 'adm-css'; st.textContent = CSS; document.head.appendChild(st); }
     if (!built) { built = true; pull();
-      root.innerHTML = '<div class="adm"><div class="adm-nav">' + [['gm', '가챠 머신'], ['pk', '카드팩'], ['rd', '포커레이드'], ['tr', '티어 · 확률'], ['etc', '기타'], ['st', '현황']].map((x) => '<button type="button" data-sec="' + x[0] + '">' + x[1] + '</button>').join('') + '</div><div id="adm-sec"></div></div>';
+      root.innerHTML = '<div class="adm"><div class="adm-nav">' + [['gm', '가챠 머신'], ['pk', '카드팩'], ['rd', '포커레이드'], ['ar', '아레나'], ['tr', '티어 · 확률'], ['etc', '기타'], ['st', '현황']].map((x) => '<button type="button" data-sec="' + x[0] + '">' + x[1] + '</button>').join('') + '</div><div id="adm-sec"></div></div>';
       root.addEventListener('click', onClick); root.addEventListener('change', onChange); root.addEventListener('input', onInput);
       window.doroCfg.load().then(() => { if (!nw && !bossNew && !Object.keys(frNew).length) { pull(); draw(); } }); }
     draw();
   }
   function draw() { document.querySelectorAll('#tab-admin .adm-nav button').forEach((b) => b.classList.toggle('on', b.dataset.sec === sec)); const el = $('#adm-sec'); if (!el) return;
-    if (sec === 'gm') el.innerHTML = gmHtml(); else if (sec === 'rd') el.innerHTML = rdHtml(); else if (sec === 'etc') el.innerHTML = etcHtml(); else if (sec === 'tr') el.innerHTML = trHtml(); else if (sec === 'pk') { el.innerHTML = pkHtml(); pkDraw(); } else { el.innerHTML = '<div class="adm-p"><h3>계정 현황 <small id="adm-at"></small><button type="button" class="adm-b g sm" data-act="reload">새로고침</button></h3><div id="adm-body">불러오는 중…</div></div>'; if (data) render(); else load(); }
+    if (sec === 'ar') { el.innerHTML = '<div id="adm-ar"><p class="adm-note">불러오는 중…</p></div>'; const b = $('#adm-ar'); window.doroArenaLoad().then(() => { if (b.isConnected) window.doroArena.admin(b); }).catch(() => { b.textContent = '아레나를 불러오지 못했습니다. 새로고침해 주세요.'; }); } else if (sec === 'gm') el.innerHTML = gmHtml(); else if (sec === 'rd') el.innerHTML = rdHtml(); else if (sec === 'etc') el.innerHTML = etcHtml(); else if (sec === 'tr') el.innerHTML = trHtml(); else if (sec === 'pk') { el.innerHTML = pkHtml(); pkDraw(); } else { el.innerHTML = '<div class="adm-p"><h3>계정 현황 <small id="adm-at"></small><button type="button" class="adm-b g sm" data-act="reload">새로고침</button></h3><div id="adm-body">불러오는 중…</div></div>'; if (data) render(); else load(); }
     if (sec === 'gm' && nw) cropDraw(); if (sec === 'gm' && fe) feDraw(); if (sec === 'etc') fbLoad(); }
   const opt = (L, v, f) => L.map((x) => '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(f ? f(x) : x) + '</option>').join('');
   const optQ = (v) => '<option value="?"' + (String(v) === '?' ? ' selected' : '') + '>미정 (?)</option>'; /* 아직 공개 전인 정보: 카드에 ? 아이콘, 포커레이드에는 안 나옴 */

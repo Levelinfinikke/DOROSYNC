@@ -41,7 +41,7 @@
     '#tab-arena .lg-ib{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%!important;border:0;background:none;color:var(--muted);cursor:pointer;padding:0}',
     '#tab-arena .lg-ib:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}',
     '#tab-arena .lg-ib.on{background:var(--accent);color:var(--accent-ink)}',
-    '#tab-arena .lg-st:has(>span:empty){display:none}',
+    '#tab-arena .lg-st:has(>span:empty):has(>button[hidden]){display:none}','#tab-arena .lg-dk .lg-askr{flex:1 1 100%;width:0;min-width:100%}',
     '#tab-arena .lg-st{margin:8px 16px 0;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;align-items:center}',
     '#tab-arena .lg-lk{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:6px!important}',
     '#tab-arena .lg-lk:hover,#tab-arena .lg-lk.on{color:var(--accent-text)}',
@@ -56,6 +56,10 @@
     '#tab-arena .ar-pk:is(.df,.sub,.ask) :is(.pk,.ar-pkf){outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}',
     '#tab-arena .ar-pk:is(.sub,.ask) :is(.pk,.ar-pkf){outline:2px dashed var(--warn-ink)}',
     '#tab-arena .ar-pk.dead :is(.pk,.ar-pkf){filter:grayscale(1) brightness(.55)}',
+    '#tab-arena .ar-pk.no :is(.pk,.ar-pkf){filter:grayscale(1);opacity:.45}',
+    '#tab-arena .lg-vt{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px}#tab-arena .lg-vt b{min-width:20px;text-align:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}#tab-arena .lg-vt b.u{color:#e5484d}',
+    '#tab-arena .lg-vt button{width:46px;height:46px;padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:10.5px;line-height:1.15;font-weight:700;color:#fff;cursor:pointer;box-shadow:none;opacity:.85;transition:transform .12s,opacity .12s}#tab-arena .lg-vt button.u{background:#3b4890}#tab-arena .lg-vt button.d{background:#8b8d92}#tab-arena .lg-vt button svg{width:20px;height:20px}',
+    '#tab-arena .lg-vt button:hover{opacity:1;transform:scale(1.06)}#tab-arena .lg-vt button.on{opacity:1;outline:2px solid var(--ink);outline-offset:2px}#tab-arena .lg-vt:has(button.on) button:not(.on){opacity:.4}#tab-arena .lg-none button{margin-left:10px}',
     /* 슬롯(고르는 칸) */
     '#tab-arena .ar-slots{display:flex;gap:5px}',
     '#tab-arena .lg-sl{display:inline-grid;justify-items:center;gap:2px;width:56px;vertical-align:top}',
@@ -72,7 +76,7 @@
     '#tab-arena #lg-decks{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;margin:16px 0 0}',
     '#tab-arena #lg-decks:empty{display:none}',
     '@media(max-width:600px){#tab-arena{--sl:min(56px,calc((100vw - 92px)/5))}#tab-arena .ar-slots{gap:4px}#tab-arena :is(.lg-sl,.ar-s){width:var(--sl)}#tab-arena .lg-tm .ar-slots{--sl:min(54px,calc((100vw - 84px)/5))}#tab-arena .lg-dk{gap:2px}#tab-arena .ar-s .x{width:22px;height:22px;line-height:22px;font-size:14px;right:0;top:0}#tab-arena .lg-pl{width:40px;height:40px}}',
-    '#tab-arena .lg-dk{display:flex;align-items:center;gap:4px}',
+    '#tab-arena .lg-dk{display:flex;flex-wrap:wrap;align-items:center;gap:4px}',
     '#tab-arena .lg-tb{border:0;background:none;color:var(--muted);padding:4px;cursor:pointer;border-radius:6px!important;display:inline-grid;place-items:center}',
     '#tab-arena .lg-tb:hover{color:var(--bad)}',
     '#tab-arena .lg-pl{width:34px;height:34px;border-radius:50%!important;border:1px dashed var(--line);background:none;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer;padding:0}',
@@ -97,7 +101,7 @@
     '#tab-arena .lg-hh h2 small{margin-left:8px;font-size:13px;font-weight:600;color:var(--muted)}',
     '#tab-arena .lg-cd{--cw:58px;display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--ink) 3%,transparent)}',
     '#tab-arena .lg-cd+.lg-cd{margin-top:10px}',
-    '#tab-arena .lg-cd.top{border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}',
+    '#tab-arena .lg-cd.top{position:static;z-index:auto;box-shadow:none;transition:none;border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}',
     '#tab-arena .lg-cd .ar-pk{--cw:inherit}',
     '#tab-arena .lg-cd .lg-no{flex:none;width:20px;text-align:center;font-size:18px;color:var(--muted)}',
     '#tab-arena .lg-cd.top .lg-no{color:var(--ok)}',
@@ -118,8 +122,8 @@
     '#tab-arena .lg-pp .ar-pk{--cw:inherit}',
     '#tab-arena .lg-pp>span{display:flex;gap:4px}',
     '#tab-arena .lg-pp small{font-size:12.5px;color:var(--muted)}',
-    '@media(max-width:600px){#tab-arena .lg-pops{grid-template-columns:1fr}#tab-arena .lg-cd{--cw:min(56px,calc((100vw - 92px)/5));position:relative;display:grid;justify-items:center;gap:8px;padding:12px 8px 10px}#tab-arena .lg-cd .lg-no{position:absolute;left:-1px;top:-1px;z-index:7;width:26px;height:26px;line-height:26px;font-size:14px;border-radius:14px 0 10px 0;background:var(--line);color:var(--ink)}#tab-arena .lg-cd.top .lg-no{background:var(--ok);color:var(--card)}#tab-arena .lg-evs{justify-content:center;text-align:center}#tab-arena .lg-r:not(.lg-rec){flex-direction:column;align-items:center;gap:5px;padding:12px 0}#tab-arena .lg-r+.lg-r{border-top:1px solid var(--line)}#tab-arena .lg-r .lg-ar{transform:rotate(90deg)}#tab-arena .lg-r .lg-m{flex:none!important}}',
-    '@media(min-width:1100px){#tab-arena #lg-res.cols .lg-sec .lg-cd{--cw:50px;flex-wrap:wrap}}',
+    '@media(max-width:600px){#tab-arena .lg-pops{grid-template-columns:1fr}#tab-arena .lg-cd{--cw:min(56px,calc((100vw - 92px)/5));position:relative!important;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 8px 10px}#tab-arena .lg-cd>.lg-tm{flex:1 1 100%;justify-content:center}#tab-arena .lg-cd:has(.lg-vt)>.lg-evs{flex:1 1 0;justify-content:flex-start;text-align:left;padding-left:8px}#tab-arena .lg-vt button{width:42px;height:42px}#tab-arena .lg-cd .lg-vt{gap:4px;padding-right:4px}#tab-arena .lg-cd .lg-no{position:absolute;left:-1px;top:-1px;z-index:7;width:26px;height:26px;line-height:26px;font-size:14px;border-radius:14px 0 10px 0;background:var(--line);color:var(--ink)}#tab-arena .lg-cd.top .lg-no{background:var(--ok);color:var(--card)}#tab-arena .lg-cd:not(:has(.lg-vt))>.lg-evs{justify-content:center;text-align:center}#tab-arena .lg-r:not(.lg-rec){flex-direction:column;align-items:center;gap:5px;padding:12px 0}#tab-arena .lg-r+.lg-r{border-top:1px solid var(--line)}#tab-arena .lg-r .lg-ar{transform:rotate(90deg)}#tab-arena .lg-r .lg-m{flex:none!important}}',
+    '@media(min-width:1100px){#tab-arena #lg-res.cols .lg-sec .lg-cd{--cw:50px;flex-wrap:wrap}#tab-arena #lg-res.cols .lg-sec .lg-cd>.lg-tm{flex:1 1 calc(100% - 34px);min-width:0}#tab-arena #lg-res.cols .lg-sec .lg-cd:has(.lg-vt)>.lg-evs{flex:1 1 0}#tab-arena #lg-res.cols .lg-vt button{width:40px;height:40px}}',
     /* 결과 */
     '#tab-arena #lg-new,#tab-arena #lg-res,#tab-arena #lg-blq{margin-top:18px}',
     '#tab-arena .lg-sec>h2{margin:0 0 4px;font-size:16px}',
@@ -154,8 +158,8 @@
     '#tab-arena .lg-xc{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);font-size:12.5px}',
     '#tab-arena .lg-xc button{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:14px;border-radius:50%!important}',
     /* 아래쪽: 전체 기록 · 관리 */
-    '#tab-arena #lg-allw,#tab-arena #lg-adm{margin-top:28px;color:var(--muted);font-size:13.5px}',
-    '#tab-arena #lg-allw summary,#tab-arena #lg-adm summary{cursor:pointer}',
+    '#tab-arena #lg-allw{margin-top:28px;color:var(--muted);font-size:13.5px}',
+    '#tab-arena #lg-allw summary{cursor:pointer}',
     /* 니케 선택 창(본문 밖에 붙음) */
     '#ar-pick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}',
     '#ar-pick[hidden]{display:none}',
@@ -245,7 +249,7 @@
     if (logClick(t)) return;
     const x = t.closest('[data-x]'); if (x) { const s = x.dataset.x; arrOf(s.slice(0, -1))[+s.slice(-1)] = null; save(); reSide(s.slice(0, -1)); return; }
     const sl = t.closest('[data-slot]'); if (sl && sl.dataset.slot) { const s = sl.dataset.slot; openPick(s.slice(0, -1), +s.slice(-1)); return; }
-    const wt = t.closest('[data-watch]'); if (wt) { if (WATCH.on) watchStop(); else watchStart(); }
+    const wt = t.closest('[data-watch]'); if (wt) { if (wt.dataset.watch === 'now') watchNow(); else if (WATCH.on) watchStop(); else watchStart(); }
   }
 
   /* ---------- 니케 고르기 ---------- */
@@ -357,11 +361,12 @@
   const BLSA0 = {"1020":[{"gh":17,"v":"8/f48/j49Pn58/X28PP09Pf38vb18vb19fn69Pj58/f38fX22dTPsrW27O/w7fDx6Ojp4+Dh8fLy7O7v9Pf49fn69vn6+Pz+fndxent6rqOit56cvKKiq46QnoOFwK2w8vT1+Pz+2trZ3+DggXl2cG5utpyZ2cjG07653MTCy7G0wo6Zvqyr8/X22trZ3t7fX1VTrpiX5tza8PDw8e/t8+zp38rFzoWT2bi20sjHrq2vyMnLkXZ24dXT9fHx5dnW7Onp8/T08/Hw6KCw68nMubCsaGdotLe4tJOS2NPQ4szI4MnF6+Xl8Ovr8O7t8Ky77tPWwLWvWlhXqautup2b5drW9ejh6N/b28/M69zY3MvI5KOv8dvd18W+YVlZ2dXVsJ2ZzLi0mG92xKqm3dXR18nG49nV1Kut6dLOzrq1fWpn2s3KxrWv3crD8s7M8efj8ezn6ODbt5uYyKql7dXOw6ijjHFrzb66s6up3NbR+fDp+Pfx+fLt9e3o1aKjrJCN0rm1tJqUpod+y7u2uri23NPN9e/o7+jj8ejj+fLr8c7H4riw08fCxbGrrIh9yrq2rKupnpqW7+je+PHo+PHq+PHo2NDKqJWRzcnHvqulr4p+zLu3k5ucYmFipouB587A1L6zlJCMfXp6npWTyKqmuaSdsYl+y7mzvc/ZZWZqSklMZmBjYVpbXlxer5yZnpqYzLKs5cW+u5WPwa+onp6gqIh+fmlkhnJrW09NfYGJnpmZ5tnQ2p6T0Z2MuoV+u6ihvbW1opCLppiV2cG518bBkZihkZCX3Kuk26aVxoSDymF8q5SQ"}],"5008":[{"gh":17,"v":"5+rp7/Pz9Pn68vb38fT16evs7vPz9Pn59Pn69Pn58/j48vb3tNi/4ODf8PT08/X44uLk7e/x8PL05ebn5OXm9Pj49vr79vr7s9e84d/e7/Dy6+3v8fT38fT34+DfwLex0szQ39/h4+TkycXBztDL5eXn3dvY6uvt8fP14N/iy8XHtKurvra7y8bK0c3HyMXE6evt8/X40c3Q4+Hh4d/ezcjGqKGcq6Ohw7u9w7u6tK+n3NvcycrM4d/jzMfK6ujm2NTU19TR4d/czcfFlIuHtKqg1tXXycnIq6Wjxb6/5uPk3drZ4t/d4+De6Obk5+XkurSzt5+f0r7B5+fp0MrH1M7N6Obl1M7M3NTS2dPR7Ovq6OXl2tfVoZibx7S23tPTxL684+Dg2dTTyL6808XE08vJ5eDf08nH2NPQmIiFtpuY1MjGvbm53NbVwLW0po+AwbCv6drb18fFwq+tx728n5CLp5eSuLOw0MnJ4tHR1sHA7Ma889/f+OnqyqulrZeUqp2ajIF8opWPxMC+vbi3zMfF3c3M9OLk9uTl89/g6Ma1m4qElIaAiH95mo6Jl5SUtLi5zcrJxrCw6tfZxHl42b/B7tzel4eEoJOOf3h0m5KMzM3Owt/o2djXw7e23M7O8dnbwbW4raeptayqtK2oe3RtSkdFeXh4wNvl3dvd2tjZ3dTV383NzMrM0c/QysXBpJ6goJuga2dmhYB6saytzszPv7u9v73Cs7K5paOroZ+on5+pvLrJvrW3raSlqKapqKKdvLi5uLa9uLW8rau0m5qmpqWwt7XDsKyyu7W2ubKxp6Wv"}],"5161":[{"gh":17,"v":"8/f48/f32tHY1cnQ0cnRsaqyn5mfo6CmlZGXcG9yY2NkpKWn3ufv1c3TzLvG29DYzsnRm5akkIqSopyio5yiY15kkomPoqCj0NbeZmJmamRqhICIZmJybWd8X1ppgn2K7OzxqqGn5ePm5+XprqKvSEVKNTU4UlJUTUtSUUlWj4aUurW+3tzhzr2+4t3h8/X4R0FJp52onpehX11hNjY5hH2C6Onv7e3w0sLFv6mlyLOa2dPSQj5HWlVjmZWm2tfiz83Zo5+pl5WbwMHGwrarsJlfrpNj3tXLYV5pbWd4fnSKiX+SwbvJ393po6Gxbmx9i4aPr5+Cvqqe4NjZgXqGjIKSi36PiXuMk32NppSh1szYvLnNsq6/6eXu3dnk7u/zhXyLk4OQmYWTnYaWkHuLaVdOc2NoioGRko2e39not7HDmZqejYSRjnyIkHx/q5SktaCxt5yXnYSHjHuJamBvvKzEYVpqlpecoJqnnZSoxri9yqu6xqKqxJ6gqo6XjneCcmRvaFxsOjhAh4iLpJyqraa5xLzMyqi1zLC5zLG6sZKam3+HbGBuZmJzPz1FiImNl4mXt63Csae8yLrOzLO/17zFvqKpgWJjc2x8Y15tODU6jY6SmYWZmo2avbPGvK7Jw7XNway5p4+WrJ2mhoCPY15rPjxEi4uQaFxwZV5pe3J+t6jEt6fDva/GtKazrKOxZl5nOzY7R0VQioiMXFViV1BdenKBwa/RrZy0v7HIyrzHkXZ2p5KSd15eQTo/h4WJenB8YltqgXeMq5y3tam0xrnFuZudm4KCyLrGoIyZUUJEcW5v"}],"5155":[{"gh":17,"v":"g4eImZmehoWJf3yCenp/eHd8hoWIhIKHq6qt8/f48vf38fb2QnhYX2BqVFVfTk1VUE5VSktRSEhPTU5SVldb4eTl9fn6+Pz9H1QxPz9GR0hSPDxFQUJJTU1VR0ZNPz9GRERKiouQ4uPkzMvJPEBFRkZPRkZROTpDMjE7OjpCWVleTEtSWFdeXFxlaGlukJCSW1lePT1GQkJNPD1IMTI6Li43OzxEWVleZmVpWFhfYmFpampyYWBkRERILy83OzxHNzlCMTE6LCw0NzdAUFBYaGVramhuc3J2fXt8XlxeOjo8MjE4OztGPTxHMC84JyYtNTQ8RURNWVhhgoGGlpCOg399gX59e3d3Pj1ENTQ+Li00KyowJiYsKioxKSkvODk+nZiUjYiFkYyLoZuZhn9+MCswJyYsJSUqKCcuJiYsMDA3P0BGi4qJj4aFr6Kgvbeyr5yam4WFTUZJIyIlISEkIyMmKCgtLy8zfHt6ppeVzbazzL26y7y51bu61bm5j4GDKCcpIiEkJCMnMzI2bGloenRyxK+u8uHi49DR6dLU6NHS5s/RoIiIRENDOjk9NzY6bWVtgnlyya2p17i47dze69ve59bY4s3PkIiHb25t4+bo0cfIa1V2n4Z2a1ZKemNfxZyZzb2+5dfab2VkdnFwxsbG6+3sz8G/hm6MpId6cFZHJiInfGZlTEdLREJDLigjd3Vz0tDP4eLhzsLAYmJkdl5RgGJQJyQpOTU7T0tULCktISAgdHJvrqupycLBtaOhODk7UkhEindrMjE0NDU5MC82MC41Pj1DQTw7XltanJCPj39+"}]};
   const saKey = (n) => (n.bl ? String(n.bl) : 'id:' + n.id);
   let SAC = []; /* 검색 덱 k의 칸별 카드 모습(인식해서 채운 덱만) */
-  function matchSA(cg, es) {
+  function matchSA(cg, es, codes) {
+    if (!ports) { loadPorts(); return []; }
     const out = [], mem = lmGet().sa || {}, sm = (k) => (BLSA0[k] || []).concat(mem[k] || []);
     const memBest = (k) => { let b = -2; sm(k).forEach((L) => { if (L.gh !== cg.gh) return; const v = memSig({ w: 0, v: L.v }).v, sc = corr(cg.g, { v, m: new Uint8Array(v.length / 3).fill(1) }) + 0.05; if (sc > b) b = sc; }); return b; };
     ports.forEach((p) => {
-      if (es && !(ELS[p.c] && es.some((e) => ELS[p.c].has(e)))) return;
+      if (codes ? codes.indexOf(p.c) < 0 : es && !(ELS[p.c] && es.some((e) => ELS[p.c].has(e)))) return;
       let best = memBest(p.c);
       for (const wf of [1, 0.9, 0.8, 0.7, 0.6, 0.5]) for (const yo of [0, 0.03, 0.06, 0.1, 0.15]) for (const xo of [-0.1, -0.05, 0, 0.05, 0.1]) {
         const w = PW * wf, h = w * cg.asp; if (yo * PHh + h > PHh) continue;
@@ -386,29 +391,79 @@
   }
   /* 대전 화면 한 장 → 상대·내 덱. found = 속성 아이콘이 잡힌 카드 수(10장 중) */
   /* 카드 아래 금색 띠의 이름(오른쪽 정렬, 긴 이름은 앞부분만 보임) → 같은 속성 니케 이름과 글자 모양 비교. 스킨이어도 이름은 같음 */
-  function saName(D, rc, es) {
-    const X = Math.round(rc.x + rc.w * 0.24), Y = Math.round(rc.y + rc.h * 0.885), W = Math.round(rc.w * 0.745), H = Math.round(rc.h * 0.085), g = new Float32Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const px = X + x, py = Y + y; if (px < 0 || py < 0 || px >= D.W || py >= D.H) { g[y * W + x] = 0; continue; } const p = (py * D.W + px) * 4; g[y * W + x] = Math.min(D.d[p], D.d[p + 1], D.d[p + 2]); } /* 흰 글씨만 남도록 가장 낮은 색 채널 값(금색 띠는 파랑이 낮음) */
-    const o = inkSig(g, W, H, false); if (!o) return [];
-    const long = o.ink >= W * 0.8; /* 칸을 거의 채움 = 잘렸을 수 있음 */
-    return Object.keys(DISP).filter((k) => !es || es.some((e) => DEL[k].has(e))).map((k) => ({ k, s: Math.max(txtSame(o, rendered(k)), long ? txtPart(o, rendered(k)) - 0.05 : -1) })).sort((a, b) => b.s - a.s);
+  /* ---------- 이름 글자 읽기 ----------
+     게임이 쓰는 글꼴은 Noto Sans KR 굵은체 → 같은 글꼴로 모든 니케 이름을 그려 화면의 이름 칸과 겹쳐 봄.
+     이름은 스킨을 바꿔도 그대로라 초상화를 몰라도 읽힘. 칸보다 긴 이름은 옆으로 흘러가므로 어느 위치든 맞춰 봄.
+     P 글자 크기 · k 표본 배율 · W×H 칸 · base 글자 밑선 · l/r 왼쪽·오른쪽 맞춤 위치(모두 2000×1125 기준) */
+  const LN = { log: { P: 14.4, P2: 13.7, k: 1, W: 108, H: 20, base: 15, l: 4, r: 109.5 }, card: { P: 11.7, k: 1.5, W: 65, H: 14, base: 10, l: 2, r: 62, j: 3, white: 1 } };
+  let NFONT = '"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif', fontP = null, lnT = {};
+  const nameFont = () => fontP || (fontP = Promise.race([document.fonts.load('700 30px "Noto Sans KR"', Object.keys(DISP).join('')), new Promise((res) => setTimeout(res, 8000))]).catch(() => {}).then(() => { lnT = {}; }));
+  /* sc를 주면 정밀 비교용: 화면과 같은 크기로 그린 뒤 늘려서 흐린 정도까지 맞춤 */
+  function lnTpl(key, name, small, k, sc) {
+    const c0 = key + (small ? '-' : '|') + (sc ? sc.toFixed(2) : '') + '|' + name; if (lnT[c0]) return lnT[c0];
+    const S = LN[key], cv = document.createElement('canvas'); let g = cv.getContext('2d', { willReadFrequently: true }); const font = '700 ' + (small ? S.P2 : S.P) * k + 'px ' + NFONT; g.font = font;
+    const w = Math.ceil(g.measureText(name).width), h = S.H * k | 0; cv.width = w; cv.height = h; g = cv.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = font; g.textBaseline = 'alphabetic'; g.fillText(name, 0, S.base * k);
+    if (sc && sc < k) { const c2 = document.createElement('canvas'), z = sc / k; c2.width = Math.ceil(w * z); c2.height = Math.ceil(h * z); const q = c2.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, c2.width, c2.height); q.fillStyle = '#fff'; q.font = '700 ' + (small ? S.P2 : S.P) * sc + 'px ' + NFONT; q.textBaseline = 'alphabetic'; q.fillText(name, 0, S.base * sc); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(c2, 0, 0, c2.width / z, c2.height / z); }
+    const d = g.getImageData(0, 0, w, h).data, xs = [], ys = [], vs = [], col = new Float32Array(w); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = d[(y * w + x) * 4]; if (v > 20) { xs.push(x); ys.push(y); vs.push(v); col[x] += v; } }
+    return (lnT[c0] = { w, xs, ys, vs, col });
   }
-  /* 대전 화면 한 장 → 상대 덱(위쪽 줄)만. 내 덱은 읽지 않음. al: 이미 찾은 창 위치(없으면 찾음), found = 속성 아이콘이 잡힌 카드 수(10장 중) */
-  function readShotSA(D, al) {
-    const f = (al || alignTo(D, DLG)).f, opp = [], cells = [], used = new Set(); let h = 0;
-    ['o', 'm'].forEach((row) => { for (let i = 0; i < 5; i++) { const r = cardRect(f, row, i); if (r.x >= 0 && r.y >= 0 && r.x + r.w <= D.W && r.y + r.h <= D.H && elemOf(D, r)) h++; } });
-    if (h >= 6) for (let i = 0; i < 5; i++) {
-      /* ① 이름이 뚜렷하면 이름으로(스킨이어도 맞음) ② 이름 후보가 여럿이면(잘린 긴 이름 등) 그 안에서 초상화로 ③ 이름을 못 읽으면 초상화로 */
-      const rc = cardRect(f, 'o', i), es = elemOf(D, rc), cg = cellOf(D, rc), N = saName(D, rc, es), P = matchSA(cg, es).filter((x) => !used.has(x.c));
-      const n0 = N[0], mg = n0 ? n0.s - (N[1] ? N[1].s : 0) : 0; let n = null, byName = false;
-      if (n0 && n0.s >= 0.42 && mg >= 0.1) { n = E.get(idOfDisp(n0.k)); byName = true; }
-      else if (n0 && n0.s >= 0.35) { let best = null; N.filter((x) => x.s >= n0.s - 0.06).slice(0, 6).forEach((x) => DISP[x.k].forEach((nk) => { const p = P.find((y) => y.c === saKey(nk)), sc = (p ? p.s : 0) + x.s * 0.5; if (!best || sc > best.sc) best = { sc, k: x.k }; })); if (best) n = E.get(idOfDisp(best.k)); }
-      if (!n && P[0]) n = P[0].c.slice(0, 3) === 'id:' ? E.get(P[0].c.slice(3)) : pickVariant(P[0].c);
-      if (n) used.add(saKey(n));
-      if (n && byName && P[0] && P[0].c !== saKey(n)) { const m = lmGet(); m.sa = m.sa || {}; const A = m.sa[saKey(n)] = (m.sa[saKey(n)] || []).slice(-2); A.push({ gh: cg.gh, v: b64(cg.g.v) }); lmSave(m); } /* 이름은 읽혔는데 그림이 다름(스킨) → 그 모습을 기억 */
-      opp.push(n ? n.id : null); cells.push(cg);
+  /* (X, Y) = 칸 왼쪽 위(화면 좌표), sc = 화면 배율, side = 'l'|'r' 맞춤. → [{ k 이름, s 일치도 }] 높은 순 */
+  function lnRead(D, key, X, Y, sc, side, names, fine) {
+    const S = LN[key], k = fine ? S.k * 2 : S.k, W = S.W * k | 0, H = S.H * k | 0, N = W * H, O = new Float32Array(N), q = Math.max(1, Math.min(4, Math.ceil(sc / k * 1.5)));
+    const px = (x, y) => { const p = (Math.max(0, Math.min(D.H - 1, y)) * D.W + Math.max(0, Math.min(D.W - 1, x))) * 4; return S.white ? Math.min(D.d[p], D.d[p + 1], D.d[p + 2]) : 255 - (0.299 * D.d[p] + 0.587 * D.d[p + 1] + 0.114 * D.d[p + 2]); };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; for (let a = 0; a < q; a++) for (let b = 0; b < q; b++) { const fx = X + (x + (b + 0.5) / q) / k * sc - 0.5, fy = Y + (y + (a + 0.5) / q) / k * sc - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0;
+      t += (px(x0, y0) * (1 - u) + px(x0 + 1, y0) * u) * (1 - v) + (px(x0, y0 + 1) * (1 - u) + px(x0 + 1, y0 + 1) * u) * v; } O[y * W + x] = t / (q * q); }
+    let mx = 0, mn = 999; for (let i = 0; i < N; i++) { if (O[i] > mx) mx = O[i]; if (O[i] < mn) mn = O[i]; } if (mx - mn < 30) return [];
+    let so = 0, soo = 0; const col = new Float32Array(W); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = O[y * W + x] - mn; O[y * W + x] = v; so += v; soo += v * v; col[x] += v; }
+    const vo = soo - so * so / N; if (vo <= 0) return [];
+    let c1 = 0, c2 = 0; for (let x = 0; x < W; x++) { c1 += col[x]; c2 += col[x] * col[x]; } const cv = c2 - c1 * c1 / W;
+    const at = (T, dx, dy) => { let st = 0, stt = 0, ot = 0; for (let i = 0; i < T.xs.length; i++) { const x = T.xs[i] + dx, y = T.ys[i] + dy; if (x < 0 || x >= W || y < 0 || y >= H) continue; const v = T.vs[i]; st += v; stt += v * v; ot += v * O[y * W + x]; } const vt = stt - st * st / N; return vt > 0 ? (ot - so * st / N) / Math.sqrt(vo * vt) : -1; };
+    const R = names.map((nm) => {
+      const tp = (small) => lnTpl(key, nm, small, k, fine ? sc : 0), ry = fine ? 4 : 2, m = fine ? 2 : 1;
+      let T = tp(false), s = -1; const near = (d0, r) => { r *= m; for (let dx = d0 - r; dx <= d0 + r; dx++) for (let dy = -ry; dy <= ry; dy++) { const v = at(T, dx, dy); if (v > s) s = v; } };
+      const fit = () => {
+        near(Math.round(side === 'r' ? S.r * k - T.w : S.l * k), S.j || 2);
+        if (T.w > (S.W - 10) * k) { /* 흘러가는 이름: 세로로 합친 모양으로 위치 셋을 고른 뒤 자세히 */
+          const best = []; for (let dx = 24 * k - T.w | 0; dx <= (S.l + 3) * k; dx++) { let st = 0, stt = 0, ot = 0; for (let x = Math.max(0, dx); x < Math.min(W, dx + T.w); x++) { const v = T.col[x - dx]; st += v; stt += v * v; ot += v * col[x]; } const vt = stt - st * st / W, v = vt > 0 && cv > 0 ? (ot - c1 * st / W) / Math.sqrt(cv * vt) : -1; best.push([v, dx]); }
+          best.sort((a, b) => b[0] - a[0]); const use = []; for (const [, dx] of best) { if (use.some((u) => Math.abs(u - dx) < 3)) continue; use.push(dx); if (use.length === 3) break; } use.forEach((dx) => near(dx, 1));
+        }
+      };
+      fit(); if (S.P2 && T.w > (S.W - 18) * k) { T = tp(true); fit(); } /* 긴 이름은 게임이 조금 작게 그리기도 함 */
+      return { k: nm, s };
+    }).sort((a, b) => b.s - a.s);
+    /* 1·2등이 비슷하면 상위 후보만 두 배로 촘촘하게 다시 비교 */
+    if (!fine && R[0] && R[0].s >= 0.5 && R[1] && R[0].s - R[1].s < 0.08) { const top = R.filter((x) => x.s >= R[0].s - 0.1).slice(0, 8), F = lnRead(D, key, X, Y, sc, side, top.map((x) => x.k), true); if (F.length) return F.concat(R.slice(top.length).map((x) => ({ k: x.k, s: Math.min(x.s, F[F.length - 1].s) }))); }
+    return R;
+  }
+  /* 이름 점수표 → 뚜렷하면 그 이름. 비슷한 이름이 있으면 그 안에서만 초상화로 가림(ports 점수 fn). 그래도 애매하면 null */
+  function lnPick(T, portOf) {
+    if (!T[0] || T[0].s < 0.55) return null; if (T[0].s - (T[1] ? T[1].s : 0) >= (T[0].s >= 0.93 ? 0.012 : 0.025)) return T[0];
+    const L = T.filter((x) => x.s >= T[0].s - 0.02).slice(0, 6), codes = L.map((x) => saKey(DISP[x.k][0])), P = portOf ? portOf(codes) : []; if (!P[0]) return null;
+    const p0 = P[0], d = p0.s - (P[1] ? P[1].s : -1); return p0.s >= 0.6 && d >= 0.2 ? L[codes.indexOf(p0.c)] || null : null;
+  }
+  /* 속성 아이콘으로 거른 이름들과 비교, 맞는 게 없으면(아이콘을 잘못 봤을 때) 전체와 비교 */
+  function lnFind(es, read) { const all = Object.keys(DISP); if (es) { const T = read(all.filter((k) => es.some((e) => DEL[k].has(e)))); if (T[0] && T[0].s >= 0.6) return T; const U = read(all); return U[0] && T[0] && U[0].s < T[0].s + 0.1 ? T : U; } return read(all); }
+  const lnSug = (T) => T.slice(0, 4).filter((x) => x.s >= 0.3).map((x) => idOfDisp(x.k)).filter(Boolean);
+  /* 한 덱에 같은 니케는 하나: 겹치면 점수가 낮은 칸을 비움 */
+  function lnUniq(C) { C.forEach((a, i) => C.forEach((b, j) => { if (i !== j && a.id && b.id && canon(a.id) === canon(b.id) && (a.ts || 0) <= (b.ts || 0) && a.how !== 'user') a.id = null; })); }
+  function saCell(D, f, i) {
+    const S = SA.o, rc = cardRect(f, 'o', i), es = elemOf(D, rc), cg = cellOf(D, rc);
+    const T = lnFind(es, (names) => lnRead(D, 'card', f.ox + (S[0] + i * S[3] + 29) * f.s, f.oy + (S[1] + 154) * f.s, f.s, 'r', names));
+    const c = { id: null, ts: 0, g: cg.g, gh: cg.gh, el: es ? es[0] : 0, sug: lnSug(T) }, hit = lnPick(T, (codes) => matchSA(cg, null, codes));
+    if (hit) { c.id = idOfDisp(hit.k); c.ts = hit.s; return c; }
+    if (!T[0] || T[0].s < 0.5) { /* 이름을 못 읽음(너무 작은 화면 등) → 초상화 */
+      const P = matchSA(cg, es), one = (x) => (x.c.slice(0, 3) === 'id:' ? x.c.slice(3) : (pickVariant(x.c) || {}).id); if (P[0] && P[0].s >= 0.6 && P[0].s - (P[1] ? P[1].s : 0) >= 0.1) { c.id = one(P[0]); c.ts = 0.4; } if (P.length) c.sug = P.slice(0, 4).map(one).filter(Boolean);
     }
-    return { R: { opp }, cells, found: h };
+    if (!c.id) c.nm = thumb(D, f, S[0] + i * S[3] + 2, S[1] + 148, 92, 22, 1.6);
+    return c;
+  }
+  /* 대전 화면 한 장 → 상대 덱(위쪽 줄)만. al: 이미 찾은 창 위치(없으면 찾음), found = 속성 아이콘이 잡힌 카드 수(10장 중), C = 칸 5개 */
+  function readShotSA(D, al) {
+    const f = (al || alignTo(D, DLG)).f, C = []; let h = 0;
+    ['o', 'm'].forEach((row) => { for (let i = 0; i < 5; i++) { const r = cardRect(f, row, i); if (r.x >= 0 && r.y >= 0 && r.x + r.w <= D.W && r.y + r.h <= D.H && elemOf(D, r)) h++; } });
+    if (h >= 6) { for (let i = 0; i < 5; i++) C.push(saCell(D, f, i)); lnUniq(C); }
+    return { C, found: h, f };
   }
   document.addEventListener('paste', (e) => {
     const t = document.getElementById('tab-arena'), pk = document.getElementById('ar-pick');
@@ -486,7 +541,7 @@
     const tm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     WATCH.log.unshift(tm + ' · ' + msg); WATCH.log = WATCH.log.slice(0, 6);
     WATCH.pl = [{ t: tm, m: msg, k: kind || 'i' }].concat(WATCH.pl || []).slice(0, 5); pipPaint(true);
-    const sl = $('#lg-st'); if (sl && !blMsg) sl.textContent = WATCH.log[0]; const wb = $('#lg-wb'); if (wb) wb.classList.toggle('on', WATCH.on);
+    const sl = $('#lg-st'); if (sl && !blMsg) sl.textContent = WATCH.log[0]; const wb = $('#lg-wb'); if (wb) { wb.classList.toggle('on', WATCH.on); $('#lg-now').hidden = !WATCH.on; }
     if (ping && document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') { try { new Notification('DOROSYNC 아레나', { body: msg, tag: 'doro-arena-' + (++WATCH.n) }); } catch (e) { /* 알림 실패는 무시 */ } }
   }
   function frameOfSrc(src, maxW) {
@@ -511,15 +566,19 @@
       const L = new Float32Array(th.W * th.H); for (let i = 0; i < L.length; i++) L[i] = 0.299 * th.d[i * 4] + 0.587 * th.d[i * 4 + 1] + 0.114 * th.d[i * 4 + 2];
       let diff = 999; const P = WATCH.prev; if (P && P.length === L.length) { diff = 0; for (let i = 0; i < L.length; i++) diff += Math.abs(L[i] - P[i]); diff /= L.length; }
       WATCH.prev = L;
-      if (diff > 3) { WATCH.changed = true; WATCH.still = 0; return; } /* 아직 움직이는 중 */
-      WATCH.still = (WATCH.still || 0) + 1;
-      if (!WATCH.changed || WATCH.still < 2) return; WATCH.changed = false; /* 0.5초 멈춰 있으면 판별(전투 기록 창은 1초쯤만 떠 있음) */
-      const full = src; if (watchClassify(frameOfSrc(src, 960), () => frameOfSrc(full, 3840)) === 'later') WATCH.changed = true; /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
+      if (diff > 3) { WATCH.changed = true; WATCH.cur = null; WATCH.still = 0; return; } /* 아직 움직이는 중 */
+      WATCH.still = (WATCH.still || 0) + 1; if (WATCH.still < 2) return; /* 0.5초 멈춰 있으면 판별(전투 기록 창은 1초쯤만 떠 있음) */
+      /* 창 안의 그림만 바뀐 경우(다음 라운드 기록 등)는 전체 차이가 작음 → 마지막으로 본 화면과 달라진 점이 0.8% 넘으면, 알고 있는 창 위치만 가볍게 다시 봄 */
+      let cheap = false; if (!WATCH.changed) { const J = WATCH.seen; let c = 0; if (J && J.length === L.length) for (let i = 0; i < L.length; i++) if (Math.abs(L[i] - J[i]) > 14) c++; cheap = c > L.length * 0.008; }
+      if (WATCH.changed || cheap) { WATCH.changed = false; WATCH.seen = L; const r = watchClassify(frameOfSrc(src, 960), () => frameOfSrc(src, 3840), { cheap }); if (r === 'later') WATCH.changed = true; if (r !== 'same') return; } /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
+      if (WATCH.cur && WATCH.still % 2 === 0) watchMore(frameOfSrc(src, 3840));
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
-    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; }
+    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; if (WATCH.want) { WATCH.want = false; watchNow(); } }
   }
-  /* Ds = 작게 줄인 화면(종류 판별용), full() = 원래 크기 화면(읽기용, 필요할 때만 만듦) */
-  function watchClassify(Ds, full) {
+  /* Ds = 작게 줄인 화면(종류 판별용), full() = 원래 크기 화면(읽기용, 필요할 때만 만듦).
+     o.cheap = 이미 아는 창 위치만 확인, o.force = [지금 읽기] → 'res'|'deck' 읽음, 'same' 방금 본 화면, 'later' 다음에 다시, 없음 = 찾지 못함 */
+  function watchClassify(Ds, full, o) {
+    o = o || {};
     if (!Ds || Ds.W < 400) return;
     full = full || (() => Ds);
     /* 창 위치 찾기는 무거움(약 0.3초씩): 한 번 찾은 위치(같은 화면 크기)는 기억해 그 주변만 보고, 전체 탐색은 1.2초에 한 번까지.
@@ -530,6 +589,7 @@
     let ra = look(RDLG, 'r'), da = look(DLG, 'd');
     /* 실제 대전·결과 화면은 제 견본과 0.95 이상, 관계없는 화면은 0.5 안팎 → 0.75 기준 */
     if (Math.max(ra.sc, da.sc) < 0.75) {
+      if (o.cheap) return;
       if (now - H.t < 1200) return 'later';
       H.t = now;
       if (ra.sc < 0.75) { ra = alignTo(Ds, RDLG); if (ra.sc >= 0.75) H.r = ra.f; }
@@ -539,35 +599,37 @@
     if (ra.sc > da.sc && ra.sc >= 0.75) { /* 실전기록 탭: 전투 기록 창을 기록으로 */
       const F = full(), k = F.W / Ds.W; let al = alignTo(F, RDLG, { s: ra.f.s * k, ox: ra.f.ox * k, oy: ra.f.oy * k });
       if (al.sc < 0.75) al = alignTo(F, RDLG, null, true);
-      const sig = blSig(readResult(F, al)); if (sig === WATCH.lastRes) return; WATCH.lastRes = sig;
-      blWatch(F, al); return 'res';
+      const sig = blSig(readResult(F, al)); if (sig === WATCH.lastRes) return 'same'; WATCH.lastRes = sig;
+      blWatch(F, al, o.force); return 'res';
     }
-    if (da.sc < 0.75) return;
-    if (st.ltab === 'r') return; /* 대전 화면(상대 덱)은 검색 탭에서만 */
-    if (!ports) { loadPorts(); return 'later'; } /* 초상화를 아직 못 불렀으면 다음 박자에 */
+    if (da.sc < 0.75) { WATCH.lastRes = ''; return; } /* 기록 창을 닫음 → 같은 기록을 다시 열면 다시 읽음 */
+    if (st.ltab === 'r') { if (o.force) watchLog('대전 화면은 검색 탭에서 읽습니다. 등록 탭에서는 전투 기록 창을 열어 주세요.', false, 'w'); return 'deck'; } /* 대전 화면(상대 덱)은 검색 탭에서만 */
     const F = full(), k = F.W / Ds.W; let al = alignTo(F, DLG, { s: da.f.s * k, ox: da.f.ox * k, oy: da.f.oy * k }); if (al.sc < 0.75) al = alignTo(F, DLG);
     const res = readShotSA(F, al); if (res.found < 6) return;
-    searchDeck(res.R.opp, true, res.cells);
+    watchKeep('deck', res.C, res.f, '', searchDeck(res.C, { ping: true, force: o.force }));
     return 'deck';
   }
   /* [지금 화면 읽기]·C 키: 화면이 움직이는 중이든 방금 본 화면이든 지금 화면을 바로 판별 */
   async function watchNow() {
-    if (!WATCH.on || WATCH.busy) return; WATCH.busy = true; let got = null;
+    if (!WATCH.on) { flash('화면 인식이 꺼져 있습니다. 모니터 아이콘을 눌러 게임 창을 공유해 주세요.'); return; }
+    if (WATCH.busy) { WATCH.want = true; return; } WATCH.busy = true; let got = null; /* 읽는 중이면 끝난 뒤 이어서 */
     try {
-      got = await watchGrab(); if (!got) { watchLog('화면을 아직 받지 못했습니다.'); return; }
-      const src = got.img; WATCH.hint.t = 0; WATCH.lastRes = '';
-      const r = watchClassify(frameOfSrc(src, 960), () => frameOfSrc(src, 3840));
-      if (!r) watchLog('지금 화면에서 전투 기록 창이나 대전 화면을 찾지 못했습니다.');
-    } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
-    finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; }
+      got = await watchGrab(); if (!got) { watchLog('화면을 아직 받지 못했습니다. 게임 창이 최소화되어 있으면 다시 띄워 주세요.', false, 'w'); return; }
+      const src = got.img; WATCH.hint.t = 0; WATCH.lastRes = ''; WATCH.cur = null;
+      const r = watchClassify(frameOfSrc(src, 960), () => frameOfSrc(src, 3840), { force: true });
+      if (!r) watchLog('지금 화면에서 전투 기록 창이나 대전 화면을 찾지 못했습니다. 창 전체가 가려지지 않게 해 주세요.', false, 'w');
+    } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e), false, 'w'); }
+    finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; WATCH.want = false; }
   }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'c' && e.key !== 'C' && e.key !== 'ㅊ') return;
-    if (e.ctrlKey || e.metaKey || e.altKey || !WATCH.on) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !canWatch()) return;
     const t = document.getElementById('tab-arena'), a = document.activeElement;
     if (!t || !t.classList.contains('on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (a && a.isContentEditable)) return;
     e.preventDefault(); watchNow();
   });
+  const canWatch = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android|iPhone|iPad|Mobile/.test(navigator.userAgent); /* 휴대폰은 화면 공유가 안 됨 → 이미지 불러오기만 */
+  let flashT = 0; function flash(m) { blMsg = m; const e = $('#lg-st'); if (e) e.textContent = m; clearTimeout(flashT); flashT = setTimeout(() => { if (blMsg !== m) return; blMsg = ''; const x = $('#lg-st'); if (x) x.textContent = WATCH.on ? WATCH.log[0] || '' : ''; }, 6000); }
   async function watchStart() {
     const md = navigator.mediaDevices;
     if (!md || !md.getDisplayMedia) { watchLog('이 브라우저는 화면 공유를 지원하지 않습니다. PC용 Chrome이나 Edge에서 열어 주세요.'); return; }
@@ -586,8 +648,8 @@
       } catch (e) { WATCH.reader = null; }
     }
     tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 인식을 멈췄습니다.'));
-    await loadPorts();
-    WATCH.on = true; WATCH.prev = null; WATCH.changed = true; WATCH.lastRes = '';
+    loadPorts(); await nameFont(); /* 초상화는 비슷한 이름을 가릴 때만 쓰므로 기다리지 않음 */
+    WATCH.on = true; WATCH.prev = WATCH.seen = WATCH.cur = null; WATCH.changed = true; WATCH.lastRes = '';
     try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},250)'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
     catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, 250)) }; }
     watchLog('인식을 시작했습니다' + (tr.label ? ': ' + tr.label.slice(0, 40) : '') + '. 이 탭은 닫지 말고 뒤로 두면 됩니다.');
@@ -727,7 +789,8 @@
   const recKeyOf = (r) => r.w.join(',') + '>' + r.l.join(',');
   /* 서버에 모인 다른 유저 기록(읽기 전용). 내 기록과 합쳐서 검색 */
   const ARENA_API = 'https://dorosync.bomullee88.workers.dev/arena';
-  let SHARED = [], sharedAt = 0;
+  let SHARED = [], sharedAt = 0, HIDE = new Set(); /* HIDE = 관리자가 지운 전투(다른 브라우저에 남아 있어도 안 보임) */
+  const isAdm = () => !!(window.doroAdmin && window.doroAdmin.ok && window.doroAdmin.ok()); /* 버튼을 보일지만 정함. 실제 권한은 서버가 확인 */
   const me = () => (window.doroAccount && window.doroAccount.user) || null;
   async function api(body) {
     let t = ''; try { t = await window.doroAccount.token(); } catch (e) { /* 로그인 안 됨 */ } if (!t) return { ok: false, error: 'login' };
@@ -735,7 +798,7 @@
   }
   async function sharedLoad() {
     if (Date.now() - sharedAt < 60000) return; sharedAt = Date.now();
-    try { const j = await (await fetch(ARENA_API)).json(); if (j && j.ok && Array.isArray(j.recs)) { SHARED = j.recs.filter((r) => Array.isArray(r.w) && Array.isArray(r.l)); renderLog(); } } catch (e) { /* 서버를 못 읽으면 내 기록만 */ }
+    try { const j = await (await fetch(ARENA_API)).json(); if (j && j.ok && Array.isArray(j.recs)) { SHARED = j.recs.filter((r) => Array.isArray(r.w) && Array.isArray(r.l)); HIDE = new Set(Array.isArray(j.hide) ? j.hide : []); voteSet(j.votes); renderLog(); } } catch (e) { /* 서버를 못 읽으면 내 기록만 */ }
     /* 아직 서버에 못 올린 내 기록(로그인 전에 쌓였거나 올리다 실패한 것)을 올림 */
     const L = logGet(); if (me() && !L.up && (await upload(L.recs.filter((r) => !r.s)))) { const L2 = logGet(); L2.up = 1; logSave(L2); }
   }
@@ -748,7 +811,33 @@
     }
     return true;
   }
-  function logAll() { const L = logGet().recs, seen = new Set(L.map(recKeyOf)); return L.concat(SHARED.filter((r) => { const k = recKeyOf(r); if (seen.has(k)) return false; seen.add(k); return true; }).map((r) => Object.assign({ sh: 1 }, r))); }
+  function logAll() { const L = logGet().recs.filter((r) => !HIDE.has(recKeyOf(r))), seen = new Set(L.map(recKeyOf)); return L.concat(SHARED.filter((r) => { const k = recKeyOf(r); if (seen.has(k)) return false; seen.add(k); return true; }).map((r) => Object.assign({ sh: 1 }, r))); }
+  /* ---------- 개추·비추: '이 상대 덱에게 이 카운터 덱이 통했는지' ----------
+     키 = 카운터 덱|상대 덱(순서 무관). 계정당 한 표, 다시 누르면 취소. 합계는 서버(/arena)가 셈 */
+  const VOTEK = 'dorosync-arena-votes-v1'; let VOTES = {}, VIX = new Map(); const VFIX = {}; /* VFIX = 방금 낸 표의 서버 응답(목록은 1분 캐시라 잠시 옛 값이 올 수 있음) */
+  const voteMine = () => { const u = me(); let o = null; try { o = JSON.parse(localStorage.getItem(VOTEK) || 'null'); } catch (e) { /* 없음 */ } return u && o && o.u === u.uid && o.v ? o : { u: u ? u.uid : '', v: {} }; };
+  function voteSet(v) {
+    if (v && typeof v === 'object') VOTES = v; const now = Date.now(); Object.keys(VFIX).forEach((k) => { if (now - VFIX[k].t > 120000) delete VFIX[k]; else VOTES[k] = VFIX[k].c; });
+    VIX = new Map(); Object.keys(VOTES).forEach((k) => { const [a, b] = k.split('|'), c = VOTES[k]; if (!b || !Array.isArray(c)) return; if (!VIX.has(a)) VIX.set(a, []); VIX.get(a).push([new Set(b.split(',')), c[0] || 0, c[1] || 0]); });
+  }
+  /* 점수: 표 셋 = 전투 기록 한 판쯤(기록 한 판은 오래될수록 0.7 아래). 1·2기 다른 상대 덱의 표는 기록과 같은 비율로 낮춤. 상대 덱마다 ±2점까지만(몰표 방지) */
+  function voteScore(key, Q) { const L = VIX.get(key); if (!L) return 0; const q = Q.map(canon); return L.reduce((a, [set, u, d]) => { const df = q.filter((x) => !set.has(x)).length; return df > 2 || q.length - df < 2 ? a : a + WT[df] * Math.max(-2, Math.min(2, (u - d) * 0.25)); }, 0); }
+  const I_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc400" d="M12 2.2l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.1l-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/></svg>', I_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M8.3 3h7.4v8H20l-8 10-8-10h4.3z"/></svg>';
+  const voteHtml = (k) => { const c = VOTES[k] || [0, 0], m = voteMine().v[k] || 0; return '<span class="lg-vt" data-vk="' + esc(k) + '"><b class="u">' + (c[0] || 0) + '</b><button type="button" class="u' + (m > 0 ? ' on' : '') + '" data-vote="1" aria-pressed="' + (m > 0) + '" title="이 상대 덱에 통했어요">' + I_STAR + '개추</button><button type="button" class="d' + (m < 0 ? ' on' : '') + '" data-vote="-1" aria-pressed="' + (m < 0) + '" title="이 상대 덱에 안 통했어요">' + I_DOWN + '비추</button><b class="d">' + (c[1] || 0) + '</b></span>'; };
+  const votePaint = (k) => document.querySelectorAll('#tab-arena .lg-vt').forEach((e) => { if (e.dataset.vk === k) e.outerHTML = voteHtml(k); });
+  async function voteClick(k, b) {
+    const u = me(); if (!u) { if (window.doroNeedLogin) window.doroNeedLogin('개추·비추는 로그인한 뒤 누를 수 있습니다.'); return; }
+    if (voteClick.w) return; voteClick.w = 1;
+    const o = voteMine(), old = o.v[k] || 0, nv = old === b ? 0 : b, c0 = VOTES[k] || [0, 0], put = (v) => { if (v) o.v[k] = v; else delete o.v[k]; try { localStorage.setItem(VOTEK, JSON.stringify(o)); } catch (e) { /* 용량 초과 */ } };
+    put(nv); VOTES[k] = [Math.max(0, c0[0] - (old > 0) + (nv > 0)), Math.max(0, c0[1] - (old < 0) + (nv < 0))]; votePaint(k); /* 먼저 화면에. 순위는 다음에 검색할 때 바뀜(누르자마자 자리가 바뀌지 않게) */
+    const j = await api({ vote: k, v: nv }); voteClick.w = 0;
+    if (j && j.ok) { VFIX[k] = { c: [j.up, j.down], t: Date.now() }; voteSet(); } else { put(old); VOTES[k] = c0; flash(j && j.error === 'ban' ? '이 계정은 투표할 수 없습니다.' : j && j.error === 'rate' ? '너무 빨리 눌렀습니다. 잠시 뒤 다시 눌러 주세요.' : '투표를 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }
+    votePaint(k);
+  }
+  /* ---------- 보유 니케(블라블라링크 연동) ---------- */
+  let ownC = { d: null, s: null };
+  function owned() { const d = window.doroBL && window.doroBL.data, L = d && d.nikkes; if (ownC.d === L) return ownC.s; ownC = { d: L, s: L && L.length >= 20 ? new Set(L.map((x) => 'c' + x.code)) : null }; return ownC.s; }
+  const lacks = (deck) => { const O = owned(); return O ? deck.filter((t) => { const c = canon(t); return /^c\d/.test(c) && !O.has(c); }) : []; };
   const hasRec = (w, l) => { const k = recKeyOf({ w, l }); return logAll().some((r) => recKeyOf(r) === k); };
   /* 기록 넣기(로그인한 유저만): 이 브라우저와 서버에. 돌려주는 값 = 넣은 판 수, -1이면 로그인 필요 */
   function logAdd(list) {
@@ -825,29 +914,34 @@
   function logQueryTouched() { const q = $('#lg-q'); if (q && q.value.indexOf('>') < 0) { q.value = ''; q.style.height = ''; } } /* 칸을 직접 고치면 글은 지움 */
   function setDecks(decks) { Object.keys(DT).forEach((k) => delete DT[k]); Object.keys(MORE).forEach((k) => { if (k !== 'all') delete MORE[k]; }); /* 덱 목록(토큰 배열들) → 검색 덱 */
     const D = decks.slice(0, 5); st.lqs = (D.length ? D : [[]]).map((d) => { const ids = d.filter((x) => x && x[0] !== '?'); return [0, 1, 2, 3, 4].map((i) => ids[i] || null); });
-    st.lqxs = (D.length ? D : [[]]).map((d) => d.filter((x) => x && x[0] === '?')); SAC = []; save();
+    st.lqxs = (D.length ? D : [[]]).map((d) => d.filter((x) => x && x[0] === '?')); SAC = []; SASK = []; save();
   }
   /* 화면·이미지에서 읽은 상대 덱 → 빈 검색 덱에(없으면 새 덱, 5덱이 다 찼으면 처음부터) */
-  function searchDeck(toks, ping, cells) {
-    const ids = (toks || []).filter((x) => x && x[0] !== '?'), uk = (toks || []).filter((x) => x && x[0] === '?'); if (ids.length + uk.length < 4) return;
-    if (cells) cells = cells.filter((_, i) => toks[i] && toks[i][0] !== '?'); /* 칸 순서를 채워지는 순서에 맞춤 */
-    logState(); if (st.lqs.some((a) => ids.filter((x) => a.some((y) => y && canon(y) === canon(x))).length >= 4)) return;
-    let k = st.lqs.findIndex((a) => !a.some(Boolean)); if (k < 0) { if (st.lqs.length < 5) { st.lqs.push(E5()); st.lqxs.push([]); k = st.lqs.length - 1; } else { st.lqs = [E5()]; st.lqxs = [[]]; k = 0; } }
-    logQueryTouched(); st.lqs[k] = [0, 1, 2, 3, 4].map((i) => ids[i] || null); st.lqxs[k] = uk; SAC[k] = cells || null; save(); renderLog();
-    if (ping) watchLog('인식 완료 · 덱 ' + (k + 1) + ' 검색: ' + ids.concat(uk).map(nameOf).join(' '), true, 'ok');
+  let SASK = []; /* 검색 덱 k에서 이름을 못 읽은 칸: { i, nm 이름 그림, sug 후보 } */
+  function searchDeck(C, o) { /* C = 칸 5개({ id, sug, nm }), o.into = 이 덱의 빈칸을 채움, o.force = 이미 있는 덱이어도 알림 → 덱 번호(못 넣으면 -1) */
+    o = o || {}; const say = (m, kd) => { if (o.ping) watchLog(m, kd === 'ok', kd); else if (kd !== 'ok') flash(m); };
+    const ids = C.map((c) => c.id || null), got = ids.filter(Boolean); logState();
+    const asks = () => C.map((c, i) => ({ i, nm: c.nm, sug: (c.sug || []).filter((x) => !got.some((y) => canon(y) === canon(x))) })).filter((a) => !ids[a.i] && a.nm);
+    const done = (k) => { st.lqxs[k] = []; SAC[k] = C; SASK[k] = asks(); save(); renderLog(); const miss = ids.filter((x) => !x).length; say((miss ? '덱 ' + (k + 1) + ' · ' + got.length + '명 읽음, ' + miss + '칸은 아래에서 골라 주세요: ' : '인식 완료 · 덱 ' + (k + 1) + ' 검색: ') + got.map(nameOf).join(' '), miss ? 'w' : 'ok'); return k; };
+    if (o.into != null) { const a = st.lqs[o.into]; if (!a || !a.some((x) => x && got.some((y) => canon(x) === canon(y)))) return -1; ids.forEach((x, i) => { if (x && !a[i]) a[i] = x; }); logQueryTouched(); return done(o.into); }
+    if (!got.length) { say('창은 찾았지만 이름을 읽지 못했습니다. 게임 창을 조금 더 크게 해 주세요.', 'w'); return -1; }
+    const has = (a, x) => a.some((y) => y && canon(y) === canon(x)), old = st.lqs.findIndex((a) => { const A = a.filter(Boolean), n = got.filter((x) => has(A, x)).length; return n >= 3 && n === Math.min(A.length, got.length); }); /* 같은 덱(한쪽에 빈칸이 있어도) */
+    if (old >= 0) { if (st.lqs[old].filter(Boolean).length < got.length) { st.lqs[old] = ids; return done(old); } if (o.force || !o.ping) say('이미 덱 ' + (old + 1) + '에 있는 덱입니다: ' + got.map(nameOf).join(' '), 'i'); return old; }
+    let k = st.lqs.findIndex((a) => !a.some(Boolean)); if (k < 0) { if (st.lqs.length < 5) { st.lqs.push(E5()); st.lqxs.push([]); k = st.lqs.length - 1; } else { st.lqs = [E5()]; st.lqxs = [[]]; SAC = []; SASK = []; k = 0; } }
+    logQueryTouched(); st.lqs[k] = ids; return done(k);
   }
   /* 이미지: 전투 기록 창 → 기록, 대전 화면 → 상대 덱으로 검색 */
   async function logImages(files) {
-    blMsg = '이미지를 읽는 중…'; renderLog(); await loadPorts(); const bl = []; let n = 0;
+    blMsg = '이미지를 읽는 중…'; renderLog(); loadPorts(); await nameFont(); const bl = []; let n = 0;
     for (const file of files) {
       let D; try { D = await imgData(file); } catch (e) { continue; }
       const ra = alignTo(D, RDLG, null, true);
-      if (ra.sc >= 0.6 && blReal(D, ra.f)) { if (st.ltab === 'r') bl.push(blProcess(D, file.name || '붙여넣은 이미지', ra)); else { const q = blProcess(D, '', ra, true); if (!q.err) searchDeck(q.R); } n++; continue; } /* 등록 탭: 기록으로 · 검색 탭: 방어(오른쪽) 덱으로 검색 */
+      if (ra.sc >= 0.6 && blReal(D, ra.f)) { if (st.ltab === 'r') bl.push(blProcess(D, file.name || '붙여넣은 이미지', ra)); else { const q = blProcess(D, '', ra, true, 'R'); if (!q.err) searchDeck(q.cells.R); } n++; continue; } /* 등록 탭: 기록으로 · 검색 탭: 방어(오른쪽) 덱으로 검색 */
       if (st.ltab === 'r') continue;
-      const res = readShotSA(D); if (res.found >= 6) { searchDeck(res.R.opp, false, res.cells); n++; }
+      const res = readShotSA(D); if (res.found >= 6) { searchDeck(res.C); n++; }
     }
     BLQ = bl.concat(BLQ).slice(0, 20);
-    blMsg = n ? '' : '읽지 못했습니다. 전투 기록 창이나 대전 화면 이미지를 넣어 주세요.'; renderLog();
+    if (blMsg === '이미지를 읽는 중…' || !n) blMsg = n ? '' : '읽지 못했습니다. 전투 기록 창이나 대전 화면 이미지를 넣어 주세요.'; renderLog();
   }
   /* 글 칸에 '>'가 있으면 기록 넣기(한 줄에 한 판, 이긴 덱>진 덱). 5기씩이 아니거나 못 읽은 이름이 있는 줄은 안 넣음 */
   function newLines() {
@@ -865,9 +959,8 @@
     el.innerHTML = '<div class="lg"><div class="lg-hd"><div class="subtabs" id="lg-tabs"><button type="button" data-ltab="s">검색</button><button type="button" data-ltab="r">등록</button></div><button type="button" class="lg-q" data-arhelp title="사용법 보기" aria-label="사용법 보기">?</button></div><div class="lg-bar" id="lg-bar">' + I_SEARCH + '<textarea id="lg-q" rows="1" autocomplete="off" spellcheck="false" aria-label="상대 덱 검색"></textarea>'
       + '<button type="button" class="lg-ib" data-watch="toggle" id="lg-wb" title="게임 화면 인식" aria-label="게임 화면 인식">' + I_SCREEN + '</button>'
       + '<label class="lg-ib" title="이미지 불러오기" aria-label="이미지 불러오기">' + I_IMG + '<input type="file" id="lg-file" accept="image/*" multiple hidden></label></div>'
-      + '<div class="lg-st"><span id="lg-st"></span></div><div id="lg-decks"></div><div id="lg-addp"></div><div id="lg-new"></div><div id="lg-blq"></div><div id="lg-res"></div>'
-      + '<details id="lg-allw"><summary id="lg-alln"></summary><div class="ar-row" style="margin:10px 0"><button class="ghost sm" type="button" data-log-copy>글로 복사</button><span class="muted" id="lg-cm"></span></div><div id="lg-all"></div></details>'
-      + '<details id="lg-adm" hidden><summary>기록 올린 유저</summary><div id="lg-admb" style="margin-top:10px"></div></details></div>';
+      + '<div class="lg-st"><span id="lg-st"></span><button type="button" class="ghost sm" data-watch="now" id="lg-now" hidden>지금 읽기 (C)</button></div><div id="lg-decks"></div><div id="lg-addp"></div><div id="lg-new"></div><div id="lg-blq"></div><div id="lg-res"></div>'
+      + '<details id="lg-allw"><summary id="lg-alln"></summary><div class="ar-row" style="margin:10px 0"><button class="ghost sm" type="button" data-log-copy>글로 복사</button><span class="muted" id="lg-cm"></span></div><div id="lg-all"></div></details></div>';
     const q = $('#lg-q');
     q.addEventListener('input', () => {
       q.style.height = ''; q.style.height = Math.min(160, q.scrollHeight) + 'px'; logNote = '';
@@ -882,8 +975,7 @@
     el.addEventListener('change', (e) => { if (e.target.id === 'lg-file') { const L = [...(e.target.files || [])]; e.target.value = ''; if (L.length) logImages(L); } });
     $('#lg-allw').addEventListener('toggle', () => renderLog());
     $('#lg-res').addEventListener('toggle', (e) => { const d = e.target.closest && e.target.closest('[data-dt]'); if (!d) return; const k = +d.dataset.dt; DT[k] = d.open; const b = d.querySelector('.lg-db'); if (d.open && b && !b.innerHTML) b.innerHTML = battlesHtml(k, logSearch(logQuery(k))); }, true); /* 전투 목록은 펼칠 때만 그림 */
-    if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || /Android|iPhone|iPad|Mobile/.test(navigator.userAgent)) $('#lg-wb').hidden = true; /* 휴대폰: 화면 공유가 안 되므로 이미지 불러오기만 */
-    $('#lg-adm').addEventListener('toggle', () => { if ($('#lg-adm').open) admLoad(); });
+    if (!canWatch()) $('#lg-wb').hidden = true;
     el.addEventListener('dragover', (e) => { e.preventDefault(); });
     el.addEventListener('drop', (e) => { e.preventDefault(); const L = [...(e.dataTransfer.files || [])].filter((x) => x.type.startsWith('image/')); if (L.length) logImages(L); });
   }
@@ -892,7 +984,7 @@
     if (st.ltab === 'r') { dk.innerHTML = ''; return; }
     dk.innerHTML = st.lqs.map((d, k) => '<div class="lg-dk"><div class="ar-slots" id="ar-q' + k + '">' + teamOf(d).map((n, i) => slotHtml('q' + k, n, i)).join('') + '</div>'
       + (N > 1 || d.some(Boolean) ? '<button type="button" class="lg-tb" data-qdel="' + k + '" title="이 덱 지우기" aria-label="이 덱 지우기">' + I_TRASH + '</button>' : '')
-      + ((st.lqxs[k] || []).length ? '<small class="muted">+ ' + st.lqxs[k].map((x) => esc(x.slice(1))).join(', ') + '</small>' : '') + '</div>').join('')
+      + (SASK[k] || []).filter((a) => !d[a.i]).map((a) => '<div class="lg-askr"><img alt="" src="' + a.nm + '">' + a.sug.map((x) => '<button type="button" class="ghost sm" data-sask="' + k + ':' + a.i + ':' + esc(x) + '">' + esc(nameOf(x)) + '</button>').join('') + '</div>').join('') + ((st.lqxs[k] || []).length ? '<small class="muted">+ ' + st.lqxs[k].map((x) => esc(x.slice(1))).join(', ') + '</small>' : '') + '</div>').join('')
       + (N < 5 && any ? '<button type="button" class="lg-pl" data-qadd title="덱 추가" aria-label="덱 추가">' + I_PLUS + '</button>' : '');
   }
   /* ---------- 추천 공격 덱 ----------
@@ -910,9 +1002,10 @@
       if (h.res === 'l') { c.W += f; c.w[j]++; } else { c.L += f; c.l[j]++; }
       if ((r.t || 0) >= c.t) { c.t = r.t || 0; c.deck = h.op; }
     }); });
-    return [...m.values()].filter((c) => c.W > c.L).sort((a, b) => exact(b) - exact(a) || (b.W - b.L) - (a.W - a.L) || b.W - a.W || b.t - a.t);
+    m.forEach((c, key) => { c.vs = voteScore(key, Q); }); /* 순위 = 전투 기록 + 개추·비추 */
+    return [...m.values()].filter((c) => c.W > c.L).sort((a, b) => exact(b) - exact(a) || (b.W - b.L + b.vs) - (a.W - a.L + a.vs) || b.W - a.W || b.t - a.t);
   }
-  const exact = (c) => (c.w[0] > c.l[0] ? 1 : 0); /* 바로 그 덱을 이긴 기록이 있으면 먼저 */
+  const exact = (c) => (c.w[0] > c.l[0] && c.W - c.L + c.vs > 0 ? 1 : 0); /* 바로 그 덱을 이긴 기록이 있으면 먼저(비추가 더 많으면 뒤로) */
   const evHtml = (c) => [c.q >= 5 ? '같은 덱 상대' : '검색한 니케 포함', '1기 다른 덱', '2기 다른 덱'].map((t, j) => (c.w[j] || c.l[j] ? '<span class="lg-ev e' + j + '">' + t + ' <b>' + c.w[j] + '승</b> ' + c.l[j] + '패</span>' : '')).join('');
   let statC = { n: -1 };
   function nikStats() { /* 니케별 승·패, 덱 목록(대체 니케 고를 때) */
@@ -944,12 +1037,13 @@
       let deck = c.deck, notes = [], subs = [];
       if (deck.some((x) => EX.has(canon(x)))) { const s = substitute(deck, EX); if (!s) return false; deck = s.deck; notes = s.notes; subs = s.subs; }
       const k = setKey(deck); if (seen.has(k)) return false; seen.add(k);
-      out.push({ deck, notes, subs, c, sc: (c.W - c.L) * (notes.length ? 0.6 : 1) }); return out.length >= 8;
+      out.push({ deck, notes, subs, c, vk: Q.length === 5 && !notes.length ? k + '|' + setKey(Q) : '', no: lacks(deck), sc: (c.W - c.L + c.vs) * (notes.length ? 0.6 : 1) }); return out.length >= 40;
     });
-    const ex = (x) => (x.notes.length ? 0 : exact(x.c)); return out.sort((a, b) => ex(b) - ex(a) || b.sc - a.sc);
+    const ex = (x) => (x.notes.length ? 0 : exact(x.c)); return out.sort((a, b) => (a.no.length > 0) - (b.no.length > 0) || ex(b) - ex(a) || b.sc - a.sc) /* 가진 니케로 되는 덱 먼저 */
+      .filter((x, i) => i < 12 || (!x.notes.length && x.c.w[0] > x.c.l[0])); /* 이 상대를 이긴 기록이 있는 덱은 비추를 많이 받아도 순위만 내려가고 사라지지 않음 */
   }
-  const recDeck = (x) => '<span class="lg-tm u">' + x.deck.map((t) => pkCard(t, x.subs.indexOf(canon(t)) >= 0 ? 'sub' : '')).join('') + '</span>';
-  const recHtml = (x, no, top) => '<div class="lg-cd' + (top ? ' top' : '') + '"><b class="lg-no">' + no + '</b>' + (x ? recDeck(x) + '<div class="lg-evs">' + evHtml(x.c) + (x.notes.length ? '<span class="lg-est">대체(추정): ' + esc(x.notes.join(', ')) + '</span>' : '') + '</div>' : '<div class="lg-evs">겹치지 않는 후보가 없습니다</div>') + '</div>';
+  const recDeck = (x) => '<span class="lg-tm u">' + x.deck.map((t) => pkCard(t, x.subs.indexOf(canon(t)) >= 0 ? 'sub' : x.no.indexOf(t) >= 0 ? 'no' : '')).join('') + '</span>';
+  const recHtml = (x, no, top, vote) => '<div class="lg-cd' + (top ? ' top' : '') + '"><b class="lg-no">' + no + '</b>' + (x ? recDeck(x) + '<div class="lg-evs">' + evHtml(x.c) + (x.no.length ? '<span class="lg-est">미보유: ' + esc(x.no.map(nameOf).join(', ')) + '</span>' : '') + (x.notes.length ? '<span class="lg-est">대체(추정): ' + esc(x.notes.join(', ')) + '</span>' : '') + '</div>' + (vote && x.vk ? voteHtml(x.vk) : '') : '<div class="lg-evs">겹치지 않는 후보가 없습니다</div>') + '</div>';
   /* 덱 k와 싸운 전투 목록(뚫은 덱 · 막힌 덱) */
   const DT = {}, capOf = (n) => (n === 1 && window.innerWidth > 600 ? 20 : 8);
   function battlesHtml(k, T) {
@@ -982,7 +1076,7 @@
     buildLog(); const el = $('#ar-vl'); if (!el) return; logState();
     const R = logAll(), N = st.lqs.length;
     renderDecks();
-    const wb = $('#lg-wb'); wb.classList.toggle('on', WATCH.on); wb.title = WATCH.on ? '게임 화면 인식 멈추기' : '게임 화면 인식';
+    const wb = $('#lg-wb'); wb.classList.toggle('on', WATCH.on); $('#lg-now').hidden = !WATCH.on; wb.title = WATCH.on ? '게임 화면 인식 멈추기' : '게임 화면 인식';
     $('#lg-st').textContent = blMsg || logNote || (WATCH.on ? WATCH.log[0] || '' : '');
     /* 기록 추가: 공격 덱 → 방어 덱, 이긴 쪽 */
     const ap = $('#lg-addp'), full = NEWD.a.every(Boolean) && NEWD.d.every(Boolean), cls = (sd) => (NEWD.res ? (NEWD.res === sd ? 'w' : 'l') : 'u');
@@ -1011,8 +1105,8 @@
         const T = logSearch(Q), V = T.slice(0, Q.length).reduce((a, x) => a.concat(x), []), l = V.filter((x) => x.res === 'l').length, w = V.filter((x) => x.res === 'w').length, R3 = RS[k], cap = MORE['r' + k] || 3;
         const open = DT[k] != null ? DT[k] : !R3.length && V.length > 0;
         h += '<div class="lg-sec"><div class="lg-hh"><h2>카운터 덱' + (N > 1 ? '<small>상대 덱 ' + (k + 1) + '</small>' : '') + '</h2>' + (first ? exBtn : '') + '</div>' + (first ? exList : '')
-          + (R3.length ? R3.slice(0, cap).map((x, i) => recHtml(x, i + 1, i === 0)).join('') + (R3.length > cap ? '<button type="button" class="lg-lk" data-more="r' + k + '" data-n="' + R3.length + '">' + (R3.length - cap) + '덱 더 보기</button>' : '')
-            : '<p class="lg-none">' + (Q.length < 3 ? '니케를 3기 이상 넣어 주세요' : '이 덱을 이긴 기록이 아직 없습니다') + '</p>')
+          + (R3.length ? R3.slice(0, cap).map((x, i) => recHtml(x, i + 1, i === 0, true)).join('') + (R3.length > cap ? '<button type="button" class="lg-lk" data-more="r' + k + '" data-n="' + R3.length + '">' + (R3.length - cap) + '덱 더 보기</button>' : '')
+            : '<p class="lg-none">' + (Q.length < 3 ? '니케를 3기 이상 넣어 주세요' : '이 덱을 이긴 기록이 아직 없습니다' + (Q.length >= 5 ? '<button type="button" class="ghost sm" data-regdef="' + k + '">이겼다면 기록 남기기</button>' : '')) + '</p>')
           + (V.length ? '<details class="lg-dt" data-dt="' + k + '"' + (open ? ' open' : '') + '><summary>전투 기록 · 뚫음 ' + l + ' · 막힘 ' + w + '</summary><div class="lg-db">' + (open ? battlesHtml(k, T) : '') + '</div></details>' : '') + '</div>';
         first = false;
       }
@@ -1024,17 +1118,48 @@
     $('#lg-res').innerHTML = h; $('#lg-res').style.opacity = ''; $('#lg-res').className = NC > 1 ? 'cols' : ''; $('#lg-res').style.setProperty('--n', NC || 1);
     el.querySelector('.lg').classList.toggle('wide', NC > 1);
     $('#lg-alln').textContent = '전체 기록 ' + R.length + '판';
-    $('#lg-all').innerHTML = $('#lg-allw').open ? R.slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, MORE.all || 60).map((r) => battleHtml(r, null, null, (r.m ? '<small class="lg-m" style="flex:1 1 60px">' + esc(r.m) + '</small>' : '<span style="flex:1"></span>') + (r.sh ? '' : '<button class="lg-tb" type="button" data-log-del="' + r.t + '" title="이 기록 지우기" aria-label="이 기록 지우기">' + I_TRASH + '</button>'))).join('')
+    $('#lg-all').innerHTML = $('#lg-allw').open ? R.slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, MORE.all || 60).map((r) => battleHtml(r, null, null, (r.m ? '<small class="lg-m" style="flex:1 1 60px">' + esc(r.m) + '</small>' : '<span style="flex:1"></span>') + (!isAdm() ? '' : '<button class="lg-tb" type="button" data-log-del="' + esc(recKeyOf(r)) + '" title="이 기록 지우기" aria-label="이 기록 지우기">' + I_TRASH + '</button>'))).join('')
       + (R.length > (MORE.all || 60) ? '<button type="button" class="lg-lk" data-more="all" data-n="' + R.length + '">' + (R.length - (MORE.all || 60)) + '판 더 보기</button>' : '') : '';
-    $('#lg-adm').hidden = !reg || !(window.doroAdmin && window.doroAdmin.ok && window.doroAdmin.ok());
     pipPaint(false);
   }
-  /* 관리자: 유저별 올린 판 수, 그 유저 기록 전량 삭제 + 영구 차단 */
-  async function admLoad() {
-    const b = $('#lg-admb'); b.textContent = '불러오는 중…'; const j = await api({ list: 1 });
-    if (!j || !j.ok) { b.textContent = '불러오지 못했습니다 (' + ((j && j.error) || '?') + ')'; return; }
-    b.innerHTML = j.users.sort((x, y) => y.n - x.n).map((u) => '<div class="ar-row ar-sp" style="padding:4px 0"><span>' + esc(u.nick || '(이름 없음)') + ' <small class="muted">' + esc(u.uid.slice(0, 8)) + ' · ' + u.n + '판' + (u.ban ? ' · 차단됨' : '') + '</small></span>'
-      + (u.ban ? '<button class="ghost sm" type="button" data-adm-unban="' + esc(u.uid) + '">차단 해제</button>' : '<button class="ghost sm" type="button" data-adm-ban="' + esc(u.uid) + '">기록 전량 삭제 · 영구 차단</button>') + '</div>').join('') || '<span class="muted">아직 올린 유저가 없습니다.</span>';
+  /* 관리자: 이 전투들을 서버(모든 유저)와 이 브라우저에서 지움 */
+  async function recKill(keys) { const j = await api({ adel: keys }); if (!j || !j.ok) return false; const D = new Set(keys), L = logGet(); L.recs = L.recs.filter((r) => !D.has(recKeyOf(r))); logSave(L); SHARED = SHARED.filter((r) => !D.has(recKeyOf(r))); keys.forEach((k) => HIDE.add(k)); return true; }
+  /* ---------- 관리 탭 > 아레나: 누가 어떤 덱을 올렸는지, 삭제·차단 ---------- */
+  const AD = { users: null, open: '', q: '', msg: '', n: 100, el: null };
+  const adTime = (t) => { if (!t) return '-'; const k = new Date(t + 9 * 3600000), p = (x) => String(x).padStart(2, '0'); return (k.getUTCMonth() + 1) + '/' + k.getUTCDate() + ' ' + p(k.getUTCHours()) + ':' + p(k.getUTCMinutes()); };
+  async function adLoad() { AD.msg = '불러오는 중…'; adDraw(); const j = await api({ list: 1 }); AD.users = j && j.ok ? j.users.map((u) => Object.assign(u, { recs: Array.isArray(u.recs) ? u.recs : [] })) : AD.users; AD.msg = j && j.ok ? '' : '불러오지 못했습니다: ' + ({ login: '관리자 계정으로 로그인해 주세요.', admin: '관리자 계정이 아닙니다.', network: '네트워크를 확인해 주세요.' }[j && j.error] || (j && j.error) || '?'); adDraw(); }
+  function adRecs(u) { /* u = 유저 하나, 없으면 모든 유저의 최근 기록 */
+    const L = (u ? u.recs.map((r) => ({ r, u })) : AD.users.reduce((a, x) => a.concat(x.recs.map((r) => ({ r, u: x }))), [])).sort((a, b) => (b.r.t || 0) - (a.r.t || 0)), D = (d) => d.map((t) => esc(nameOf(t))).join(' ');
+    return '<div class="ada-r">' + (L.length ? '<div class="adm-act" style="margin:0 0 6px"><label><input type="checkbox" data-ada="all"> 보이는 것 모두 고르기</label><button type="button" class="adm-b r sm" data-ada="del">고른 기록 삭제</button></div>' : '<p class="adm-note">올린 기록이 없습니다.</p>')
+      + L.slice(0, AD.n).map(({ r, u: x }) => '<label class="ada-l"><input type="checkbox" value="' + esc(recKeyOf(r)) + '"><small>' + adTime(r.t) + (u ? '' : ' · ' + esc(x.nick || x.uid.slice(0, 8))) + '</small><span><b>승</b> ' + D(r.w) + (r.a === 'w' ? ' (공격)' : '') + '</span><span><i>패</i> ' + D(r.l) + (r.a === 'l' ? ' (공격)' : '') + '</span></label>').join('')
+      + (L.length > AD.n ? '<button type="button" class="adm-b g sm" data-ada="more">' + (L.length - AD.n) + '판 더 보기</button>' : '') + '</div>';
+  }
+  function adDraw() {
+    const el = AD.el; if (!el || !el.isConnected) return; const U = AD.users || [], day = Date.now() - 86400000, q = AD.q.trim().toLowerCase(), today = (u) => u.recs.filter((r) => (r.t || 0) > day).length, sum = U.reduce((a, u) => a + u.recs.length, 0);
+    const L = U.filter((u) => !q || String(u.nick || '').toLowerCase().includes(q) || u.uid.toLowerCase().startsWith(q)).sort((a, b) => today(b) - today(a) || b.recs.length - a.recs.length || (b.at || 0) - (a.at || 0));
+    el.innerHTML = '<div class="adm-p"><h3>아레나 기록 <small>' + (AD.users ? '올린 유저 ' + U.length + '명 · 기록 ' + sum + '판' : '') + '</small></h3><div class="adm-act" style="margin:0 0 10px"><input id="ada-q" placeholder="닉네임 찾기" value="' + esc(AD.q) + '"><button type="button" class="adm-b g sm" data-ada="load">새로고침</button><button type="button" class="adm-b g sm" data-ada="recent">' + (AD.open === '*' ? '최근 기록 닫기' : '모든 유저 최근 기록') + '</button><span class="adm-msg">' + esc(AD.msg) + '</span></div>'
+      + (AD.open === '*' && AD.users ? adRecs(null) : '')
+      + L.map((u) => '<div class="ada-u' + (u.ban ? ' ban' : '') + '" data-u="' + esc(u.uid) + '"><div class="ada-h"><b>' + esc(u.nick || '(이름 없음)') + '</b><small>' + esc(u.uid.slice(0, 8)) + ' · ' + u.recs.length + '판' + (today(u) ? ' · <em>오늘 +' + today(u) + '</em>' : '') + ' · 마지막 ' + adTime(u.at) + (u.ban ? ' · 차단됨' : '') + '</small><span>'
+        + (u.recs.length ? '<button type="button" class="adm-b g sm" data-ada="open">' + (AD.open === u.uid ? '닫기' : '기록 보기') + '</button><button type="button" class="adm-b g sm" data-ada="wipe">기록 모두 삭제</button>' : '') + (u.ban ? '<button type="button" class="adm-b g sm" data-ada="unban">차단 해제</button>' : '<button type="button" class="adm-b r sm" data-ada="ban">삭제 후 차단</button>') + '</span></div>' + (AD.open === u.uid ? adRecs(u) : '') + '</div>').join('')
+      + (AD.users && !L.length ? '<p class="adm-note">' + (q ? '찾는 유저가 없습니다.' : '아직 올린 유저가 없습니다.') + '</p>' : '') + '</div>';
+  }
+  async function adClick(e) {
+    const b = e.target.closest('[data-ada]'); if (!b) return; const a = b.dataset.ada, box = b.closest('.ada-u'), uid = box && box.dataset.u, u = uid && AD.users.find((x) => x.uid === uid), nm = u ? u.nick || u.uid.slice(0, 8) : '';
+    if (a === 'all') { b.closest('.ada-r').querySelectorAll('.ada-l input').forEach((x) => { x.checked = b.checked; }); return; }
+    if (a === 'load') { adLoad(); return; } if (a === 'recent' || a === 'open') { const k = a === 'open' ? uid : '*'; AD.open = AD.open === k ? '' : k; AD.n = 100; adDraw(); return; } if (a === 'more') { AD.n += 200; adDraw(); return; }
+    const run = async (body, ok) => { AD.msg = '처리 중…'; adDraw(); const j = await api(body); if (j && j.ok) { sharedAt = 0; sharedLoad(); await adLoad(); AD.msg = ok; } else AD.msg = '처리하지 못했습니다 (' + ((j && j.error) || '?') + ')'; adDraw(); };
+    if (a === 'del') { const K = [...b.closest('.ada-r').querySelectorAll('.ada-l input:checked')].map((x) => x.value); if (!K.length) { AD.msg = '지울 기록을 골라 주세요.'; adDraw(); return; } if (!window.confirm(K.length + '판을 모든 유저에게서 지울까요? 같은 전투는 다시 올라오지 않습니다.')) return; AD.msg = '지우는 중…'; adDraw(); let ok = true; for (let i = 0; i < K.length && ok; i += 200) ok = await recKill(K.slice(i, i + 200)); await adLoad(); AD.msg = ok ? K.length + '판을 지웠습니다.' : '지우지 못했습니다.'; adDraw(); return; }
+    if (a === 'wipe' && window.confirm(nm + '님이 올린 기록 ' + u.recs.length + '판을 모두 지울까요? 되돌릴 수 없습니다. (차단은 하지 않습니다)')) run({ awipe: uid }, nm + '님의 기록을 지웠습니다.');
+    if (a === 'ban' && window.confirm(nm + '님의 기록 ' + u.recs.length + '판과 개추·비추를 모두 지우고, 앞으로 올리지 못하게 막을까요? 지운 기록은 되돌릴 수 없습니다.')) run({ ban: uid }, nm + '님을 차단했습니다.');
+    if (a === 'unban') run({ unban: uid }, nm + '님의 차단을 풀었습니다.');
+  }
+  const AD_CSS = '#adm-ar .ada-u{border-top:1px solid var(--line,#2a3140);padding:10px 0}#adm-ar .ada-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#adm-ar .ada-h small{color:var(--muted,#9aa5b8);font-size:12px}#adm-ar .ada-h em{font-style:normal;font-weight:700;color:var(--accent,#f5b301)}#adm-ar .ada-h>span{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}#adm-ar .ada-u.ban{opacity:.6}'
+    + '#adm-ar .ada-r{margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.1);font-size:13px}#adm-ar .ada-l{display:grid;grid-template-columns:auto 150px 1fr 1fr;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line,#2a3140);cursor:pointer}#adm-ar .ada-l small{color:var(--muted,#9aa5b8)}#adm-ar .ada-l b{color:var(--ok,#2fb36a)}#adm-ar .ada-l i{font-style:normal;font-weight:700;color:#e5534b}#adm-ar #ada-q{padding:8px 10px;border-radius:8px;border:1px solid var(--line,#2a3140);background:transparent;color:inherit;font:inherit;font-size:13px}'
+    + '@media(max-width:700px){#adm-ar .ada-l{grid-template-columns:auto 1fr}#adm-ar .ada-l span{grid-column:2}#adm-ar .ada-h>span{margin-left:0}}';
+  function admin(el) {
+    if (!document.getElementById('ada-css')) { const c = document.createElement('style'); c.id = 'ada-css'; c.textContent = AD_CSS; document.head.appendChild(c); }
+    nkAdd(); AD.el = el; if (!el.dataset.on) { el.dataset.on = 1; el.addEventListener('click', adClick); el.addEventListener('input', (e) => { if (e.target.id !== 'ada-q') return; AD.q = e.target.value; adDraw(); const q = document.getElementById('ada-q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }); }
+    adDraw(); adLoad();
   }
   function logClick(t) {
     if (blClick(t)) return true;
@@ -1042,10 +1167,13 @@
     if (t.closest('[data-arlogin]')) { if (window.doroAccount) window.doroAccount.open(); return true; }
     const x = t.closest('[data-x]'); if (x && x.dataset.x[0] === 'q') logQueryTouched();
     const set = t.closest('[data-lq-set]'); if (set) { const q = $('#lg-q'); q.value = ''; q.style.height = ''; st.ltab = 's'; setDecks([set.dataset.lqSet.split(',')]); renderLog(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
-    const qd = t.closest('[data-qdel]'); if (qd) { const k = +qd.dataset.qdel; logQueryTouched(); SAC = []; if (st.lqs.length > 1) { st.lqs.splice(k, 1); st.lqxs.splice(k, 1); } else { st.lqs = [E5()]; st.lqxs = [[]]; } save(); renderLog(); return true; }
+    const sq = t.closest('[data-sask]'); if (sq) { const [k, i, id] = sq.dataset.sask.split(':'); if (st.lqs[+k]) { st.lqs[+k][+i] = id; saLearn(+k, +i, id); const c = SAC[+k] && SAC[+k][+i]; if (c) c.how = 'user'; logQueryTouched(); save(); renderLog(); } return true; }
+    const qd = t.closest('[data-qdel]'); if (qd) { const k = +qd.dataset.qdel; logQueryTouched(); SAC = []; SASK = []; if (st.lqs.length > 1) { st.lqs.splice(k, 1); st.lqxs.splice(k, 1); } else { st.lqs = [E5()]; st.lqxs = [[]]; } save(); renderLog(); return true; }
     if (t.closest('[data-qadd]')) { st.lqs.push(E5()); st.lqxs.push([]); save(); renderLog(); openPick('q' + (st.lqs.length - 1), 0); return true; }
     if (t.closest('[data-log-add]')) { addNew(); return true; }
     const lt = t.closest('[data-ltab]'); if (lt) { st.ltab = lt.dataset.ltab === 'r' ? 'r' : 's'; const q = $('#lg-q'); q.value = ''; q.style.height = ''; save(); renderLog(); return true; }
+    const rd = t.closest('[data-regdef]'); if (rd) { NEWD.d = st.lqs[+rd.dataset.regdef].slice(); NEWD.a = E5(); NEWD.res = 'a'; st.ltab = 'r'; save(); renderLog(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; } /* 검색한 덱을 방어 칸에 넣은 채 등록 탭으로 */
+    const vt = t.closest('[data-vote]'); if (vt) { voteClick(vt.closest('.lg-vt').dataset.vk, +vt.dataset.vote); return true; }
     const nr = t.closest('[data-newr]'); if (nr) { NEWD.res = NEWD.res === nr.dataset.newr ? '' : nr.dataset.newr; renderLog(); return true; }
     if (t.closest('[data-newadd]')) {
       if (!NEWD.a.every(Boolean) || !NEWD.d.every(Boolean) || !NEWD.res) return true;
@@ -1056,15 +1184,9 @@
     if (t.closest('[data-exopen]')) { st.exOpen = !st.exOpen; renderLog(); return true; }
     if (t.closest('[data-exadd]')) { openPick('ex', st.ex.length); return true; }
     const xd = t.closest('[data-exdel]'); if (xd) { st.ex.splice(+xd.dataset.exdel, 1); save(); renderLog(); return true; }
-    const ab = t.closest('[data-adm-ban],[data-adm-unban]'); if (ab) {
-      const ban = ab.dataset.admBan, id = ban || ab.dataset.admUnban;
-      if (ban && !window.confirm('이 유저가 올린 기록을 모두 지우고, 다시는 올리지 못하게 막습니다. 되돌릴 수 없습니다. 진행할까요?')) return true;
-      api(ban ? { ban: id } : { unban: id }).then(() => { sharedAt = 0; sharedLoad(); admLoad(); }); return true;
-    }
     const del = t.closest('[data-log-del]'); if (del) {
-      const L = logGet(), k = L.recs.findIndex((r) => String(r.t) === del.dataset.logDel); if (k < 0) return true;
-      if (!window.confirm('이 기록을 지울까요?\n' + lineOf(L.recs[k]))) return true;
-      const key = recKeyOf(L.recs[k]); L.recs.splice(k, 1); logSave(L); if (me()) api({ del: [key] }); SHARED = SHARED.filter((r) => recKeyOf(r) !== key); renderLog(); return true;
+      const key = del.dataset.logDel, x = logAll().find((y) => recKeyOf(y) === key); if (!x || !window.confirm('이 기록을 모든 유저에게서 지울까요? 같은 전투는 다시 올라오지 않습니다.\n' + lineOf(x))) return true;
+      recKill([key]).then((ok) => { flash(ok ? '1판을 지웠습니다.' : '지우지 못했습니다. 관리자 계정으로 로그인했는지 확인해 주세요.'); renderLog(); }); return true;
     }
     if (t.closest('[data-log-copy]')) {
       const txt = logAll().slice().sort((a, b) => (a.t || 0) - (b.t || 0)).map(lineOf).join('\n'), m = $('#lg-cm');
@@ -1272,64 +1394,17 @@
      전투불능(DISCONNECTED) 5기인 쪽이 진 쪽. 고른 결과로 이름 모양·스킨 초상화를 기억(LOGM, 계정 동기화) */
   const LOGM = 'dorosync-arena-logmem-v1';
   const BLG = { nx: [852, 1018], ny: 12, nw: 126, nh: 21, ix: [744, 1236], iy: 84, iw: 22, ih: 23, px: [754, 1157], pw: 90, ph: 92, row: (i) => 324 + 110 * i };
-  /* 게임 화면에서 읽은 이름 모양(받은 스크린샷·영상 2560×1440에서). 브라우저 글꼴보다 훨씬 잘 맞음 → 처음부터 넣어 둠 */
-  const BLNM0 = {"목단":[{"w":31,"v":"JVR9goB+fn5+f4F+ajwXJ1BgYmFhYVY4ITdmg2s4GilllpSDeHd3eH+OlYFIGDV3jo2Jh4d3Syc7b5B1PBspZpWHZ1JQUFFee5GDSBg5gpWEcWlpXTwjOnCRe0cnKmeViWlWVFRVYX2Rg0gYOYSNakQ0NC8iHDpwlIpkQylklZSGfn9/foOPlIBHGTmDiVwuGhoZFxo6cJaahGMjUHl/f4mXmo2Bf3pnOxg6hIpfMyEjJSgqQnKWmIFfL0hdYGR4kpiAaGFdUz0mP4SSdllNUFRYT1V3k4ZePFRjaGltfpSZhXBpZ2VdR0d8kop+eXl5d2VfeZF5RCN0g4SEhoyVl4+GhIOCfmJHYnZ3dHFsZVxLUHWQdTwbYHB1dnV1dXV1dXV0cmpRMjhJU1NIOjMsJz9xkHU8GzlTZmlpaWhoaGhoZl5GKxsgOlRXORwWFRg0Y39oNhouWHl+fn5+fn5/g4N0RRwUIklzeUkaEhIVJ0ZXSCkXJkxrcHBwb3Bxd4eThUoYEyRSg4pVIBgXGB8qLykdFBosOzw9PTw9Pkxvj4lOGRMlVIaSaUA5ODg5OjkzJhgSFRcWFhcXFxktXIiJTxoUJVKElYNva2pqa2tpXD8hEhIREREREREUJU92d0YZEiBEbX98d3Z1dXZ2dGZFIw=="}],"비스킷":[{"w":44,"v":"TEYsGx04TEApMF6BdUAWERISExs6XmJDIBMRERETH0FfZmdnaGdePSpHeIqBdkQjJlqCazw0Y4d7QxYREREUIVGGil8rFBERERMjUHmBg4eQl4pULkp+kI2ASSUoYY11QTVjiXxCFRERERYpXpOWbzcXERERFCZIZGlsdIeWiVArSX+SjoRPKy5mkHZCNmOIe0IVERETHTxynJ2DSx8UEhEYOFhqbnF7jZR7QidIfpKQkXBZW36Vd0I2Y4h7QhUSFBszXoqdnZNrOiAVEhtJcYGFipOckWYxI0h+kZKci4CBkph3QjZjiHtCGR8pO1uBj4WDjYdlQy0gHkBkdoKPnZyASyEhSH6RkZZ8bG2Il3dCNmOIe0IiPFVsgIl2WFVshYVxWkInLkdddIuXiGAyFyBIf5KPil9CRXOTd0I2Y4d7QytdgI2Ib0kuKz5kg4yEaDYyU3CEkYhlPCAUIEh+kY+DTisuZ5F3QjZkiHtDKF1+eF8+IxcVHTRUcH5oNkFuiot8XTsoIR0lSX6RkIldQENxkndCNmSIe0IeO01CLBsUEhITFyU6S0EmO2NzZUouKTlGQDZHb3+Rl35sboiWd0I2ZIh7QhoiKCMcGBcWFhYXGiAmJBslOkAyJB41XnhuT0FPV4uakoyMlZNyPzVjiHtDICksKysrKysrKysrKysrIBkdHhkXIkp8lo5nPjAtWWRkY2NkX0ouMmOIe0Q3XGdnZ2dnZ2dnZ2dnZ2RAGhQWGyZCbY6ZmH9UMR8iJiYlJSUkHxswY4l8REJ2hYWFhYWFhYWFhYWFgVAeHCs+U2+Eg3l/h3ZbQxQVFRUVFBQTFi9jiXxEM1JcXFxbW1xcXFxcXFtZOhslR2h6f3NbRk9se3tvERISEhEREREULF6CdkEgKCsrKysrKysrKysrKyofFyVLbXJfRTAiJz1Va3I="}],"로산나":[{"w":46,"v":"IT9XWlpbW1tbW1xcVTcaExIYLkxYRCUVFjZqiHA7HSs6NSMVERERER9HeotjMCdPcHV1dXV1dXiBioJRIBMSHUBxhmQyGBY4bo92PSJIal42GBIREREgSoCSaDIgPVRYV1dXV1hfd5KQWiITEiFKgZlyOBkWOG+QeEEnWYV0QBkSERERIEqAkmgzHTZKTU1NTU1NVXGQkFoiFBMmU4idekAdFzlvkoJVNl+MekIaEhERESBKgJJoMyVOcHJvbm1tbnKBkYpWIRQYNGWRoYZUKxs5cJWSdExhjHtDGhIREREgSoCUcUEtZZCKe3NzcnJ0eHpwRh0ZLFB6kpiNcEkuQXKXl39UYYx7QxoSERERIEqBmoRhL22Wg2FPTU1NTU1LRS4aKFN2iYJ6g4ZzU1V4lYpmQl+Me0MaEhERESBKgZ+XgS9tl4RkUlBQUFBQUEs3JEJ9joBcSWGDjHNmfZN8SC1djHtDGhMSEhMiSoGdj3MtZ5OOgXx/gH15eHdwUi9FenlcNiQ5XXRnX3qSdz8mXI1+SiUgISQnMlKClndKJ1J0d3aAkpWHd3Jwak4rLk5SQzAgIDFBPklzkHY9JV2PiGJIRklPVFRihpNrNx0wP0JHY4qTck9DQD0wHhssQFBPMhkYHiA6bIpxOyRbj5WGe3p8f35ycImSaDIeIyUmLE+BjWQ3KCUkIhwXIkdwd0kbExIVKkxgUCwgUYCLiYWBfHVpXWWGkmgyRE1NTlJqjJN3WU9NTUo9IiNQgotZJh0dHSQvNi8gGjdSWVhVT0c+MTJRgZJoMml3d3d4gIqMg3p3d3ZzXCwkUYWTbUY/Pz9AQkM8KxkbIiQkIyEfHBgkS4CSaDJUXl5eXl9gX19eXl5eW0omI1CEmIp4dXV1dHRyZUUdERERERERERERIEl+kGcyKSwsLCwsLCwsLCwtLCslGiFGcoeIhYWFhYSEgXJNHxERERERERERER9Fd4hiLw=="}],"베스티 : 택티컬 업":[{"w":128,"v":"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"}],"트리나":[{"w":46,"v":"IkhnamloaGhoaGhmXDkYHUFZXV1dXVxSMyNBc4ZhKi9COyUUERERER9FdYVfLyxmk5SMiIeHh4eHhHZHGyRcgYaHiIyNfkooR32SaTFLcGI3FxIREREgSoCSaDMvbJqQeWxqampqamdbOBggTGltb3WHlo1TKkd9k2o0Woh4QRkSERERIEp/kmkzLmyZimtZV1dXV1ZSRSoVFys4Oj1KbI6OVCpHfZNqNV2Me0MaEhERESBJf5JqNC5sm5aDd3Z2dnZ2bVUvFRYjLC4xP2aMjVMpR32TajRdjHtDGhIREREgSX+Tbz0vbJyai4KBgYGBgXhcMRUeRV9jY2uBlIxTKkd9k2o0XYx7QxoSERERIEmAmYNfLmyajnNjYGBgYGBbSSoVJ2mRj4WBhYV4RyhHfZNqNF2Me0MaEhERESBJgZ6UfC5smYttW1lZWVlZVkwxGSlvloVoWFZUTDElR32TajRcjHtDGhMSExQjS4GcjG4taZiUhXx7e3t7e3ltRh8pcJN2SC4sKykiJkl+k2o0XIx8RiAbHB4hLlCClndMJ1Z9gH59fX19fX17b0cgKnGUeEw0MzU5PEBWgZNqNFyOhV5DQkVMUVNihZJqNR01SUtLS0tLS0tLSkQvGSlymo1zZmdpa2tiZYSTajRbjpKAcnFzdndubYiSaDIpMzg5OTk5OTk5OTk3MSUrZIuKgn19e3hxZGWEk2oyTXiBfnh0cGtjW2SGkmgyXGhoaGhoaGhoaGhoaGRPMEBWWFVTUU1JREJVgZNpLS5DSEhGQ0A6NDdUgpJoMnqKioqKioqKioqKiomFaTEfJSUjIiAeHBslSH6TaigXGxwbGhoZFxUiSn+RaDJcZ2dnZ2dnZ2dnZ2dnY08mExQUFBMTExMSH0Z9k2ooEhITEhISEhISIEp/kWgzLjIyMjIyMjIyMjIyMzEpGRESEhIRERERERw+boFeJBERERERERERER5Cb39cLg=="}],"미하라 : 본딩 체인":[{"w":126,"v":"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"}],"블랑":[{"w":30,"v":"LFuBf2JQSUlNXHeJcUEeLk1dYWFjZGBGL0FzhmMyL2KPl4V6dnZ4gZGbfUYgNl90eXyEjotkO0Z6kG07L2ORmIN2cnN1fpGcf0cfLk5eYWh6lJluP0d7lXpRL2OQmYl/fHx9hZScfkcgMlZpbXKBlZhtP0d7nJF5Ml6Dko6LioqLjZGQdUYkQnaPjYeKjollPUd7npmIR2J4goKBgIGBgoKAcFE0R32Vh3V0dnRdRE58mYhqcX6FiYmIiIiJiYmIgnFTSX6WhXFwcnRrXF2AlHRHfISGh4aGhYaGh4eGhXlbSHyXkYaGhoeBcmmCkWo1WWp0eHh4eHh4eXh3cF1BO2R6f4CCg4J4aGF3gV4wNlRqcnNzc3N0dnp7aUYnJTtJVWFqb29nXl5raEkmKEtlb29vcHBxeIaPd0YgFyI0UGt5f4B+e3l2YTwfK1Nwe3t6enp8hJSeg0whFCVJc4eFfHV1fIaLdUslMWGFjYeEg4OFiJCTeUcgFzNmkI9yVUVGU26NjGMwNGqSlYeCgICBgYODbEMhGTVpkotnSTs8R2GIj2UyNWyVmYqFhISEhISCb0klFitXg459a2JianqNg1YqMmWLlI2LioqKioqJd1EoExw0V3SChoaGh4R3WTYc"}],"홍련 : 신살":[{"w":76,"v":"PFVbXF1ofYt+Z15cW1E5KURXXl5eYF1AIyc9aoNpKxIRERERERERERESEhEREREUJUxkUi4WEhw6bYJiJxIRFzxnaUciExs6bYFhNE1xen1/hY6Uj4WAfXpqSTRbdoCBhYyLXjhGYIWUdC4SERERERITFBMRERERERERFy5miXA8GRIdQHmPbCoRERpNhoZbKhQcQHmSc0U7V2d1gYmOkI+LgXRmUjgrSl9maXiRm21NaoSYmXUvExERERIXICUeFRIRERERERk2c5h9RRwTHUB6kWwqERQlXpaVbjgYHUB6molrHzZVcH+Cg4SEg35wVDYhIT1NUlVqiphsSmV/lZl2LxMREREVJUFQPiIUERERERIfRX6dhlEkFBxAepFsKhUhP3adnIVXLSZCe56YhBk6a4uKeXBtb3qIim0+HiVVbnNyfI6UZTxLZIeWdi8SERESGDFddVosFREREREXLlyNoJBmNxsfQHqSbS0kP2aKlZCPfFVATHybjXEZPnaUi3FjXmFxiZR6Rh8rbIuKfXp/fVg+UmyMl3YvExISExgtVGpQKBQREREUJEd3lpuUgVoxKEN6km00QGiHjHhtfo18Ylx+lHdMFzFcfYN9e3t5fIJ8XjUaLnSQgWJUU1RHTG6HmZl2LxMSExMUHi85LhsSERETIkpvjIl5foyCXkZOfJJtNk55hGxIPVJzeWdee41pNSY1SmN2hZWdlIR2Y0ozJTR0j39gUlNXVVhoe5KXdS4SERISEhQWGBYSEREREzBshYNiR1NzinlaVnySbTI9XmNMNC86Ul1WVnF+XTBMWmJqcn+RnZJ+c2phV0c/b4yMgHt7eW1UQ1F9lHUuEhERERIWGx4aFBERERItY29dOiUuSGViTVB8km0tJTxQVlJRVFxgYGRzdFUsant/gYOIkZaRiIOAfnlkQ1pze3l2cGhZPCk5cZJ1LhIREREUHzM9MBwSERERHjpCOSogHSQyNTJHepFsKxszWnZ+f3+AgIGEjINeMFVjaXF6gYWHhYB4b2hgTzA0SFtlXUk4LSEdM2uNcS4SERERFy9YblMpFRERERMdLUFMPyYYFhcgP3SKZykYLlVzenx7e3t+h5eRaDQqOlBkc3t/gX96cWNNOCgaGjBUbmA7HhQTFypUblonEhERERgyX3dbLBYRERERGjZifWU3GhISGjFWZk4iFytRbHNzcnJydoGUkWk0HDpngoV+enl6f4SBZjwfExgzZIh4SSYZGh0mOkU6HhIREREVJUBOPSEUEhERERo7cJF3RCQaGh0mNTsvGhgzZImPiYSDg4WJj4VhMRxHf5J9YlhVV2Z+kIBOIREYNmuUiGBCODg5O0BBOB8SERESExggJR8WEhEREREbPHSYhFo/ODg4Ojw7MRsZOG6WloZ6dnZ2dndtUiwbRXySgWlhXmBtg5F+SyARGDVrlJWDdnBwcHFwbFstEhERERISExMSERERERERGjtymJSBdHBwcXBwa1YoGjhvmJmLf3x8fHx8dVs0Fi9YdX16eXh5e3x0VzAZERYuWXuDgoB/f3+Af3tnMhMRERERERITEhERERERERgyXn6EgoGAgIGAgHpiLBkxYISLhoKCgoGBgntiOA=="}],"아니스 : 스타":[{"w":92,"v":"HDFOYWNRNiAYLVt8cD0XGzhDMx4TERERERs8b4dlJxERERIVKk9pYTweEhERERERERERERERERERERERERERERIVKk9pYTweEhERERo5UVxeXl1cVDwxUX16TyQ3YIGPkINiOiEwY4h6QhglXHFTKhQSERERHEB5lG4pEhIRERY1ao2BUCUTEREREREREREREhMTEhERERIRERIRERY1ao2BUCUTERERIVN8jYyJiIV5VDxZiIZWJlyGjoJ/ioJaMDJkiHtDGCpximQwFBIREREcQHmUbikSEhESGj51l45dLBUREhIRERERERQcKCkeFREREhESEhESGj51l45dLBUREhIjXIqXhHJvbWNHN1iJh1Ynd492VU5uh3FBNmSIfEQZLHSOZzEUEhERERxAeZRuKRISEhUmUYOdmHA8HBMSEhERERERGjJQUTUdEhERERISEhUmUYOdmHA8HBMSEiNeio1kPzo5NSksV4mHViiGilwyKlGBgFA8ZYmATSMwdI5nMRQSERERHEB5lG4qEhMWIEBuj5mZhFcuGRQSEREREREgRnBySCITEREREhMWIEBuj5mZhFcuGRQSIl6JilsyKysnHydWiYhcMoyDTSMbQXmGWkFljY5tST90jmcxFBIREREcQHmUbisWHStEa4iJeYGNelY1IhgRERERER09YWI+HxMREBAUHStEa4iJeYGNelY1IhkkXouUeWFdW1A3L1eKknZYjYJJIRo+doddQ2aPmYhoS3OOZzEUEhERERtAeZRuLShAWXWKhWhKVHmIgGdMMxIRERERFiM1NSQXEhERESFAWXWKhWhKVHmIgGdMMytdjJuNfnx5aUY1WIybjXiMhE0kHEJ5hlpBZo6Ue1lFc41nMhUTExQUHkF5lG4vOmR+h35hPyguTm+DhnNPFBIRERITFhsbFhIRERESLWR+h35hPyguTm+DhnNQMl2LlHZbV1VKNC9YjJiEa4iJWS4lToCCUj1li4ZbMzZ0j2o3HRwfIiQqRnqUbi44YnRqTzMfFhgoQF11cU4TERESEhIVGRkVEhERERIsYnRqTzMfFhgoQF11cU4xXYmLXDItLCggKVeKjmlFfZFxTUZqiXZEN2WJfUUaLHSUe1dFR01UWFFWfZRuKyQ6QTYjFxIREhUdLT9CMRIREhMSFiU4OSYXEhERER45QTYkFxIREhUdLT9CMSpeiYtbMi4vMS42XImHWCtjiYl5dYaGXzMzZIl7QhgrcpiQf3Z3en18aWGAlG4qGB0eHBkXFhYWFhgaHR4cExEREhIdPGFiPR4SERERFhweHBkXFhYWFhgaHR4cJ16LlHhgX2FkW1JliodWKD9ngIaGgWhAJDBkiXtCGCZfgYJ8eHRwa2JUWH+UbTApNDU0NDQ0NDMzNDQ0NDEZEhEREh4/Z2hBHxIRERQjMjQ0NDQ0NDMzNDQ0NDEuVn+NhXx7e3prW2iKh1YnIThRYGJTOiMZMGSJe0IXGzdISUdFQj45MjFJe5RtPFJrb29vb29vbm5vb29vZCMTERERGCk/PyoZEhERGEFrb29vb29vbm5vb29vZD89VWBfXVlUT0RCYIqHVicTGSMtLiUaFBYwZIl7QhcTGhwcGxoZGRcVHkB5lG5BY4OIiIiIiIiIiIiIiIh6JxMQEBASFhsbFhMREREaToOHiIiIiIiIiIiIiIh6QiIoLS0rKCMfHClXiYdWKBESExUVFBISFjBkiXtCFxETExISEhISEhIcQHiTbTlIXWBgYGBgYGBgYGBgYFcfEhAQEBERExMSERERERc5XV9gYWFhYWFhYWFhYVcwFRQWFRQUExMSI1WJhlYoERISEhISEREVK1h4bDsXERISERERERERERo5aoBgLCUtLi4uLi4uLi4uLi4uKxYREBAREREREhEREREREyAtLi4vLy8vLy8vLy8vLBwSERISEREREREgTHh2TCU="}],"노아":[{"w":30,"v":"IkBPPSITERERERERERERFB40TFpYRS0cGTpuiW04MmqGZDEUEhERERERERERHzxkgY2MeVYxHjxzkHI6NXGQazQVEhERERERERERNGKDg3l8hXhPLD50knQ7NXKQazQVEhISEhISEhERTYCIZ0pPcoVtP0J0kXQ8NXKQazYXFBQUFBQUFBMUYpB/SygsWYSBUEV0knlGNXKTdUgvLCsrKysrKCAabZV4Px4hTICKWkh1lYllNXKYiW5eXFtbXFtaUjghb5V2PBwdSH6MXUl2mJaAM22XloyJi4yJhoWCdkwlbZR4Px0fS4CLW0h1l5BzJ0xpbG59k5mGcmtoXj4fZJF+SSUoVoOEUkR0lH9RGCQuMDVUgo5pPzEuKh8VUIOIZEVJb4ZyQkF0knU9EhUXGSBFe4pfLRsXFhQSNmeHgnR3hn1WLz5zkXQ7GRobHCJGfIpgMB4bGhsYIUNth46Pg2A2ID10kXQ7TlhYWFxwjpZ/ZFpYWFZFHCM+WmloUzYeGTx0kXQ7dYSEhISIjpCLhoWFhYBlHRUbJS4tIhkUGDx0kXQ7WGNjY2NjZGRjY2NjY2BMGhITFRcWFBMTGDx0kXQ7LDAxMTAwMTEwMDAwMC4nFRERERERERITGDluim45"}],"센티":[{"w":29,"v":"EyA5S0InGjVsh3l1iH89IjdJS0tLSkpIOjBHdosVLFl2aTskQHeQgHqOhEEyYIGBe3d3d3JZP018kxYyZ4l6SzlYhZOBe4+FQThylohwY2JiX0o4S3yUFzdtj4RdVniWl4J7j4VBOHSTdUo0MTEwJyhHfZQcQ3qXkW9lgJiXgnuPhUE5dJJ0STIvLiseIEV9lC5cipyafWRui5SBe4+FQTl0mIdrXFtYTC4iRX2UTnuSlZiMcGiCkoJ7j4VBOHOcloZ9fXhnOyRFfZR0kIRzf4+Ab4ORgnuPhEI5dJiFaFhXVUotIUV8lHmAX0ZTcHBogZGBe4+FQjl0kW4+JSQlJB4kR32UVFZBNjpGRk95kYF7j4VCOXSSdEo0MzY5ODlPfpQqMz5NTTkoPG6Ie3eLgkA4cpeJcWVmaWxoW12BkxYnTnJxQhwmRVRSWnBqNzVtlZWOioqLiX5oYoKTFChYhIVRIx8lKC07TEgqK1BtcW9ubGpkWExXgJQUKFqIj2dDPz9AQkZKRSodKTM1NDMwLSolKkl9lBQpWYiXh3d1dXV1dXNpOxcVFxcXFhUUExEdRHySFCVOdoiIhYWFhYWEgndBFhEREhISEhISER1BdYk="}],"마리안 : 퀸":[{"w":75,"v":"N0VKSkpKSkAuKVJ+dEEaIDtQVFRUVVVLMR42ZoNrHBgoQFRfYFVBKh02ZoNrGxERERISEhESEhIREREREx08XGZoaGlsbFlBSHGIW3d/fX1/gG1IM1mKfkYbKVZ3fn+Ag4h5SSQ6b5B1IShOcoKGh4NxTy48b5B1HBERERISEhITFBMRERERFB9Fa3d6e4CLkXlTUXuUcZGOeneFloZXOFqLfkYaJEhiaGpugJeNVSc7b5B1KUV2jYJycYOKd0pEcZB2HxMSEREREhkhJBwTEREREx07WWNnanaNnIRYU3yVc5B6UElljIdZOVqLf0ccGScxNDY+YIuLVic7b490M1+Oh2A/PF2EjGJOc5KCNh8TERISFShETTYaExERFB9AX2ZpbHmOnIJWUnuUc45vOzFVhoZZOVqMhFUtHyo0NzlAYoyMVig7cI90N2mUgE0pJEl8kGxWdpWTVi4WEhISFzVgbkshFBERFSNOdXt7e4SVnX5SUXuUc41rNSpRhYZZOVqNkHNVNExla2tugJaMVCc7b491NWWSglMwK1B/j2lTdZaYYDMXExITFzBUYEIeFBIRFSJDXmFdW2uJmHxSU32Uc41rNCpQhYZZOVqPmo95R2qPk4uFiI59SyU6b491LVCCjXZfXXWLg1ZJcpOKRSYWEhETFB4uMyYWEhIRHDNLV1hWV2qJmolnY4OVc45rMylQhYZZOVqOloRrRnGZj3RhXF1SNSA6cI90JDRggYmHh4qAYjo/b5B5JhcTERESEhMVFhQSERERJ1Fwd3l7f4mUl4x3cYiVc49vOjBUhoZZOVqMiWA7OnGZhFY4Ly8uKCQ/cpB0Hh44WHB7eW1WOCM6bo91HRISEREREhYcHhkTERERJ1R0en6JlpeKem1iZ4aVc5F6T0dkjIdZOVqLgEogMm+ZhVk8MzY7QD9PdpB1HBQfNUtVTDsqHBk4bo5zGxISERESFCI2PSwXEhIRHDRGS1h0k49sSjg6Un+Uc5SPeXWEmIhZOVqKfkYaMW+blX1tam1ydGhlfJF1HBIbNlRaPR0VExc2aYduGhISERESFzRcakkgFBIRExkkNE1vin9TKhcgRHqSYoCHg4KFiHRMNVmKfkYbLGOKjYeDgoOCfWtmfZF1GxMhSnZ9TRwTEhYrTWJRGBERERESFzZick4iFBERERQmSmx8dFk6HxMbOGV5QFFWVlZWVko0LVmLfkYbI0VeYV9eXFpVT0RQdpB1GxMjUYGLWSYcGx0lMTgwFhIRERERFCZBSjQaExERERUtXIF/WDQnIBwgMElUHyQmJicnJyMeJ1qLf0YbGCQtLi0sKyknJCM+cZB1GxMkUoWTbEM7Ozs9Pj43GhMREREREhcfIhsTERERERYvY4qHX0E8PDs8QUhKERERERESEhIVJFmLfkYbEhMTExMTExISEhY4b491GxMjUYWZiXZzcnJzc3FjIxQRERERERESEREREREREhYvYo2VhHVzc3Nzc3JvEREREREREREUIU95bz8ZERERERESEhEQERUyYn5nGhMfQ26Cg4CAgICBgX5uJRQRERERERESEREREREREhUqUnaEg4B/gICAgH98"}],"헬름":[{"w":30,"v":"XHKGjoFtWFFsgnl0g3lJFy9aeYODg4SEhYeNjG89d4qSlZCGcWR+lYqAkIRPFy1Vcnx8fH1+foaWnX5FZoCMjol8aWaDl4qBkIVQFitSbXV0cnJzdH2Ol3pEXoCMjIp8bXOOm4qAkIVQFjJjhIl/enp6en6Fhmw+bomAeIWLgoWXnYqAkYVQFzVsjot3bGpqamtsalg3fY1wYXuTh3qMmoqBkYVQFzVqjpCBeXh4eHh4dmRAcYd2bH6JbVp6loqBkYVQIDtkg4yKiYmJiYmJh3VQUXF7e31vT0ZriYB5h3xNOlVre4CAgICAgICAfnVeKkJXYF5QP0BabWlncWZEWnqFiouLjIyMjIyLi4h5FihJZGxpZmlyeHh6fWtHWHR8gICAgYGBgYGBgH9xFChReIiJiYmKio6VmYFQNkxgbnJyc3Nzc3NzcmhRFCZNcoCBgYGBgYaTnIRQHzdffISBf39/f4GEhG5GFSlVfY2LiIiIiIuTl35MFzRojI+DfXx8fIKOlnxIFSxei5iMgYCAgICCgW1FGDZukYx1aGdnZ3KKm4NLFS1gjpmKfnx8fHx9e21LGTZtkI15b21tbXeLmYFKFSlUe4iDfn19fX19e3BPGjFdfYN9enl5eXyChW1A"}],"프리바티":[{"w":61,"v":"Jj5ISkpJSElJSUlIQjQhHjVDSEhJSUk/Kh4/dH1XKDFDPykaHzdFOChHeXxSHxwwQkpLS0tKSUQuLleAfzhjeoOEfnl4fIKEfm1SLiZRbHZ3eoCEcEYnQnqFXDFSdW1AJC9gfGE6TYKEVyEnUHeDgHt4eHduRDJbiIcxWnyUmIZyanmQmYRjSCkiRl1maHKHmIVTLEN7hl01YIqASik3cpJyQU+EhlciK1+OlIJwZ2dnXzwxXImJHzhhjJNySzxYg5RuPCkaFycxNThKcZSIVS1De4ZdNWCLg1ExPXWUc0FPhIZYIyxhkI1oRTY1NTEkLlyJiRQkUIWOZDMgRHqPXyQWEhYlLjE0Rm+TiFUtQ3uGXTVgjI5rVFyElXJAT4SJYzEyYpCMZD8vLiohGSxciYkSIU2EjWIwHEF5j10gExEeQlhfX2mBl4ZTLEN7hl01YI6ZhXl9lJhyQE+FkntRQWWRlXxkWVhONB4tXImJEyVRho9mNiNGe5BgJhgUJ1+CiICAh415SylCe4ZdNWCNlXxsco+XcUBPh5qTcVFqkp2Qg318bUYkLlyJiSdIb5KXfV5SaYuYek84Iixsk4hoW1hXSjEhQnuGXTVgjIlfRE5+lXJBT4aWhmBJaJGVfWZcWlA2Hy1ciYk6aYeVlo2DgIiTl412Vi4tbZF2Qi0oKCciIUV7hl01YIuDUDA8dZRzQU+Ei2c1NWOQil85KCgmIh0wXYmINVxwdnZzcXFzdXZ0aE0rLW6SfE48ODo+PTdPfYZdNWCMiV5DTX2Vc0JPg4ZaJS5ikIxlQjM0Nzk2P2KKiCQ2PkBAQEBAQEBAQDsvHyxsk451bGtvc25aXn+GXTVfjZV9b3WPlnJBT4OFViEsYZGWgGtjZWlsYlppiogkKCoqKisrKioqKyoqJyEsZoyWj4yMjIl6YGB/hl0zWoeXkY2PlpBsPk6EhlYhKVyLmJKLiYqKhnZka4qJTVJTU1RUVVRUVFVUVE9BL0pjbGtqaGRdTz9SfYZdLkJgbW1tbW5mTTJNg4VXICJEZXFxb21rZ2BTT2aKiW93eXl5eXl5eXl5eHhxWi0kKy0tLSspJiEhRnyFXCYhKzAwMDAwLSUhS4OFVx8YJDA1NDMxLysoJjZfiohWXF1dXV1dXV1dXVxcV0YjExMTExMTEhERF0J6hFsiExQUFRUVFBQTGUmBhFYfEhQWFxcWFRQSEhQsXImHKCorKysrKysrKyoqKigjFxERERERERERERc/dH1XIBERERERERERERhFenxRHRERERISEhEREREUK1iCfw=="}],"자칼":[{"w":30,"v":"P0lKSkpKSkhDQl19cz8XJ1V6gICAgn5pPzllg2w5aHt9gIKBfnltW2iJfkQYKld8gYKKl5Z5RD1vkHtIZXiCk52WhXhqWWiJfkQZN1txdXiCk5FrOTxvk4pmOkZdgpmIYkk+Q2WJfkYaTHB9g4qSl4VUKztvlZeAHCNEeJaATCkgNGOJgU0jSmh0gJKckW08HzlvlJJ1ExpBe5mETSMXL2KLjWtHQ1dsgpWVd0smGThvkYFUEyFNhJ6OXSwZLmKOl4ZoTGF5hYRxTSsZFzZohm88GDFhjZyVcT0gL2KOlH1dT2yAe2pSOywmKD9keGE0I0t6jouPhFgxNWSLh143NFFsdW9kXFhXWWNzeV4yQXCKfWV1jXpWSmuKfkccGzNZd4KDg4KCgoeNi2k4aYuDXT1Pe4l6ZXOLfEMYFipRdIOGhoaFho2ZmnQ9eYVmPCQtU3F2aXOLfUQYFCdOcX+BgH9/gImWmHQ8YV07IhYZLEJMT2qKfUQYFCpXgZCNiIeHiIyRj2w5Mi4cFBESFx0jN2OIfUQXFCxfjJiKfHt7e3t7dl01FRUUEhESEhIWL2KIfUQYFS1fi5aGeHZ2dnZ2c2A9ERISEREREREUKld4bz0XFChSeIWAe3p6enp6d2VC"}],"리버렐리오":[{"w":77,"v":"SlRUVFVVTDciK1h8dEEdN1A9IxosR0owGzJihHNAMFZrb3NxWT1FbXZjcohvPCZAT1RUVVVURSwnSnp9UR8TGSg9UmBoa2pjV0MsHBNvf3+Ag4h6VCwuX4d+RSFSfVwvIEBuckUfNWqQfkU0X3Z/jpN3V12Eh29+lHlBMF54gICCh4ZtQC5QhYhYIRcrTnB/f3p2eX6AdVYxGVtoaW18lJBjMS5fh35FI1+SazUjSYGGTyE1apF+RTNdc3+UnolzfJSKcH+WekEsTmNpanaMmoFKMVCFiFgiI0l3jX9mU0tPYHiLfVAmLjM0PVmFkGUyLV+If0YkX5VzQzJVhohTJzpskX5FN2qBh5CUhXiFmopwf5Z6QSEqMTQ2TXeVg0sxUYWIWCMwY4uHXDYjHSAuTHuNajUxNzdAW4aQZTIuX4d/RiRgmYRlWnGRkGZDUnmVf0U9fJSNhH9yZnKOiXB/lXpBISw1NzlQeJaDTDJRhohYJDdtkHxHIxUTFBsya490PF5ram58k49jMi5fh35GJGGdloeCjZ2ch3Z9kZx+RUCCmIp4cmpeYoOHcH6VeUEsUWVranaMmoFKMVGFiFgkNmuPfkokFRQVHDRtj3M7hZWNh4eMf1guLl+HfkUkYJyOd2+AmJ6RhYqYnn9FPn6Xj4SAeWlhfYRufZN4QTZxjo+HhouLcUIvUIWHWCIsXIiNaUUvKCw8WoKKYzGNlnxlXV1TPCUuX4d+RSRglnhMPV2Kk3ddZ4WZf0Y1YnuBgX91Zl5yd2d1h248OHiSgmhdXFtLMCpQhYdXIR9Aa4iFcmJbX22AiHJHI42OYz8xMC4pJjRhh35FJGCVcj8uUoWKWzJDcZN+RiY4TWBrbWZfYG5yanN8Yzc3eY1uQzEvMC0mLFOFh1chFyVBYnaAiY+LgnpoSSoYjo9mQjY3Oz9CR2WIfkUkYJZ4TDxciYhQIjVqkH5GHR43XniAfnx+hIWEiIlrOzh5jm9GNTU4Pj1AW4aHVyETFiEyRmGHnY1qTDYlGBOQm4VybG5ydG9gbIl+RSNgm411bH6Xi08hNWqQfkUaFS1VcHl5eXl6e4GRmHZAOXqViXNrbHB0bF9oh4dXIRMTFBchP3eZf0wnGBUTE3+Pi4aEhIN+c2FtiX5FIlWMjIaDh458Rh80apF+RRoVK1BpcXBvb3Bxe4+ZeEA1a4iLhoSEg4FzYmmIiFcnJistLTFJepqCVDYtLSwqVmFhX11aV09GR2aIfkUePF5hYF9fYVQzGzRqkX5FGhYzZIaOh4OBgoKGjo5vPCpKXGFfXltYUkZDXIeIWDNKWV5eYG2KnI5zYl5eXFUpLS0sKygmIyIzYYd/RRogLC4uLS0tKR0XM2qRf0YbFzhulJWEenZ3d3h4dl43HiUsLS0sKickICpThodYPGN4f3+AhIySjoWAf4B9cxMTExISERERFCxfh39GGBITExMTExMSEhUzaZB+RRsXOXGWmYmAfX19fX17Z0AcExMTExISERERIU+FiFg1TVtfX2BgYF9gYGBgYV9XEREREREREREUKFR3cD8XERERERESERERFC9dfm49GRYzYoOLhYKBgYGBgH9rRR0REREREREREREfRnV4TiUkKCkpKSkpKSkpKSkqKSc="}],"소다":[{"w":31,"v":"ERISEyE+X2tOJRQSERESHjlER0ZHRkM1LUZ2hmIxFhEREhQpVoWVbDIWEREREi1mfHx3d3VwVjxMfY5oMxYRERIWMGKQnng9HBIRERI0epKDb21rZk85TH6PaTQWERITGz5zmKKDTiYUEhESNoCTbEI8PDovLEl+kGo1FxMVHDNeh5idkWo9HxYTEzZ/jlggGBgYFyJHf5JvPiEiLkBggIl8fIqCZEQwJBs3fo1UGxMTEhIfR4CYgmFFQFtyhYVsTEpof4N1X0UqOX6NVBsTEhERH0eAnZJ+Yll+joVoRi4sQWB/joNjODt/jVUbExITEyBHf5mHak5MbGxTPjxIT0Q8TWlwWjQ6f45XHhcXGRsmSn+SckUoKTkyIihKdYVfLR8vOzMiN4CSaDs2OTw9QFaBj2k2GBkdGxcmT4KVaS0XGh0bFzZ/mIVta21vaWBkg5BpNBYhIiIiMlmHmXA4IyIiIB02eJORiYaEf3JiZIOQaTQWXWFhYWl9lZ6JbGFhYFlGMkhXW1lWU05EQVWAj2k0FoKIiIiJi46PjYmHh4d9YCkYGxwbGhkYGCNIfo9pNBZeYmJiYmJiYmJhYWFhW0cgERESEREREREeRn6PaTQWLS8vLy8vLy8vLy8vLywlFxERERERERERHUN4iGMyFg=="}],"루마니":[{"w":45,"v":"N2J9gYKCgoKDhoqGaTkaKzpCQkJCQjwuJEd6fFEjGis6NiUXERERERMoU3+DNV12e3x8fHx9hJSXd0AcSmt5dXJ0eW9RMkyChFUlJUprZD8fERERERMpWIeKL1Jna2xra2ttd5CaekEdW4eQfXN6joxmOk6EhlcmKlyIfk8kEhERERMqWYiLNmB7fn18e3t9g5SXdkAdYI2KYkxchpJsPU6EhlgnLGGQhlMmEhERERMqWYiLQHeZlYmCgYGBgoV/ZDgcYIuBTDBEe5FsPU+EiWI3MmOQhlMmEhERERMqWYiLQnyekntvbGxsbW1oVTQdYIuASSs/eZBsPU+FkXlaQmaQhlQmEhERERMqWYiLQnudloV8enp6e3p2ZEAhYIuASSo/eZFsPU6GmpKBUWqQhlQmEhERERMqWYiLPnGRko2KioqKioqGc0klYIuASSo/epFsPU6GmIpzS2mQhlQmExISEhUrWoiLQGF1eHd3d3d3eHh1aEstYYqBTTBEfJFsPU6FjWtEOGSQiFoxICEjJyk5XomLVmVrbGtra2tsbGxrZ11DZIyIYEpZhZNsPU6Eh1stL2KRkG9RR0pPVFVVZ4mLdoGCgoOFiIiGgoGBgXxbZYyVgXZ9k5NrPE6DhVYlK2CQmYyAe31/gXttboqLWmNjZG6DmZeBbGNjY19IWn+Pi4iKj4VhOE2DhVYmKFV/jYuHg312bmFaaYmLJCYmKTtmj4xhOScmJiUgO1NfX19fYFhBLEyDhVYmHjlRWVlWUUlANSs2XYiLFBUVGC1djYhZKxYVFRUUHCMmJiYmJiQeHkqDhVYlFBshIyQjIh8dGhgsWoiLERERFCpbi4dWKBMRERERERERERERERERGEmBg1UlEREREREREREREhQqWIeKERISFChXhIBSJxMRERERERERERERERERGEV6fFAjEREREREREREREhQoVH+C"}]};
-  const BLCL0 = {"스노우 화이트 : 헤비암즈":[{"w":128,"v":"ERERERYsT1k9IRERERERERovR0IjERERERERERERERERGSpIXGlvcWxiUzkhFBERERIUGSUtNGN4bEYwKjhZgmg8FRITHC1ESUIxGRIZM315UBwTHTJLTk9PTk5PT05OPCcVEhISERERERERERERERMUGTBgZDgaIEJvdGZtgFARERERGkOClGIvERERERERJVOJfzoRERERERERERERERUtWImUlJKSk5WSdkEdEREREhYoTWJoiZmQdGVZWm6bekUWEho3ZIqRhWYvGhs6ko5dHhUrWY6UkpCQkJCQj45pPBYSERERERISEhERERERGCEuSoSJVTEzWI6TfYKYXhEREREcS5CgcDoTEREREREoW5eMPhERERERERERERERIk6JmHpcSkhSa4uZbTsUERERFjNwkZOYmpmUkIF0cpx6RRcUMGCUlJCTlm02IDmTj18fFS5hm5yFdnV1dXRzc1YzFRISEhETFRcYEhEREREuVn+Km52PgGxzkpR8gZldEREREitem6WBTBgSEREREilcmY4/EREREhIQERISEREqXZeQVi0iISdDcp19RxYSEREUJEZhcH+Fg3hjUlRtnHpFFhhJepRkWW2RjVItOZSPXh4VLmKdnHRbWVlZWVlXPyUSEhIRERQtREsfFBEREipLbXR8fXZvYW6RlHyBmV0RERMeSnmfoJBoMBgSERETKVyZjj8RERESEhAREhIREilblpFcNCclLUl2nXtGFRERERIXLEtugIWDeV06PWibe0YYHlyHhDkqSICbZjo5lJBeHRQuYp6ff2tqampqaWVDJBESERESFkBodCgVERETHzNNand3a09KZZKVfYKZXRQZIj10kpKJlYhcLBwWExMpXJmPRRoaGhoaGhoZFhITIEqFmYVqVVFfd5KXaDYTERERERQzY5WSjpGXik09Z5yAUCYlaIlwIxQzb5xxRDqUkF4dFC5inqWakpKRkpKRjFosERERERIWQ257KBQRERMVIkF/kI9+RURnl5V9gpldJz9bg5WFW0NvkZNvTjIdFClcm5lqTk1NTU1NTUEsFRIWKUt3ipGTkZKOg2U5HBERERESFUV5mFtCU4ObaVBmnZZ8WzNuimkhEi9pm3RIO5SQXh0ULmKdnHNaV1hYWFdVOiERExIRERIgLDAWExIQERtAepaOjpeIgIyjl32CmV1Ba4mNeFYvIkBlhY1+WiwXJlSNkoN9g4aBfHl4Yz8ZFhsjMEdYZGprZ15ROykdGBMRERIVRHmaZE1bhZxnTmaemYJiM2uJbSMUMW2bckY6lJBeHRQuYp2cdFtZWllZWVdCKRQSEREREBQYGRIRERERI1KOjWJhjJiEhZuWfYKZXUBmeWVHLBcTIDdVcXRZKhUeO19laHiToIlyZmVUNxonQE1OVFxjZ2hlX1hQTkc4GxMRERQ2ZpGBd3yNhVFCZp2NbEcqYoh9LR48eJpqPjqUkF4dFC5gmp2GeHd3d3Z2dVk2FhERERERFBcYExIREREoW5WERUOAmXp2k5V9gpldJDI1IxkTEBATFhwrODAZERMYHiAnSH+bazshIR0YGT50kI+PkZOWl5SSkI+PhGUlFhIREyFDdZminYtcMTVnm3xIGxtSg5NHOFSIlFkxOZSQXx0UKVWIjo6Ojo+Ojo6Maj4WERISERMfKi0YExIRECZYlIdJRoGVbWmPlH2CmV0VFxgWFRQTExQVFhcZGBQRERETExtAe5llMRMTExIWNWB3d3d6iJuhj393d3dtVSIUERIXHyg7e5WHWTowQWqbekUXFTptmYqCi5p+QCM6k49eHRIZKDg7Ozs6Ojk5OjovIRMTEhESF0RvfCkWEhESH0mFl3x7lYtcXo+UfYKZXTM+P0A/P0BAQEBAQEA8MyYuNDQ0OVWFnHRLMzQ0MCsnND09PUNhj51zTz09PTguGRIQFjJSY2qOnZV8b2ZldJ16RRYUJEVvg4aBc0klHTmTj14fITE8QUFBQUFBQEBAQT42KBUREREWPGBrJRQRERIXLlZ8gYF8WT9VjpR9gpldW3J0dHNzc3Nzc3N1dGtZQVhoaGhqepOgi3VoaGhgTSMZGBgYIUmGmWEwGBgYFxYTEREXO2iAgYqMhnx1Z2R0nXpFFhMXJT1VW1RBIhUaOZOPXiI2WGtsa2tra2xsa2tsbGBGGBERERQnOj8bEhERERIbLUxbW0wtKlCOlH2CmV1ykZOSkZGSkZKSkpOSh3FVepOTkpOUl5iWlZOTk4hqKBYREREcRoSZXioRERAQERERERUsUmVjYFpTSj4vPWqce0UVEhITFRscGhYSERo5lI9dJEZ4k5OTk5OTlZSTk5WUg14bEREQERMUFRIRERERERIUGB0eGRQiT42SfIKZXTxJSUlJSUlJSUlJSUhEPDNIVlZWVlZXV1dWVlVVT0AeFBEQERxGhJlfKxMREREREREREhUaHR0cGxoZFxUwZpt6RBUSERESEhMSEhEQGjmUj18iLUVSU1NTU1NTU1NTU1NMORgREBERERESERERERERERESExIRESBKg4h3gZldHiEhISEhISEhISEhIiEeGyInJycnJycnJycnJiclIBUSERIRGThmdUokEREREREREREREREREREREREQEidPdl43FBESEhEREREREBEYL3FuShwbISUmJiYmJiYmJiYmJyQdExISERERERERERERERERERERERERGS9MUFBgdEk="}],"메이든 : 아이스 로즈":[{"w":128,"v":"LjMzMzIsLkF1aWBpgFInERQjN0pLOycUEiVPgHU3EhQkVXFwb3BwcHBwcGg4HRISEBARERERERERERERERYkOElJPCcWFzRmhF0wERATHS5GSkIwGRIZM315TxsSERERERs0VFg4HREREREREBERERMhOVRVVlZXV1dXVlRAKBNmb3BvcV9PUpaEdXyXXioTH0pzkJF5UCIVKlyXij8SFS96oZuTk5OSkpKSh0QhEhEPEBEREhISERERERESIkZ2jY96UiQcPHmcbTYQERs3ZYyRg2UvGRs7k41cHBMRERERI1GMkVgoEREREREQEREREy9ci5KRkpOTk5SXlm0+F46Xk5Gcg2NUl4V1fJdfLBtGfJaRj5V+SxwqXJmLPxIVL3yYeFFJSEdHR0dDJhcREBEQERMXGRYREREREhZCdJqPkJSMTSo8eJ1uNxASM2OUlZGTlWs0HjmTjVscExEREREpW5icYy8RERERERARERETJkVobGxsbmxseI6edUEWlY13bJaGZ1WYhXV8l14vKWyLgVpWeohwKy1cmYw/ERUufJh1Rz49PT09PTolFxARERESGkFKORkSEhITH16HhVhbdpR4QUF5nW43EhhKe5NjWGyQjFAsOpSNXBwTERESEzhtoKFzPxYREBERERERERMiOlRXWFhYV1doh6B3QhaVgl5MjYduX5mFdXyXXjQ4hYxmLSlahIk5MlyajD4RFS58nodnYWFhYWFhWzsfERESERIgZHJVHxISEhUrc4tmLDBYjpFUSXmdcDwZHlyGgzgpR3+aZDo7lI5cHBIREhYhVIKdnoZcKBUREBERERERFCdHaW1tbGxrbHiNnnVBF5V/VkKKj4B0nYZ1fJdeOkWQhVQbFkN5l0U3XZqLPhEWLnadmZWUlJSUlJSLVikTEhISEyFqeFkgExERFzl+hkwbHEWDl19QeJ58UTEnaIlvIxU0b5tvQzuUjlwcExQZJEN4kYmJk35NJxoVEREREREUM2Wan5eSkZGSkpORaz0WlX9WQoqcnpyniXd9l188SpODUBgUQHiaSjlcmYs/FBkpVGxqampqampqamRDJRUTERERFSgwJxUSERIZQICDSBkZQH6YZVR4oZ+UfzhuiGYhFDFsmnNGO5SOXB0XKUNjjJR5SUR1lI5mRy0ZEhERERQ0Z5yWa1FQUVFRUVA9JxSVflZDjJSKg6CHd3yYXzpHkYVTGRRDephHOF2Zi0EiPFVmbW1tbW5ubm5ubGBILBURERERFhkXEhESEhg6foZMGhtDgZdiU3igkntiMGqIaiIVNG+bcEQ7lI5cHhxIc42NckwmIkduiY14UCETERERFDNnnphxWVlaWllZWEgvFpV/WEWNinRmmYZ2fJhfNz2Jil8iHVGCkD00XZmLQi5Ze4CAgYGBgYGBgYGBgGY/FxIREREWGBYSERISFTB3ilwiJE6KlFlMeJ59VDUkYYd6Kx0+eptoPTuUjlweG0hsd2BBJxYUJD1bdXBPIBMRERETMmWbmoZ7fX17eXh4Y0AZlIRiUJCFZ1aXhXV8l18xLXqPczw3a4t+MC9cmYpDMFyAiouJh4aGhoaGhoaFakIYEhISFSgtJRYTEhEUJGqNeDk9ZJWJSkJ4nW44FBpSg49FN1WLlloxOpSOXB4WKDMvHxcTExMTFh4rNCsWERISERMtWIeMj5aio5eOi4tzSBmSmI+Hn4hmVJeFdXyXXiwfVoaTgn+SiFohK1yZij8XICxCRzknJCQjIyMjIyMgGhIRERIhaXlZHxUSEhQbT4CYf4OQlWIzPHidbjgTFT1vmY2Cipt+QCM6lI5cHRMWGRgWFRQUFBQUFRcZGBMRERERERklMzQ/YpOYaUQ0NC0hFGx2dXN5ZlNSl4V1fJhfKxYvWXiFhXtfNBcpXJmLPhIWKl1pRRsSEhISEhISEhISEhIREh5baE4dExISEhQwVnuEhXtlNyI8eJ1uOBMSJUdvhIV/cUglHTqUjlwgJTdAQEBAQEBAQEBAQEA6LBQRERMgLjg7O0VmlZpuSjs7OTIoPUNEREQ6OlCWhXV9mF8qERcvSFtcTDQcEylcmYw+ERYyeYlZIhgXFxcXFxcVEhESEhERGDc+MRcSEhIRERouSVtaTDUbGTt4nW44ExEWJT1VW1M+IRYbOpSOXCM7YHRzc3Nzc3Nzc3R0c2dLGRERFjZXaGdnbYGcoIZxaGdnXEcTFBQUFBQlTZSEdXyXXysRERQYHBwYFBMUKl2ZjT8RFjN+lGo5MTExMTExLyQXERERERARExQUEREREREREhQWHBwZFRIXO3idbjgTERESFBocGxUREhw6lI5cJUh4kpKSkpKSkpKSkpKRgl4cERIaSHqTkpKTlpmamJWTk5OCYBERERERESFHh3pxfJdfKhARERITExIREREpXZmLPxIWM3ufmI6Mi4yMjIyEVykSEBISERERERERERERERERERITFBMSERc7d51uNxEREREREhMSEhERGzuTjVwgKj1HSElJSUlJSUlJSUhBMRYRERUuSlhYWFhYWVlZWFhZWE48ERERERERGS1OSUteckkjERERERERERERECJIdWoyERQnVnBvbm1tbW1tbWhHJBEREhERERERERERERERERERERERERERFjBcd1UtEREREREREREREREZMHFtSRwZHyEgISEhISEhISEhIh8aEhEREhskKCgoKCgoKCgoKCgoJR8="}]}; /* 잘린 이름의 보인 부분(같은 화면들에서) */
-  const NH = 16, FONT = 'bold 40px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
   const DISP = {}; ALL.forEach((n) => { const k = n.ko.replace(/ \+$/, ''); (DISP[k] = DISP[k] || []).push(n); }); /* 게임 화면 이름(애장품 + 없음) → 니케 */
   const dispOf = (n) => n.ko.replace(/ \+$/, '');
   const idOfDisp = (k) => { const L = DISP[k] || []; const tr = L.find((n) => n.tr); return (tr || L[0] || {}).id || null; }; /* 이름만으로는 애장품 여부를 모름 → 기록 별명처럼 애장품 버전 */
   const DEL = {}; Object.keys(DISP).forEach((k) => { DEL[k] = new Set(DISP[k].map((n) => n.e)); });
-  let BLQ = [], blRun = 0, blMsg = '';
+  let BLQ = [], blMsg = '';
   const lmGet = () => { let m = null; try { m = JSON.parse(localStorage.getItem(LOGM) || 'null'); } catch (e) { /* 없음 */ } return m && m.nm && m.pt ? m : { nm: {}, pt: {}, cl: {} }; };
   const lmSave = (m) => { try { localStorage.setItem(LOGM, JSON.stringify(m)); } catch (e) { /* 용량 초과 */ } };
   const b64 = (a) => { let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(Math.max(0, Math.min(255, Math.round(a[i])))); return btoa(s); };
   const sigC = new Map(), memSig = (m) => { let r = sigC.get(m.v); if (!r) { r = { w: m.w, v: unb64(m.v) }; sigC.set(m.v, r); } return r; };
   const unb64 = (s) => { const t = atob(s), a = new Float32Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
 
-  /* 이름 칸 → 글자 모양(높이 NH로 맞춘 잉크 진하기) */
-  function inkSig(g, W, H, dark) {
-    let mn = 255, mx = 0; for (let i = 0; i < g.length; i++) { if (g[i] < mn) mn = g[i]; if (g[i] > mx) mx = g[i]; }
-    if (mx - mn < 40) return null;
-    const t = (mn + mx) / 2, ink = (x, y) => (dark ? g[y * W + x] < t : g[y * W + x] > t);
-    let x0 = W, x1 = -1, y0 = H, y1 = -1;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ink(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 < 0 || y1 - y0 < 4) return null;
-    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, w = Math.max(4, Math.round(bw * NH / bh)), v = new Float32Array(w * NH);
-    for (let yy = 0; yy < NH; yy++) for (let xx = 0; xx < w; xx++) {
-      const ya = Math.floor(y0 + yy * bh / NH), yb = Math.max(ya + 1, Math.ceil(y0 + (yy + 1) * bh / NH)), xa = Math.floor(x0 + xx * bw / w), xb = Math.max(xa + 1, Math.ceil(x0 + (xx + 1) * bw / w)); let s = 0, k = 0;
-      for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { s += dark ? 255 - g[y * W + x] : g[y * W + x]; k++; }
-      v[yy * w + xx] = s / k;
-    }
-    return { v, w, ink: bw };
-  }
-  const rCache = {};
-  function rendered(txt) {
-    if (rCache[txt]) return rCache[txt];
-    const c = document.createElement('canvas'); c.width = 1000; c.height = 80; const g = c.getContext('2d', { willReadFrequently: true });
-    g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 80); g.fillStyle = '#000'; g.font = FONT; g.textBaseline = 'middle'; g.fillText(txt, 10, 40);
-    const d = g.getImageData(0, 0, 1000, 80).data, gg = new Float32Array(80000); for (let i = 0; i < gg.length; i++) gg[i] = d[i * 4];
-    return (rCache[txt] = inkSig(gg, 1000, 80, true));
-  }
-  function pear(a, b, n) { let sa = 0, sb = 0; for (let i = 0; i < n; i++) { sa += a[i]; sb += b[i]; } const ma = sa / n, mb = sb / n; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; ab += x * y; aa += x * x; bb += y * y; } return aa && bb ? ab / Math.sqrt(aa * bb) : 0; }
-  const rsmp = (a, w) => { const v = new Float32Array(w * NH); for (let y = 0; y < NH; y++) for (let x = 0; x < w; x++) v[y * w + x] = a.v[y * a.w + Math.min(a.w - 1, Math.floor(x * a.w / w))]; return v; };
-  function txtSame(o, r) { if (!o || !r) return -1; const ra = Math.log(o.w / r.w); if (Math.abs(ra) > 0.3) return -1; const w = Math.round((o.w + r.w) / 2); return pear(rsmp(o, w), rsmp(r, w), w * NH) - Math.abs(ra) * 0.5; }
-  function txtPart(o, r) { /* 잘린 이름: o가 r의 어느 부분과 같은지 */
-    if (!o || !r || o.w > r.w * 1.05) return -1; let best = -1; const b = new Float32Array(o.w * NH);
-    for (let dx = 0; dx <= r.w - o.w; dx++) { for (let y = 0; y < NH; y++) for (let x = 0; x < o.w; x++) b[y * o.w + x] = r.v[y * r.w + dx + x]; const s = pear(o.v, b, o.w * NH); if (s > best) best = s; }
-    return best;
-  }
-  /* 흘러가는 긴 이름: 두 모양이 서로 다른 위치를 보여도 겹치는 부분(짧은 쪽의 60% 이상)끼리 비교 */
-  function txtOverlap(a, b) {
-    if (!a || !b) return -1; const mn = Math.min(a.w, b.w), need = Math.round(mn * 0.6); let best = -1;
-    for (let dx = -(b.w - need); dx <= a.w - need; dx++) {
-      const x0 = Math.max(0, dx), x1 = Math.min(a.w, dx + b.w), w = x1 - x0; if (w < need) continue;
-      const va = new Float32Array(w * NH), vb = new Float32Array(w * NH);
-      for (let y = 0; y < NH; y++) for (let x = 0; x < w; x++) { va[y * w + x] = a.v[y * a.w + x0 + x]; vb[y * w + x] = b.v[y * b.w + x0 + x - dx]; }
-      const sc = pear(va, vb, w * NH); if (sc > best) best = sc;
-    }
-    return best;
-  }
   function blElem(D, f, s, y) {
     const hs = [], X0 = Math.round(f.ox + BLG.ix[s] * f.s), Y0 = Math.round(f.oy + (y + BLG.iy) * f.s), X1 = Math.round(f.ox + (BLG.ix[s] + BLG.iw) * f.s), Y1 = Math.round(f.oy + (y + BLG.iy + BLG.ih) * f.s);
     for (let yy = Math.max(0, Y0); yy < Math.min(D.H, Y1); yy++) for (let x = Math.max(0, X0); x < Math.min(D.W, X1); x++) { const p = (yy * D.W + x) * 4, [h, sat, v] = hue(D.d[p], D.d[p + 1], D.d[p + 2]); if (sat > 0.5 && v > 0.35) hs.push(h); }
@@ -1341,10 +1416,11 @@
     const x = f.ox + (BLG.px[s] + BLG.pw * 0.04) * f.s, yy = f.oy + (y + BLG.ph * 0.02) * f.s, w = BLG.pw * 0.92 * f.s, h = BLG.ph * 0.8 * f.s, asp = h / w, gh = Math.max(8, Math.round(SA_GW * asp));
     return { g: grid(D.d, D.W, x, yy, w, h, SA_GW, gh), asp, gh };
   }
-  function matchBL(cg, el, mem) {
+  function matchBL(cg, el, mem, codes) {
+    if (!ports) { loadPorts(); return []; }
     const out = [];
     ports.forEach((p) => {
-      if (el && !(ELS[p.c] && ELS[p.c].has(el))) return;
+      if (codes ? codes.indexOf(p.c) < 0 : el && !(ELS[p.c] && ELS[p.c].has(el))) return;
       let best = -2;
       for (const wf of [0.9, 0.75, 0.62, 0.52, 0.44]) for (const yo of [0, 0.04, 0.08, 0.12, 0.17]) for (const xo of [-0.1, -0.05, 0, 0.05, 0.1]) {
         const w = PW * wf, h = w * cg.asp; if (yo * PHh + h > PHh) continue;
@@ -1357,61 +1433,31 @@
   }
   const thumb = (D, f, x, y, w, h, k) => { const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(D.cv, f.ox + x * f.s, f.oy + y * f.s, w * f.s, h * f.s, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); };
 
-  /* 한 칸 판별 → { id, how: 'name'|'port'|'mem'|'', sug: [후보 id], o(이름 모양), cg(초상화), el, dead, ps(초상화 점수표) } */
+  /* 한 칸 판별 → { id, how: 'name'|'port'|'', ts 이름 일치도, sug: [후보 id], cg(초상화), el, dead, nm·pt(못 읽은 칸의 그림) } */
   function blCell(D, f, s, i, dead, mem) {
-    const y = BLG.row(i), el = blElem(D, f, s, y);
-    const X = Math.round(f.ox + BLG.nx[s] * f.s), Y = Math.round(f.oy + (y + BLG.ny) * f.s), W = Math.round(BLG.nw * f.s), H = Math.round(BLG.nh * f.s), g = new Float32Array(W * H);
-    for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) { const px = X + x, py = Y + yy; g[yy * W + x] = px < 0 || py < 0 || px >= D.W || py >= D.H ? 255 : (() => { const p = (py * D.W + px) * 4; return 0.299 * D.d[p] + 0.587 * D.d[p + 1] + 0.114 * D.d[p + 2]; })(); }
-    const o = inkSig(g, W, H, true), names = Object.keys(DISP).filter((k) => !el || DEL[k].has(el));
-    const nameScore = (k) => { let sc = txtSame(o, rendered(k)); (mem.nm[k] || []).concat(BLNM0[k] || []).forEach((m) => { const t = txtSame(o, memSig(m)) + 0.05; if (t > sc) sc = t; }); return sc; };
-    const T = o ? names.map((k) => ({ k, s: nameScore(k) })).sort((a, b) => b.s - a.s) : [];
-    const cell = { el, dead, o, fs: f.s, how: '', id: null, sug: [], nm: thumb(D, f, BLG.nx[s] - 2, y + BLG.ny - 2, BLG.nw + 4, BLG.nh + 4, 1.6), pt: thumb(D, f, BLG.px[s], y, BLG.pw, BLG.ph, 0.7) };
-    cell.cg = blPort(D, f, s, y);
-    const m0 = T[0] ? T[0].s - (T[1] ? T[1].s : 0) : 0;
-    if (T[0] && ((T[0].s >= 0.4 && m0 >= 0.12) || (T[0].s >= 0.6 && m0 >= 0.08))) { cell.id = idOfDisp(T[0].k); cell.how = 'name'; cell.ts = T[0].s; return cell; }
-    /* 긴 이름이 칸을 채우며 잘림: 보이는 부분이 어느 이름의 일부인지(같은 속성 안에서 뚜렷하게 1등이면 그 니케) */
-    if (o && o.ink / f.s >= 95) {
-      const Pt = names.map((k) => { let sc = txtPart(o, rendered(k)); (mem.cl && mem.cl[k] || []).concat(BLCL0[k] || []).forEach((m) => { const t = txtOverlap(o, memSig(m)) + 0.05; if (t > sc) sc = t; }); return { k, s: sc }; }).sort((a, b) => b.s - a.s);
-      if (Pt[0] && Pt[0].s >= 0.4 && Pt[0].s - (Pt[1] ? Pt[1].s : 0) >= 0.07) { cell.id = idOfDisp(Pt[0].k); cell.how = 'part'; cell.ts = Pt[0].s; return cell; }
+    const y = BLG.row(i), el = blElem(D, f, s, y), cell = { el, dead, how: '', id: null, ts: 0, sug: [], cg: blPort(D, f, s, y) };
+    const T = lnFind(el ? [el] : null, (names) => lnRead(D, 'log', f.ox + (s ? 1032 : 853) * f.s, f.oy + (y + 9) * f.s, f.s, s ? 'r' : 'l', names));
+    const hit = lnPick(T, dead ? null : (codes) => matchBL(cell.cg, null, mem, codes)); cell.sug = lnSug(T);
+    if (hit) { cell.id = idOfDisp(hit.k); cell.how = 'name'; cell.ts = hit.s; return cell; }
+    if (!dead && (!T[0] || T[0].s < 0.5)) { /* 이름을 못 읽음 → 초상화 */
+      const P = matchBL(cell.cg, el, mem); if (P[0] && P[0].s >= 0.6 && P[0].s - (P[1] ? P[1].s : 0) >= 0.1) { cell.id = (pickVariant(P[0].c) || {}).id || null; cell.how = 'port'; cell.ts = 0.4; }
+      if (P.length) cell.sug = P.slice(0, 4).map((x) => (pickVariant(x.c) || {}).id).filter(Boolean);
     }
-    /* 이름이 잘렸거나 애매: 이름 일부 비교 + 초상화 */
-    const P = matchBL(cell.cg, el, mem), part = {};
-    if (o) names.forEach((k) => { const c = (DISP[k][0] || {}).bl; if (!c) return; const sc = Math.max(txtPart(o, rendered(k)), T.find((x) => x.k === k).s); if (!(c in part) || sc > part[c].s) part[c] = { k, s: sc }; });
-    const tBest = Math.max(-1, ...Object.values(part).map((x) => x.s));
-    const comb = P.map((p) => ({ c: p.c, ps: p.s, ts: part[p.c] ? part[p.c].s : -1 })).map((x) => Object.assign(x, { s: x.ps + (o ? Math.max(0, x.ts - tBest + 0.15) : 0) })).sort((a, b) => b.s - a.s);
-    const top = comb[0], sec = comb[1];
-    const kOf = (c) => (part[c] ? part[c].k : dispOf(pickVariant(c) || { ko: '' }));
-    cell.sug = comb.slice(0, 4).map((x) => idOfDisp(kOf(x.c))).filter(Boolean);
-    const textOk = !o || (top && top.ts >= tBest - 0.08); /* 보이는 글자와 어긋나지 않음 */
-    if (top && !dead && top.ps >= 0.55 && top.s - (sec ? sec.s : 0) >= 0.08 && textOk) { cell.id = idOfDisp(kOf(top.c)); cell.how = 'port'; }
+    if (!cell.id) { cell.nm = thumb(D, f, BLG.nx[s] - 2, y + BLG.ny - 2, BLG.nw + 4, BLG.nh + 4, 1.6); cell.pt = thumb(D, f, BLG.px[s], y, BLG.pw, BLG.ph, 0.7); }
     return cell;
-  }
-  async function blRead(files) {
-    const run = ++blRun; blMsg = '전투 기록을 읽는 중…'; renderLog();
-    await loadPorts();
-    const batch = [];
-    for (const file of files) {
-      blMsg = '전투 기록을 읽는 중… (' + (batch.length + 1) + '/' + files.length + ')'; const m = $('#lg-blm'); if (m) m.textContent = blMsg;
-      await new Promise((r) => setTimeout(r, 0));
-      let D; try { D = await imgData(file); } catch (e) { continue; }
-      batch.push(blProcess(D, file.name || '붙여넣은 이미지'));
-      if (run !== blRun) return;
-    }
-    BLQ = batch.concat(BLQ); /* 이번에 올린 것을 위에, 올린 순서대로 */
-    blMsg = ''; renderLog();
   }
   /* 같은 전투인지: 전투불능 칸과 딜·받은 피해·회복 막대 길이(기준 px)가 거의 같으면 같은 화면 */
   const blSig = (R) => [R.mine, R.opp].map((o) => o.dead.map((d) => (d ? 1 : 0)).join('')).join('') + '|' + [R.mine, R.opp].map((o) => o.dealt.concat(o.taken, o.heal).join(',')).join(',');
   const sameSig = (a, b) => { if (!a || !b || a.indexOf('|') < 0 || b.indexOf('|') < 0) return a === b; const [da, va] = a.split('|'), [db, vb] = b.split('|'); if (da !== db) return false; const x = va.split(',').map(Number), y = vb.split(',').map(Number); return x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) <= 2.5); };
-  /* 화면 한 장(이미지·게임 화면) → 판별 결과 q. al: 이미 찾은 창 위치(없으면 찾음) */
+  /* 화면 한 장(이미지·게임 화면) → 판별 결과 q. al: 이미 찾은 창 위치(없으면 찾음), only: 한쪽('R')만 읽기 */
   /* 창 윤곽만 비슷한 다른 창을 거름: 10칸 중 7칸 이상에서 속성 아이콘 색이 보여야 전투 기록 */
   const blReal = (D, f) => { let k = 0; for (let s = 0; s < 2; s++) for (let i = 0; i < 5; i++) if (blElem(D, f, s, BLG.row(i))) k++; return k >= 7; };
-  function blProcess(D, name, al, noCommit) {
+  function blProcess(D, name, al, noCommit, only) {
     al = al || alignTo(D, RDLG, null, true);
     if (al.sc >= 0.6 && !blReal(D, al.f)) return { name, err: '전투 기록 창이 아닌 것 같습니다(니케 속성 아이콘이 보이지 않음).' };
     if (al.sc < 0.6) return { name, err: '전투 기록 화면을 찾지 못했습니다 (일치도 ' + Math.round(al.sc * 100) + '%).' };
     const f = al.f, R = readResult(D, al), mem = lmGet(), q = { name, hash: blSig(R), L: [], R: [], cells: { L: [], R: [] } };
-    ['L', 'R'].forEach((sd, s) => { for (let i = 0; i < 5; i++) { const c = blCell(D, f, s, i, (sd === 'L' ? R.mine : R.opp).dead[i], mem); q.cells[sd].push(c); q[sd].push(c.id); } });
+    q.f = f; ['L', 'R'].forEach((sd, s) => { if (only && sd !== only) return; for (let i = 0; i < 5; i++) q.cells[sd].push(blCell(D, f, s, i, (sd === 'L' ? R.mine : R.opp).dead[i], mem)); lnUniq(q.cells[sd]); q[sd] = q.cells[sd].map((c) => c.id); });
     const dl = R.mine.dead.filter(Boolean).length, dr = R.opp.dead.filter(Boolean).length;
     q.win = dl === 5 && dr < 5 ? 'R' : dr === 5 && dl < 5 ? 'L' : null; q.winAuto = q.win;
     if (noCommit) return q;
@@ -1419,41 +1465,43 @@
     return q;
   }
   /* 인식 모드: 게임에서 연 전투 기록 창 → 실전기록 */
-  async function blWatch(D, al) {
-    await loadPorts();
-    const q = blProcess(D, '게임 화면 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), al, st.ltab !== 'r');
-    if (q.err) return;
-    if (st.ltab !== 'r') { searchDeck(q.R, true); return; } /* 검색 탭: 방어(오른쪽) 덱으로 검색 */
-    if (!q.dup && BLQ.some((x) => !x.err && !x.added && sameSig(x.hash, q.hash))) { watchLog('이미 읽은 전투 기록입니다(실전기록에서 확인을 기다리는 중).'); return; }
-    BLQ.unshift(q); BLQ = BLQ.slice(0, 20); renderLog();
+  function blSay(q) {
     const need = q.L.concat(q.R).filter((x) => !x).length, deck = (a) => a.map((x) => (x ? nameOf(x) : '?')).join(' ');
     if (q.dup) watchLog('이미 기록한 전투입니다.');
     else if (q.nologin) watchLog('전투 기록을 읽었습니다. 로그인하면 기록됩니다.', true, 'w');
     else if (q.added) { WATCH.added = (WATCH.added || 0) + 1; watchLog('인식 완료 · 기록함: ' + deck(q[q.win]) + ' > ' + deck(q[q.win === 'L' ? 'R' : 'L']), true, 'ok'); }
     else watchLog('전투 기록을 읽었습니다. ' + (need ? '확인이 필요한 칸 ' + need + '개' : '') + (need && !q.win ? ', ' : '') + (!q.win ? '승패 선택' : '') + ' — 실전기록에서 골라 주세요.', true, 'w');
   }
+  function blWatch(D, al, force) {
+    const reg = st.ltab === 'r', q = blProcess(D, '게임 화면 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), al, !reg, reg ? null : 'R');
+    if (q.err) { watchLog(q.err, false, 'w'); return; }
+    if (!reg) { watchKeep('log', q.cells.R, al.f, q.hash, searchDeck(q.cells.R, { ping: true, force })); return; } /* 검색 탭: 방어(오른쪽) 덱으로 검색 */
+    if (!q.dup && BLQ.some((x) => !x.err && !x.added && sameSig(x.hash, q.hash))) { watchLog('이미 읽은 전투 기록입니다(실전기록에서 확인을 기다리는 중).'); return; }
+    BLQ.unshift(q); BLQ = BLQ.slice(0, 20); renderLog(); blSay(q);
+    WATCH.cur = q.L.concat(q.R).some((x) => !x) ? { t: 'rec', q, f: al.f, sig: q.hash, end: Date.now() + 9000 } : null;
+  }
+  /* 못 읽은 칸이 있으면 같은 화면이 떠 있는 동안(9초까지) 그 칸만 다시 읽음: 긴 이름은 옆으로 흘러가며 다른 부분이 보임 */
+  function watchKeep(t, C, f, sig, k) { WATCH.cur = k >= 0 && C.some((c) => !c.id) ? { t, C, f, sig, k, end: Date.now() + 9000 } : null; }
+  function watchMore(F) {
+    const u = WATCH.cur; if (!u) return; if (Date.now() > u.end) { WATCH.cur = null; return; }
+    if (u.t !== 'deck' && !sameSig(u.sig, blSig(readResult(F, { f: u.f, sc: 1 })))) return;
+    if (u.t === 'deck' && [0, 1, 2, 3, 4].some((i) => { const e = elemOf(F, cardRect(u.f, 'o', i)); return (e ? e[0] : 0) !== u.C[i].el; })) return;
+    const mem = lmGet(), one = (C, s) => { let n = 0; C.forEach((c, i) => { if (c.id || c.how === 'user') return; const x = u.t === 'deck' ? saCell(F, u.f, i) : blCell(F, u.f, s, i, c.dead, mem); if (x.id && !C.some((y) => y.id && canon(y.id) === canon(x.id))) { Object.assign(c, x); n++; } }); return n; };
+    if (u.t === 'rec') { const q = u.q; if (BLQ.indexOf(q) < 0 || q.added || q.dup) { WATCH.cur = null; return; }
+      const n = ['L', 'R'].reduce((a, sd, s) => { const C = q.cells[sd]; C.forEach((c, i) => { if (q[sd][i]) { c.id = q[sd][i]; } }); const m = one(C, s); C.forEach((c, i) => { q[sd][i] = q[sd][i] || c.id; }); return a + m; }, 0);
+      if (!n) return; if (q.L.every(Boolean) && q.R.every(Boolean)) { WATCH.cur = null; if (q.win) blCommit(q, true); blSay(q); } renderLog(); return; }
+    if (!one(u.C, 1)) return; searchDeck(u.C, { ping: true, into: u.k }); if (u.C.every((c) => c.id)) WATCH.cur = null;
+  }
   function blCommit(q, auto) {
     const w = q[q.win], l = q[q.win === 'L' ? 'R' : 'L'], t = Date.now();
     if (hasRec(w, l)) { q.dup = true; return; } /* 이미 있는 전투(구성·순서 같음) */
     if (!me()) { q.nologin = true; return; } q.nologin = false;
     logAdd([{ w: w.slice(), l: l.slice(), a: q.win === 'L' ? 'w' : 'l', t }]); q.added = t; q.auto = auto; /* 전투 기록 창은 왼쪽이 공격, 오른쪽이 방어 */
-    /* 기억: 이름을 못 읽었는데 사람이 고른 칸은 그 이름 모양을, 살아 있는 칸에서 초상화가 약했으면(스킨 등) 그 모습을 */
+    /* 기억: 살아 있는 칸에서 초상화가 약했으면(스킨 등) 그 모습을 */
     const mem = lmGet();
     ['L', 'R'].forEach((sd) => q.cells[sd].forEach((c, i) => {
       const id = q[sd][i], n = id && id[0] !== '?' ? E.get(id) : null; if (!n) return;
-      const k = dispOf(n);
-      /* 이름 모양: 잘리지 않은 이름이고, 기억해 둔 모양과 아직 많이 다르면(해상도·글꼴 차이) 하나 더 기억(이름당 2개까지, 0.8 미만일 때만) */
-      const clip = c.o && (c.how === 'part' || (c.o.ink / (c.fs || 1) >= 95 && txtSame(c.o, rendered(k)) < 0.3)); /* 칸을 채운 채 전체 이름과 안 맞으면 잘린 것 */
-      if (c.o && !clip && txtSame(c.o, rendered(k)) > 0.2) {
-        const best = Math.max(-1, ...(mem.nm[k] || []).concat(BLNM0[k] || []).map((m) => txtSame(c.o, memSig(m))));
-        if (best < 0.8) { const A = mem.nm[k] = (mem.nm[k] || []).slice(-1); A.push({ w: c.o.w, v: b64(c.o.v) }); }
-      }
-      if (clip) { /* 잘린 이름: 보인 부분을 기억(3개까지) */
-        mem.cl = mem.cl || {};
-        const best = Math.max(-1, ...(mem.cl[k] || []).concat(BLCL0[k] || []).map((m) => txtOverlap(c.o, memSig(m))));
-        if (best < 0.8) { const A = mem.cl[k] = (mem.cl[k] || []).slice(-2); A.push({ w: c.o.w, v: b64(c.o.v) }); }
-      }
-      if (!c.dead && n.bl) { const P = matchBL(c.cg, null, { nm: {}, pt: {} }).find((x) => x.c === n.bl); if (!P || P.s < 0.6) { const A = mem.pt[n.bl] = (mem.pt[n.bl] || []).slice(-2); A.push({ gh: c.cg.gh, v: b64(c.cg.g.v) }); } }
+      if (!c.dead && n.bl && ports) { const P = matchBL(c.cg, null, { nm: {}, pt: {} }, [n.bl])[0]; if (!P || P.s < 0.6) { const A = mem.pt[n.bl] = (mem.pt[n.bl] || []).slice(-2); A.push({ gh: c.cg.gh, v: b64(c.cg.g.v) }); } }
     }));
     lmSave(mem);
   }
@@ -1489,5 +1537,5 @@
   }
 
 
-  window.doroArena = { show, _test: { dbg: () => ({ dlg: (D) => alignTo(D, DLG), saName, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
+  window.doroArena = { show, admin, _test: { dbg: () => ({ dlg: (D) => alignTo(D, DLG), saCell, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
 })();

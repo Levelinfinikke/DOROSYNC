@@ -876,7 +876,11 @@ async function feedback(req, env, out) {
  *   w 이긴 덱 · l 진 덱(니케 id 5개씩), a 공격한 쪽('w' 이긴 쪽 · 'l' 진 쪽 · '' 모름)
  * GET  /arena                 모든 유저 기록(차단된 유저 제외, 같은 전투는 하나). 1분 캐시
  * POST /arena {add:[{w,l,a}]} 로그인한 유저가 자기 기록 추가(한 번에 100판) · {del:['w>l', …]} 자기 기록 삭제 · {wipe:1} 자기 기록 전부 삭제
- * POST /arena {list:1} · {ban:uid} · {unban:uid}   관리자: 유저별 판 수 · 그 유저 기록 전량 삭제 + 영구 차단 · 차단 해제
+ * POST /arena {vote:'덱|상대 덱', v:1|-1|0}         로그인한 유저의 개추·비추(카운터 덱 하나에 계정당 한 표, 0 = 취소)
+ * POST /arena {list:1} · {ban:uid} · {unban:uid}   관리자: 유저별 기록(전체) · 그 유저 기록·투표 전량 삭제 + 영구 차단 · 차단 해제
+ * POST /arena {adel:['w>l', …]} · {awipe:uid}      관리자: 그 전투를 모든 유저에게서 삭제(다시 올라오지 않게 숨김 목록에도) · 그 유저 기록만 전량 삭제
+ * arenavotes/_sum: 투표 합계 v(JSON {키:[개추,비추]}), 숨긴 전투 hide(JSON [키]) · arenavotes/<uid>: 그 유저의 투표 v(JSON {키:1|-1})
+ *   합계를 한 문서에 모아 두어, 조회할 때 유저 수만큼 읽지 않음. 유저 문서와 합계는 한 번에(커밋 하나로) 씀
  * 유저의 쓰기는 ban 필드를 건드리지 않고(updateMask), 읽은 뒤 문서가 바뀌었으면 다시 읽어 씀(updateTime 조건) */
 let ARENA_MEM = null;
 const ARENA_KEY = () => new Request('https://cache.dorosync/arena/v1');
@@ -888,15 +892,21 @@ async function arena(req, env, out) {
   const head = async () => Object.assign({ 'Content-Type': 'application/json' }, await saHead(env));
   /* 읽기 실패(429·5xx)를 '기록 없음'으로 보지 않도록, 실패하면 예외 */
   const all = async (H) => { const L = []; let pt = ''; for (let i = 0; i < 20; i++) { const res = await fetch(FS + '/arena?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), { headers: H }); if (!res.ok) throw new Error('read'); const r = await res.json(); (r.documents || []).forEach((d) => { const o = {}; Object.entries(d.fields || {}).forEach(([k, v]) => { o[k] = dec(v); }); o.uid = d.name.split('/').pop(); L.push(o); }); pt = r.nextPageToken; if (!pt) break; } return L; };
-  const one = async (H, id) => { const res = await fetch(FS + '/arena/' + id, { headers: H }); if (res.status === 404) return null; if (!res.ok) throw new Error('read'); const d = await res.json(), f = {}; Object.entries(d.fields || {}).forEach(([k, v]) => { f[k] = dec(v); }); return { updateTime: d.updateTime, f }; };
+  const one = async (H, id, col) => { const res = await fetch(FS + '/' + (col || 'arena') + '/' + id, { headers: H }); if (res.status === 404) return null; if (!res.ok) throw new Error('read'); const d = await res.json(), f = {}; Object.entries(d.fields || {}).forEach(([k, v]) => { f[k] = dec(v); }); return { updateTime: d.updateTime, f }; };
+  const obj = (j) => { try { const o = JSON.parse(j || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }, arr = (j) => { try { const a = JSON.parse(j || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const wr = (path, fields, cur) => ({ update: { name: FS_DOC(path), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: cur ? { updateTime: cur.updateTime } : { exists: false } });
+  const multi = async (H, writes) => (await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes }) })).status;
+  /* 합계 문서를 읽고 → 고치고 → 그 사이 안 바뀌었을 때만 씀. fn(합계 v, 숨김 목록 h, 유저 문서)이 함께 쓸 것을 돌려줌(null이면 바꿀 것 없음) */
+  const sumEdit = async (H, vid, fn) => { for (let t = 0; t < 5; t++) { const [sm, ud] = await Promise.all([one(H, '_sum', 'arenavotes'), vid ? one(H, vid, 'arenavotes') : null]), v = obj(sm && sm.f.v), h = arr(sm && sm.f.hide), extra = fn(v, h, ud); if (!extra) return 200; const st = await multi(H, [wr('arenavotes/_sum', { v: JSON.stringify(v), hide: JSON.stringify(h) }, sm)].concat(extra)); if (st === 200 || (st !== 400 && st !== 409)) return st; await new Promise((res) => setTimeout(res, 60 + Math.random() * 200)); } return 409; };
+  const bump = (v, k, a, b) => { const c = v[k] || [0, 0]; if (a > 0) c[0] = Math.max(0, c[0] - 1); if (a < 0) c[1] = Math.max(0, c[1] - 1); if (b > 0) c[0]++; if (b < 0) c[1]++; if (c[0] || c[1]) v[k] = c; else delete v[k]; return c; };
   const commit = async (H, id, fields, mask, pre) => (await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes: [Object.assign({ update: { name: FS_DOC('arena/' + id), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: mask } }, pre ? { currentDocument: pre } : {})] }) })).status;
   if (req.method === 'GET') {
     const now = Date.now(); if (ARENA_MEM && now - ARENA_MEM.t < 60000) return out(200, ARENA_MEM.b);
     try { const c = await caches.default.match(ARENA_KEY()); if (c) { const m = await c.json(); if (m && m.t && now - m.t < 60000) { ARENA_MEM = m; return out(200, m.b); } } } catch (e) { /* 캐시 없음 */ }
-    let L; try { L = await all(await head()); } catch (e) { return ARENA_MEM ? out(200, ARENA_MEM.b) : out(502, { ok: false, error: 'read' }); } /* 못 읽으면 지난 결과, 없으면 오류(빈 목록을 저장해 두지 않음) */
-    const seen = new Set(), recs = [];
+    let L, sm; try { const H = await head(); [L, sm] = await Promise.all([all(H), one(H, '_sum', 'arenavotes')]); } catch (e) { return ARENA_MEM ? out(200, ARENA_MEM.b) : out(502, { ok: false, error: 'read' }); } /* 못 읽으면 지난 결과, 없으면 오류(빈 목록을 저장해 두지 않음) */
+    const hide = arr(sm && sm.f.hide), seen = new Set(hide), recs = [];
     L.forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r); if (seen.has(k)) return; seen.add(k); recs.push({ w: r.w, l: r.l, a: r.a || '', t: r.t || 0 }); }); });
-    ARENA_MEM = { t: now, b: { ok: true, recs } };
+    ARENA_MEM = { t: now, b: { ok: true, recs, votes: obj(sm && sm.f.v), hide } };
     try { await caches.default.put(ARENA_KEY(), new Response(JSON.stringify(ARENA_MEM), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=60' } })); } catch (e) { /* 캐시 저장 실패는 무시 */ }
     return out(200, ARENA_MEM.b);
   }
@@ -911,21 +921,37 @@ async function arena(req, env, out) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return out(400, { ok: false, error: 'bad' });
   const H = await head(), okId = (x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x), now = Date.now();
   try {
-    if (body.list || body.ban || body.unban) {
+    if (body.list || body.ban || body.unban || body.adel || body.awipe) {
       if (!ADMIN_UIDS.includes(uid)) return out(403, { ok: false, error: 'admin' });
-      if (body.list) return out(200, { ok: true, users: (await all(H)).map((u) => ({ uid: u.uid, nick: String(u.nick || '').slice(0, 24), n: parse(u.j).length, ban: !!u.ban, at: Number(u.at) || 0 })) });
-      const tid = body.ban || body.unban; if (!okId(tid)) return out(400, { ok: false, error: 'bad' });
-      const st = body.ban ? await commit(H, tid, { j: '[]', n: 0, ban: true, at: now }, ['j', 'n', 'ban', 'at']) : await commit(H, tid, { ban: false, at: now }, ['ban', 'at']);
+      if (body.list) return out(200, { ok: true, users: (await all(H)).map((u) => ({ uid: u.uid, nick: String(u.nick || '').slice(0, 24), recs: parse(u.j), ban: !!u.ban, at: Number(u.at) || 0 })) });
+      if (body.adel) {
+        const D = new Set((Array.isArray(body.adel) ? body.adel : []).filter((x) => typeof x === 'string' && x.length < 500).slice(0, 200)); if (!D.size) return out(400, { ok: false, error: 'bad' });
+        let st = await sumEdit(H, '', (v, h) => { const n0 = h.length; D.forEach((k) => { if (h.indexOf(k) < 0) h.push(k); }); if (h.length > 3000) h.splice(0, h.length - 3000); return h.length === n0 ? null : []; }), removed = 0; if (st !== 200) return out(502, { ok: false, error: 'save' });
+        for (const u of await all(H)) { if (!parse(u.j).some((r) => D.has(keyOf(r)))) continue;
+          for (let t = 0; t < 3; t++) { const cur = await one(H, u.uid); if (!cur) break; const a = parse(cur.f.j), b = a.filter((r) => !D.has(keyOf(r))); st = await commit(H, u.uid, { j: JSON.stringify(b), n: b.length }, ['j', 'n'], { updateTime: cur.updateTime }); if (st === 200) { removed += a.length - b.length; break; } } if (st !== 200) return out(502, { ok: false, error: 'save' }); }
+        await arenaDrop(); return out(200, { ok: true, removed });
+      }
+      const tid = body.ban || body.unban || body.awipe; if (!okId(tid)) return out(400, { ok: false, error: 'bad' });
+      if (body.ban) { const sv = await sumEdit(H, tid, (v, h, ud) => { const my = obj(ud && ud.f.v), K = Object.keys(my); if (!K.length) return null; K.forEach((k) => bump(v, k, my[k], 0)); return [wr('arenavotes/' + tid, { v: '{}' }, ud)]; }); if (sv !== 200) return out(502, { ok: false, error: 'save' }); }
+      const st = body.awipe ? await commit(H, tid, { j: '[]', n: 0 }, ['j', 'n']) : body.ban ? await commit(H, tid, { j: '[]', n: 0, ban: true, at: now }, ['j', 'n', 'ban', 'at']) : await commit(H, tid, { ban: false, at: now }, ['ban', 'at']);
       await arenaDrop(); return out(st === 200 ? 200 : 502, { ok: st === 200 });
     }
-    const okTok = (x) => typeof x === 'string' && x.length >= 1 && x.length <= 40 && !/[<>"'\\,&]/.test(x);
+    const okTok = (x) => typeof x === 'string' && x.length >= 1 && x.length <= 40 && !/[<>"'\\,&|]/.test(x) && x !== '__proto__';
     const okDeck = (d) => Array.isArray(d) && d.length === 5 && d.every(okTok);
+    if (body.vote != null) {
+      const k = String(body.vote), nv = body.v === 1 ? 1 : body.v === -1 ? -1 : 0, dk = k.split('|'); if (dk.length !== 2 || !dk.every((d) => okDeck(d.split(',')))) return out(400, { ok: false, error: 'bad' });
+      const mine = await one(H, uid); if (mine && mine.f.ban) return out(403, { ok: false, error: 'ban' });
+      let c = [0, 0], full = false; const st = await sumEdit(H, uid, (v, h, ud) => { const my = obj(ud && ud.f.v), ov = my[k] || 0; c = v[k] || [0, 0]; if (ov === nv) return null; if ((!ov && Object.keys(my).length >= 2000) || (!v[k] && Object.keys(v).length >= 6000)) { full = true; return null; } c = bump(v, k, ov, nv); if (nv) my[k] = nv; else delete my[k]; return [wr('arenavotes/' + uid, { v: JSON.stringify(my) }, ud)]; });
+      if (full) return out(409, { ok: false, error: 'full' }); if (st !== 200) return out(st === 409 || st === 400 ? 409 : 502, { ok: false, error: 'busy' });
+      return out(200, { ok: true, v: nv, up: c[0], down: c[1] });
+    }
+    const hid = Array.isArray(body.add) ? new Set(arr(((await one(H, '_sum', 'arenavotes')) || { f: {} }).f.hide)) : null;
     for (let t = 0; t < 3; t++) { /* 읽고 → 고치고 → 그 사이 안 바뀌었을 때만 씀 */
       const cur = await one(H, uid), f = (cur && cur.f) || {};
       if (f.ban) return out(403, { ok: false, error: 'ban' });
       let recs = parse(f.j); const have = new Set(recs.map(keyOf)); let added = 0, removed = 0;
       if (body.wipe) { removed = recs.length; recs = []; }
-      if (Array.isArray(body.add)) body.add.slice(0, 100).forEach((r) => { if (!r || !okDeck(r.w) || !okDeck(r.l)) return; const x = { w: r.w, l: r.l, a: r.a === 'w' || r.a === 'l' ? r.a : '', t: now }, k = keyOf(x); if (have.has(k) || recs.length >= 5000) return; have.add(k); recs.push(x); added++; });
+      if (Array.isArray(body.add)) body.add.slice(0, 100).forEach((r) => { if (!r || !okDeck(r.w) || !okDeck(r.l)) return; const x = { w: r.w, l: r.l, a: r.a === 'w' || r.a === 'l' ? r.a : '', t: now }, k = keyOf(x); if (have.has(k) || hid.has(k) || recs.length >= 5000) return; have.add(k); recs.push(x); added++; });
       if (Array.isArray(body.del)) { const D = new Set(body.del.filter((x) => typeof x === 'string').slice(0, 200)), n0 = recs.length; recs = recs.filter((r) => !D.has(keyOf(r))); removed += n0 - recs.length; }
       if (!added && !removed) return out(200, { ok: true, added: 0, removed: 0, n: recs.length });
       const st = await commit(H, uid, { j: JSON.stringify(recs), n: recs.length, nick: String(body.nick || f.nick || '').slice(0, 24), at: now }, ['j', 'n', 'nick', 'at'], cur ? { updateTime: cur.updateTime } : { exists: false });

@@ -999,19 +999,19 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
       const p = st.pk[j], must = j === mustIdx(), ef = pkEff(p), ea = EFF_ALL[p.name] || 0;
       rows.push({ pin: must, lv: ef, all: ea, html: '<tr data-j="' + j + '"><td><input type="checkbox" data-f="' + (must ? 'must' : 'opt') + '"' + ((must ? st.must : p.opt) ? ' checked' : '') + ' aria-label="' + esc(p.name) + ' 구매 대상"></td>' +
         '<td class="name">' + (p.custom ? (p.editing ? nameEdit(p) : nameView(p)) : esc(p.name)) + pkTags(ef, ea) + '</td>' +
-        '<td class="l comp">' + compOf(p, j) + '</td><td>' + priceTd(p) + '</td><td data-o="eff">' + ef.toFixed(1) + '</td><td>' + effAllTxt(ea) + '</td><td><input type="number" min="0" step="1" data-f="max" data-o="cnt" value="' + (p.max > 0 ? p.max : '') + '" aria-label="구매 횟수(최대)"></td><td data-o="bill"></td></tr>' });
+        '<td class="l comp">' + compOf(p, j) + '</td><td data-l="가격">' + priceTd(p) + '</td><td data-l="레벨업 효율" data-o="eff">' + ef.toFixed(1) + '</td><td data-l="전체 효율">' + effAllTxt(ea) + '</td><td data-l="횟수"><input type="number" min="0" step="1" data-f="max" data-o="cnt" value="' + (p.max > 0 ? p.max : '') + '" aria-label="구매 횟수(최대)"></td><td data-l="과금액" data-o="bill"></td></tr>' });
     });
     const once = st.pkTab === 'once';
     st.etc.forEach((e, i) => {
       if (isOnce(e.name) !== once) return;
       const ea = EFF_ALL[e.name] || 0, lv = etcLv(e);
       const comp = e.custom ? etcCompHtml(e) : (D.etc[i] ? etcDisp(e.name, D.etc[i][2]) : '');
-      rows.push({ lv, all: ea, html: '<tr data-e="' + i + '"><td><input type="checkbox" data-f="euse"' + (e.use ? ' checked' : '') + ' aria-label="' + esc(e.name) + ' 구매"></td><td class="name">' + (e.custom ? (e.editing ? nameEdit(e) : nameView(e)) : esc(e.name)) + pkTags(lv, ea) + '</td><td class="l comp">' + comp + '</td><td>' + priceTd(e) + '</td><td' + (lv ? '' : ' class="muted"') + '>' + (lv ? lv.toFixed(1) : '-') + '</td><td>' + effAllTxt(ea) + '</td><td><input type="number" min="0" step="1" data-f="emax" data-o="ecnt" value="' + (e.max > 0 ? e.max : '') + '" placeholder="-" aria-label="구매 횟수(최대)"></td><td data-o="ebill">-</td></tr>' });
+      rows.push({ lv, all: ea, html: '<tr data-e="' + i + '"><td><input type="checkbox" data-f="euse"' + (e.use ? ' checked' : '') + ' aria-label="' + esc(e.name) + ' 구매"></td><td class="name">' + (e.custom ? (e.editing ? nameEdit(e) : nameView(e)) : esc(e.name)) + pkTags(lv, ea) + '</td><td class="l comp">' + comp + '</td><td data-l="가격">' + priceTd(e) + '</td><td data-l="레벨업 효율"' + (lv ? '' : ' class="muted"') + '>' + (lv ? lv.toFixed(1) : '-') + '</td><td data-l="전체 효율">' + effAllTxt(ea) + '</td><td data-l="횟수"><input type="number" min="0" step="1" data-f="emax" data-o="ecnt" value="' + (e.max > 0 ? e.max : '') + '" placeholder="-" aria-label="구매 횟수(최대)"></td><td data-l="과금액" data-o="ebill">-</td></tr>' });
     });
     (once ? [] : POP).forEach((o) => {
       const on = (+((st.pop || {})[o.k]) || 0) > 0, v = popSel(o), t0 = o.t[v - 1], t = on ? t0 : null;
       const sel = '<select class="popsel" data-f="ptier" aria-label="' + esc(o.name) + ' 구매 단계">' + o.t.map((x, k) => '<option value="' + (k + 1) + '"' + (k + 1 === v ? ' selected' : '') + '>' + fmt(x[0]) + '원 · ' + x[1] + '</option>').join('') + '</select>';
-      rows.push({ lv: 0, all: t0[3], html: '<tr data-pop="' + o.k + '"' + (on ? '' : ' class="off"') + '><td><input type="checkbox" data-f="pon"' + (on ? ' checked' : '') + ' aria-label="' + esc(o.name) + ' 구매"></td><td class="name">' + esc(o.name) + pkTags(0, t0[3]) + '</td><td class="l comp">' + sel + ' ' + compHtml(t0[2]) + '</td><td>' + fmt(t0[0]) + '</td><td class="muted">-</td><td>' + effAllTxt(t0[3]) + '</td><td data-o="pcnt">-</td><td data-o="pbill">-</td></tr>' });
+      rows.push({ lv: 0, all: t0[3], html: '<tr data-pop="' + o.k + '"' + (on ? '' : ' class="off"') + '><td><input type="checkbox" data-f="pon"' + (on ? ' checked' : '') + ' aria-label="' + esc(o.name) + ' 구매"></td><td class="name">' + esc(o.name) + pkTags(0, t0[3]) + '</td><td class="l comp">' + sel + ' ' + compHtml(t0[2]) + '</td><td data-l="가격">' + fmt(t0[0]) + '</td><td data-l="레벨업 효율" class="muted">-</td><td data-l="전체 효율">' + effAllTxt(t0[3]) + '</td><td data-l="횟수" data-o="pcnt">-</td><td data-l="과금액" data-o="pbill">-</td></tr>' });
     });
     const byAll = st.pkSort === 'all';
     rows.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (byAll ? (b.all - a.all) || (b.lv - a.lv) : (b.lv - a.lv) || (b.all - a.all)));
@@ -3799,7 +3799,20 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     top.addEventListener('mouseleave', back); zone.addEventListener('mouseleave', back);
   })();
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
+  /* 필요할 때 한 번만 불러오는 스크립트(첫 화면을 빠르게): 게임·표·아레나. 실패하면 다음에 다시 시도 */
+  const loadJs = (src) => (loadJs[src] = loadJs[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete loadJs[src]; sc.remove(); rej(new Error(src)); }; document.head.appendChild(sc); }));
+  const GJS = { raid: 'js/raid.js?v=20261212a', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
+  const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
+  const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES };
+  function gameJs(sec) { /* 이 화면에 필요한 스크립트가 없으면 불러온 뒤 다시 그림 */
+    const L = (GNEED[sec] || []).filter((k) => !gjsHas[k]()); if (!L.length) return;
+    const el = document.getElementById('tab-' + sec); if (el && !el.innerHTML.trim()) el.innerHTML = '<p class="muted gjs-w" style="padding:24px;text-align:center">불러오는 중…</p>';
+    Promise.all(L.map((k) => loadJs(GJS[k]))).then(() => { if (curTab !== sec) return; if (sec === 'game') renderLobby(); else if (sec === 'dex') renderDex(); else gameMount(sec); }).catch(() => { if (curTab === sec && el && (sec === 'game' || !el.querySelector('.gjs-w'))) return; if (curTab === sec && el) el.innerHTML = '<p class="muted" style="padding:24px;text-align:center">게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; });
+  }
+  function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
+  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261213a')).then(() => loadJs('js/arena.js?v=20261228g'));
   function showTab(name) {
+    const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
     if (name === 'admin' && !(window.doroAdmin && window.doroAdmin.ok())) name = 'main';
     if (name === 'gc' || name === 'gccs' || name === 'gcco' || name === 'gcdata' || name === 'gcm') name = 'gcmg'; // 가챠 탭은 없어짐: 가챠 머신은 니슬렁에서
@@ -3826,11 +3839,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (name === 'admin') window.doroAdmin.show();
     if (name === 'arena') { ['#inv-dlg', '#inv-guide', '#inv-drop'].forEach((q) => { const d = $(q); if (d) d.hidden = true; }); arenaMount(); } /* 인벤토리 사진 인식 창은 아레나 탭에서 안 보이게 */
     { let bk = $('#lb-back'); if (!bk) { bk = document.createElement('button'); bk.id = 'lb-back'; bk.type = 'button'; bk.dataset.go = 'game'; bk.textContent = '← 니슬렁'; const tg = $('#tab-game'); tg.parentNode.insertBefore(bk, tg); } bk.hidden = !(grp === 'game' && name !== 'game' && !['tabs', 'g48', 'plinko', 'pack', 'raid'].includes(name)); } /* 도로록·2048·도로드롭·카드팩·포커레이드는 돌아가기 버튼 없음(위 니슬렁 탭으로 돌아감) */
-    if (name === 'pack' && window.doroPack) window.doroPack.mount($('#tab-pack'));
-    if (name === 'plinko' && window.doroPlinko) window.doroPlinko.mount($('#tab-plinko'));
-    if (name === 'tabs' && window.doroTabs) window.doroTabs.mount($('#tab-tabs'));
-    if (name === 'g48' && window.doro2048) window.doro2048.mount($('#tab-g48'));
-    if (name === 'raid' && window.doroRaid) window.doroRaid.mount($('#tab-raid'));
+    gameMount(name); gameJs(sec);
     if (name === 'jwrules') renderJwRules();
     if (name === 'gc') renderGc();
     if (name === 'gcrules') renderGcRules();
@@ -3839,10 +3848,18 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (name === 'gcdata') renderGcData();
     if (name === 'gctier') renderTier();
     if (OLV[name]) { initOL(); olView = OLV[name]; olApply(); olSetView(); }
-    try { history.replaceState(null, '', '#' + name); } catch (e) { /* ignore */ }
+    /* 뒤로 가기 = 바로 전에 본 탭(보던 위치까지). 처음 열 때와 뒤로·앞으로 이동 중에는 기록을 쌓지 않음 */
+    try { if (showTab.nav && location.hash !== '#' + name) { history.replaceState({ y: y0 }, ''); history.pushState(null, '', '#' + name); } else if (location.hash !== '#' + name) history.replaceState(history.state, '', '#' + name); } catch (e) { /* ignore */ }
     const pre = document.getElementById('pre-tab'); if (pre) pre.remove();
   }
   document.addEventListener('click', (e) => { if (e.target.closest('.lb-rt')) { lbRk.t = 0; lbRk.j = null; lbRank(); return; } if (e.target.closest('.lb-rk')) return; /* 로비의 실시간 랭킹을 눌러서는 입장하지 않음 */ const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); showTab(g.dataset.go); window.scrollTo(0, 0); } });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', (e) => {
+    const h = (location.hash || '').slice(1) || 'main'; if (/^dorobl=/.test(h) || !(GRP[h] || document.getElementById('tab-' + h))) return;
+    ['ar-pick', 'ar-help'].forEach((id) => { const m = document.getElementById(id); if (m) m.hidden = true; });
+    const on = showTab.nav, y = (e.state && +e.state.y) || 0; showTab.nav = false; try { showTab(h); } finally { showTab.nav = on; } window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 60);
+  });
+  setTimeout(() => { showTab.nav = true; }, 0); /* 첫 화면이 정해진 뒤부터 */
   $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
   $('#subtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
   let rsT = 0;
@@ -4666,7 +4683,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     let last = performance.now(); const tick = (now) => { if (!lb.isConnected) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (lb.offsetParent !== null && !document.hidden) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const t = now / 1000; for (const f of F) { f.y += f.v * dt; if (f.y > H + 6) Object.assign(f, mk(false)); const x = f.x + Math.sin(t * 0.7 + f.ph) * f.sw; cx.globalAlpha = f.a; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, f.y, f.r, 0, 6.283); cx.fill(); } } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   /* 포커레이드 입구 오른쪽의 실시간 랭킹(1분마다 새로 읽음 · 로그인 없이도 보임) */
   const lbRk = { t: 0, j: null, busy: 0 };
-  function pfRank() { try { if (window.doroRaid && window.doroRaid.pfSync) window.doroRaid.pfSync().then(() => { lbRk.t = 0; }); } catch (e) { /* 무시 */ } } /* 프로필 니케·테두리를 바꾸면 순위표에도 반영 */
+  function pfRank() { try { loadJs(GJS.raid).then(() => window.doroRaid.pfSync()).then(() => { lbRk.t = 0; }).catch(() => {}); } catch (e) { /* 무시 */ } } /* 프로필 니케·테두리를 바꾸면 순위표에도 반영 */
   /* 시즌이 끝난 뒤 처음 니슬렁에 들어오면: 지난 시즌 테두리 지급(서버) → 축하 화면(시즌당 기기에서 한 번). 포커레이드에 안 들어가도 받음 */
   const FRCEL_K = 'dorosync-frcel';
   function frameCelebrate(o) {
@@ -4854,15 +4871,12 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* 아레나 카운터: 데이터·화면을 탭을 처음 열 때 차례로 불러옴 */
   function arenaMount() {
     if (window.doroArena) { window.doroArena.show(); return; }
-    if (arenaMount.w) return; arenaMount.w = 1;
     const el = $('#tab-arena'); if (el && !el.innerHTML) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오는 중…</p></div>';
-    const load = (src) => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
-    ['js/arena-data.js?v=20261213a', 'js/arena.js?v=20261228e'].reduce((p, s) => p.then(() => load(s)), Promise.resolve())
-      .then(() => { arenaMount.w = 0; if (curTab === 'arena' || $('#tab-arena').classList.contains('on')) window.doroArena.show(); })
-      .catch(() => { arenaMount.w = 0; if (el) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오지 못했습니다. 새로고침해 주세요.</p></div>'; });
+    window.doroArenaLoad().then(() => { if ($('#tab-arena').classList.contains('on')) window.doroArena.show(); })
+      .catch(() => { if (el) el.innerHTML = '<div class="card"><p class="muted">아레나 카운터를 불러오지 못했습니다. 새로고침해 주세요.</p></div>'; });
   }
   function gmMount() {
-    if (gmInst) return; if (!window.DoroGacha) { /* 가챠 엔진은 가챠 탭을 처음 열 때 불러옴 */ if (!gmMount.w) { gmMount.w = 1; const sc = document.createElement('script'); sc.src = 'js/gacha.js?v=20261228a'; sc.onload = () => { gmMount.w = 0; const go = () => { if (curTab === 'gcm') gmMount(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }; sc.onerror = () => { gmMount.w = 0; const r = document.getElementById('gm-root'); if (r) r.innerHTML = '<p class="muted" style="padding:20px">가챠 머신을 불러오지 못했습니다. 새로고침해 주세요.</p>'; }; document.head.appendChild(sc); } return; } let D; try { D = window.GM_ASSETS; if (!D) throw 0; } catch (e) { return; }
+    if (gmInst) return; if (!window.DoroGacha) { /* 가챠 엔진은 가챠 탭을 처음 열 때 불러옴 */ if (!gmMount.w) { gmMount.w = 1; const sc = document.createElement('script'); sc.src = 'js/gacha.js?v=20261228g'; sc.onload = () => { gmMount.w = 0; const go = () => { if (curTab === 'gcm') gmMount(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }; sc.onerror = () => { gmMount.w = 0; const r = document.getElementById('gm-root'); if (r) r.innerHTML = '<p class="muted" style="padding:20px">가챠 머신을 불러오지 못했습니다. 새로고침해 주세요.</p>'; }; document.head.appendChild(sc); } return; } let D; try { D = window.GM_ASSETS; if (!D) throw 0; } catch (e) { return; }
     const corp = {}; GC_NK.forEach((r) => { if (r[2] === 'SSR') corp[r[0]] = r[1]; });
     const mk = (L, p, cp) => L.map((n) => { const k = nkCode(n) || nkCode({ '리틀 머메이드': '세이렌' }[n] || ''); return { n, c: corp[n] || cp || '', k, p, img: k ? BL_IMG(k) : '', tall: 1 }; });
     gmStockSync(); const fix = (L) => { L.forEach((x) => { if (!x.img) { x.img = nkFace(x.n); const g = cfgGet().gacha.find((q) => q.n === x.n); if (g && g.corp) x.c = g.corp; if (g && !g.face) x.tall = 0; } }); return L; }, M = (m) => { const PL = gmPoolOf(m), std = fix(mk(PL.std, 0)), pil = fix(mk(PL.pil, 1)); const two = +m.rate === 2, pu = mk([m.n], two ? 0 : 1, m.corp || (two ? '' : '필그림'))[0]; if (m.corp) pu.c = m.corp; if (m.face) pu.img = cfgImg(m.face); else if (!pu.img) { pu.img = cfgImg(m.cover); pu.tall = 0; } /* 픽업 2% = 일반 니케, 1% = 필그림·오버스펙 */

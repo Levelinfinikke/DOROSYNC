@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DOROSYNC · 싱크로 레벨업 시뮬레이터</title>
-<meta property="og:title" content="DOROSYNC 시뮬레이터">
-<meta property="og:description" content="싱크로 레벨업 시간·과금 시뮬레이터">
+<meta property="og:site_name" content="DOROSYNC">
+<meta property="og:title" content="DOROSYNC · 니케 계산기 & 아레나 카운터 덱">
+<meta property="og:description" content="싱크로 레벨업 계산, 아레나 상대 덱의 카운터 덱 검색, 오버로드·쥬얼 계산, 니슬렁 미니게임까지">
+<meta property="og:image" content="https://levelinfinikke.github.io/DOROSYNC/assets/img/og.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://levelinfinikke.github.io/DOROSYNC/">
 <link rel="icon" type="image/png" href="assets/img/calcbtn128.png?v=3">
@@ -17,7 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#12161c">
-<meta name="description" content="니케 싱크로 레벨업에 걸리는 시간과 과금액을 일자별로 계산하고, 최적 패키지 조합을 찾아주는 시뮬레이터">
+<meta name="description" content="승리의 여신: 니케 도구 모음. 싱크로 레벨업 시간·과금 계산, 아레나 상대 덱의 카운터 덱 검색, 오버로드·쥬얼 계산, 가챠·포커레이드 등 니슬렁 미니게임">
 <script>/* 화면 모드: 고른 적 없으면 다크(첫 화면부터 깜빡임 없이) */(function(){var t='dark';try{var v=localStorage.getItem('dorosync-theme');if(v==='light'||v==='dark')t=v}catch(e){}document.documentElement.setAttribute('data-theme',t)})();</script>
 <script>/* 주소의 탭을 첫 화면부터 표시: 무거운 스크립트가 끝나기 전 '모집' 탭이 잠깐 보이는 현상 방지 */
 (function(){try{var h=(location.hash||'').slice(1);if(!h||/^dorobl=/.test(h))return;if(h==='gc'||h==='gccs'||h==='gcco')h='gcm';var t=h==='olrules'?'ol':h;if(!/^[a-z]+$/.test(t))return;var st=document.createElement('style');st.id='pre-tab';st.textContent='html .tab.on{display:none!important}#tab-'+t+'{display:block!important}';document.head.appendChild(st)}catch(e){}})();
@@ -25,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Jua&family=Aldrich&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Jua&family=Aldrich&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/main.css?v=20261228a">
+<link rel="stylesheet" href="css/main.css?v=20261228g">
 
 
 
@@ -51,9 +56,9 @@
     <button role="tab" data-tab="boss"><i class="tic" style="--m:url(../assets/img/794c84bd5c6a.png)"></i>작전날짜</button>
     <button role="tab" data-tab="ol"><img class="olic" alt="" src="assets/img/683e69799e86.png">오버로드</button>
     <button role="tab" data-tab="jw"><img class="olic jwic" alt="" src="assets/img/95134e0dd4f5.png">쥬얼</button>
+    <button role="tab" data-tab="arena" id="arena-tab"><img class="olic" alt="" src="assets/img/arena.svg?v=1">아레나</button>
     <button role="tab" data-tab="game" class="dxtab"><span class="gmtic" aria-hidden="true"></span>니슬렁</button>
     <button role="tab" data-tab="me"><i class="tic" style="--m:url(../assets/img/17e06c5ec949.png)"></i>전초기지</button>
-    <button role="tab" data-tab="arena" id="arena-tab"><img class="olic" alt="" src="assets/img/arena.svg?v=1">아레나</button>
     <button role="tab" data-tab="admin" id="adm-tab" hidden>관리</button>
   </nav>
 <script>(function(){try{var h=(location.hash||'').slice(1);if(!document.getElementById('pre-tab'))return;if(h==='gc'||h==='gccs'||h==='gcco')h='gcm';var G={daily:'main',pkg:'main',inc:'main',rules:'main',data:'main',olrules:'main',jwrules:'main',gcrules:'main',gcm:'game',gctier:'game',gcdata:'game',raid:'game',dex:'game',pack:'game',plinko:'game',tabs:'game',g48:'game'},g=G[h]||h,b=document.querySelectorAll('#tabs button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-tab')===g)}catch(e){}})();</script>
@@ -470,7 +475,7 @@
 <div id="img-ov" class="ov" hidden><div class="ov-in"><p class="muted" id="img-msg"></p><img id="img-out" alt="계산기 캡처"><div><button class="ghost sm" id="img-close" type="button">닫기</button></div></div></div>
 
 
-<script src="js/app.js?v=20261228e"></script>
+<script src="js/app.js?v=20261228g"></script>
 <script data-goatcounter="https://levelinfinikke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 <script>
@@ -578,12 +583,6 @@ window.addEventListener('scroll',function(){tip.classList.remove('on');},{passiv
 <script src="js/gm-assets.js?v=20261212a"></script>
 
 <script type="module" src="js/account.js?v=20261213n"></script>
-<script src="js/admin.js?v=20261228a" defer></script>
-<script src="js/raid.js?v=20261212a" defer></script>
-<script src="js/pack.js?v=20261212a" defer></script>
-<script src="js/plinko.js?v=20261212a" defer></script>
-<script src="js/tabs.js?v=20261212a" defer></script>
-<script src="js/g2048.js?v=20261212a" defer></script>
-<script src="js/tables.js?v=20261212a" defer></script>
+<script src="js/admin.js?v=20261228g" defer></script>
 </body>
 </html>

@@ -882,6 +882,7 @@ html.gm-lock,html.gm-lock body{overflow:hidden!important}
       if (ACH_SRV && achUid() && window.doroRaid && window.doroRaid.api) { window.__achWait = true;
         window.doroRaid.api('ach', { ids: news.map((a) => a[0]) }).then((j) => { const o2 = achGet(); (j.ach || []).forEach((id) => { if (!o2.u[id]) o2.u[id] = Date.now(); }); achSave(o2); if (window.doroChips && window.doroChips.sync) window.doroChips.sync(j.chips); show(news.filter((a) => (j.got || []).indexOf(a[0]) >= 0), true); })
           .catch(() => { achNext = Date.now() + 60000; /* 서버가 아직 준비 전이면 1분 뒤 다시 */ }).then(() => { window.__achWait = false; }); return; }
+      if (ACH_SRV && achUid()) return; /* raid.js를 아직 불러오는 중: 다음에 다시(보상은 서버에서만) */
       news.forEach((a) => { o.u[a[0]] = Date.now(); try { if (window.doroChips) { if (a[5]) window.doroChips.add({ g: a[5] / 10 }, 'cap'); if (a[6]) window.doroChips.add({ r: a[6] }, 'cap'); } } catch (e) { /* 무시 */ } }); achSave(o); show(news, true); /* 보상은 바로 저장, 연출은 차례대로 */ }
     function achHit(kind, v, max) { if (!S.doro) return; try { const o = achGet(); o.c[kind] = max ? Math.max(+o.c[kind] || 0, v) : (+o.c[kind] || 0) + (v || 1); achSave(o); achCheck(); } catch (e) { /* 무시 */ } }
     function achPull(res) { if (!S.doro) return; try { if (res.kind === 'SSR') achDry = 0; else { achDry++; if (achDry === 100 || achDry === 200) achHit('dry', achDry, true); } if (++achTick % 10 === 0) achCheck(); } catch (e) { /* 무시 */ } }
