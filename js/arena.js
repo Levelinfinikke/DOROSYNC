@@ -1605,7 +1605,7 @@
   const FR = { k: '', d: null };
   const frSet = (k) => { if (FR.k !== k) { FR.k = k; FR.d = null; } };
   /* 분석 표의 '버스트' 칸: 공격할 때 마지막(3) 버스트가 켜지는 프레임 */
-  const b3Of = (o) => { const S = deckStats(), M = S.b3 || (S.b3 = new Map()); if (!M.has(o.k)) { const f = popular(2).find((c) => c.k !== o.k), r = burstTime(o.deck, f && f.deck, false); M.set(o.k, r && r.cast.length ? r.cast[r.cast.length - 1].f : 0); } return M.get(o.k); };
+  const b3Of = (o) => { const S = deckStats(), M = S.b3 || (S.b3 = new Map()), df = RK.s === 'd', k = (df ? 'd' : '') + o.k; if (!M.has(k)) { const f = popular(2).find((c) => c.k !== o.k), r = burstTime(o.deck, f && f.deck, df); M.set(k, r && r.cast.length ? r.cast[r.cast.length - 1].f : 0); } return M.get(k); };
   function frChart(A, B, ra, rb) {
     const mx = Math.max(...[ra, rb].map((r) => Math.max(r.full, ...r.cast.map((c) => c.f)))) + 14, X = (f) => (f / mx * 100).toFixed(2) + '%', end = Math.max(ra.full, rb.full), has = (id) => A.concat(B).some((x) => { const n = E.get(x); return n && n.id.replace('treasure', '') === id; });
     const dots = (F, to) => { let p = -9; return F.filter((f) => f <= to && (f - p >= 4) && ((p = f), 1)).map((f) => '<i style="left:' + X(f) + '"></i>').join(''); }, bar = (a, b) => '<u style="left:' + X(a) + ';width:' + ((b - a) / mx * 100).toFixed(2) + '%"></u>';
@@ -1634,14 +1634,14 @@
     if (a && b) { const d = a.cast.length && b.cast.length ? last(a).f - last(b).f : a.full - b.full, t = Math.abs(d) + 'f(' + (Math.abs(d) / 60).toFixed(1) + '초)'; h = '<p class="lg-fd">' + (d ? '<b class="' + (d < 0 ? 'g' : 'r') + '">' + (d < 0 ? '이 덱이 ' : '상대가 ') + t + ' 먼저</b> 버스트를 켭니다' : '두 덱이 같은 때에 버스트를 켭니다') + '</p><div class="lg-bts">' + row('a', '이 덱', a) + row('b', '상대', b) + '</div>'; ch = frChart(deck, foe, a, b); }
     return h || side ? '<div class="w lg-frw"><div class="lg-frg"><div>' + h + '</div>' + side + '</div>' + ch + '</div>' : '';
   }
-  /* 덱 자세히. foe0 = 검색한 상대 덱(이기는 덱에서 펼쳤을 때), inS = 검색 탭(어려운 덱·쉬운 덱은 티어 탭에서만) */
+  /* 덱 자세히. foe0 = 검색한 상대 덱(이기는 덱에서 펼쳤을 때), inS = 검색 탭(어려운 덱·쉬운 덱은 티어 탭에서만, 버스트는 항상 이 덱이 공격·상대가 방어) */
   function dkDetail(o, foe0, inS) {
     frSet(o.k + (foe0 ? '|' + setKey(foe0) : '')); const OD = [...o.od.values()].sort((a, b) => b.n - a.n || b.w - a.w).slice(0, 3), HE = hardEasy(o.k), hot = popular(6).find((c) => c.k !== o.k);
     const f0 = HE.hard[0] || HE.easy[0], foe = FR.d || foe0 || (f0 ? f0.o.deck : hot && hot.deck), fk = foe && foe.length === 5 ? setKey(foe) : '';
     const list = (t, c, L) => (L.length ? '<div class="' + c + '"><h4>' + t + '</h4><span class="lg-dd">' + L.map((x) => '<button type="button" class="lg-gb' + (x.o.k === fk ? ' on' : '') + '" data-frd="' + esc(x.o.deck.join(',')) + '" aria-pressed="' + (x.o.k === fk) + '" title="버스트 비교">' + miniDeck(x.o.deck) + '<small>' + (x.w ? '<b>' + x.w + '승</b>' : '') + (x.w && x.l ? ' ' : '') + (x.l ? '<b class="r">' + x.l + '패</b>' : '') + '</small></button>').join('') + '</span></div>' : '');
     const od = OD.length > 1 ? '<div><h4>자주 쓰는 배치</h4><span class="lg-dd">' + OD.map((q) => '<span class="lg-gb st">' + miniDeck(q.deck) + '<small>' + pct([q.w, q.n]) + ' · ' + q.n + '판</small></span>').join('') + '</span></div>' : '';
     return '<div class="lg-dx">' + (!inS && HE.hard.length + HE.easy.length ? '<div class="w lg-he">' + list('상대하기 어려운 덱', 'h', HE.hard) + list('상대하기 쉬운 덱', 'e', HE.easy) + '</div>' : '')
-      + btHtml(OD.length ? OD[0].deck : o.deck, foe, !foe0 && RK.s === 'd', od) + cmHtml('d_' + o.k.split(',').join('_')) + '</div>';
+      + btHtml(OD.length ? OD[0].deck : o.deck, foe, !inS && RK.s === 'd', od) + cmHtml('d_' + o.k.split(',').join('_')) + '</div>';
   }
   /* 지금 고른 보기(덱/니케, 공격/방어, 정렬)대로 줄 세운 목록 */
   function rankList(S) {
