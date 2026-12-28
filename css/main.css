@@ -2130,3 +2130,6 @@ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 #t-pkg tbody td[data-l] input{width:84px;max-width:100%}
 #t-pkg tfoot tr{display:flex;justify-content:flex-end;gap:16px;padding:12px 0;font-weight:700}#t-pkg tfoot td{border:0;padding:0;background:none}#t-pkg tfoot td:empty{display:none}
 }
+
+/* 좁은 휴대폰(360px): 버전 표시를 숨겨 오른쪽 계정 버튼이 잘리지 않게 */
+@media(max-width:375px){.top .hver{display:none}}
