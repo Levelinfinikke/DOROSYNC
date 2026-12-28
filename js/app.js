@@ -4666,7 +4666,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
             (open ? '<ellipse rx="' + r * 1.5 + '" ry="' + r * 0.5 + '" fill="#fff6c0" opacity=".9" filter="url(#lcbl)"/><ellipse rx="' + r * 0.96 + '" ry="' + r * 0.2 + '" fill="#fff"/>' : '') +
             '<g clip-path="url(#' + id + 'b)"><circle r="' + r + '" fill="' + botc + '"/></g><g transform="' + (open ? 'translate(' + r * 0.06 + ' ' + -r * 0.2 + ') rotate(-7)' : '') + '"><g clip-path="url(#' + id + 't)"><circle r="' + r + '" fill="' + top + '"/></g>' + (open ? '' : '<rect x="' + -r + '" y="' + -r * 0.045 + '" width="' + 2 * r + '" height="' + r * 0.09 + '" fill="rgba(255,255,255,.75)"/>') + '</g>' +
             (emb ? '<image href="' + emb + '" x="' + -r * 0.5 + '" y="' + (-r * 0.5 - (open ? r * 0.1 : 0)) + '" width="' + r + '" height="' + r + '" opacity=".8" style="filter:brightness(0) sepia(1) saturate(4) hue-rotate(-10deg) brightness(.55)"/>' : '') + '<circle r="' + r + '" fill="url(#' + id + 'g)"/></g>'; };
-        void cap; { const fm = cfgFeat().m; art.gcmg = '<span class="lb-gcimg"><u><s style="background-image:url(&quot;' + esc(cfgImg(fm.cover)) + '&quot;)"></s></u></span>'; } /* 실제 가챠 머신 화면 */
+        void cap; { const fm = cfgNew(); art.gcmg = '<span class="lb-gcimg"><u><s style="background-image:url(&quot;' + esc(cfgImg(fm.cover)) + '&quot;)"></s></u></span>'; } /* 실제 가챠 머신 화면 */
         { let h = ''; [[22, 30], [47, 52], [72, 22]].forEach((v, n) => { for (let q = 3; q >= 0; q--) h += '<span class="lb-ch" style="left:calc(' + v[0] + '% - ' + (q * 5 * (n % 2 ? -1 : 1)) + 'px);top:calc(' + v[1] + '% - ' + q * 13 + 'px);width:26px;height:26px;opacity:' + (1 - q * 0.26) + ';filter:blur(' + q * 0.8 + 'px)">' + window.doroChipSvg(['b', 'g', 's'][n], 20, false, true) + '</span>'; }); art.plinko = h; } /* 못 사이로 칩이 잔상을 남기며 떨어짐 */ }
       } catch (e) { /* 그림 없이 */ }
     if (adm && !L.length && !renderLobby.w) { renderLobby.w = setTimeout(() => { renderLobby.w = 0; if (curTab === 'game') renderLobby(); }, 600); }
@@ -4873,6 +4873,8 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function cfgFeat() { const L = cfgGet().gacha, now = Date.now(), pin = L.find((x) => x.pin); if (pin) return { m: pin, st: pin.s && now < pin.s ? 'next' : 'now' };
     const act = L.filter((x) => (x.s || x.e) && (!x.s || now >= x.s) && (!x.e || now < x.e)).sort((a, b) => (b.s || 0) - (a.s || 0)); if (act[0]) return { m: act[0], st: 'now' };
     const nx = L.filter((x) => x.s && now < x.s).sort((a, b) => a.s - b.s); if (nx[0]) return { m: nx[0], st: 'next' }; return { m: L[0], st: 'now' }; }
+  /* 가챠 머신 표지: 고정한 것 > 가장 최근에 나온(곧 나올 니케 포함) 픽업 */
+  function cfgNew() { const L = cfgGet().gacha; return L.find((x) => x.pin) || L.slice().sort((a, b) => (b.s || 0) - (a.s || 0))[0]; }
   /* 관리 탭에서 등록한 신규 니케(cfg.nk): 도감·카드·티어표에 한 명의 니케로 들어감 */
   let nkXRows = [];
   function nkExtraApply() { let L = []; try { L = cfgGet().nk || []; } catch (e) { return; }
