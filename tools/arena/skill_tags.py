@@ -11,10 +11,12 @@ import json, re, sys, os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 PATH = os.path.join(ROOT, 'js', 'arena-data.js')
-ORDER = ['inv', 'undy', 'rev', 'taunt', 'decoy', 'hide', 'slash', 'aoe', 'snipe', 'stun', 'purge', 'hp', 'share', 'dr', 'shield', 'heal', 'noheal', 'gauge', 'clean']  # 아레나는 버스트 한 번에 끝나므로 쿨타임 감소·단순 딜 증가는 넣지 않음
+ORDER = ['inv', 'undy', 'rev', 'taunt', 'decoy', 'hide', 'slash', 'snipe', 'stun', 'purge', 'hp', 'share', 'dr', 'shield', 'heal', 'noheal', 'gauge', 'clean']  # 아레나는 버스트 한 번에 끝나므로 쿨타임 감소·단순 딜 증가는 넣지 않음
 GAUGE = 30    # 풀차지 3번(3RL) 동안 혼자 채우는 버스트 게이지(%)가 이만큼 넘으면 '충전'
-SLASH = 800   # 버스트로 적 전체에게 이만큼(최종 공격력 %) 넘게 한 번에 주거나 방어 무시면 '일섬'(나눠 맞는 분배 대미지는 뺌)
-AOE = 300     # 일섬까지는 아니어도 적 여러 명을 이만큼 넘게 때리면 '광역'
+# 일섬 = 버스트 한 방으로 적 전체를 크게 깎는 니케. 스킬에 적힌 %가 아니라 버스트를 쏘는 순간 자신에게 걸린 공격력·대미지 증가까지 곱한 값(약 1800% 이상)이거나 방어 무시.
+# 프리바티(1408%인데 자기 버프 없음)·언카인드 메이드·하란·솔린·아인·킬로는 빼고, 나유타는 사용자가 일섬으로 확인
+SLASH = {'홍련', '라플라스 : 얼티밋 히어로', '마리안 : 퀸', '리버렐리오', '신 : 스위프트 바니', '드레이크', '드레이크 +', '드레이크 : 그레이트 빌런', '베스티 : 택티컬 업', '아야나미 레이 (가칭)', '브래디 : 산타 슈톨렌', '나유타'}
+NOSNIPE = {'메이든 : 아이스 로즈'}  # 적힌 %는 높지만 방어형이라 실제 대미지가 낮음
 SNIPE = 900   # 버스트로 적 1~2기에게 이만큼 넘게 주면 '저격'
 
 norm = lambda n: re.sub(r'\s+', '', n.split('\n')[0]).replace('+', '')
@@ -172,8 +174,7 @@ def tags(cl):
     allh = [h for h in H if many(h) and not h[2]]
     if allh:
         top = max(allh, key=lambda h: h[1] * h[5]); wide = top[0] in ('적 전체', '범위 안 적') or top[0] == '여러 적' and top[5] == 1
-        k = 'slash' if wide and (top[1] >= SLASH or any(h[3] for h in allh)) else 'aoe' if top[1] * top[5] >= AOE else ''
-        if k: add(k, '버스트: %s에게 %s%% %s대미지%s' % (top[0], fmt(top[1]), '방어 무시 ' if top[3] else '', top[4]))
+        if wide: add('slash', '버스트: %s에게 %s%% %s대미지%s' % (top[0], fmt(top[1]), '방어 무시 ' if top[3] else '', top[4]))
     one = [h for h in H if not many(h)]
     if one:
         top = max(one, key=lambda h: h[1] * h[5]); tx = '버스트: %s에게 %s%% %s대미지%s' % (top[0], fmt(top[1]), '방어 무시 ' if top[3] else '', top[4])
@@ -214,6 +215,7 @@ def main():
             old = next((x for x in t if x[0] == k), None)
             if old: old[1:] = (old[1:] + [tx])[:3]
             else: t.append([k, tx])
+        t = [x for x in t if not (x[0] == 'slash' and n['ko'] not in SLASH or x[0] == 'snipe' and n['ko'] in NOSNIPE)]
         t.sort(key=lambda x: ORDER.index(x[0]))
         if t: n['tg'] = t
         else: miss.append(n['ko'] + '(태그 없음)')
@@ -229,8 +231,6 @@ EXTRA = {'c411': [[1, '버스트 2단계 진입 시 아군 전체에게', ['[최
 MORE = {
     '베이 +': [['decoy', '버스트 사용 때: 아군이 받는 대미지를 베이의 엄폐물이 나눠 맞음']],
     '베이': [['decoy', '버스트 사용 때: 아군이 받는 대미지를 베이의 엄폐물이 나눠 맞음']],
-    '미하라 : 본딩 체인': [['aoe', '버스트: 사슬이 감긴 적 모두에게 10초 동안 지속 대미지']],
-    '소다 : 트윙클링 바니': [['aoe', '버스트: 적 전체에게 629% 대미지']],
     '자칼': [['gauge', '연결된 3명이 10번 맞을 때마다 게이지 3.6% 충전']],
     '홍련': [['gauge', '맞을 때마다 게이지 조금씩 충전']],
 }

@@ -177,6 +177,7 @@
     '#tab-arena .lg-tgw{grid-column:2/-1;padding:0 0 5px}#tab-arena .lg-tgl{display:grid;gap:6px;text-align:left}#tab-arena .lg-tgl>span{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;align-items:start}#tab-arena .lg-tgl .lg-tg{justify-self:start}#tab-arena .lg-tgl small{font-size:12.5px;line-height:1.5;color:var(--ink);opacity:.86;overflow-wrap:anywhere}#tab-arena button.lg-tt{padding:6px 12px;border:1px solid var(--line);border-radius:99px!important;background:none;box-shadow:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}#tab-arena button.lg-tt::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--line)}#tab-arena button.lg-tt.on{color:var(--accent-text);border-color:var(--accent)}#tab-arena button.lg-tt.on::before{background:var(--accent)}#tab-arena .lg-dx h4.lg-h4b{display:flex;align-items:center;gap:12px}#tab-arena .lg-dtg{display:grid;gap:5px;justify-items:start;min-width:0;font-size:13px}#tab-arena .lg-tgl small b{font-weight:700}',
     '#tab-arena .lg-bts{display:grid;gap:8px}#tab-arena .lg-bt{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}#tab-arena .lg-bt>b{color:var(--muted);font-size:13.5px;font-weight:600}#tab-arena .lg-bt>i{font-style:normal;color:var(--muted)}#tab-arena .lg-bt>span{display:flex;align-items:center;gap:7px}#tab-arena .lg-bt>span>span,#tab-arena .lg-bt>.f{display:grid;gap:0;line-height:1.25}#tab-arena .lg-bt span b{font-size:15px}#tab-arena .lg-bt small{font-size:11px;color:var(--muted)}#tab-arena .lg-bt .ar-pk.mn{--cw:36px}#tab-arena .lg-bt .ar-pk.mn em{display:none}',
     '@media(max-width:600px){#tab-arena .lg-tb2.dk .nm{flex-direction:column;align-items:flex-start;gap:6px}#tab-arena .lg-tb2.dk .lg-tgs{gap:3px}#tab-arena .lg-tb2.dk .nm .lg-tg{padding:0 5px 0 3px;font-size:10px}#tab-arena .lg-tg{height:18px;padding:0 6px 0 4px;font-size:10.5px}#tab-arena .lg-tgl>span{grid-template-columns:86px minmax(0,1fr);gap:6px}#tab-arena .lg-tgl small{font-size:12px}#tab-arena .lg-bt{gap:4px}#tab-arena .lg-bt>span{gap:4px}#tab-arena .lg-bt .ar-pk.mn{--cw:28px}#tab-arena .lg-bt span b{font-size:13px}#tab-arena .lg-bt>span small{font-size:9.5px}#tab-arena .lg-bt>b{font-size:12px}}',
+    '#tab-arena :is(.lg-ls,.lg-pg){grid-auto-flow:row dense}#tab-arena .lg-sxd{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}#tab-arena .lg-sxd .lg-dx{border-top:0}#tab-arena .lg-cd[data-sx]{cursor:pointer}#tab-arena .lg-cd[data-sx]:hover{border-color:var(--accent)}#tab-arena .lg-cd.sxo{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}#tab-arena button.lg-sx{position:absolute;right:2px;top:2px;z-index:6;width:26px;height:22px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);display:grid;place-items:center}#tab-arena .lg-sx svg{width:15px;height:15px;transition:transform .15s}#tab-arena .lg-cd.sxo .lg-sx svg{transform:rotate(180deg)}',
     '#tab-arena .lg-frw{min-width:0}#tab-arena .lg-frq{display:grid;gap:8px;margin:0 0 14px}#tab-arena .lg-frq small{font-size:12.5px;color:var(--muted)}#tab-arena .lg-frq small.r{color:var(--bad)}#tab-arena .lg-frq .lg-gb.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}#tab-arena .lg-frf{display:flex;gap:8px;max-width:360px}#tab-arena .lg-frf input{flex:1;min-width:0;height:36px;box-sizing:border-box;padding:0 12px;border-radius:10px;font-size:14px;text-align:left;text-align-last:left}#tab-arena .lg-frf button{flex:none;min-height:36px;padding:0 16px}#tab-arena .lg-fd{margin:0 0 10px;font-size:14.5px}#tab-arena .lg-fd .g{color:var(--ok)}#tab-arena .lg-fd .r{color:var(--bad)}#tab-arena .lg-bt.a>b{color:#4c9dff}#tab-arena .lg-bt.b>b{color:#ff6b5e}#tab-arena .lg-bt>b{width:34px}',
     '#tab-arena .lg-fc{--l:74px;position:relative;margin:16px 0 0;padding:20px 10px 0 0;font-size:12px}#tab-arena .lg-fc .r{display:grid;grid-template-columns:var(--l) minmax(0,1fr);gap:12px;align-items:center;height:22px}#tab-arena .lg-fc .r>span:first-child{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}#tab-arena .lg-fc .t{position:relative;height:100%}#tab-arena .lg-fc .t>*{position:absolute;top:50%}#tab-arena .lg-fc .t>i{width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--c)}#tab-arena .lg-fc .t>u{height:2px;margin-top:-1px;background:var(--c);opacity:.6}#tab-arena .lg-fc .t>b{width:17px;height:17px;margin:-8.5px;border-radius:50%;background:var(--c);color:#fff;font-size:11px;line-height:17px;text-align:center}#tab-arena .lg-fc .c0{--c:#2fc4b2}#tab-arena .lg-fc .c1{--c:#f0728a}#tab-arena .lg-fc .c2{--c:#3bbf83}#tab-arena .lg-fc .c3{--c:#9ac42e}#tab-arena .lg-fc .c4{--c:#a487f0}#tab-arena .lg-fc .sum{height:26px;font-weight:700}#tab-arena .lg-fc .sum>span:first-child{color:var(--c)}#tab-arena .lg-fc .a{--c:#3d8ff5}#tab-arena .lg-fc .b{--c:#f0503f}#tab-arena .lg-fc hr{border:0;border-top:1px dashed var(--line);margin:6px 0}#tab-arena .lg-fc .ax{height:20px;border-top:1px solid var(--line)}#tab-arena .lg-fc .ax .t>i{width:auto;height:auto;margin:0;top:3px;transform:translateX(-50%);background:none;font-style:normal;color:var(--muted);font-size:11px}#tab-arena .lg-fc .ln{position:absolute;top:0;bottom:20px;left:calc(var(--l) + 12px);right:10px;pointer-events:none}#tab-arena .lg-fc .ln>i{position:absolute;top:18px;bottom:0;border-left:1.5px dashed #e0a63a99}#tab-arena .lg-fc .ln>.ev{border-color:#f0503f99}#tab-arena .lg-fc .ln>:is(.a,.b){border-left:2px solid var(--c)}#tab-arena .lg-fc .ln b{position:absolute;top:-18px;left:0;transform:translateX(-50%);font-size:11px;font-style:normal;white-space:nowrap;color:var(--muted)}#tab-arena .lg-fc .ln .ev b{top:-3px;padding:0 3px;border-radius:4px;background:var(--card,#1b212b);color:var(--bad)}',
     '@media(max-width:600px){#tab-arena .lg-fc{--l:52px;font-size:11px}#tab-arena .lg-fc .r{gap:8px}#tab-arena .lg-fc .ln{left:calc(var(--l) + 8px)}#tab-arena .lg-fc .t>i{width:5px;height:5px;margin:-2.5px}#tab-arena .lg-frf input{font-size:16px}#tab-arena .lg-frf{max-width:none}#tab-arena .lg-frq .lg-dd{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#tab-arena .lg-dx h4.lg-h4b{flex-wrap:wrap}#tab-arena .lg-bt>b{width:auto}}',
@@ -312,7 +313,7 @@
     let m = document.getElementById('ar-pick'); if (m) return m;
     m = document.createElement('div'); m.id = 'ar-pick'; m.hidden = true;
     m.innerHTML = '<div class="ar-box" role="dialog" aria-modal="true" aria-labelledby="ar-pt"><div class="ar-row ar-sp"><h2 class="inline" id="ar-pt">니케 선택</h2><button class="ghost sm" type="button" data-close>닫기</button></div>'
-      + '<div style="display:grid;gap:8px"><input class="ar-in" id="ar-pq" type="search" placeholder="이름 또는 초성 (예: ㅎㄹ, 노아)"><div class="ar-seg" id="ar-pph"></div></div><div class="ar-pg" id="ar-pg"></div></div>';
+      + '<div style="display:grid;gap:8px"><input class="ar-in" id="ar-pq" type="search" placeholder="이름 (예: 노아)"><div class="ar-seg" id="ar-pph"></div></div><div class="ar-pg" id="ar-pg"></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', (e) => {
       if (e.target === m || e.target.closest('[data-close]')) { m.hidden = true; return; }
@@ -329,10 +330,9 @@
   }
   function openPick(side, i) { pk.side = side; pk.i = i; const m = pickBox(); m.querySelector('#ar-pt').textContent = side[0] === 'q' ? '검색 덱 ' + (+side[1] + 1) + ' P' + (i + 1) : side[0] === 'b' ? '전투 기록 ' + (side.slice(-1) === 'L' ? '왼쪽' : '오른쪽') + ' P' + (i + 1) : side === 'ex' ? LSIDE.ex : (LSIDE[side] || '') + ' P' + (i + 1); m.querySelector('#ar-pq').value = ''; m.hidden = false; drawPick(); m.querySelector('#ar-pq').focus(); }
   function drawPick() {
-    const m = pickBox(), q = m.querySelector('#ar-pq').value.trim().replace(/\s+/g, '').toLowerCase();
+    const m = pickBox(), q = m.querySelector('#ar-pq').value.replace(/[\sㄱ-ㅣ]+/g, '').toLowerCase(); /* 치는 도중의 자음·모음은 무시 */
     m.querySelector('#ar-pph').innerHTML = [['all', '전체'], ['1', 'Ⅰ'], ['2', 'Ⅱ'], ['3', 'Ⅲ']].map(([v, l]) => '<button type="button" data-ph="' + v + '" class="' + (pk.ph === v ? 'on' : '') + '">' + l + '</button>').join('');
-    const isCho = q && /^[ㄱ-ㅎ]+$/.test(q);
-    const hit = (n) => { if (!q) return true; const nm = n.ko.replace(/\s+/g, '').toLowerCase(), nk = NICKS[n.id] || []; /* 실전기록 별명(스화·프바…)도 찾음 */ return isCho ? cho(nm).includes(q) || nk.some((k) => cho(k).includes(q)) : nm.includes(q) || nk.some((k) => k.includes(q)) || (n.en || '').toLowerCase().includes(q) || (n.s || []).some((s) => s.includes(q)); };
+    const hit = (n) => { if (!q) return true; const nm = n.ko.replace(/\s+/g, '').toLowerCase(), nk = NICKS[n.id] || []; /* 실전기록 별명(스화·프바…)도 찾음 */ return nm.includes(q) || nk.some((k) => k.includes(q)) || (n.en || '').toLowerCase().includes(q) || (n.s || []).some((s) => s.includes(q)); };
     const list = ALL.filter((n) => (pk.ph === 'all' || n.b === +pk.ph || n.b === 0) && hit(n)).sort((a, b) => rkOf(a) - rkOf(b) || a.ko.localeCompare(b.ko, 'ko'));
     m.querySelector('#ar-pg').innerHTML = list.map((n) => '<button type="button" class="ar-pc" data-id="' + esc(n.id) + '" title="' + esc(n.ko) + '">' + (pkRaw(n) || '') + '<span>' + esc(n.ko) + '</span></button>').join('') || '<p class="muted">찾는 니케가 없습니다.</p>';
   }
@@ -906,12 +906,6 @@
     const flat = w.replace(/\s+/g, '').toLowerCase();
     const n = byKo[w] || E.get(w) || ALL.find((x) => x.ko.replace(/\s+/g, '').toLowerCase() === flat || (x.en || '').replace(/\s+/g, '').toLowerCase() === flat);
     if (n) return n.id;
-    if (/^[ㄱ-ㅎ]+$/.test(w)) { /* 초성: 별명이나 이름 하나로만 정해질 때 */
-      const hit = new Set();
-      Object.keys(AL).forEach((k) => { const m = AL[k] && byKo[AL[k]]; if (m && !TYPO.has(k) && cho(k) === w) hit.add(m.id); });
-      if (!hit.size) ALL.forEach((x) => { if (cho(x.ko.replace(/[^가-힣]/g, '')) === w) hit.add(x.id); });
-      if (hit.size === 1) return [...hit][0];
-    }
     return '?' + w;
   }
   /* 이어 쓴 덱: 앞글자(노블홍자스) 또는 이름을 섞어(노이즈블베비클). 앞글자가 같은 니케가 여럿이면 PvP 티어가 높은 니케 */
@@ -922,46 +916,56 @@
     ALL.forEach((n) => { const k = n.ko.replace(/[^가-힣A-Za-z0-9]/g, ''); if (k.length >= 2 && !NIDX[k]) NIDX[k] = idOfDisp(dispOf(n)) || n.id; });
     return NIDX;
   }
-  /* 앞글자(또는 초성) → 될 수 있는 니케 전부, PvP 티어 높은 순(티어가 같으면 기록에 많이 나온 니케 먼저) */
+  /* 앞글자 → 될 수 있는 니케 전부, PvP 티어 높은 순(티어가 같으면 기록에 많이 나온 니케 먼저). 거의 안 쓰는 니케는 맨 뒤 */
+  let INIS = null; /* INI를 만든 때의 기록 통계. 기록이 바뀌면 다시 만듦 */
+  const useS = () => (BASE || logClean !== true ? null : deckStats());
+  /* 거의 안 쓰는 니케: 기록의 1%도 안 나오고 PvP 티어가 S 이하(새로 나온 SS·SSS 니케는 기록이 없어도 제외) */
+  const rare = (id) => { const S = useS(); return !!S && rkOf(E.get(id)) >= 1.5 && (S.nk.get(canon(id)) || { n: 0 }).n < S.N * 0.01; };
+  /* 거의 안 쓰는 니케의 두 글자 이름이 자주 쓰는 니케들의 앞글자로도 읽히면(아블 = 아니스+블랑) 앞글자로 읽음. 엠마처럼 앞글자 니케가 같은 이름이면 그대로 */
+  function asIni(w) {
+    if (!/^[가-힣]{2}$/.test(w)) return false; const id = nameIdx()[w]; if (!id || !rare(id)) return false;
+    const a = iniList(w[0])[0], b = a && iniList(w[1]).find((x) => canon(x) !== canon(a)); return !!b && !rare(a) && !rare(b) && E.get(a).ko.indexOf(w) < 0;
+  }
   function iniList(ch) {
-    if (INI[ch]) return INI[ch];
-    const S = BASE || logClean !== true ? null : deckStats(), m = {}, c1 = /[ㄱ-ㅎ]/.test(ch), hit = (k) => (c1 ? cho(k[0]) === ch : k[0] === ch);
+    const S = useS(); if (S !== INIS) { INI = {}; INIS = S; } if (INI[ch]) return INI[ch];
+    const m = {}, hit = (k) => k[0] === ch;
     Object.keys(AL).forEach((k) => { const n = !TYPO.has(k) && hit(k) && AL[k] && byKo[AL[k]]; if (n && !m[canon(n.id)]) m[canon(n.id)] = { id: n.id, al: 0 }; });
     ALL.forEach((n) => { if (hit(n.ko) && !m[canon(n.id)]) m[canon(n.id)] = { id: idOfDisp(dispOf(n)) || n.id, al: 1 }; });
-    const L = Object.values(m).map((x) => Object.assign(x, { r: rkOf(E.get(x.id)), n: S ? (S.nk.get(canon(x.id)) || { n: 0 }).n : 0 })).sort((a, b) => a.r - b.r || b.n - a.n || a.al - b.al);
+    const L = Object.values(m).map((x) => Object.assign(x, { r: rkOf(E.get(x.id)), n: S ? (S.nk.get(canon(x.id)) || { n: 0 }).n : 0, x: rare(x.id) })).sort((a, b) => a.x - b.x || a.r - b.r || b.n - a.n || a.al - b.al);
     return (INI[ch] = L.map((x) => x.id));
   }
   /* 원칙: 앞글자가 같으면 PvP 티어가 높은 니케. 같은 앞글자를 또 쓰면(다른 덱이어도) 그다음 티어 니케.
      used = 이미 쓴 니케. 검색 덱 전체에서 같은 니케는 한 번만 쓸 수 있음 → 남은 니케가 없으면 null(빈칸) */
   const iniNext = (ch, used) => iniList(ch).find((x) => !used.has(canon(x))) || null;
-  const isCho5 = (w) => /^[ㄱ-ㅎ]{3,5}$/.test(w);
-  function expandWord(w, used) {
-    const isC = isCho5(w); if (!isC && !/^[가-힣A-Za-z]{2,}$/.test(w)) return null;
-    const idx = nameIdx(); let U = [], i = 0;
-    while (i < w.length) { let hit = null; if (!isC) for (let len = Math.min(10, w.length - i); len >= 2 && !hit; len--) { const id = idx[w.substr(i, len)]; if (id) hit = [id, len]; } if (!hit && !iniList(w[i]).length) return null; U.push(hit ? { id: hit[0] } : { ch: w[i] }); i += hit ? hit[1] : 1; }
+  function expandWord(w, used, nm) { /* nm = 거의 안 쓰는 니케의 이름도 이름으로 읽기 */
+    if (!/^[가-힣A-Za-z]{2,}$/.test(w)) return null;
+    const idx = nameIdx(); let skip = false;
+    const cut = (all) => { const U = []; let i = 0; while (i < w.length) { let hit = null; for (let len = Math.min(10, w.length - i); len >= 2 && !hit; len--) { const k = w.substr(i, len), id = idx[k]; if (id && !all && asIni(k)) skip = true; else if (id) hit = [id, len]; } if (!hit && !iniList(w[i]).length) return null; U.push(hit ? { id: hit[0] } : { ch: w[i] }); i += hit ? hit[1] : 1; } return U; };
+    let U = cut(nm); if (skip && (!U || U.length > 5)) { U = cut(true); skip = false; } if (!U) return null;
     if (w.length === 5 && U.length === 4 && [...w].every((c) => iniList(c).length)) U = [...w].map((ch) => ({ ch })); /* 노아센프헬 = 노·아·센·프·헬 */
     if (U.length < 2 || U.length > 5) return null;
     if (!used) return U; /* 이름으로 쓴 니케만 먼저 살펴볼 때 */
     const out = []; U.forEach((u) => { const id = u.id || iniNext(u.ch, used.all); if (!id) return; const c = canon(id); if (used.has(c)) return; used.add(c); used.all.add(c); out.push(id); });
-    return out;
+    out.skip = skip; return out;
   }
   /* 같은 글자로 읽히는, 기록에 실제로 있는 다른 덱(많이 나온 순 3개). 기본값은 위 원칙대로 두고 눌러서 바꾸게 함 */
   function otherReads(w, ids) {
-    if (BASE || logClean !== true || (!isCho5(w) && !/^[가-힣A-Za-z]{4,}$/.test(w))) return [];
-    const me5 = setKey(ids), c1 = /[ㄱ-ㅎ]/.test(w), idx = nameIdx(), nm = new Map(), out = []; Object.keys(idx).forEach((k) => { if (w.indexOf(k) < 0) return; const c = canon(idx[k]); nm.set(c, (nm.get(c) || []).concat(k)); });
+    if (BASE || logClean !== true || !/^[가-힣A-Za-z]{4,}$/.test(w)) return [];
+    const me5 = setKey(ids), idx = nameIdx(), nm = new Map(), out = []; Object.keys(idx).forEach((k) => { if (w.indexOf(k) < 0) return; const c = canon(idx[k]); nm.set(c, (nm.get(c) || []).concat(k)); });
     const ini = {}; [...w].forEach((ch) => iniList(ch).forEach((id) => { const c = canon(id); (ini[c] = ini[c] || new Set()).add(ch); }));
-    const fit = (i, cs) => { if (i === w.length) return !cs.length; return cs.some((c, k) => { const rest = cs.slice(0, k).concat(cs.slice(k + 1)); return (ini[c] && ini[c].has(w[i]) && fit(i + 1, rest)) || (!c1 && (nm.get(c) || []).some((n) => w.startsWith(n, i) && fit(i + n.length, rest))); }); };
+    const fit = (i, cs) => { if (i === w.length) return !cs.length; return cs.some((c, k) => { const rest = cs.slice(0, k).concat(cs.slice(k + 1)); return (ini[c] && ini[c].has(w[i]) && fit(i + 1, rest)) || (nm.get(c) || []).some((n) => w.startsWith(n, i) && fit(i + n.length, rest)); }); };
     deckStats().dk.forEach((o) => { if (o.k !== me5 && fit(0, o.k.split(','))) out.push(o); });
     return out.sort((a, b) => b.n - a.n).slice(0, 3).map((o) => o.deck);
   }
   /* 글 → 덱 여러 개. 이어 쓴 단어 하나가 한 덱, 띄어 쓴 이름은 5기씩 한 덱 */
   function parseDecks(text) {
-    const decks = [], alt = parseDecks.alt = [], used = new Set(); parseDecks.dup = false; /* 이미 쓴 니케라서 비운 칸이 있음 */ const W = text.replace(/\(.*?\)/g, ' ').trim().split(/\s+/).filter(Boolean).map((w) => ({ w, t: tokOf(w) }));
+    const decks = [], alt = parseDecks.alt = [], used = new Set(); parseDecks.dup = false; /* 이미 쓴 니케라서 비운 칸이 있음 */ const W = text.replace(/\(.*?\)/g, ' ').replace(/[ㄱ-ㅣ]+/g, '').trim().split(/\s+/).filter(Boolean).map((w) => ({ w, t: tokOf(w) }));
+    if (W.every((x) => x.w.length > 1 && (x.t[0] === '?' || asIni(x.w)))) W.forEach((x) => { if (x.t[0] !== '?') { x.nm = x.t; x.t = '?' + x.w; } }); /* 이름을 띄어 쓴 덱이 아닐 때만 */
     /* used = 이미 넣은 니케, used.all = 거기에 뒤에서 이름으로 쓴 니케까지(앞글자가 그 니케를 먼저 가져가지 않게) */
     used.all = new Set(); W.forEach((x) => { if (x.t[0] !== '?') used.all.add(canon(x.t)); else { x.U = expandWord(x.w); (x.U || []).forEach((u) => { if (u.id) used.all.add(canon(u.id)); }); } });
     let cur = []; const flush = () => { if (cur.length) { decks.push(cur); cur = []; } };
-    W.forEach(({ w, t, U }) => {
-      if (U) { flush(); const ex = expandWord(w, used); if (ex.length < U.length) parseDecks.dup = true; if (!ex.length) return; alt[decks.length] = otherReads(w, ex); decks.push(ex); return; }
+    W.forEach(({ w, t, U, nm }) => {
+      if (U) { flush(); const u0 = new Set(used); u0.all = new Set(used.all); const ex = expandWord(w, used); if (ex.length < U.length) parseDecks.dup = true; if (!ex.length) return; const as = nm ? [nm] : ex.skip && expandWord(w, u0, true); alt[decks.length] = (as && as.length && setKey(as) !== setKey(ex) ? [[...as]] : []).concat(otherReads(w, ex)).slice(0, 3); decks.push(ex); return; }
       if (t[0] === '?' && /^[가-힣]$/.test(w)) { t = iniNext(w, used.all) || (iniList(w).length ? null : t); if (!t) { parseDecks.dup = true; return; } } /* 띄어 쓴 앞글자: 자 블 마 비 홍 */
       const c = canon(t); if (used.has(c)) { parseDecks.dup = true; return; } used.add(c); used.all.add(c); cur.push(t); if (cur.length === 5) flush();
     });
@@ -1197,6 +1201,7 @@
   const MORE = {}; /* 결과 더 보기: '덱:단계' → 보여 줄 판 수 */
   const E5 = () => [null, null, null, null, null];
   const IC = (d) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const I_OPEN = IC('<path d="M6 9l6 6 6-6"/>');
   const I_FIRE = '<svg class="i-fire" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff6a3d" d="M12.6 2c.5 3.3-1 5-2.6 6.9C8.3 11 6 13 6 16.2 6 19.6 8.7 22 12 22s6-2.4 6-5.9c0-2.6-1.3-4.3-2.2-6-.4 1.3-1 2-1.9 2.5C14.5 8.8 14.9 5 12.6 2z"/><path fill="#ffc940" d="M12.2 13c.2 1.7-2.2 2.7-2.2 5 0 1.5 1 2.5 2.2 2.5s2.3-1 2.3-2.6c0-1.9-1.3-2.9-2.3-4.9z"/></svg>', I_SHLD = '<svg class="i-shld" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4c9dff" d="M12 2l8 3v6c0 5.5-3.4 9.2-8 11-4.6-1.8-8-5.5-8-11V5z"/><path fill="#b9dbff" d="M12 4.6v14.7c3.2-1.5 5.6-4.3 5.6-8.3V6.7z"/></svg>';
   const I_TRASH = IC('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'), I_SEARCH = IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>');
   const I_SCREEN = IC('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), I_IMG = IC('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4.5 17.5l5-5 3.5 3.5 2.5-2.5 4 4"/>'), I_PASTE = IC('<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v3H9zM9 12h6M9 16h4"/>'), I_PLUS = IC('<path d="M12 5v14M5 12h14"/>');
@@ -1404,9 +1409,11 @@
       .filter((x, i) => i < 12 || (!x.notes.length && x.c.w[0] > x.c.l[0])); /* 이 상대를 이긴 기록이 있는 덱은 비추를 많이 받아도 순위만 내려가고 사라지지 않음 */
   }
   const recDeck = (x) => '<span class="lg-tm u">' + x.deck.map((t) => pkCard(t, x.subs.indexOf(canon(t)) >= 0 ? 'sub' : x.no.indexOf(t) >= 0 ? 'no' : '')).join('') + '</span>';
-  const recHtml = (x, no, top, Q) => { const h = evHtml(x.c, Q), nk = setKey(Q) + '|' + setKey(x.c.deck); /* evHtml이 NEARX를 채운 뒤에 펼침 */
-    return '<div class="lg-cw"><div class="lg-cd' + (top ? ' top' : '') + '"><b class="lg-no">' + no + '</b>' + recDeck(x) + '<div class="lg-in"><div class="lg-evs">' + h + '</div>' + (x.vk ? voteHtml(x.vk) : '') + '</div>'
-      + (x.no.length ? '<span class="lg-est">미보유: ' + esc(x.no.map(nameOf).join(', ')) + '</span>' : '') + (x.notes.length ? '<span class="lg-est">대체(추정): ' + esc(x.notes.join(', ')) + '</span>' : '') + (NOPEN.has(nk) ? nearHtml(nk) : '') + '</div></div>'; };
+  /* 이기는 덱을 누르면 분석 탭의 덱 상세를 그 아래에 폄(한 번에 하나). SX = 펼친 카드. 보유 니케로 바꾼 덱이면 기록이 있는 원래 덱 */
+  let SX = '';
+  const recHtml = (x, no, top, Q) => { const h = evHtml(x.c, Q), nk = setKey(Q) + '|' + setKey(x.c.deck), dk = deckStats().dk, ob = x.deck.length === 5 && dk.get(setKey(x.deck)) || dk.get(setKey(x.c.deck)), sid = (typeof no === 'string' ? 'p' : 'r') + nk, op = !!ob && SX === sid; /* evHtml이 NEARX를 채운 뒤에 펼침 */
+    return '<div class="lg-cw"><div class="lg-cd' + (top ? ' top' : '') + (op ? ' sxo' : '') + '"' + (ob ? ' data-sx="' + esc(sid) + '"' : '') + '><b class="lg-no">' + no + '</b>' + (ob ? '<button type="button" class="lg-sx" data-sxb aria-expanded="' + op + '" aria-label="덱 자세히" title="덱 자세히">' + I_OPEN + '</button>' : '') + recDeck(x) + '<div class="lg-in"><div class="lg-evs">' + h + '</div>' + (x.vk ? voteHtml(x.vk) : '') + '</div>'
+      + (x.no.length ? '<span class="lg-est">미보유: ' + esc(x.no.map(nameOf).join(', ')) + '</span>' : '') + (x.notes.length ? '<span class="lg-est">대체(추정): ' + esc(x.notes.join(', ')) + '</span>' : '') + (NOPEN.has(nk) ? nearHtml(nk) : '') + '</div></div>' + (op ? '<div class="lg-sxd">' + dkDetail(ob, Q.length === 5 ? Q : null) + '</div>' : ''); };
   /* 덱 k와 싸운 전투 목록(뚫은 덱 · 막힌 덱) */
   const DT = {}, capOf = (n) => (n === 1 && window.innerWidth > 600 ? 20 : 8);
   function battlesHtml(k, T) {
@@ -1521,7 +1528,6 @@
     decoy: ['디코이', 'd', '<circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-4 2.5-6 5.5-6s5.5 2 5.5 6"/><path d="M15 5.3a3 3 0 0 1 0 5.4M17 14.5c2 .8 3.5 2.7 3.5 5.5" stroke-dasharray="2 2.6"/>'],
     hide: ['은신', 'd', '<path d="M3 3l18 18M10 6.3A9 9 0 0 1 21 12a12 12 0 0 1-2.5 3.3M6.2 7.7A12 12 0 0 0 3 12c1.6 3.3 5 6 9 6a9 9 0 0 0 3.5-.7"/>'],
     slash: ['일섬', 'a', '<path d="M4 20L20 4M20 4l-1 6M20 4l-6 1M7 13l4 4M4 20l2.5-.5"/>'],
-    aoe: ['광역', 'a', '<circle cx="12" cy="12" r="2.5"/><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M18.4 5.6l-2.5 2.5M8.1 15.9l-2.5 2.5"/>'],
     snipe: ['저격', 'a', '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'],
     stun: ['기절', 'c', '<path d="M13 2L5 13.5h6L10 22l9-12h-6.5z"/>'],
     purge: ['버프 해제', 'c', '<path d="M12 4v10M8 10.5l4 4 4-4M5 20h14"/>'],
@@ -1539,7 +1545,7 @@
   /* 짧게 = 태그만, 길게 = 태그마다 설명 */
   const tgHtml = (id, long) => { const L = tgOf(id); return !L.length ? (long ? '<span class="lg-tgl"><small>특별한 PvP 스킬 없음</small></span>' : '') : long ? '<span class="lg-tgl">' + L.map((x) => '<span>' + tgChip(x) + '<small>' + x.slice(1).map(esc).join('<br>') + '</small></span>').join('') + '</span>' : '<span class="lg-tgs">' + L.map((x) => tgChip(x, 1)).join('') + '</span>'; };
   /* 덱의 핵심 태그: 다섯 명의 태그를 하나로 합쳐 승부를 가르는 순서로 최대 4개. 자기 자신만 지키는 효과는 빼고, 버스트 충전은 2RL 안에 다 차는 덱만 */
-  const DTG = ['inv', 'undy', 'slash', 'stun', 'decoy', 'purge', 'gauge', 'rev', 'hp', 'taunt', 'share', 'noheal', 'snipe', 'dr', 'shield', 'heal', 'aoe'], SELF = new Set(['inv', 'undy', 'rev', 'hp', 'dr', 'shield', 'heal']);
+  const DTG = ['inv', 'undy', 'slash', 'stun', 'decoy', 'purge', 'gauge', 'rev', 'hp', 'taunt', 'share', 'noheal', 'snipe', 'dr', 'shield', 'heal'], SELF = new Set(['inv', 'undy', 'rev', 'hp', 'dr', 'shield', 'heal']);
   function dkTags(o) {
     const S = deckStats(), M = S.dtg || (S.dtg = new Map()); if (M.has(o.k)) return M.get(o.k); const T = {};
     o.deck.forEach((id) => tgOf(id).forEach((x) => { const D = SELF.has(x[0]) ? x.slice(1).filter((d) => d.indexOf('자신') < 0) : x.slice(1); if (D.length) (T[x[0]] = T[x[0]] || []).push([id, D]); }));
@@ -1559,7 +1565,7 @@
   function nkDetail(o, c) {
     const S = deckStats(), tot = o.p.reduce((a, x) => a + x[1], 0), best = o.p.map((x, i) => [x[1] >= 5 ? adj(x) : 0, i]).sort((a, b) => b[0] - a[0])[0], row = (t, L) => (L.length ? '<div><h4>' + t + '</h4><span class="lg-ms">' + L.slice(0, 5).map((m) => '<span>' + mini(m.id) + '<small>' + pct(m.x) + '</small></span>').join('') + '</span></div>' : '');
     const D = [...S.dk.values()].filter((d) => d.k.split(',').indexOf(c) >= 0).sort((a, b) => b.n - a.n).slice(0, 3), foe = mates(c, true).filter((m) => m.x[0] / m.x[1] < 0.5);
-    return '<div class="lg-dx">' + (st.tg ? '' : '<div class="w"><h4>스킬</h4>' + tgHtml(o.id, 1) + '</div>') + (tot ? '<div><h4>포지션 승률</h4><span class="lg-ps">' + o.p.map((x, i) => '<span class="' + (best[0] && best[1] === i ? 'b' : '') + '"><b>P' + (i + 1) + '</b><i style="--h:' + Math.round(x[1] / tot * 100) + '%"></i>' + (x[1] ? pct(x) : '-') + '<small>' + x[1] + '판</small></span>').join('') + '</span></div>' : '')
+    return '<div class="lg-dx">' + (st.tg || !tgOf(o.id).length ? '' : '<div class="w"><h4>스킬</h4>' + tgHtml(o.id, 1) + '</div>') + (tot ? '<div><h4>포지션 승률</h4><span class="lg-ps">' + o.p.map((x, i) => '<span class="' + (best[0] && best[1] === i ? 'b' : '') + '"><b>P' + (i + 1) + '</b><i style="--h:' + Math.round(x[1] / tot * 100) + '%"></i>' + (x[1] ? pct(x) : '-') + '<small>' + x[1] + '판</small></span>').join('') + '</span></div>' : '')
       + row('함께 쓰면 좋은 니케', mates(c, false)) + row('상대하기 어려운 니케', foe)
       + (D.length ? '<div class="w"><h4>많이 쓰는 덱</h4><span class="lg-dd">' + D.map((d) => '<button type="button" class="lg-gb" data-rkd="' + esc(d.k) + '" title="이 덱 분석 보기">' + miniDeck(d.deck) + '<small>' + pct([d.w, d.n]) + ' · ' + d.n + '판</small></button>').join('') + '</span></div>' : '') + cmHtml('n_' + c) + '</div>';
   }
@@ -1578,9 +1584,9 @@
     const T = []; for (let f = 0; f <= mx; f += 40) T.push('<i style="left:' + X(f) + '">' + f + '</i>');
     return '<div class="lg-fc"><div class="ln">' + V.filter((v) => v[1] <= mx).map(([c, f, t]) => '<i class="' + c + '" style="left:' + X(f) + '"><b>' + t + '</b></i>').join('') + '<i class="a" style="left:' + X(ra.full) + '"></i><i class="b" style="left:' + X(rb.full) + '"></i></div>' + side(A, ra, 'a', '이 덱') + '<hr>' + side(B, rb, 'b', '상대') + '<div class="r ax"><span>프레임</span><span class="t">' + T.join('') + '</span></div></div>';
   }
-  function btHtml(deck, k, o) {
-    frSet(k); const S = deckStats(), C = [], add = (c) => { if (c && c.k !== k && !C.some((x) => x.k === c.k) && C.length < 5) C.push(c); };
-    [...o.lo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([x]) => add(S.dk.get(x))); popular(6).forEach(add);
+  function btHtml(deck, k, o, foe0) { /* foe0 = 검색한 상대 덱(있으면 첫 번째 상대) */
+    frSet(k + (foe0 ? '|' + setKey(foe0) : '')); const S = deckStats(), C = [], add = (c) => { if (c && c.k !== k && !C.some((x) => x.k === c.k) && C.length < 5) C.push(c); };
+    if (foe0) add({ k: setKey(foe0), deck: foe0 }); [...o.lo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([x]) => add(S.dk.get(x))); popular(6).forEach(add);
     const foe = FR.d || (C[0] && C[0].deck); if (!foe) return ''; const df = FR.s === 'd', a = burstTime(deck, foe, df), b = burstTime(foe, deck, !df), last = (r) => r.cast[r.cast.length - 1];
     const row = (c, t, r) => '<div class="lg-bt ' + c + '"><b>' + t + '</b><span class="f"><b>' + r.full + 'f</b><small>' + (r.rl ? r.rl + ' 충전' : '충전') + '</small></span>' + (r.cast.length ? r.cast.map((q) => '<i>›</i><span>' + mini(q.id) + '<span><small>' + q.b + '버스트</small><b>' + q.f + 'f</b><small>' + (q.f / 60).toFixed(1) + '초</small></span></span>').join('') : '<small>1·2·3버스트가 모두 있어야 켜집니다</small>') + '</div>';
     const NG = deck.concat(foe).filter((x) => { const n = E.get(x); return !n || !n.g; }).map(nameOf); let h = '<p class="lg-none">' + (NG.length ? esc([...new Set(NG)].join(', ')) + '의 충전량 자료가 아직 없습니다' : '계산할 수 없는 덱입니다') + '</p>';
@@ -1591,14 +1597,14 @@
   }
   function frGo() { const q = $('#lg-frq'), D = q ? deckOf(q.value.trim()) : []; if (!q || !q.value.trim()) return; if (D.length === 5 && D.every((x) => E.get(x))) { FR.d = D; FR.no = ''; } else FR.no = '니케 5명을 찾지 못했습니다'; renderLog(); }
   /* 덱 자세히: 공격·방어 승률, 자리 배치, 잘 잡는 덱·어려운 덱(이 덱과 직접 싸운 기록) */
-  function dkDetail(o) {
+  function dkDetail(o, foe0) {
     const S = deckStats(), foe = new Map(); S.R.forEach((x) => { if (x.w.length !== 5 || x.l.length !== 5) return; const a = setKey(x.w), b = setKey(x.l); if (a === b) return; const k = a === o.k ? b : b === o.k ? a : ''; if (!k) return; const f = foe.get(k) || [0, 0]; if (a === o.k) f[0]++; f[1]++; foe.set(k, f); });
     const F = [...foe.entries()].filter(([k]) => S.dk.has(k)), good = F.filter(([, x]) => x[0] * 2 > x[1]).sort((a, b) => adj(b[1]) - adj(a[1])).slice(0, 3), hard = F.filter(([, x]) => x[0] * 2 < x[1]).sort((a, b) => adj(a[1]) - adj(b[1])).slice(0, 3);
     const bar = (t, x) => '<span class="lg-ad"><b>' + t + '</b><i><u style="width:' + (x[1] ? Math.round(x[0] / x[1] * 100) : 0) + '%"></u></i><span>' + (x[1] ? pct(x) : '-') + '</span><small>' + x[1] + '판</small></span>';
     const btn = (k, deck, sm) => '<button type="button" class="lg-gb" data-rkd="' + esc(k) + '" title="이 덱 분석 보기">' + miniDeck(deck) + '<small>' + sm + '</small></button>', vs = (x) => (x[0] * 2 > x[1] ? '<b>' + x[0] + '승</b> ' + (x[1] - x[0]) + '패' : x[0] + '승 <b class="r">' + (x[1] - x[0]) + '패</b>');
     const OD = [...o.od.values()].sort((a, b) => b.n - a.n || b.w - a.w).slice(0, 3), sec = (t, h) => (h ? '<div class="w"><h4>' + t + '</h4><span class="lg-dd">' + h + '</span></div>' : '');
     return '<div class="lg-dx"><div class="w lg-dh"><span class="lg-ads">' + bar('전체', [o.w, o.n]) + bar('공격', o.a) + bar('방어', o.d) + '</span><button type="button" class="primary" data-lq-set="' + esc(o.deck.join(',')) + '">이기는 덱 찾기</button></div>'
-      + btHtml(OD.length ? OD[0].deck : o.deck, o.k, o) + (dkTags(o).length ? '<div class="w"><h4 class="lg-h4b">핵심 스킬' + tgBtn() + '</h4>' + dkTgHtml(o, st.tg) + '</div>' : '')
+      + btHtml(OD.length ? OD[0].deck : o.deck, o.k, o, foe0) + (dkTags(o).length ? '<div class="w"><h4 class="lg-h4b">핵심 스킬' + tgBtn() + '</h4>' + dkTgHtml(o, st.tg) + '</div>' : '')
       + sec('자주 쓰는 배치', OD.map((q) => '<span class="lg-gb st">' + miniDeck(q.deck) + '<small>' + pct([q.w, q.n]) + ' · ' + q.n + '판</small></span>').join(''))
       + sec('상대하기 어려운 덱', hard.map(([k, x]) => btn(k, S.dk.get(k).deck, vs(x))).join('')) + sec('잘 잡는 덱', good.map(([k, x]) => btn(k, S.dk.get(k).deck, vs(x))).join('')) + cmHtml('d_' + o.k.split(',').join('_')) + '</div>';
   }
@@ -1621,8 +1627,9 @@
   /* 덜 넣은 덱·여러 뜻으로 읽히는 글 → 기록에 있는 덱 중에서 고르기 */
   const miniDeck = (d, Q) => d.map((x) => pkCard(x, Q && Q.length && inDeck(Q, x) ? '' : Q ? 'nw' : '')).join('');
   function guessHtml(k, Q) {
-    let L = [], t = ''; if ((ALTQ[k] || []).length) { L = ALTQ[k]; t = '다른 덱인가요?'; }
-    else if (Q.length && Q.length < 5 && Q.every((x) => x[0] !== '?')) { const q = Q.map(canon); L = [...deckStats().dk.values()].filter((c) => { const s = c.k.split(','); return q.every((x) => s.indexOf(x) >= 0); }).sort((a, b) => b.n - a.n).map((c) => c.deck); t = '이 덱인가요?'; }
+    let L = [], t = ''; const A = ALTQ[k] || []; if (A.some((d) => d.length === 5)) { L = A; t = '다른 덱인가요?'; }
+    else if (Q.length && Q.length < 5 && Q.every((x) => x[0] !== '?')) { const q = Q.map(canon); L = [...deckStats().dk.values()].filter((c) => { const s = c.k.split(','); return q.every((x) => s.indexOf(x) >= 0); }).sort((a, b) => b.n - a.n).map((c) => c.deck).slice(0, A.length ? 5 : 6).concat(A); t = '이 덱인가요?'; }
+    else if (A.length) { L = A; t = '다른 덱인가요?'; }
     const oth = new Set(); st.lqs.forEach((d, i) => { if (i !== k) d.forEach((x) => { if (x) oth.add(canon(x)); }); }); L = L.filter((d) => !d.some((x) => oth.has(canon(x)))); /* 다른 검색 덱에 있는 니케가 든 덱은 뺌 */
     if (!L.length) return ''; const S = deckStats();
     return '<div class="lg-gs"><small>' + t + '</small>' + L.slice(0, 6).map((d) => { const o = S.dk.get(setKey(d)); return '<button type="button" class="lg-gb" data-guess="' + k + ':' + esc(d.join(',')) + '">' + miniDeck(d, Q) + (o ? '<small>' + o.n + '판</small>' : '') + '</button>'; }).join('') + '</div>';
@@ -1776,6 +1783,7 @@
     if (t.closest('[data-arhelp]')) { helpOpen(); return true; }
     if (t.closest('[data-lclear]')) { const q = $('#lg-q'); q.value = ''; q.style.height = ''; logNote = ''; clearTimeout(logT); setDecks([]); renderLog(); q.focus(); return true; }
     const gs = t.closest('[data-guess]'); if (gs) { const [k, ids] = gs.dataset.guess.split(':'); if (st.lqs[+k]) { st.lqs[+k] = ids.split(','); st.lqxs[+k] = []; logQueryTouched(); SAC[+k] = null; SASK[+k] = []; save(); renderLog(); } return true; }
+    const sx = t.closest('[data-sx]'); if (sx && (t.closest('[data-sxb]') || !t.closest('button,a,input,.lg-nr'))) { SX = SX === sx.dataset.sx ? '' : sx.dataset.sx; if (SX) FR.s = 'a'; const y = sx.getBoundingClientRect().top; renderLog(); const e = [...document.querySelectorAll('#tab-arena [data-sx]')].find((n) => n.dataset.sx === sx.dataset.sx); if (e) window.scrollBy(0, e.getBoundingClientRect().top - y); return true; }
     if (t.closest('[data-demo]')) { demo(); return true; }
     if (t.closest('[data-pickimg]')) { $('#lg-file').click(); return true; }
     const gt = t.closest('[data-gorank]'); if (gt) { st.ltab = 't'; save(); renderLog(); window.scrollTo({ top: 0 }); return true; }
@@ -1784,7 +1792,7 @@
     if (t.closest('[data-frgo]')) { frGo(); return true; }
     if (t.closest('[data-tagd]')) { st.tg = st.tg ? 0 : 1; save(); renderLog(); return true; }
     const rk = t.closest('[data-rk]'); if (rk) { const [a, b] = rk.dataset.rk.split(':'); RK[a] = b; if (a !== 'x' && a !== 'o') { RK.x = ''; delete MORE.rk; } renderLog(); return true; }
-    const rkd = t.closest('[data-rkd]'); if (rkd) { RK.v = 'd'; RK.s = 'n'; RK.x = rkd.dataset.rkd; renderLog(); const e = document.querySelector('#tab-arena .lg-td.op'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); return true; }
+    const rkd = t.closest('[data-rkd]'); if (rkd) { RK.v = 'd'; RK.s = 'n'; RK.x = rkd.dataset.rkd; if (st.ltab !== 't') { st.ltab = 't'; save(); } renderLog(); const e = document.querySelector('#tab-arena .lg-td.op'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); return true; }
     const sh = t.closest('[data-share]'); if (sh) { const u = location.origin + location.pathname + '?deck=' + st.lqs.filter((d) => d.some(Boolean)).map((d) => d.filter(Boolean).join('.')).join('_') + '#arena', ok = (m) => { sh.textContent = m; setTimeout(() => { if (sh.isConnected) sh.textContent = '링크 복사'; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => ok('복사했습니다'), () => ok('복사하지 못했습니다')); else ok('복사하지 못했습니다'); return true; }
     if (t.closest('[data-lpaste]')) { logPaste(); return true; }
     if (t.closest('[data-vstop]')) { VID.stop = true; return true; }
@@ -1834,7 +1842,7 @@
     for (let a = 0, bn = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) for (let c = b + 1; c < all.length; c++) { const T = [all[a], all[b], all[c]]; if (bn === 3 || new Set(T.flatMap((x) => x.d.map(canon))).size < 15) continue; const p = planFor(T.map((x) => x.R)) || [], n = p.filter((x) => x.x).length; if (n > bn) { bn = n; tri = T; pl = p; } }
     const PS = tri.map((x) => x.d), pick = (k) => { const p = pl.find((x) => x.k === k); return p && p.x ? p.x.deck : null; };
     return [
-      ['상대 덱을 입력하세요', '이름 첫 글자나 초성(ㅈㅂㅁㅂㅎ)만 이어 써도 됩니다. 순서는 상관없습니다.', bar([...'자블마비홍'].map((c, i) => '<span style="animation-delay:' + (0.4 + i * 0.28) + 's">' + c + '</span>').join('')) + '<div style="--cw:48px">' + dk(Q, 'o', 2, 0.12) + '</div>'],
+      ['상대 덱을 입력하세요', '이름 첫 글자만 이어 써도 됩니다. 순서는 상관없습니다.', bar([...'자블마비홍'].map((c, i) => '<span style="animation-delay:' + (0.4 + i * 0.28) + 's">' + c + '</span>').join('')) + '<div style="--cw:48px">' + dk(Q, 'o', 2, 0.12) + '</div>'],
       ['화면공유로 편하게', PHONE ? 'PC에서는 게임 화면을 공유하면 상대 덱을 자동으로 읽습니다. 휴대폰에서는 대전 화면 스크린샷을 이미지 버튼으로 넣어 주세요.' : '화면 공유 버튼을 누르고 니케 창을 고르세요. 대전 화면이 나오면 상대 덱을 자동으로 읽습니다.',
         '<div class="av-ph" style="--a:0s;--b:3.4s">' + '<div class="av-in">' + I_SEARCH + '<b></b><span class="av-tap" style="--d:.7s">' + I_SCREEN + '</span></div>' + up(1.2, '<div class="av-sel"><b>공유할 창 선택</b><div><span class="av-win p" style="--d:2s"><i class="g">VS</i>NIKKE</span><span class="av-win"><i></i>다른 창</span></div><span class="av-ok av-tap" style="--d:2.7s">공유</span></div>') + '</div>'
         + '<div class="av-ph" style="--a:3.4s;--b:99s"><div class="av-shot" style="--cw:20px;--sd:3.9s">' + dk(Q, 'o', 0) + 'VS' + dk(cd, '', 0) + '</div><div style="--cw:46px">' + dk(Q, 'o', 5.2, 0.12) + '</div></div>', 8000],
