@@ -159,8 +159,8 @@
     '#tab-arena .lg-cell{border:0;background:none;padding:0;margin:0;border-radius:6px!important;cursor:pointer;color:inherit;font:inherit}',
     '#tab-arena .lg-ask{font-size:13px;font-weight:700;color:var(--warn-ink)}',
     '#tab-arena .lg-askr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}',
-    '#tab-arena .lg-askr img{height:26px;border-radius:4px}',
-    '#tab-arena .lg-askr button{padding:2px 8px;font-size:12px}',
+    '#tab-arena .lg-askr>img{height:26px;border-radius:4px}','#tab-arena .lg-askr .lg-cell .ar-pk{--cw:46px}',
+    '#tab-arena .lg-askr button.ghost{padding:2px 8px;font-size:12px}',
     /* 제외 니케 */
     '#tab-arena .lg-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}',
     '#tab-arena .lg-xc{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);font-size:12.5px}',
@@ -173,14 +173,12 @@
     '#ar-pick[hidden]{display:none}',
     '.ar-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);max-height:92vh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:14px}',
     '#ar-pick .ar-in{min-height:40px;border:1px solid var(--input-line);background:var(--input);color:inherit;border-radius:8px;padding:6px 10px;font:inherit;font-size:16px;width:100%}',
-    '.ar-pg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:150px;gap:8px;align-content:start;padding:2px}',
-    '#ar-pick .ar-pc{position:relative;display:block;width:100%;height:150px;border:1px solid var(--line);border-radius:10px!important;overflow:hidden;background:var(--input);cursor:pointer;padding:0;margin:0;color:inherit;font:inherit;text-align:left}',
-    '#ar-pick .ar-pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}',
-    '#ar-pick .ar-pc::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.85))}',
-    '#ar-pick .ar-pc span{position:absolute;left:6px;right:6px;bottom:5px;z-index:2;color:#fff;font-size:13px;font-weight:700;line-height:1.25;text-align:left;word-break:keep-all}',
-    '#ar-pick .ar-pc i{position:absolute;inset:0 0 auto 0;height:4px;background:var(--ec);z-index:2}',
-    '#ar-pick .ar-pc:hover{border-color:var(--accent)}',
-    '@media(max-width:600px){.ar-pg{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:118px;gap:6px}#ar-pick .ar-pc{height:118px}#ar-pick .ar-pc span{font-size:11.5px;left:4px;right:4px}#ar-pick .ar-box{padding:12px 10px;height:92vh;height:92dvh}#ar-pick .ar-seg button{padding:7px 14px}}',
+    '.ar-pg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 8px;align-content:start;padding:2px}',
+    '#ar-pick .ar-pc{display:block;width:100%;height:auto;container-type:inline-size;border:0;background:none;cursor:pointer;padding:0;margin:0;color:inherit;font:inherit;text-align:center}',
+    '#ar-pick .ar-pc .pk{--cw:100cqw;cursor:inherit;touch-action:auto;transform:none}#ar-pick .ar-pc .pk-nm{display:none}',
+    '#ar-pick .ar-pc>span{display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.25;word-break:keep-all}',
+    '#ar-pick .ar-pc:is(:hover,:focus-visible) .pk{outline:2px solid var(--accent);outline-offset:1px;border-radius:8px}',
+    '@media(max-width:600px){.ar-pg{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}#ar-pick .ar-pc>span{font-size:11px}#ar-pick .ar-box{padding:12px 10px;height:92vh;height:92dvh}#ar-pick .ar-seg button{padding:7px 14px}}',
     /* 사용법(영상형): 장면이 저절로 넘어감 */
     '#ar-help{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.65)}',
     '#ar-help[hidden]{display:none}',
@@ -287,7 +285,7 @@
     const isCho = q && /^[ㄱ-ㅎ]+$/.test(q);
     const hit = (n) => { if (!q) return true; const nm = n.ko.replace(/\s+/g, '').toLowerCase(), nk = NICKS[n.id] || []; /* 실전기록 별명(스화·프바…)도 찾음 */ return isCho ? cho(nm).includes(q) || nk.some((k) => cho(k).includes(q)) : nm.includes(q) || nk.some((k) => k.includes(q)) || (n.en || '').toLowerCase().includes(q) || (n.s || []).some((s) => s.includes(q)); };
     const list = ALL.filter((n) => (pk.ph === 'all' || n.b === +pk.ph || n.b === 0) && hit(n)).sort((a, b) => (RANKS[a.rank] - RANKS[b.rank]) || a.ko.localeCompare(b.ko, 'ko'));
-    m.querySelector('#ar-pg').innerHTML = list.map((n) => '<button type="button" class="ar-pc" data-id="' + esc(n.id) + '" style="--ec:' + (ELC[n.e] || '#888') + '" title="' + esc(n.ko) + '">' + (img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<i></i><span>' + esc(n.ko) + ' ' + PH[n.b] + '</span></button>').join('') || '<p class="muted">찾는 니케가 없습니다.</p>';
+    m.querySelector('#ar-pg').innerHTML = list.map((n) => '<button type="button" class="ar-pc" data-id="' + esc(n.id) + '" title="' + esc(n.ko) + '">' + (pkRaw(n) || '') + '<span>' + esc(n.ko) + '</span></button>').join('') || '<p class="muted">찾는 니케가 없습니다.</p>';
   }
 
   /* ---------- 스크린샷 인식 ----------
@@ -416,8 +414,11 @@
     g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = font; g.textBaseline = 'alphabetic'; g.fillText(name, 0, S.base * k);
     if (sc && sc < k) { const c2 = document.createElement('canvas'), z = sc / k; c2.width = Math.ceil(w * z); c2.height = Math.ceil(h * z); const q = c2.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, c2.width, c2.height); q.fillStyle = '#fff'; q.font = '700 ' + (small ? S.P2 : S.P) * sc + 'px ' + NFONT; q.textBaseline = 'alphabetic'; q.fillText(name, 0, S.base * sc); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(c2, 0, 0, c2.width / z, c2.height / z); }
     const d = g.getImageData(0, 0, w, h).data, xs = [], ys = [], vs = [], col = new Float32Array(w); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = d[(y * w + x) * 4]; if (v > 20) { xs.push(x); ys.push(y); vs.push(v); col[x] += v; } }
-    return (lnT[c0] = { w, xs, ys, vs, col });
+    const cx = [0]; for (let i = 1; i <= name.length; i++) cx.push(g.measureText(name.slice(0, i)).width);
+    return (lnT[c0] = { w, h, xs, ys, vs, col, cx, name });
   }
+  /* 이름 틀을 미리 만들어 첫 판도 빨리 읽게 함(조금씩 나눠서) */
+  function lnWarm() { const A = Object.keys(DISP), kd = [['log', false], ['log', true], ['card', false]]; let i = 0; const go = () => { const t = performance.now(); while (i < A.length * 3 && performance.now() - t < 12) { const [k, sm] = kd[i / A.length | 0]; lnTpl(k, A[i % A.length], sm, LN[k].k, 0); i++; } if (i < A.length * 3) setTimeout(go, 0); }; go(); }
   /* (X, Y) = 칸 왼쪽 위(화면 좌표), sc = 화면 배율, side = 'l'|'r' 맞춤. → [{ k 이름, s 일치도 }] 높은 순 */
   function lnRead(D, key, X, Y, sc, side, names, fine) {
     const S = LN[key], k = fine ? S.k * 2 : S.k, W = S.W * k | 0, H = S.H * k | 0, N = W * H, O = new Float32Array(N), q = Math.max(1, Math.min(4, Math.ceil(sc / k * 1.5)));
@@ -430,9 +431,15 @@
     let c1 = 0, c2 = 0; for (let x = 0; x < W; x++) { c1 += col[x]; c2 += col[x] * col[x]; } const cv = c2 - c1 * c1 / W;
     const F0 = S.fd && S.fd[side], RP = F0 && new Float32Array(W).map((_, x) => Math.max(0, Math.min(1, ((x + 0.5) / k - F0[0]) / 9, (F0[1] - (x + 0.5) / k) / 9)));
     const at = (T, dx, dy, rp) => { let st = 0, stt = 0, ot = 0; for (let i = 0; i < T.xs.length; i++) { const x = T.xs[i] + dx, y = T.ys[i] + dy; if (x < 0 || x >= W || y < 0 || y >= H) continue; const v = rp ? T.vs[i] * rp[x] : T.vs[i]; st += v; stt += v * v; ot += v * O[y * W + x]; } const vt = stt - st * st / N; return vt > 0 ? (ot - so * st / N) / Math.sqrt(vo * vt) : -1; };
+    /* 글자 하나하나의 일치도 중 가장 낮은 값: 목록에 없는 이름이 한두 글자만 같은 다른 이름(마스트 → 비스킷)으로 읽히지 않게 */
+    const m1 = fine ? 2 : 1, glyph = ([T, dx, dy, rp]) => { let lo = 1; const G = new Float32Array(T.w * T.h); for (let i = 0; i < T.xs.length; i++) G[T.ys[i] * T.w + T.xs[i]] = T.vs[i];
+      for (let c = 0; c < T.name.length; c++) { if (/[\s:.()]/.test(T.name[c])) continue; const a = Math.round(T.cx[c]), b = Math.min(T.w, Math.round(T.cx[c + 1])); const e = rp ? 4 * k : 0; if (Math.min(b + dx, W - e) - Math.max(a + dx, e) < (b - a) * 0.55) continue; /* 절반 넘게 보이는 글자만 */
+        let best = -1; for (let ox = -m1; ox <= m1; ox++) { let n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0; for (let y = 0; y < T.h; y++) { const Y1 = y + dy; if (Y1 < 0 || Y1 >= H) continue; for (let x = a; x < b; x++) { const X1 = x + dx + ox; if (X1 < 0 || X1 >= W) continue; const u = G[y * T.w + x] * (rp ? rp[x + dx] : 1), v = O[Y1 * W + X1]; n++; sa += u; sb += v; saa += u * u; sbb += v * v; sab += u * v; } }
+          const va = saa - sa * sa / n, vb = sbb - sb * sb / n, r = va > 0 && vb > 0 ? (sab - sa * sb / n) / Math.sqrt(va * vb) : -1; if (r > best) best = r; }
+        if (best < lo) lo = best; } return lo; };
     const R = names.map((nm) => {
       const tp = (small) => lnTpl(key, nm, small, k, fine ? sc : 0), ry = fine ? 4 : 2, m = fine ? 2 : 1;
-      let T = tp(false), s = -1; const near = (d0, r, rp) => { r *= m; for (let dx = d0 - r; dx <= d0 + r; dx++) for (let dy = -ry; dy <= ry; dy++) { const v = at(T, dx, dy, rp) - (rp ? 0.03 : 0); if (v > s) s = v; } };
+      let T = tp(false), s = -1, B = null; const near = (d0, r, rp) => { r *= m; for (let dx = d0 - r; dx <= d0 + r; dx++) for (let dy = -ry; dy <= ry; dy++) { const v = at(T, dx, dy, rp) - (rp ? 0.03 : 0); if (v > s) { s = v; B = [T, dx, dy, rp]; } } };
       const fit = () => {
         near(Math.round(side === 'r' ? S.r * k - T.w : S.l * k), S.j || 2);
         if (T.w > (S.W - 10) * k) { /* 흘러가는 이름: 세로로 합친 모양으로 위치 셋을 고른 뒤 자세히 */
@@ -441,20 +448,24 @@
         }
       };
       fit(); if (S.P2 && T.w > (S.W - 18) * k) { T = tp(true); fit(); } /* 긴 이름은 게임이 조금 작게 그리기도 함 */
-      return { k: nm, s };
+      return { k: nm, s, B };
     }).sort((a, b) => b.s - a.s);
     /* 1·2등이 비슷하면 상위 후보만 두 배로 촘촘하게 다시 비교 */
+    R.forEach((r, i) => { r.g = i < 3 && r.B ? glyph(r.B) : 1; r.lim = key === 'log' ? 0.78 : r.B && r.B[0].w > W ? 0.6 : 0.7; r.B = null; });
     if (!fine && R[0] && R[0].s >= 0.5 && R[1] && R[0].s - R[1].s < 0.08) { const top = R.filter((x) => x.s >= R[0].s - 0.1).slice(0, 8), F = lnRead(D, key, X, Y, sc, side, top.map((x) => x.k), true); if (F.length) return F.concat(R.slice(top.length).map((x) => ({ k: x.k, s: Math.min(x.s, F[F.length - 1].s) }))); }
     return R;
   }
   /* 이름 점수표 → 뚜렷하면 그 이름. 비슷한 이름이 있으면 그 안에서만 초상화로 가림(ports 점수 fn). 그래도 애매하면 null */
+  const gOk = (x) => x && x.g >= (x.lim || 0); /* 맞게 읽은 이름은 모든 글자가 0.8 이상(전투 기록 화면 60칸), 다른 이름은 틀린 글자가 낮음. 대전 화면 카드는 글자가 작고 긴 이름은 잘려 있어 낮춤 */
   function lnPick(T, portOf) {
+    if (!gOk(T[0])) return null; /* 1등인데 글자가 다르면 목록에 없는 이름 → 확정하지 않음(후보로만) */
     if (!T[0] || T[0].s < 0.55) return null; if (T[0].s - (T[1] ? T[1].s : 0) >= (T[0].s >= 0.93 ? 0.012 : 0.025)) return T[0];
     const L = T.filter((x) => x.s >= T[0].s - 0.02).slice(0, 6), codes = L.map((x) => saKey(DISP[x.k][0])), P = portOf ? portOf(codes) : []; if (!P[0]) return null;
-    const p0 = P[0], d = p0.s - (P[1] ? P[1].s : -1); return p0.s >= 0.6 && d >= 0.2 ? L[codes.indexOf(p0.c)] || null : null;
+    const p0 = P[0], d = p0.s - (P[1] ? P[1].s : -1); const c = L[codes.indexOf(p0.c)]; return p0.s >= 0.6 && d >= 0.2 && gOk(c) ? c : null;
   }
   /* 속성 아이콘으로 거른 이름들과 비교, 맞는 게 없으면(아이콘을 잘못 봤을 때) 전체와 비교 */
-  function lnFind(es, read) { const all = Object.keys(DISP); if (es) { const T = read(all.filter((k) => es.some((e) => DEL[k].has(e)))); if (T[0] && T[0].s >= 0.6) return T; const U = read(all); return U[0] && T[0] && U[0].s < T[0].s + 0.1 ? T : U; } return read(all); }
+  function lnFind(es, read) { const all = Object.keys(DISP); if (es) { const T = read(all.filter((k) => es.some((e) => DEL[k].has(e)))); if (T[0] && T[0].s >= 0.6 && gOk(T[0])) return T;
+      const U = read(all); return !U[0] || (T[0] && (U[0].s < T[0].s + 0.1) && !(U[0].k !== T[0].k && U[0].g >= 0.88 && U[0].s > T[0].s + 0.03)) ? T : U; } return read(all); }
   const lnSug = (T) => T.slice(0, 4).filter((x) => x.s >= 0.3).map((x) => idOfDisp(x.k)).filter(Boolean);
   /* 한 덱에 같은 니케는 하나: 겹치면 점수가 낮은 칸을 비움 */
   function lnUniq(C) { C.forEach((a, i) => C.forEach((b, j) => { if (i !== j && a.id && b.id && canon(a.id) === canon(b.id) && (a.ts || 0) <= (b.ts || 0) && a.how !== 'user') a.id = null; })); }
@@ -565,41 +576,41 @@
   /* 현황 한 줄: 목록에 쌓지 않고 같은 자리에서 글만 바뀜(상태 창 맨 위 · 사이트의 상태 줄).
      WATCH.view = 지금 화면에서 읽은 것({ q 전투 기록 } | { k, C 검색 덱 }), WATCH.why = 못 읽은 이유, WATCH.stT = 화면이 멈춘 때 */
   const STUCK = 5000, stuck = () => Date.now() - (WATCH.stT || 0) >= STUCK;
-  const unsure = (c) => (c.sug || []).slice(0, 2).map(nameOf).join(' / ') || '후보 없음';
-  function liveText() {
-    if (!WATCH.on) return ['', 'i'];
-    const reg = st.ltab === 'r', v = WATCH.view;
-    if (WATCH.noT && Date.now() - WATCH.noT >= STUCK) return ['게임 화면이 들어오지 않습니다. 게임 창이 최소화되어 있으면 다시 띄워 주세요.', 'w'];
-    if (v) {
-      const L = v.q ? v.q.cells.L.map((c, i) => ({ c, ok: v.q.L[i], at: '왼쪽 ' + (i + 1) })).concat(v.q.cells.R.map((c, i) => ({ c, ok: v.q.R[i], at: '오른쪽 ' + (i + 1) }))) : v.C.map((c, i) => ({ c, ok: (st.lqs[v.k] || [])[i] || c.id, at: (i + 1) + '번' }));
-      const miss = L.filter((x) => !x.ok), n = '(' + (L.length - miss.length) + '/' + L.length + ') ';
-      if (miss.length) return WATCH.cur && !stuck() ? [n + '니케 인식 중…', 'i'] : miss.length > L.length / 2 ? [n + '이름이 잘 안 보입니다. 게임 창을 키우고, 게임 언어가 한국어인지 확인해 주세요.', 'w'] : [n + '니케를 읽었습니다. 불확실: ' + miss.map((x) => x.at + '(' + unsure(x.c) + ')').join(', '), 'w'];
-      if (v.q && v.q.dup) return [n + '이미 기록한 전투입니다.', 'ok'];
-      if (v.q && v.q.nologin) return [n + '모두 읽었습니다. 로그인하면 기록됩니다.', 'w'];
-      if (v.q && !v.q.win) return [n + '모두 읽었습니다. 승패를 알 수 없으니 이긴 쪽을 골라 주세요.', 'w'];
-      return [n + (v.q ? v.q.added ? '인식 완료 · 기록했습니다.' : '모두 읽었습니다. 기록 추가를 눌러 주세요.' : '인식 완료'), 'ok'];
+  const openQ = (q) => q && !q.err && !q.added && !q.dup && !q.nologin && (!q.win || !q.L.every(Boolean) || !q.R.every(Boolean));
+  /* 현황에 보일 판: 지금 화면 → 아직 고를 칸이 남은 판 → 방금 읽은 판(old, 흐리게). rows = 줄마다 칸 5개({ id, dead, at, key, nm, pt, sug, ask 직접 고를 칸 }) */
+  function liveBoard() {
+    if (!WATCH.on) return null; const reg = st.ltab === 'r'; let v = WATCH.view, old = false; if (v && !!v.q !== reg) v = null;
+    if (!v && reg) { const q = BLQ.find(openQ); if (q) v = { q }; }
+    if (!v && !reg) { const k = SASK.findIndex((a, i) => (a || []).some((x) => st.lqs[i] && !st.lqs[i][x.i])); if (k >= 0) v = { k, C: SAC[k] || [] }; }
+    if (v) WATCH.last = v; else { v = WATCH.last; old = true; if (!v || !!v.q !== reg || (!reg && !(st.lqs[v.k] || []).some(Boolean))) return null; }
+    const now = v.q ? WATCH.cur && WATCH.cur.q === v.q : WATCH.cur && WATCH.cur.k === v.k, wait = !old && now && !stuck(); /* 멈춘 화면을 5초 다시 읽어 봐도 모르거나 화면이 넘어간 뒤에만 고르게 함 */
+    if (v.q) { const q = v.q, k = BLQ.indexOf(q), lock = q.added || q.dup || q.nologin || k < 0;
+      return { q, k, old, wait, lock, id: q.hash + k, rows: ['L', 'R'].map((sd) => ({ sd, t: sd === 'L' ? '공격' : '방어', win: q.win ? (q.win === sd ? 'w' : 'l') : '', C: q.cells[sd].map((c, i) => ({ id: q[sd][i], dead: c.dead, at: k + sd + i, key: 'data-bl-sug="' + k + sd + i + ':', nm: c.nm, pt: c.pt, sug: c.sug || [], ask: !q[sd][i] && !wait && !lock })) })) }; }
+    const A = SASK[v.k] || []; return { k: v.k, old, wait, id: 'd' + v.k, rows: [{ t: '상대', win: '', C: [0, 1, 2, 3, 4].map((i) => { const a = A.find((x) => x.i === i) || {}, id = (st.lqs[v.k] || [])[i]; return { id, at: 'd' + v.k + i, key: 'data-sask="' + v.k + ':' + i + ':', nm: a.nm, sug: a.sug || [], ask: !id && !wait }; }) }] };
+  }
+  function liveText(b) {
+    if (!WATCH.on) return ['', 'i']; const reg = st.ltab === 'r';
+    if (WATCH.now) return ['지금 화면을 읽는 중…', 'go'];
+    if (WATCH.err && Date.now() - WATCH.err.t < STUCK) return [WATCH.err.m, 'w'];
+    if (WATCH.noT && Date.now() - WATCH.noT >= STUCK) return ['게임 화면이 안 들어옵니다. 게임 창을 띄워 주세요.', 'w'];
+    if (b && !b.old) {
+      const L = b.rows.reduce((a, r) => a.concat(r.C), []), n = L.filter((c) => c.id).length, t = '(' + n + '/' + L.length + ') ', q = b.q;
+      if (n < L.length) return b.wait ? [t + '니케 인식 중…', 'i'] : n < L.length / 2 ? [t + '이름이 잘 안 보입니다. 게임 창을 키워 주세요(한국어만 가능).', 'w'] : [t + '? 칸의 니케를 골라 주세요', 'w'];
+      if (!q) return [t + '인식 완료', 'ok'];
+      return q.added ? [t + '기록했습니다', 'ok'] : q.dup ? [t + '이미 기록한 전투입니다', 'i'] : q.nologin ? [t + '로그인하면 기록됩니다', 'w'] : !q.win ? ['이긴 쪽을 골라 주세요', 'w'] : [t + '기록 추가를 눌러 주세요', 'w'];
     }
-    if (WATCH.why && stuck()) return [WATCH.why === 'deck' ? '대전 화면입니다. 등록하려면 전투 기록 창을 열어 주세요.' : WATCH.why === 'small' ? '창은 찾았지만 이름을 읽지 못했습니다. 게임 창을 키우고, 게임 언어가 한국어인지 확인해 주세요.' : reg ? '결과 화면이 아닙니다. 전투 기록 창을 열어 주세요.' : '대전 화면이나 전투 기록 창이 아닙니다.', 'w'];
+    if (WATCH.why && stuck()) return [WATCH.why === 'deck' ? '대전 화면입니다. 전투 기록 창을 열어 주세요.' : WATCH.why === 'small' ? '이름이 잘 안 보입니다. 게임 창을 키워 주세요(한국어만 가능).' : reg ? '결과 화면이 아닙니다. 전투 기록 창을 열어 주세요.' : '대전 화면이 아닙니다.', 'w'];
     return [reg ? '전투 기록 창을 기다리는 중' : '대전 화면을 기다리는 중', 'i'];
   }
-  /* 직접 골라야 하는 칸: 멈춘 화면을 5초 다시 읽어 봐도 모르거나 화면이 넘어간 뒤에만 */
-  function liveAsk() {
-    if (!WATCH.on) return null; const wait = (x) => WATCH.cur && x && !stuck();
-    if (st.ltab === 'r') { const k = BLQ.findIndex((q) => !q.err && !q.added && !q.dup && !q.nologin && (!q.win || !q.L.every(Boolean) || !q.R.every(Boolean))), q = BLQ[k]; if (!q || wait(WATCH.cur && WATCH.cur.q === q)) return null;
-      const A = []; ['L', 'R'].forEach((sd) => q.cells[sd].forEach((c, i) => { if (!q[sd][i]) A.push({ key: 'data-bl-sug="' + k + sd + i + ':', at: k + sd + i, nm: c.nm, sug: c.sug || [], t: (sd === 'L' ? '왼쪽 ' : '오른쪽 ') + (i + 1) }); }));
-      return { id: q.hash, k, A, win: q.win }; }
-    for (let k = SASK.length - 1; k >= 0; k--) { const A = (SASK[k] || []).filter((a) => st.lqs[k] && !st.lqs[k][a.i]); if (A.length && !wait(WATCH.cur && WATCH.cur.k === k)) return { id: 'd' + k, A: A.map((a) => ({ key: 'data-sask="' + k + ':' + a.i + ':', at: 'd' + k + a.i, nm: a.nm, sug: a.sug, t: (a.i + 1) + '번' })), win: 1 }; }
-    return null;
-  }
   function live() {
-    const [t, k] = liveText(); if (t !== WATCH.live) { WATCH.live = t; WATCH.liveK = k; const e = $('#lg-st'); if (e && !blMsg) e.textContent = stLine(); }
-    pipLive();
+    const b = liveBoard(), [t, k] = liveText(b); if (t !== WATCH.live) { WATCH.live = t; WATCH.liveK = k; const e = $('#lg-st'); if (e && !blMsg) e.textContent = stLine(); }
+    pipLive(b); pipPaint();
   }
   const stLine = () => (WATCH.on ? WATCH.live || '' : WATCH.log[0] || '');
   function watchLog(msg, ping, kind) {
     const tm = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     WATCH.log.unshift(tm + ' · ' + msg); WATCH.log = WATCH.log.slice(0, 6);
-    WATCH.pl = [{ t: tm, m: msg, k: kind || 'i' }].concat(WATCH.pl || []).slice(0, 5); pipPaint(true);
+    if (WATCH.on && kind === 'w') WATCH.err = { m: msg, t: Date.now() }; pipPaint();
     const sl = $('#lg-st'); if (sl && !blMsg) sl.textContent = WATCH.on && WATCH.live ? WATCH.live : WATCH.log[0]; const wb = $('#lg-wb'); if (wb) { wb.classList.toggle('on', WATCH.on); $('#lg-now').hidden = !WATCH.on; }
     if (ping && document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') { try { new Notification('DOROSYNC 아레나', { body: msg, tag: 'doro-arena-' + (++WATCH.n) }); } catch (e) { /* 알림 실패는 무시 */ } }
   }
@@ -617,6 +628,7 @@
     if (WATCH.cap) { try { const b = await Promise.race([WATCH.cap.grabFrame(), new Promise((res) => setTimeout(() => res(null), 1000))]); if (b) return { img: b, own: true }; } catch (e) { /* 프레임이 아직 없음 */ } }
     return null;
   }
+  const TICK = 120; /* ms. 두 박자(0.25초쯤) 멈춰 있으면 읽음 */
   async function watchTick() {
     if (!WATCH.on || WATCH.busy) return; WATCH.busy = true; let got = null, src = null;
     try {
@@ -626,35 +638,38 @@
       let diff = 999; const P = WATCH.prev; if (P && P.length === L.length) { diff = 0; for (let i = 0; i < L.length; i++) diff += Math.abs(L[i] - P[i]); diff /= L.length; }
       WATCH.prev = L;
       if (diff > 3) { WATCH.changed = true; WATCH.cur = WATCH.view = null; WATCH.why = ''; WATCH.still = 0; WATCH.stT = Date.now(); return; } /* 아직 움직이는 중 */
-      WATCH.still = (WATCH.still || 0) + 1; if (WATCH.still < 2) return; /* 0.5초 멈춰 있으면 판별(전투 기록 창은 1초쯤만 떠 있음) */
+      WATCH.still = (WATCH.still || 0) + 1; if (WATCH.still < 2) return; 
       /* 창 안의 그림만 바뀐 경우(다음 라운드 기록 등)는 전체 차이가 작음 → 마지막으로 본 화면과 달라진 점이 0.8% 넘으면, 알고 있는 창 위치만 가볍게 다시 봄 */
       let cheap = false; if (!WATCH.changed) { const J = WATCH.seen; let c = 0; if (J && J.length === L.length) for (let i = 0; i < L.length; i++) if (Math.abs(L[i] - J[i]) > 14) c++; cheap = c > L.length * 0.008; }
       if (WATCH.changed || cheap) { WATCH.changed = false; WATCH.seen = L; const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { cheap }); if (r === 'later') WATCH.changed = true; if (r !== 'same') return; } /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
-      if (WATCH.cur && WATCH.still % 2 === 0) watchMore(frameOfSrc(src, 3840));
+      if (WATCH.cur && WATCH.still % 4 === 0) watchMore(frameOfSrc(src, 3840));
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
-    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; live(); if (WATCH.want) { WATCH.want = false; watchNow(); } }
+    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; live(); if (WATCH.want) { WATCH.want = false; watchNow1(); } }
   }
   /* Ds = 작게 줄인 화면(종류 판별용), full() = 원래 크기 화면(읽기용, 필요할 때만 만듦).
      o.cheap = 이미 아는 창 위치만 확인, o.force = [지금 읽기] → 'res'|'deck' 읽음, 'same' 방금 본 화면, 'later' 다음에 다시, 없음 = 찾지 못함 */
+  const HINTK = 'ar-hint-v1'; /* 화면 크기별 창 위치(이 브라우저에만) */
   function watchClassify(Ds, full, o) {
     o = o || {};
     if (!Ds || Ds.W < 400) return;
     { const f0 = full || (() => Ds); let f1 = null; full = () => f1 || (f1 = f0()); }
-    /* 창 위치 찾기는 무거움(약 0.3초씩): 한 번 찾은 위치(같은 화면 크기)는 기억해 그 주변만 보고, 전체 탐색은 1.2초에 한 번까지.
+    /* 창 위치 찾기는 무거움(약 0.3초씩): 한 번 찾은 위치(같은 화면 크기)는 기억해 그 주변만 보고, 전체 탐색은 걸린 시간의 1.5배만큼 쉬었다가 함(최대 1.2초).
        미룬 경우 'later'를 돌려주면 같은 화면을 다음 박자에 다시 봄 */
     const H = WATCH.hint, now = Date.now(), fresh = H.W === Ds.W && H.H === Ds.H;
-    if (!fresh) { H.W = Ds.W; H.H = Ds.H; H.r = H.d = null; H.t = 0; }
-    const look = (TPL, key) => (H[key] ? alignTo(Ds, TPL, H[key]) : { sc: -1 });
-    let ra = look(RDLG, 'r'), da = look(DLG, 'd');
+    if (!fresh) { H.W = Ds.W; H.H = Ds.H; H.r = H.d = null; H.t = 0; H.ms = 0; try { const m = JSON.parse(localStorage.getItem(HINTK) || '{}')[Ds.W + 'x' + Ds.H]; if (m) { H.r = m.r || null; H.d = m.d || null; } } catch (e) { /* 없음 */ } }
+    const s0 = Math.min(Ds.W / 2000, Ds.H / 1125), seed = { s: s0, ox: (Ds.W - 2000 * s0) / 2, oy: (Ds.H - 1125 * s0) / 2 }; /* 아직 모르면 게임이 화면에 꽉 찬 자리부터 */
+    const look = (TPL, key) => alignTo(Ds, TPL, H[key] || seed), keep = (key, f) => { const o = H[key]; H[key] = f; if (o && Math.abs(o.s - f.s) < 0.002 && Math.hypot(o.ox - f.ox, o.oy - f.oy) < 2) return; try { const m = JSON.parse(localStorage.getItem(HINTK) || '{}'), k = Ds.W + 'x' + Ds.H, v = m[k] || {}; delete m[k]; v[key] = { s: f.s, ox: f.ox, oy: f.oy }; m[k] = v; Object.keys(m).slice(0, -6).forEach((x) => delete m[x]); localStorage.setItem(HINTK, JSON.stringify(m)); } catch (e) { /* 저장 못 해도 됨 */ } };
+    let ra = look(RDLG, 'r'), da = ra.sc >= WSURE ? { sc: -1 } : look(DLG, 'd');
     /* 실제 대전·결과 화면은 제 견본과 0.95 이상, 관계없는 화면은 0.5 안팎 → 0.75 기준 */
     /* 제 위치면 0.99 이상. 기억한 위치에서 0.985가 안 되면 위치를 잘못 기억한 것일 수 있어(창이 열리는 중이었거나 비슷한 다른 화면) 전체에서 다시 찾아 나은 쪽을 씀 */
-    const best = (x, TPL, key) => { if (x.sc >= WSURE) return x; const y = key === 'd' && st.ltab === 'r' ? alignTo(Ds, TPL) : findWin(Ds, TPL); if (y.sc > x.sc) x = y; H[key] = x.sc >= 0.9 ? x.f : null; return x; };
+    const best = (x, TPL, key) => { if (x.sc >= WSURE) return x; const y = key === 'd' && st.ltab === 'r' ? alignTo(Ds, TPL) : findWin(Ds, TPL); if (y.sc > x.sc) x = y; return x; }; /* 창이 닫혀 있어도 기억은 남김: 같은 자리에 다시 열리면 바로 찾음 */
     if (Math.max(ra.sc, da.sc) < WSURE) {
       if (o.cheap && (H.r || H.d) && Math.max(ra.sc, da.sc) < 0.75) { WATCH.view = WATCH.cur = null; WATCH.why = 'none'; return; }
-      if (now - H.t < 1200) return 'later';
-      H.t = now;
-      ra = best(ra, RDLG, 'r'); if (ra.sc < WSURE) da = best(da, DLG, 'd');
+      if (!o.force && now - (WATCH.stT || 0) < 500) return 'later'; /* 전체 탐색은 무거우니 화면이 0.5초 멈춘 뒤에 */
+      if (!o.force && now - H.t < Math.max(250, Math.min(1200, (H.ms || 0) * 1.5))) return 'later';
+      ra = best(ra, RDLG, 'r'); if (ra.sc < WSURE) da = best(da, DLG, 'd'); H.t = Date.now(); H.ms = H.t - now;
     }
+    if (ra.sc >= WSURE && blReal(Ds, ra.f)) keep('r', ra.f); else if (da.sc >= WSURE) keep('d', da.f);
     if (ra.sc > da.sc && ra.sc >= 0.75 && !blReal(Ds, ra.f) && !blReal(full(), { s: ra.f.s * full().W / Ds.W, ox: ra.f.ox * full().W / Ds.W, oy: ra.f.oy * full().W / Ds.W })) ra = { sc: -1 }; /* 윤곽만 비슷한 다른 창 */
     if (ra.sc > da.sc && ra.sc >= 0.75) { /* 실전기록 탭: 전투 기록 창을 기록으로 */
       const F = full(), k = F.W / Ds.W; let al = alignTo(F, RDLG, { s: ra.f.s * k, ox: ra.f.ox * k, oy: ra.f.oy * k });
@@ -664,7 +679,7 @@
     }
     if (da.sc < 0.75) { WATCH.lastRes = ''; WATCH.view = null; WATCH.why = 'none'; return; } /* 기록 창을 닫음 → 같은 기록을 다시 열면 다시 읽음 */
     WATCH.view = null; WATCH.why = '';
-    if (st.ltab === 'r') { WATCH.why = 'deck'; if (o.force) watchLog('대전 화면은 검색 탭에서 읽습니다. 등록 탭에서는 전투 기록 창을 열어 주세요.', false, 'w'); return 'deck'; } /* 대전 화면(상대 덱)은 검색 탭에서만 */
+    if (st.ltab === 'r') { WATCH.why = 'deck'; if (o.force) watchLog('대전 화면입니다. 전투 기록 창을 열어 주세요.', false, 'w'); return 'deck'; } /* 대전 화면(상대 덱)은 검색 탭에서만 */
     const F = full(), k = F.W / Ds.W; let al = alignTo(F, DLG, { s: da.f.s * k, ox: da.f.ox * k, oy: da.f.oy * k }); if (al.sc < WSURE) { const x = findWin(F, DLG); if (x.sc > al.sc) al = x; }
     const res = readShotSA(F, al); if (res.found < 6) { WATCH.why = 'none'; return; }
     watchKeep('deck', res.C, res.f, '', searchDeck(res.C, { ping: true, force: o.force }));
@@ -672,13 +687,17 @@
   }
   /* [지금 화면 읽기]·C 키: 화면이 움직이는 중이든 방금 본 화면이든 지금 화면을 바로 판별 */
   async function watchNow() {
+    if (WATCH.on && !WATCH.now) { WATCH.now = true; WATCH.err = null; live(); await new Promise((r) => setTimeout(r, 40)); try { await watchNow1(); } finally { setTimeout(() => { WATCH.now = false; WATCH.askK = null; live(); }, 350); } return; } /* 누르자마자 '읽는 중'을 보이고 나서 읽음 */
+    if (!WATCH.on) watchNow1();
+  }
+  async function watchNow1() {
     if (!WATCH.on) { flash('화면 인식이 꺼져 있습니다. 모니터 아이콘을 눌러 게임 창을 공유해 주세요.'); return; }
     if (WATCH.busy) { WATCH.want = true; return; } WATCH.busy = true; let got = null; /* 읽는 중이면 끝난 뒤 이어서 */
     try {
-      got = await watchGrab(); if (!got) { watchLog('화면을 아직 받지 못했습니다. 게임 창이 최소화되어 있으면 다시 띄워 주세요.', false, 'w'); return; }
+      got = await watchGrab(); if (!got) { watchLog('게임 화면이 안 들어옵니다. 게임 창을 띄워 주세요.', false, 'w'); return; }
       const src = got.img; WATCH.hint.t = 0; WATCH.lastRes = ''; WATCH.cur = null;
       const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { force: true });
-      if (!r) watchLog('지금 화면에서 전투 기록 창이나 대전 화면을 찾지 못했습니다. 창 전체가 가려지지 않게 해 주세요.', false, 'w');
+      if (!r) watchLog(st.ltab === 'r' ? '전투 기록 창이 안 보입니다.' : '대전 화면이 안 보입니다.', false, 'w');
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e), false, 'w'); }
     finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; WATCH.want = false; live(); }
   }
@@ -713,52 +732,57 @@
       } catch (e) { WATCH.reader = null; }
     }
     tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 인식을 멈췄습니다.'));
-    loadPorts(); await nameFont(); /* 초상화는 비슷한 이름을 가릴 때만 쓰므로 기다리지 않음 */
+    loadPorts(); await nameFont(); lnWarm(); /* 초상화는 비슷한 이름을 가릴 때만 쓰므로 기다리지 않음 */
     WATCH.on = true; WATCH.prev = WATCH.seen = WATCH.cur = WATCH.view = null; WATCH.why = ''; WATCH.noT = 0; WATCH.stT = Date.now(); WATCH.changed = true; WATCH.lastRes = '';
-    try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},250)'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
-    catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, 250)) }; }
+    try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},' + TICK + ')'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
+    catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, TICK)) }; }
     watchLog('인식을 시작했습니다' + (tr.label ? ': ' + tr.label.slice(0, 40) : '') + '. 이 탭은 닫지 말고 뒤로 두면 됩니다.');
   }
   /* ---------- 상태 창: Chrome·Edge 문서 PIP(항상 위에 떠 있는 작은 창) ----------
      게임 위에서 인식 결과를 바로 보게 함. 창 안의 버튼·C 키로 지금 화면 읽기 */
-  const PIP_CSS = 'html,body{margin:0;background:#14171d;color:#e8edf6;font:13px/1.45 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}body{padding:8px 10px;display:flex;flex-direction:column;gap:6px;height:100vh;box-sizing:border-box}'
-    + '#h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:#9aa5b8}#h b{color:#e8edf6}#h b.on{color:#2fe06a}#h .w{color:#ffb02e;font-weight:700}'
-    + '#l{list-style:none;margin:0;padding:0;display:grid;gap:3px;overflow:auto;flex:1}#l li{padding:4px 7px;border-radius:6px;background:#1d2129;border-left:3px solid #4a5263;word-break:keep-all}#l li small{color:#9aa5b8;margin-right:6px}'
-    + '#l li.ok{border-left-color:#2fe06a}#l li.w{border-left-color:#ffb02e}#l li.new{animation:f 1.6s ease-out}@keyframes f{from{background:#2a3a2e}to{background:#1d2129}}#l li.w.new{animation-name:g}@keyframes g{from{background:#3d3220}to{background:#1d2129}}'
-    + '#n{padding:6px 9px;border-radius:8px;background:#1d2129;font-weight:700;word-break:keep-all}#n.w{color:#ffb02e}#n.ok{color:#2fe06a}#f{display:grid;gap:6px}#f:empty{display:none}#f .r{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#f .r>span{font-size:12px;color:#9aa5b8}#f img{height:24px;border-radius:4px}#f button{border:1px solid #3a4150;background:#262c37;color:#e8edf6;border-radius:8px;padding:3px 9px;font:inherit;cursor:pointer}#f button:hover{border-color:#ffa31a}#f input{width:84px;padding:3px 7px;border:1px solid #3a4150;border-radius:8px;background:#14171d;color:#e8edf6;font:inherit}'
-    + '#b{display:flex;gap:6px}#b button{flex:1;border:1px solid #3a4150;background:#1d2129;color:#e8edf6;border-radius:8px;padding:5px 8px;font:inherit;cursor:pointer}#b button:hover{border-color:#ffa31a}#b button:disabled{opacity:.45;cursor:default}';
+  const PIP_CSS = '*{box-sizing:border-box}html,body{margin:0;background:#14171d;color:#e8edf6;font:13px/1.35 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:100vh}button{font:inherit;color:inherit;cursor:pointer}'
+    + '#h{display:flex;align-items:center;gap:8px}#n{flex:1;font-weight:700;word-break:keep-all}#n.go{color:#5ab8ff}#n.w{color:#ffb02e}#n.ok{color:#2fe06a}#c{color:#9aa5b8;font-size:12px;white-space:nowrap}'
+    + '#d{display:grid;gap:6px}#d.old{opacity:.45}.r{display:grid;grid-template-columns:34px repeat(5,1fr);gap:4px;padding:4px;border-radius:10px;background:#1d2129}.r.w{background:#1c3a2b}.r.l{background:#3a2329}.r>small{align-self:center;text-align:center;font-size:12px;color:#9aa5b8}.r>small b{display:block;font-size:14px;color:#e8edf6}.r.w>small b{color:#2fe06a}.r>small button{display:block;margin:4px auto 0;padding:3px 6px;border:1px solid #ffb02e;border-radius:8px;background:none;color:#ffb02e;font-weight:700}'
+    + '.p{display:block;min-width:0;padding:0;border:0;background:none;text-align:center;--cw:calc((100vw - 86px)/5)}.p .pk{touch-action:auto;transform:none}.p .pk-nm{display:none}.p em{display:block;margin-top:2px;font-size:11px;line-height:1.2;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p.dead .pk{filter:grayscale(1) brightness(.6)}'
+    + '.p.wait .pk{animation:g .8s infinite alternate}@keyframes g{from{opacity:.45}to{opacity:.9}}.p.ask .pk{outline:2px dashed #ffb02e;border-radius:6px}.p.ask em{color:#ffb02e;font-weight:700}.p.ask.on .pk{outline-style:solid;box-shadow:0 0 10px #ffb02e}'
+    + '#f{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 6px;padding:8px;border-radius:10px;border:1px solid #ffb02e}#f:empty{display:none}#f{--cw:calc((100vw - 96px)/5)}#f .p{display:grid;justify-items:center}#f .p em{max-width:100%}#f .p:hover .pk{outline:2px solid #ffa31a;border-radius:6px}#f .q{grid-column:1/-1;display:flex;gap:6px;align-items:center}#f .q img{height:26px;border-radius:4px}#f input{flex:1;min-width:0;padding:5px 8px;border:1px solid #3a4150;border-radius:8px;background:#14171d;color:#e8edf6;font:inherit}'
+    + '#b{display:flex;gap:6px;margin-top:auto}#b button{flex:1;border:1px solid #3a4150;background:#1d2129;border-radius:8px;padding:6px 8px}#b button:hover{border-color:#ffa31a}#b button.go{background:#1f5f96;border-color:#5ab8ff}#b button:disabled{opacity:.45;cursor:default}';
   function pipClose() { const w = WATCH.pip; WATCH.pip = null; if (w && !w.closed) { try { w.close(); } catch (e) { /* 무시 */ } } }
   async function pipOpen(quiet) {
     const P = window.documentPictureInPicture;
     if (!P) return;
     if (WATCH.pip && !WATCH.pip.closed) { try { WATCH.pip.focus(); } catch (e) { /* 무시 */ } return; }
-    let w; try { w = await P.requestWindow({ width: 380, height: 280 }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
+    let w; try { w = await P.requestWindow({ width: 360, height: 350 }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
     WATCH.pip = w; const d = w.document;
     d.title = 'DOROSYNC 인식';
-    const st0 = d.createElement('style'); st0.textContent = PIP_CSS; d.head.appendChild(st0);
-    d.body.innerHTML = '<div id="h"></div><div id="n"></div><div id="f"></div><ul id="l"></ul><div id="b"><button type="button" data-p="now" title="단축키 C">지금 읽기 (C)</button><button type="button" data-p="stop">인식 멈추기</button></div>';
-    d.body.addEventListener('click', (e) => { if (e.target.closest('#f button')) { pipFix(e.target.closest('#f button')); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
+    const st0 = d.createElement('style'); pkRaw(ALL[0]); /* 카드 모양(.pk) 스타일은 사이트 것을 그대로 옮김 */
+    let pc = ''; for (const x of document.styleSheets) { try { for (const r of x.cssRules) if (/(^|[\s,])\.pk[\s.{:-]|keyframes pk/.test(r.cssText.slice(0, 120)) && !/^[.#](rd|hv|pp|ar)/.test(r.cssText)) pc += r.cssText; } catch (e) { /* 다른 사이트 스타일 */ } }
+    const bs = d.createElement('base'); bs.href = document.baseURI; d.head.appendChild(bs); st0.textContent = pc + PIP_CSS; d.head.appendChild(st0);
+    d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="d"></div><div id="f"></div><div id="b"><button type="button" data-p="now" title="단축키 C">지금 읽기 (C)</button><button type="button" data-p="stop">멈추기</button></div>';
+    d.body.addEventListener('click', (e) => { const fx = e.target.closest('[data-bl-sug],[data-bl-win],[data-sask]'); if (fx) { pipFix(fx); return; } const sl = e.target.closest('[data-sel]'); if (sl) { WATCH.sel = sl.dataset.sel; pipLive(liveBoard()); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
     d.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && !e.isComposing) { const id = tokOf(e.target.value.trim()); if (id && id[0] !== '?') pipSet(e.target.dataset.at, id); else e.target.select(); } return; } if ((e.key === 'c' || e.key === 'C' || e.key === 'ㅊ') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); watchNow(); } });
     w.addEventListener('pagehide', () => { if (WATCH.pip === w) WATCH.pip = null; });
-    WATCH.askK = null; pipPaint(false); pipLive();
+    WATCH.askK = null; pipPaint(); live();
   }
   /* 상태 창에서 헷갈린 칸 고치기: 마지막 칸까지 고르면 바로 기록 */
   function pipDone(k) { const q = BLQ[k]; if (q && !q.added && !q.dup && q.win && q.L.every(Boolean) && q.R.every(Boolean)) { blCommit(q, false); blSay(q); renderLog(); } live(); }
   function pipFix(b) { const m = /^(\d+)/.exec(b.dataset.blSug || b.dataset.blWin || ''); if (b.dataset.blSug || b.dataset.blWin) { blClick(b); pipDone(+m[1]); } else if (b.dataset.sask) { saskPick(b); live(); } }
   function pipSet(at, id) { if (at[0] === 'd') saskPick({ dataset: { sask: at.slice(1, -1) + ':' + at.slice(-1) + ':' + id } }); else { const m = /^(\d+)([LR])(\d)$/.exec(at), q = m && BLQ[+m[1]]; if (!q) return; q[m[2]][+m[3]] = id; q.cells[m[2]][+m[3]].how = 'user'; renderLog(); pipDone(+m[1]); } live(); }
-  function pipLive() {
-    const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, n = d.getElementById('n'), f = d.getElementById('f'); if (!n || !f) return;
-    const t = WATCH.live || ''; if (n.textContent !== t) n.textContent = t; n.className = WATCH.liveK || ''; n.hidden = !t;
-    const a = liveAsk(), key = a ? a.id + '|' + a.win + '|' + a.A.map((x) => x.at + x.sug.join()).join(';') : ''; if (key === WATCH.askK) return; WATCH.askK = key; /* 바뀔 때만 다시 그림(입력 중인 글자가 지워지지 않게) */
-    f.innerHTML = !a ? '' : a.A.slice(0, 4).map((x) => '<div class="r"><span>' + x.t + '</span>' + (x.nm ? '<img alt="" src="' + x.nm + '">' : '') + x.sug.slice(0, 3).map((id) => '<button type="button" ' + x.key + esc(id) + '">' + esc(nameOf(id)) + '</button>').join('') + '<input type="text" placeholder="이름 입력" data-at="' + x.at + '"></div>').join('')
-      + (a.win ? '' : '<div class="r"><span>이긴 쪽</span><button type="button" data-bl-win="' + a.k + 'L">왼쪽</button><button type="button" data-bl-win="' + a.k + 'R">오른쪽</button></div>');
+  function pipCard(id, cls, attr) { const n = id && id[0] !== '?' ? E.get(id) : null, T = attr ? 'button type="button" ' + attr : 'span'; return '<' + T + ' class="p ' + cls + '" title="' + esc(n ? n.ko : '') + '">' + (pkRaw(n) || askCard()) + '<em>' + esc(nameOf(id)) + '</em></' + (attr ? 'button' : 'span') + '>'; }
+  function pipLive(b) {
+    const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, n = d.getElementById('n'), D = d.getElementById('d'), f = d.getElementById('f'); if (!n || !f) return;
+    const t = WATCH.live || ''; if (n.textContent !== t) n.textContent = t; n.className = WATCH.liveK || '';
+    const A = b && !b.old ? b.rows.reduce((a, r) => a.concat(r.C.filter((c) => c.ask)), []) : [], sel = A.find((c) => c.at === WATCH.sel) || A[0], nowin = b && !b.old && b.q && !b.lock && !b.q.win;
+    const key = b ? [b.id, b.old, nowin, sel && sel.at].concat(b.rows.map((r) => r.win + r.C.map((c) => c.id || (c.ask ? '?' + c.sug : '-')).join())).join('|') : ''; if (key === WATCH.askK) return; WATCH.askK = key; /* 바뀔 때만 다시 그림(입력 중인 글자가 지워지지 않게) */
+    D.className = b && b.old ? 'old' : '';
+    D.innerHTML = !b ? '' : b.rows.map((r) => '<div class="r ' + r.win + '"><small>' + r.t + (r.win ? '<b>' + (r.win === 'w' ? '승' : '패') + '</b>' : nowin ? '<button type="button" data-bl-win="' + b.k + r.sd + '">승</button>' : '') + '</small>' + r.C.map((c) => (c.id ? pipCard(c.id, c.dead ? 'dead' : '') : c.ask ? '<button type="button" class="p ask' + (c === sel ? ' on' : '') + '" data-sel="' + c.at + '">' + askCard(c.pt) + '<em>고르기</em></button>' : '<span class="p ' + (b.old ? '' : 'wait') + '">' + askCard(c.pt) + '<em>' + (b.old ? '?' : '…') + '</em></span>')).join('') + '</div>').join('');
+    f.innerHTML = !sel ? '' : '<div class="q">' + (sel.nm ? '<img alt="" src="' + sel.nm + '">' : '') + '<input type="text" placeholder="이름 입력" aria-label="니케 이름" data-at="' + sel.at + '"></div>' + sel.sug.slice(0, 4).map((id) => pipCard(id, '', sel.key + esc(id) + '"')).join('');
+    if (sel || b) { try { const need = d.body.scrollHeight - w.innerHeight; if (need > 4) w.resizeBy(0, need); } catch (e) { /* 누른 직후가 아니면 크기를 못 바꿈 → 스크롤 */ } }
   }
-  function pipPaint(fresh) {
-    const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, h = d.getElementById('h'), l = d.getElementById('l'); if (!h || !l) return;
-    const pend = BLQ.filter((q) => !q.err && !q.added && !q.dup).length;
-    h.innerHTML = (WATCH.on ? '<b class="on">● 인식 중</b>' : '<b>인식 꺼짐 · DOROSYNC 탭에서 다시 켜 주세요</b>')
-      + '<span>이번에 기록 <b>' + (WATCH.added || 0) + '</b>판</span>' + (pend ? '<span class="w">확인 필요 ' + pend + '판</span>' : '');
-    l.innerHTML = (WATCH.pl || []).map((x, i) => '<li class="' + x.k + (fresh && i === 0 ? ' new' : '') + '"><small>' + esc(x.t) + '</small>' + esc(x.m) + '</li>').join('') || '<li>게임에서 전투 기록 창을 열면 여기에 결과가 나옵니다.</li>';
+  function pipPaint() {
+    const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, c = d.getElementById('c'); if (!c) return;
+    const pend = BLQ.filter(openQ).length; c.textContent = '기록 ' + (WATCH.added || 0) + '판' + (pend > 1 ? ' · 확인 ' + pend : '');
+    const nb = d.querySelector('[data-p=now]'); if (nb) nb.classList.toggle('go', !!WATCH.now);
     d.querySelectorAll('#b button').forEach((b) => { b.disabled = !WATCH.on; });
   }
   function watchStop(msg) {
@@ -953,16 +977,19 @@
     out.forEach((L) => L.sort((a, b) => ord[a.res] - ord[b.res] || b.r.t - a.r.t));
     return out;
   }
-  /* 니케 한 기: 니슬렁 탭 카드(포커레이드 카드) 모양. 그쪽 자료가 없으면 간단한 초상화 카드 */
+  /* 니케 한 기: 어디서나 니슬렁 탭 카드(포커레이드 카드) 모양. 니슬렁에 없는 니케(SR·R 등)도 아레나 자료로 같은 카드를 만듦 */
+  const COR = { 1: '엘리시온', 2: '미실리스', 3: '테트라', 4: '필그림', 5: '어브노멀' }, ELK = { 1: '작', 2: '풍', 3: '철', 4: '전', 5: '수' };
   let dexMap = null;
   function pkRaw(n, label) {
     if (!n || !window.doroRaid || !window.doroRaidData) return '';
     const nn = (t) => String(t || '').replace(/[^가-힣A-Za-z0-9]/g, '');
     if (!dexMap) { const m = {}; try { (window.doroRaidData().list || []).forEach((x) => { if (x.code) m[String(x.code)] = x; m['n:' + nn(x.n)] = x; }); } catch (e) { /* 아직 준비 전 */ } if (Object.keys(m).length) dexMap = m; else return ''; }
     /* 코드로 찾고, 없으면 이름으로(게임 이름이 다른 니케: 리틀 머메이드 = 세이렌) */
-    const x = (n.bl && dexMap[String(n.bl)]) || dexMap['n:' + nn(n.ko)] || dexMap['n:' + nn(n.ko.replace(/ \+$/, ''))] || dexMap['n:' + nn({ '리틀 머메이드': '세이렌' }[n.ko])]; if (!x) return '';
+    const x = (n.bl && dexMap[String(n.bl)]) || dexMap['n:' + nn(n.ko)] || dexMap['n:' + nn(n.ko.replace(/ \+$/, ''))] || dexMap['n:' + nn({ '리틀 머메이드': '세이렌' }[n.ko])] || { n: n.ko, c: COR[n.m] || '?', e: ELK[n.e] || '?', w: n.w || '?', b: n.b || 'A', code: n.bl || n.id, img: img(n) };
     try { return window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n })); } catch (e) { return ''; }
   }
+  /* 못 읽은 칸: 같은 카드 틀에 화면에서 오린 그림 */
+  const askCard = (pt) => '<div class="pk"><div class="pk-in">' + (pt ? '<img class="pk-pt" alt="" src="' + pt + '">' : '') + '</div></div>';
   function pkCard(tok, cls) {
     const n = tok && tok[0] !== '?' ? E.get(tok) : null, nm = nameOf(tok), raw = pkRaw(n);
     return '<span class="ar-pk ' + (cls || '') + '" title="' + esc(n ? n.ko : nm) + '">' + (raw || '<span class="ar-pkf" style="--ec:' + (n ? ELC[n.e] || '#888' : '#888') + '">' + (n && img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '</span>') + '<em>' + esc(nm) + '</em></span>';
@@ -1113,7 +1140,7 @@
     dk.className = N > 1 ? 'multi' : '';
     dk.innerHTML = st.lqs.map((d, k) => '<div class="lg-dk">' + (N > 1 ? '<b class="lg-dn">' + (k + 1) + '</b>' : '') + '<div class="ar-slots" id="ar-q' + k + '">' + teamOf(d).map((n, i) => slotHtml('q' + k, n, i)).join('') + '</div>'
       + (N > 1 || d.some(Boolean) ? '<button type="button" class="lg-tb" data-qdel="' + k + '" title="이 덱 지우기" aria-label="이 덱 지우기">' + I_TRASH + '</button>' : '')
-      + (SASK[k] || []).filter((a) => !d[a.i]).map((a) => '<div class="lg-askr"><img alt="" src="' + a.nm + '">' + a.sug.map((x) => '<button type="button" class="ghost sm" data-sask="' + k + ':' + a.i + ':' + esc(x) + '">' + esc(nameOf(x)) + '</button>').join('') + '</div>').join('') + ((st.lqxs[k] || []).length ? '<small class="muted">+ ' + st.lqxs[k].map((x) => esc(x.slice(1))).join(', ') + '</small>' : '') + '</div>').join('')
+      + (SASK[k] || []).filter((a) => !d[a.i]).map((a) => '<div class="lg-askr"><img alt="" src="' + a.nm + '">' + a.sug.map((x) => '<button type="button" class="lg-cell" data-sask="' + k + ':' + a.i + ':' + esc(x) + '">' + pkCard(x) + '</button>').join('') + '</div>').join('') + ((st.lqxs[k] || []).length ? '<small class="muted">+ ' + st.lqxs[k].map((x) => esc(x.slice(1))).join(', ') + '</small>' : '') + '</div>').join('')
       + (N < 5 && any ? '<button type="button" class="lg-pl" data-qadd title="덱 추가" aria-label="덱 추가">' + I_PLUS + '</button>' : '');
   }
   /* ---------- 추천 공격 덱 ----------
@@ -1271,7 +1298,7 @@
     $('#lg-alln').textContent = '전체 기록 ' + R.length + '판';
     $('#lg-all').innerHTML = $('#lg-allw').open ? R.slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, MORE.all || 60).map((r) => battleHtml(r, null, null, (r.m ? '<small class="lg-m" style="flex:1 1 60px">' + esc(r.m) + '</small>' : '<span style="flex:1"></span>') + whoHtml([r]) + (!isAdm() ? '' : '<button class="lg-tb" type="button" data-log-del="' + esc(recKeyOf(r)) + '" title="이 기록 지우기" aria-label="이 기록 지우기">' + I_TRASH + '</button>'))).join('')
       + (R.length > (MORE.all || 60) ? '<button type="button" class="lg-lk" data-more="all" data-n="' + R.length + '">' + (R.length - (MORE.all || 60)) + '판 더 보기</button>' : '') : '';
-    pipPaint(false);
+    pipPaint();
   }
   /* 관리자: 이 전투들을 서버(모든 유저)와 이 브라우저에서 지움 */
   async function recKill(keys) { const j = await api({ adel: keys }); if (!j || !j.ok) return false; const D = new Set(keys), L = logGet(); L.recs = L.recs.filter((r) => !D.has(recKeyOf(r))); logSave(L); SHARED = SHARED.filter((r) => !D.has(recKeyOf(r))); keys.forEach((k) => HIDE.add(k)); return true; }
@@ -1673,9 +1700,9 @@
       const st0 = q.added ? '기록함' : q.dup ? '이미 기록한 전투' : q.nologin ? '로그인하면 기록할 수 있습니다' : need ? need + '칸 확인 필요' : !q.win ? '이긴 쪽을 골라 주세요' : '';
       const side = (sd) => {
         const cells = q.cells[sd].map((c, i) => { const id = q[sd][i];
-          const inner = id ? pkCard(id, c.dead ? 'dead' : '') : '<span class="ar-pk ask"><span class="ar-pkf"><img alt="" src="' + c.pt + '"></span><em>?</em></span>';
+          const inner = id ? pkCard(id, c.dead ? 'dead' : '') : '<span class="ar-pk ask">' + askCard(c.pt) + '<em>?</em></span>';
           return lock ? inner : '<button type="button" class="lg-cell" data-slot="b' + k + sd + i + '" title="눌러서 고르기">' + inner + '</button>'; }).join('');
-        const asks = lock ? '' : q.cells[sd].map((c, i) => (q[sd][i] ? '' : '<div class="lg-askr"><img alt="" src="' + c.nm + '">' + c.sug.map((s) => '<button type="button" class="ghost sm" data-bl-sug="' + k + sd + i + ':' + esc(s) + '">' + esc(nameOf(s)) + '</button>').join('') + '<button type="button" class="ghost sm" data-bl-type="' + k + sd + i + '">직접 입력</button></div>')).join('');
+        const asks = lock ? '' : q.cells[sd].map((c, i) => (q[sd][i] ? '' : '<div class="lg-askr"><img alt="" src="' + c.nm + '">' + c.sug.map((s) => '<button type="button" class="lg-cell" data-bl-sug="' + k + sd + i + ':' + esc(s) + '">' + pkCard(s) + '</button>').join('') + '<button type="button" class="ghost sm" data-bl-type="' + k + sd + i + '">직접 입력</button></div>')).join('');
         return '<div class="lg-bs"><div class="lg-tm ' + (q.win ? (q.win === sd ? 'w' : 'l') : 'u') + '">' + cells + '</div>' + asks + '</div>';
       };
       return '<div class="lg-bl"><div class="ar-row ar-sp"><span class="' + (need && !lock ? 'lg-ask' : 'muted') + '">' + st0 + '</span><span class="ar-row" style="gap:6px">'
