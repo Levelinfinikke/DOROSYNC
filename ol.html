@@ -338,6 +338,9 @@ section.card:has(#kpis){align-self:start}
 @media(min-width:901px){#kpis{flex:1 1 auto;grid-template-rows:1fr}}
 .gear .hd .gres.gt0{color:#4fd18b;font-weight:800}
 .gear.done.gt0{border-color:#4fd18b;box-shadow:0 0 0 1px #4fd18b inset}
+/* 좁은 휴대폰: 부위 카드가 화면 밖으로 넘치지 않고, 단계·수치가 %까지 보이게 */
+#gears .gear{min-width:0}.gear .btns3>.btn{min-width:0}
+@media(max-width:380px){.gear{padding:12px 10px}.gear .hd>b{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.slot{gap:5px;padding:7px 6px}.slot .idx{width:28px;flex:none}.slot .eff{gap:4px}.slot .eff .effsel{flex-basis:35%}.slot .eff .effsel,.slot .eff .tsel{padding:0 1px 0 6px!important;font-size:11.5px!important;letter-spacing:-.3px}.gear .hd{align-items:center}}
 #gears .gear:nth-child(1){order:1}
 #gears .gear:nth-child(3){order:2}
 #gears .gear:nth-child(2){order:3}

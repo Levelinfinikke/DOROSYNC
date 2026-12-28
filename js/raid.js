@@ -951,7 +951,7 @@
       if (a === 'rule') { $('.rd-rule').hidden = false; return; }
       if (a === 'help') { $('.rd-help').hidden = false; hvShow(0); return; }
       if (a === 'snd') { sndMode = sndMode === 1 ? 2 : sndMode === 2 ? 0 : 1; try { localStorage.setItem(SND_K, String(sndMode)); } catch (e) { /* 무시 */ } if (sndMode) { sfx.deal(0); setTimeout(() => sfx.hit(0.6), 260); } ui(); return; } /* 전장 → 아케이드 → 끔 */
-      if (a === 'full') { const r = rd(); try { if (document.fullscreenElement) document.exitFullscreen(); else if (r.requestFullscreen) r.requestFullscreen(); } catch (e) { /* 미지원 */ } return; }
+      if (a === 'full') { const r = rd(); try { if (document.fullscreenElement) document.exitFullscreen(); else if (r.requestFullscreen) r.requestFullscreen().catch(() => {}); } catch (e) { /* 미지원 */ } return; }
       if (a === 'hv') { hvShow(hvI + (+rb.dataset.d || 1)); return; }
       if (a === 'dk') { const dk = rb.closest('.rd-rk').querySelector('.rk-deck'); dk.hidden = !dk.hidden; sfx.tap(); return; }
       if (a === 'hint') { if (busy) return; if (!armed) { hh.classList.add('arm'); sfx.sel && sfx.sel(); } else payHint(); return; }

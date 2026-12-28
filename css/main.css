@@ -1953,7 +1953,7 @@ mask:linear-gradient(#000 0 0) 0 0/100% .26em no-repeat,linear-gradient(#000 0 0
 #tab-tabs .tb-view{display:none}#tab-tabs .tb-ttl{grid-row:1;grid-column:1;font-size:19px;padding:5px 4px;border-width:2px}#tab-tabs .tb-ttl small{display:none}#tab-tabs .tb-bal{grid-row:1;grid-column:2;padding:6px 8px;font-size:13px;gap:12px}
 #tab-tabs .tb-win{padding:5px 8px;font-size:11.5px;line-height:1.5;border-width:2px}#tab-tabs .tb-btn button{padding:8px 2px 6px;font-size:14px;box-shadow:0 4px 0 #6a3d00}
 #tab-tabs .tb-slot{height:12px;margin:2px 18px 0}#tab-tabs .tb-msg{min-height:0}#tab-tabs .tb-cl{display:none}#tab-tabs .tb-cin{grid-column:1;height:12px;width:auto;margin:0 6px}#tab-tabs .tb-opt{grid-column:2}#tab-tabs .tb-opt button{padding:5px 4px}
-#tab-g48 .g48-main{padding:8px}#tab-g48 .g48-bd{width:min(92vw,46dvh)}
+#tab-g48 .g48-main{padding:8px}#tab-g48 .g48-bd{width:min(100vw - 38px,46dvh)}
 #tab-g48 .g48-side{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:8px 10px 10px}#tab-g48 .g48-side>*{grid-column:1/-1;min-width:0}
 #tab-g48 .g48-t{display:none}#tab-g48 .g48-pk{grid-row:1;grid-column:1;padding:5px 8px}#tab-g48 .g48-ch{white-space:nowrap;padding:4px 8px}#tab-g48 .g48-bal{grid-row:1;grid-column:2;align-items:center;justify-content:center;padding:5px 8px;font-size:13px}
 #tab-g48 .g48-k div{padding:5px 9px}#tab-g48 .g48-b{grid-column:auto;padding:9px 6px;font-size:14px}#tab-g48 .g48-msg{min-height:0}#tab-g48 .g48-hint{font-size:10.5px;line-height:1.45}
@@ -2152,3 +2152,10 @@ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 :root[data-theme="light"] .bik.bcr{--bc:#946c00}
 /* 보스 탭: 클리어 기록 보내기 켜기·끄기(글자 버튼) */
 #boss-join{border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;min-height:0!important;color:var(--muted)!important;font:inherit!important;text-decoration:underline;cursor:pointer}#boss-join[hidden]{display:none!important}#boss-ask .sm{margin-left:6px;vertical-align:middle;background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+/* 좁은 휴대폰(이미지 저장 때 포함): 보스 표의 예상 투력이 Lv 표시에 가려지지 않게 한 줄 내림, 2048 픽업 이름·카드 수집 눈금 겹침 방지 */
+@media(max-width:600px){#tab-boss .tscroll.tall{container-type:inline-size}}
+@container (max-width:322px){#t-boss td.name,#t-boss td.c-dt{font-size:13px}#t-boss td.name *{white-space:normal}#t-boss td.name{overflow-wrap:anywhere;word-break:keep-all}#t-boss td.c-pw{grid-area:3/1/4/7}#t-boss td.c-kr{grid-area:4/1/5/7}}
+@container (max-width:280px){#t-boss td.name{grid-area:1/1/2/7}#t-boss td.c-dt{grid-area:2/3/3/7}#t-boss td.c-pw{grid-area:3/1/4/5}#t-boss td.hs{grid-area:3/5/4/6}#t-boss td.c-dd{grid-area:3/6/4/7}}
+@container (max-width:245px){#t-boss td.c-bs{grid-area:2/2/3/7}#t-boss td.c-dt{grid-area:3/5/4/7}#t-boss td.hs{grid-area:4/1/5/4}#t-boss td.c-dd{grid-area:4/5/5/7}#t-boss td.c-kr{grid-area:5/1/6/7}}
+@media(max-width:480px){#tab-g48 .g48-pk{gap:6px;padding:5px 6px;font-size:11px}#tab-g48 .g48-pk i{width:30px;height:30px}#tab-g48 .g48-pk span{min-width:0;word-break:keep-all}#tab-g48 .g48-pk b{font-size:13px;line-height:1.25}#tab-g48 .g48-ch{padding:4px 6px;font-size:11px}#tab-g48 .g48-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tab-g48 .g48-b{font-size:13px;padding:9px 4px;letter-spacing:-.3px}}
+@media(max-width:350px){.dx-ms small{display:none}}

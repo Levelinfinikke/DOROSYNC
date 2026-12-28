@@ -1737,7 +1737,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     let sc = 0, sb = 0;
     $$('#t-pkg tr[data-j]').forEach((tr) => {
       const j = +tr.dataset.j, p = M.Pk[j];
-      const c = TR.cnt[j];
+      const c = TR.cnt[j]; if (!p) return; /* 방금 추가한 직접 만든 패키지: 다시 계산되기 전 */
       tr.querySelector('[data-o=cnt]').placeholder = c ? String(c) : '-';
       tr.querySelector('[data-o=bill]').textContent = c ? fmt(c * p.price) : '-';
       sc += c; sb += c * p.price;
@@ -3915,7 +3915,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   /* 필요할 때 한 번만 불러오는 스크립트(첫 화면을 빠르게): 게임·표·아레나. 실패하면 다음에 다시 시도 */
   const loadJs = (src) => (loadJs[src] = loadJs[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete loadJs[src]; sc.remove(); rej(new Error(src)); }; document.head.appendChild(sc); }));
-  const GJS = { raid: 'js/raid.js?v=20261229t', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
+  const GJS = { raid: 'js/raid.js?v=20261230a', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
   const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
   const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES };
   function gameJs(sec) { /* 이 화면에 필요한 스크립트가 없으면 불러온 뒤 다시 그림 */
@@ -4784,7 +4784,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         open('앱으로 설치하기', '<p class="pwa-p">지금은 ' + (kakao ? '카카오톡' : '앱') + ' 안의 브라우저라 설치할 수 없어요. <b>' + (ios ? 'Safari' : 'Chrome') + '</b>에서 열어 주세요.</p>', '<div class="pwa-row">' + (ext ? '<a class="pwa-b" href="' + ext + '">' + (ios ? 'Safari' : 'Chrome') + '로 열기</a>' : '') + '<button type="button" class="pwa-b g" data-pwa-copy>주소 복사</button></div>' + (ios ? '<p class="pwa-n">오른쪽 아래(또는 위) 메뉴에서 <b>Safari로 열기</b>를 찾아도 됩니다.</p>' : ''));
         return;
       }
-      if (evt) { const e = evt; e.prompt(); (e.userChoice || Promise.resolve({})).then((r) => { if (r && r.outcome === 'accepted') { evt = null; done = true; try { localStorage.setItem('dorosync-pwa', '1'); } catch (x) { /* 저장 불가 */ } sync(); } }).catch(() => {}); return; }
+      if (evt) { const e = evt; evt = null; /* 설치 창은 한 번만 띄울 수 있음: 닫은 뒤 다시 누르면 아래 안내가 나옴 */ Promise.resolve(e.prompt()).then(() => e.userChoice || {}).then((r) => { if (r && r.outcome === 'accepted') { evt = null; done = true; try { localStorage.setItem('dorosync-pwa', '1'); } catch (x) { /* 저장 불가 */ } sync(); } }).catch(() => {}); return; }
       if (ios && crIos) { open('홈 화면에 추가하기', '<ol class="pwa-s">' + step(1, '주소창 오른쪽 ' + chip(I.share, '공유') + ' 버튼') + step(2, '아래로 내려 ' + chip(I.add, '홈 화면에 추가')) + step(3, '이름이 <b>도로싱크</b>인지 보고 ' + chip('', '추가')) + '</ol>' + login()); return; }
       if (ios) { open('홈 화면에 추가하기', '<ol class="pwa-s">' + step(1, '화면 아래 ' + chip(I.more, '') + ' 또는 ' + chip(I.menu, '') + ' 버튼<small>공유 버튼 ' + chip(I.share, '') + '이 바로 보이면 그걸 누르고 2번은 건너뛰세요</small>') + step(2, chip(I.share, '공유')) + step(3, '아래로 내려 ' + chip(I.add, '홈 화면에 추가')) + step(4, chip('<s class="pwa-tg"></s>', '웹 앱으로 열기') + '가 켜진 채로 ' + chip('', '추가')) + '</ol>' + login()); return; }
       open('홈 화면에 추가하기', '<ol class="pwa-s">' + step(1, '브라우저 메뉴 ' + chip(I.dots, '') + ' 버튼') + step(2, chip(I.add, '앱 설치') + ' 또는 ' + chip(I.add, '홈 화면에 추가')) + '</ol><p class="pwa-n">이미 설치했다면 홈 화면의 <b>도로싱크</b> 아이콘으로 열어 주세요.</p>');
@@ -5150,7 +5150,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   window.trImgBad = (im) => { TR_IMG.bad.add(im.getAttribute('src')); im.remove(); };
   function trCard(x) {
     const e = TR_EL[x.el] || ['', '#888'];
-    const im = x.img && !TR_IMG.bad.has(x.img) ? (TR_IMG.ok.has(x.img) ? '<img class="ok" alt="" draggable="false" src="' + x.img + '">' : '<img alt="" draggable="false" src="' + x.img + '" onload="trImgOk(this)" onerror="trImgBad(this)">') : '';
+    const im = x.img && !TR_IMG.bad.has(x.img) ? (TR_IMG.ok.has(x.img) ? '<img class="ok" alt="" draggable="false" src="' + x.img + '">' : '<img alt="" draggable="false" src="' + x.img + '" onload="window.trImgOk&&trImgOk(this)" onerror="window.trImgBad&&trImgBad(this)">') : '';
     return '<div class="tr-nk' + (trV.pick === x.n ? ' sel' : '') + '" data-n="' + esc(x.n) + '" title="' + esc(x.n) + '" style="--ec:' + e[1] + '">' +
       '<span class="tr-pic">' + im + '<em>' + esc(x.n.split(' : ')[0].slice(0, 4)) + '</em></span>' + trBadge(x.bu) + '</div>';
   }
