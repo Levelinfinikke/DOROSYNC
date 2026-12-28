@@ -2134,7 +2134,7 @@ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 /* 좁은 휴대폰(360px): 버전 표시를 숨겨 오른쪽 계정 버튼이 잘리지 않게 */
 @media(max-width:375px){.top .hver{display:none}}
 
-/* 휴대폰 작전날짜: 옆으로 밀지 않아도 날짜가 보이게 한 보스를 두 줄로 (윗줄: 보스 · 날짜, 아랫줄: 모드·전투력 · Lv·일차) */
+/* 휴대폰 보스: 옆으로 밀지 않아도 날짜가 보이게 한 보스를 두 줄로 (윗줄: 보스 · 날짜, 아랫줄: 모드·전투력 · Lv·일차) */
 @media(max-width:600px){
 #tab-boss .fh,#t-boss thead{display:none}#tab-boss .tscroll.tall{max-height:none;overflow:visible}
 #t-boss,#t-boss tbody{display:block;width:100%}
