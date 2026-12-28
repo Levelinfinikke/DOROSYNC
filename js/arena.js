@@ -73,7 +73,7 @@
     '#tab-arena .ar-s .x{position:absolute;right:3px;top:3px;z-index:6;width:16px;height:16px;border:0;border-radius:50%!important;background:rgba(0,0,0,.7);color:#fff;font-size:11px;line-height:16px;cursor:pointer;padding:0}',
     /* 검색 덱 줄 */
     '#tab-arena #lg-decks{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;margin:16px 0 0}',
-    '#tab-arena #lg-decks:empty{display:none}',
+    '#tab-arena #lg-decks:empty{display:none}','#tab-arena #lg-decks.gz{align-items:start}#tab-arena #lg-decks.gz>.lg-pl{margin-top:calc(var(--sl,56px)*.885 - 10px)}#tab-arena #lg-decks .lg-gs{flex:1 1 100%;width:0;min-width:100%;margin:6px 0 0;box-sizing:border-box}@media(min-width:761px){#tab-arena #lg-decks .lg-gs{gap:6px}#tab-arena #lg-decks .lg-gs>small{flex:1 0 100%;text-align:center}#tab-arena #lg-decks .lg-gb{--cw:25px;padding:5px 6px;gap:2px}}@media(min-width:1280px){#tab-arena #lg-decks.al.f.gz>.lg-pl{margin:0;top:calc(var(--sl,56px)*.885 + 8px)}}',
     '@media(min-width:1280px){#tab-arena #lg-decks.al{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px 8px}#tab-arena #lg-decks.al .lg-dk{justify-content:center}#tab-arena #lg-decks.al>.lg-pl{justify-self:center}#tab-arena #lg-decks.al.f>.lg-pl{position:absolute;right:-14px;top:50%;margin:0;transform:translateY(-50%)}}',
     '@media(max-width:600px){#tab-arena{--sl:min(56px,calc((100vw - 92px)/5))}#tab-arena .ar-slots{gap:4px}#tab-arena :is(.lg-sl,.ar-s){width:var(--sl)}#tab-arena .lg-tm .ar-slots{--sl:min(54px,calc((100vw - 84px)/5))}#tab-arena .lg-dk{gap:2px}#tab-arena .ar-s .x{width:22px;height:22px;line-height:22px;font-size:14px;right:0;top:0}#tab-arena .lg-pl{width:40px;height:40px}}',
     '#tab-arena .lg-dk{display:flex;flex-wrap:wrap;align-items:center;gap:4px}',
@@ -1364,10 +1364,11 @@
   function renderDecks() {
     const dk = $('#lg-decks'); if (!dk) return; logState(); const N = st.lqs.length, any = st.lqs.some((d) => d.some(Boolean));
     if (st.ltab === 'r' || st.ltab === 't') { dk.innerHTML = ''; return; }
-    { const nf = st.lqs.filter((_, k) => logQuery(k).length).length; dk.className = N > 1 ? 'multi' + (nf > 1 && Math.min(3, nf) === Math.min(3, N) ? ' al' + (N <= 3 ? ' f' : '') : '') : ''; dk.style.setProperty('--n', Math.min(3, N)); } /* al: PC에서 추천 덱과 같은 세로 줄에 맞춤 */
+    const G = st.lqs.map((_, k) => { const Q = N > 1 ? logQuery(k) : []; return Q.length ? guessHtml(k, Q, 4) : ''; }); /* '다른 덱인가요?'는 그 덱 칸 바로 아래 */
+    { const nf = st.lqs.filter((_, k) => logQuery(k).length).length; dk.className = N > 1 ? 'multi' + (nf > 1 && Math.min(3, nf) === Math.min(3, N) ? ' al' + (N <= 3 ? ' f' : '') : '') + (G.some(Boolean) ? ' gz' : '') : ''; dk.style.setProperty('--n', Math.min(3, N)); } /* al: PC에서 추천 덱과 같은 세로 줄에 맞춤 */
     dk.innerHTML = st.lqs.map((d, k) => '<div class="lg-dk">' + (N > 1 ? '<b class="lg-dn">' + (k + 1) + '</b>' : '') + '<div class="ar-slots" id="ar-q' + k + '">' + teamOf(d).map((n, i) => slotHtml('q' + k, n, i)).join('') + '</div>'
       + (N > 1 || d.some(Boolean) ? '<button type="button" class="lg-tb" data-qdel="' + k + '" title="이 덱 지우기" aria-label="이 덱 지우기">' + I_TRASH + '</button>' : '')
-      + (SASK[k] || []).filter((a) => !d[a.i]).map((a) => '<div class="lg-askr"><img alt="" src="' + a.nm + '">' + a.sug.map((x) => '<button type="button" class="lg-cell" data-sask="' + k + ':' + a.i + ':' + esc(x) + '">' + pkCard(x) + '</button>').join('') + '</div>').join('') + ((st.lqxs[k] || []).length ? '<small class="muted">+ ' + st.lqxs[k].map((x) => esc(x.slice(1))).join(', ') + '</small>' : '') + '</div>').join('')
+      + (SASK[k] || []).filter((a) => !d[a.i]).map((a) => '<div class="lg-askr"><img alt="" src="' + a.nm + '">' + a.sug.map((x) => '<button type="button" class="lg-cell" data-sask="' + k + ':' + a.i + ':' + esc(x) + '">' + pkCard(x) + '</button>').join('') + '</div>').join('') + ((st.lqxs[k] || []).length ? '<small class="muted">+ ' + st.lqxs[k].map((x) => esc(x.slice(1))).join(', ') + '</small>' : '') + G[k] + '</div>').join('')
       + (N < 5 && any ? '<button type="button" class="lg-pl" data-qadd title="덱 추가" aria-label="덱 추가">' + I_PLUS + '</button>' : '');
   }
   /* ---------- 추천 공격 덱 ----------
@@ -1666,13 +1667,13 @@
   }
   /* 덜 넣은 덱·여러 뜻으로 읽히는 글 → 기록에 있는 덱 중에서 고르기 */
   const miniDeck = (d, Q) => d.map((x) => pkCard(x, Q && Q.length && inDeck(Q, x) ? '' : Q ? 'nw' : '')).join('');
-  function guessHtml(k, Q) {
+  function guessHtml(k, Q, cap) {
     let L = [], t = ''; const A = ALTQ[k] || []; if (A.some((d) => d.length === 5)) { L = A; t = '다른 덱인가요?'; }
     else if (Q.length && Q.length < 5 && Q.every((x) => x[0] !== '?')) { const q = Q.map(canon); L = [...deckStats().dk.values()].filter((c) => { const s = c.k.split(','); return q.every((x) => s.indexOf(x) >= 0); }).sort((a, b) => b.n - a.n).map((c) => c.deck).slice(0, A.length ? 5 : 6).concat(A); t = '이 덱인가요?'; }
     else if (A.length) { L = A; t = '다른 덱인가요?'; }
     const oth = new Set(); st.lqs.forEach((d, i) => { if (i !== k) d.forEach((x) => { if (x) oth.add(canon(x)); }); }); L = L.filter((d) => !d.some((x) => oth.has(canon(x)))); /* 다른 검색 덱에 있는 니케가 든 덱은 뺌 */
     if (!L.length) return ''; const S = deckStats();
-    return '<div class="lg-gs"><small>' + t + '</small>' + L.slice(0, 6).map((d) => { const o = S.dk.get(setKey(d)); return '<button type="button" class="lg-gb" data-guess="' + k + ':' + esc(d.join(',')) + '">' + miniDeck(d, Q) + (o ? '<small>' + o.n + '판</small>' : '') + '</button>'; }).join('') + '</div>';
+    return '<div class="lg-gs"><small>' + t + '</small>' + L.slice(0, cap || 6).map((d) => { const o = S.dk.get(setKey(d)); return '<button type="button" class="lg-gb" data-guess="' + k + ':' + esc(d.join(',')) + '">' + miniDeck(d, Q) + (o ? '<small>' + o.n + '판</small>' : '') + '</button>'; }).join('') + '</div>';
   }
   /* 이긴 기록이 없는 상대: 공격으로 많이 이긴 덱을 참고로 */
   function fallback(Q) {
@@ -1700,7 +1701,7 @@
       const histOf = (k) => { const Q = QS[k], T = logSearch(Q), V = T.slice(0, Q.length).reduce((a, x) => a.concat(x), []), l = V.filter((x) => x.res === 'l').length, w = V.filter((x) => x.res === 'w').length, open = DT[k] != null ? DT[k] : !RS[k].length && V.length > 0; return V.length ? '<details class="lg-dt" data-dt="' + k + '"' + (open ? ' open' : '') + '><summary>전투 기록 · 뚫음 ' + l + ' · 막힘 ' + w + '</summary><div class="lg-db">' + (open ? battlesHtml(k, T) : '') + '</div></details>' : ''; };
       const goReg = (t) => '<button type="button" class="lg-rgb" data-goreg>' + t + '</button>';
       const listOf = (k) => { const R3 = RS[k], cap = MORE['r' + k] || 3; return R3.length ? '<div class="lg-ls">' + R3.slice(0, cap).map((x, i) => recHtml(x, i + 1, i === 0, QS[k])).join('') + '</div>' + (R3.length > cap ? '<button type="button" class="lg-lk" data-more="r' + k + '" data-n="' + R3.length + '">' + (R3.length - cap) + '덱 더 보기</button>' : '') : noRec(k); };
-      const os = NQ === 1 && QS[idxQ[0]].length === 5 ? deckStats().dk.get(setKey(QS[idxQ[0]])) : null, guess = idxQ.map((k) => guessHtml(k, QS[k])).join('');
+      const os = NQ === 1 && QS[idxQ[0]].length === 5 ? deckStats().dk.get(setKey(QS[idxQ[0]])) : null, guess = N === 1 ? guessHtml(0, QS[0]) : ''; /* 덱이 여럿이면 각 덱 칸 아래에(renderDecks) */
       h = guess; if (NQ === 1) h += '<div class="lg-sec solo"><div class="lg-hh"><h2>이기는 덱' + (os && os.n >= 3 ? '<small>상대 승률 ' + pct([os.w, os.n]) + ' · ' + os.n + '판' + (os.n >= 5 ? ' · ' + tierNm(deckTier(os)) : '') + '</small>' : '') + '</h2></div>' + listOf(idxQ[0]) + histOf(idxQ[0]) + '</div>';
       else { /* 여러 덱: 겹치지 않는 추천 조합만 바로 보이고, 상대별 다른 후보는 접어 둠 */
         const mj = majority(NQ), part = NQ >= 3 && st.need !== 'all', fk = QS.map(setKey).join('|'); if (FG.k !== fk) FG = { k: fk, L: null };
