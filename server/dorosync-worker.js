@@ -736,7 +736,7 @@ async function adminView(req, env, out) {
   const sa = JSON.parse(env.FIREBASE_SA), at = await saToken(sa, 'https://www.googleapis.com/auth/datastore'), H = { Authorization: 'Bearer ' + at };
   if (req.method === 'POST') { /* 관리자 대리 수정: 자동 기록 프로필 주소·서버만 고침 { fix: { id: 문서ID 앞 6자, openid, area } } */
     let b = {}; try { b = await req.json(); } catch (e) { /* 빈 요청 */ }
-    if (b.cfg || b.img || b.imgDel || b.raid || b.grant || b.fb || b.fbDel) return adminSite(b, H, out);
+    if (b.cfg || b.al || b.img || b.imgDel || b.raid || b.grant || b.fb || b.fbDel) return adminSite(b, H, out);
     const fx = b.fix || b.probe || {}, area = Number(fx.area), raw = String(fx.openid || '').trim();
     if (!/^[A-Za-z0-9]{6,40}$/.test(String(fx.id || '')) || (b.fix && ((raw && !toIntlId(raw)) || !AREAS.includes(area)))) return out(400, { ok: false, error: 'bad' });
     const ids = []; let p2 = '';
@@ -770,6 +770,7 @@ async function adminView(req, env, out) {
 
 /* ================= 사이트 설정(관리 탭) =================
  * meta/site: 가챠 머신 목록·보스 이름/이미지·공지(JSON 문자열 j). img/<id>: 관리자가 올린 이미지(base64).
+ * meta/site.al: 니케 줄임말(이름 → '줄임말 줄임말 …'). 고친 니케만 들어 있고, 설정(j) 저장과 서로 덮어쓰지 않음.
  * GET /config, GET /img/<id>는 누구나 읽음. 쓰기는 /admin(POST, 관리자만). */
 let CFG_MEM = null;
 const FS_COMMIT = FS.replace(/\/documents$/, '/documents:commit'), FS_DOC = (path) => 'projects/' + FB_PROJECT + '/databases/(default)/documents/' + path;
@@ -781,6 +782,7 @@ async function siteConfig(env, out) {
   if (!CFG_MEM || now - CFG_MEM.t > 30000) {
     const H = await saHead(env), [st, rd] = await Promise.all([fsGet('meta/site', H), fsGet('meta/raid', H)]);
     let cfg = null; try { cfg = st && st.f.j ? JSON.parse(st.f.j) : null; if (cfg) delete cfg.tv; } catch (e) { cfg = null; }
+    if (st && st.f.al && Object.keys(st.f.al).length) cfg = Object.assign(cfg || {}, { al: st.f.al });
     const f = rd && rd.f, season = f && f.on && f.id ? { id: f.id, e: f.e, r: f.r, start: f.start, end: f.end } : null;
     CFG_MEM = { t: now, body: { cfg, season } };
   }
@@ -806,6 +808,11 @@ async function adminSite(b, H0, out) {
     return out(ok ? 200 : 502, { ok, id });
   }
   if (b.imgDel) { const id = String(b.imgDel); if (!/^[a-z0-9]{8,24}$/.test(id)) return out(400, { ok: false, error: 'bad' }); const ok = await commit([{ delete: FS_DOC('img/' + id) }]); return out(ok ? 200 : 502, { ok }); }
+  if (b.al) { /* 니케 줄임말 { al: { n: 니케 이름, L: [줄임말…] } } L이 null이면 기본값으로(지움). 니케 하나씩만 고침 */
+    const n = String(b.al.n || ''), L = b.al.L; if (!/^[가-힣A-Za-z0-9 :.\-&'+()]{1,40}$/.test(n) || !(L === null || (Array.isArray(L) && L.length <= 20 && L.every((v) => /^[가-힣A-Za-z0-9]{1,12}$/.test(v))))) return out(400, { ok: false, error: 'bad' });
+    const ok = await commit([{ update: { name: FS_DOC('meta/site'), fields: L ? { al: fsv({ [n]: L.join(' ') }) } : {} }, updateMask: { fieldPaths: ['al.`' + n + '`'] } }]); CFG_MEM = null;
+    return out(ok ? 200 : 502, { ok });
+  }
   if (b.cfg) { /* 가챠 머신 목록·보스 이름/이미지·공지 */
     const nmL = (L) => (Array.isArray(L) ? L : []).slice(0, 400).map((v) => str(v, 40)).filter(Boolean);
     const c = b.cfg, g = (Array.isArray(c.gacha) ? c.gacha : []).slice(0, 12).map((x) => ({ id: str(x.id, 20).replace(/[^0-9a-zA-Z_-]/g, '') || String(now), n: str(x.n, 40), rate: +x.rate === 2 ? 2 : 1, corp: ['엘리시온', '미실리스', '테트라', '필그림', '어브노멀', '?'].includes(x.corp) ? x.corp : '', cover: ref(x.cover), face: ref(x.face), s: ms(x.s), e: ms(x.e), pin: x.pin ? 1 : 0, code: String(x.code || '').replace(/\D/g, '').slice(0, 6), el: R_CYC.concat('?').includes(x.el) ? x.el : '', wp: ['AR', 'SMG', 'SG', 'SR', 'RL', 'MG', '?'].includes(x.wp) ? x.wp : '', cls: ['화력형', '방어형', '지원형', '?'].includes(x.cls) ? x.cls : '', bu: ['1', '2', '3', 'A', '?'].includes(String(x.bu)) ? String(x.bu) : '', pool: { out: nmL(x.pool && x.pool.out), inc: nmL(x.pool && x.pool.inc) } })).filter((x) => x.n && x.cover);
@@ -819,7 +826,7 @@ async function adminSite(b, H0, out) {
       cfg.tiers = { boss: tm(c.tiers.boss), pvp: tm(c.tiers.pvp), pu: (Array.isArray(c.tiers.pu) ? c.tiers.pu : []).slice(0, 60).map((n) => str(n, 40)).filter(Boolean) };
       cfg.tv = {}; Object.keys(c.tv && typeof c.tv === 'object' ? c.tv : {}).slice(0, 800).forEach((k) => { const v = Math.floor(+c.tv[k]); if (/^\d{1,6}$/.test(k) && v >= 1 && v <= 9) cfg.tv[k] = v; });
     }
-    const ok = await commit([{ update: { name: FS_DOC('meta/site'), fields: { j: fsv(JSON.stringify(cfg)), at: fsv(now) } } }]); CFG_MEM = null; TV_MEM = null;
+    const ok = await commit([{ update: { name: FS_DOC('meta/site'), fields: { j: fsv(JSON.stringify(cfg)), at: fsv(now) } }, updateMask: { fieldPaths: ['j', 'at'] } }]); CFG_MEM = null; TV_MEM = null;
     return out(ok ? 200 : 502, { ok, cfg });
   }
   if (b.raid) { /* 시즌 일정·약점: 같은 id면 수정, 다른 id면 새 시즌(순위 새로 시작), off면 닫기 */

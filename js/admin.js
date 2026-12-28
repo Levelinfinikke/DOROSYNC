@@ -36,7 +36,7 @@
   const readImg = (file) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
   async function upload(pk) { const j = await post({ img: { data: pk.data, type: pk.type } }); return j && j.ok && j.id ? 'img:' + j.id : (upload.err = j, ''); }
   function pull() { const c = cfg(); G = JSON.parse(JSON.stringify(c.gacha)); R = { nm: c.raid.nm, img: c.raid.img }; NT = c.notice || ''; FR = JSON.parse(JSON.stringify(c.frames || {})); NKX = JSON.parse(JSON.stringify(c.nk || [])); PK = JSON.parse(JSON.stringify(c.packs || [])); ST = JSON.parse(JSON.stringify(Array.isArray(c.sets) ? c.sets : SETS0)); }
-  async function saveCfg(msgId, okTxt) { try { const A = TA(); G.forEach((m) => { m.code = A.code(m.n) || (NKX.find((x) => x.n === m.n) || {}).code || ''; }); } catch (e) { /* 코드 없이 저장 */ } const j = await post({ cfg: Object.assign({ gacha: G, raid: R, notice: NT, frames: FR, nk: NKX, packs: PK, sets: ST }, tierPayload()) }); if (j.ok) { const c = cfg(); window.doroCfg.apply({ cfg: j.cfg, season: c.srvSeason, srv: 1 }); pull(); } say(msgId, j, okTxt); return !!j.ok; }
+  async function saveCfg(msgId, okTxt) { try { const A = TA(); G.forEach((m) => { m.code = A.code(m.n) || (NKX.find((x) => x.n === m.n) || {}).code || ''; }); } catch (e) { /* 코드 없이 저장 */ } const j = await post({ cfg: Object.assign({ gacha: G, raid: R, notice: NT, frames: FR, nk: NKX, packs: PK, sets: ST }, tierPayload()) }); if (j.ok) { const c = cfg(); window.doroCfg.apply({ cfg: Object.assign({}, j.cfg, { al: cfg().al }), season: c.srvSeason, srv: 1 }); pull(); } say(msgId, j, okTxt); return !!j.ok; }
 
   function show() {
     const root = document.getElementById('tab-admin'); if (!root) return;
@@ -244,7 +244,7 @@
         if (await saveCfg('adm-pk-msg', '추가했습니다: ' + pkN.n + ' 부스터')) { pkN = null; redraw('adm-pk-msg'); } else { PK.shift(); if (addNk) NKX.pop(); say('adm-pkn-msg', { error: 'save' }); } }
       else if (act === 'pkdel') { const pi = +b.closest('[data-pi]').dataset.pi; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 삭제 (한 번 더)'; return; } const x = PK.splice(pi, 1)[0]; if (await saveCfg('adm-pk-msg', '삭제했습니다.')) { if (String(x.cover).startsWith('img:')) await post({ imgDel: x.cover.slice(4) }); redraw('adm-pk-msg'); } else PK.splice(pi, 0, x); }
       else if (act === 'trsave') { tDirty = true; if (await saveCfg('adm-tr-msg', '티어표를 저장했습니다.')) { TW = null; tsel = ''; redraw('adm-tr-msg'); } }
-      else if (act === 'trreset') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 되돌리기 (한 번 더)'; return; } const j = await post({ cfg: { gacha: G, raid: R, notice: NT, frames: FR, nk: NKX, packs: PK } }); if (j.ok) { const c = cfg(); window.doroCfg.apply({ cfg: j.cfg, season: c.srvSeason, srv: 1 }); pull(); TW = null; tsel = ''; } say('adm-tr-msg', j, '코드 기본표로 되돌렸습니다.'); if (j.ok) redraw('adm-tr-msg'); }
+      else if (act === 'trreset') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 되돌리기 (한 번 더)'; return; } const j = await post({ cfg: { gacha: G, raid: R, notice: NT, frames: FR, nk: NKX, packs: PK } }); if (j.ok) { const c = cfg(); window.doroCfg.apply({ cfg: Object.assign({}, j.cfg, { al: cfg().al }), season: c.srvSeason, srv: 1 }); pull(); TW = null; tsel = ''; } say('adm-tr-msg', j, '코드 기본표로 되돌렸습니다.'); if (j.ok) redraw('adm-tr-msg'); }
       else if (act === 'ntsave') { NT = $('#adm-nt').value.trim(); await saveCfg('adm-nt-msg'); }
       else if (act === 'grant') { const id = $('#adm-gr-id').value.trim(), d = Math.floor(+$('#adm-gr-d').value || 0), r = Math.floor(+$('#adm-gr-r').value || 0); if (!/^[A-Za-z0-9]{6,40}$/.test(id) || (!d && !r)) { say('adm-gr-msg', { error: 'bad' }); return; } const j = await post({ grant: { id, d, r } }); say('adm-gr-msg', j, j.ok ? '반영했습니다. 지금 잔고: 싱크칩 ' + fmt(j.chips.d) + ' · DORO칩 ' + fmt(j.chips.r) : ''); if (j.ok) data = null; }
       else if (act === 'cfgre') { const j = await window.doroCfg.load(); pull(); say('adm-re-msg', j && j.ok ? true : { error: 'network' }, '불러왔습니다.'); }
@@ -320,6 +320,6 @@
     h += '</tbody></table></div><p class="adm-note">로그인한 계정만 보입니다(비회원 칩은 각자 브라우저에만 있음). 오늘 받음·씀은 한국 시간 0시부터이고, 칸에 마우스를 올리면 전체 내역이 보입니다(게임별 사용 기록은 이번 워커 배포 이후부터 쌓임). DORO칩은 싱크칩 300개로 쳐서 정렬합니다. 가챠·SSR·카드팩·레이드 최고는 유저 기기가 보낸 기록이라 참고용이고, 도감·업적은 서버가 지급한 값입니다. 칸에 마우스를 올리면 자세히 보입니다. 이메일은 표시하지 않습니다. 관리자 계정은 합계에서 뺐습니다. 열 제목을 누르면 정렬됩니다.</p>';
     document.getElementById('adm-body').innerHTML = h;
   }
-  window.doroAdmin = { ok: canSee, show };
-  window.addEventListener('doroacct', button); window.addEventListener('dorocfg', () => { if (built && !nw && !bossNew && document.getElementById('tab-admin').classList.contains('on') && sec !== 'st') { /* 저장 직후 등: 화면은 각 동작이 직접 다시 그림 */ } }); setTimeout(button, 1500); setInterval(button, 5000); button();
+  window.doroAdmin = { ok: canSee, show, post };
+  window.addEventListener('doroacct', button); window.addEventListener('dorocfg', () => { if (built && sec !== 'ar' && !nw && !bossNew && document.getElementById('tab-admin').classList.contains('on') && sec !== 'st') { /* 저장 직후 등: 화면은 각 동작이 직접 다시 그림 */ } }); setTimeout(button, 1500); setInterval(button, 5000); button();
 })();
