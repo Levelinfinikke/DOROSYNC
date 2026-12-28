@@ -3245,8 +3245,10 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* ---------- 프로필 URL 연동 (DOROSYNC 중계 서버: Cloudflare Worker) ---------- */
   const BL_WORKER = 'https://dorosync.bomullee88.workers.dev';
   const BL_DEV = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'mob' : 'pc';
+  /* 'ID:5501…'처럼 앞에 ID가 붙은 계정 번호는 번호만 남김(저장·전송 전에 거침) */
+  const blRaw = (v) => String(v || '').trim().replace(/^U?ID\s*[:：]?\s*(?=\d{6,25}$)/i, '');
   const blOpenId = (v) => {
-    v = String(v || '').trim(); if (!v) return '';
+    v = blRaw(v); if (!v) return '';
     const m = v.match(/[?&]openid=([^&#\s]+)/i); let id = m ? m[1] : v;
     try { id = decodeURIComponent(id); } catch (e) { /* 그대로 */ }
     /* 워커(toIntlId)와 같은 기준: 숫자 계정 ID(6~25자리) 또는 base64로 풀면 '29080-숫자'인 openid만 통과 (닉네임·아이디는 거름) */
@@ -3257,7 +3259,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   try { const a = localStorage.getItem('dorosync-bl-area'), u = localStorage.getItem('dorosync-bl-purl'); if (a) $('#bl-area').value = a; if (u) $('#bl-purl').value = u; } catch (e) { /* 무시 */ }
   const blUrlFail = (t) => { const f = $('#bl-url-fail'); if (!f) return; f.hidden = !t; if (t) $('#bl-url-ftx').textContent = t; };
   async function blUrlFetch() {
-    const btn = $('#bl-url-go'), area = $('#bl-area').value, raw = $('#bl-purl').value, oid = blOpenId(raw);
+    const btn = $('#bl-url-go'), area = $('#bl-area').value, raw = blRaw($('#bl-purl').value), oid = blOpenId(raw);
     blUrlFail('');
     if (!oid) { blSay('프로필 공유 링크나 계정 ID를 다시 확인해 주십시오, 지휘관.', 'dirty'); return; }
     try { localStorage.setItem('dorosync-bl-area', area); localStorage.setItem('dorosync-bl-purl', raw.trim()); } catch (e) { /* 무시 */ }
@@ -3511,7 +3513,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     try {
       if (b.dataset.ax === 'login') { $('#auto-modal').hidden = true; if (a) a.open(); return; }
       if (b.dataset.ax === 'start') {
-        const area = $('#auto-area').value, raw = $('#auto-url').value.trim();
+        const area = $('#auto-area').value, raw = blRaw($('#auto-url').value);
         if (!blOpenId(raw)) { autoMsg('닉네임이나 아이디가 아니라, 블라블라링크 프로필의 공유 링크(…?openid=…)를 붙여 넣어 주십시오, 지휘관.', 1); return; }
         if (!$('#auto-agree').checked) return;
         b.disabled = true; autoMsg('블라블라링크에서 기록을 불러오는 중입니다…');
@@ -3524,7 +3526,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         try { localStorage.setItem('dorosync-bl-area', area); localStorage.setItem('dorosync-bl-purl', raw); } catch (er) { /* 무시 */ }
         autoMsg(mode === 'fix' ? '프로필 주소를 고쳤습니다. 내일 오전 5시~6시부터 다시 기록하겠습니다, 지휘관.' : '설정을 마쳤습니다. 내일 오전 5시~6시부터 매일 기록하겠습니다, 지휘관.'); autoRender(); renderProg();
       } else if (b.dataset.ax === 'fix') {
-        const raw = $('#auto-url').value.trim(), au = (a.doc && a.doc.auto) || {};
+        const raw = blRaw($('#auto-url').value), au = (a.doc && a.doc.auto) || {};
         if (!blOpenId(raw)) { autoMsg('닉네임이나 아이디가 아니라, 블라블라링크 프로필의 공유 링크(…?openid=…)를 붙여 넣어 주십시오, 지휘관.', 1); return; }
         b.disabled = true; autoMsg('블라블라링크에서 기록을 불러오는 중입니다…');
         await autoCheck(raw, au.area || '83', 'fix'); b.disabled = false;
@@ -3819,7 +3821,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   /* 필요할 때 한 번만 불러오는 스크립트(첫 화면을 빠르게): 게임·표·아레나. 실패하면 다음에 다시 시도 */
   const loadJs = (src) => (loadJs[src] = loadJs[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete loadJs[src]; sc.remove(); rej(new Error(src)); }; document.head.appendChild(sc); }));
-  const GJS = { raid: 'js/raid.js?v=20261228i', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
+  const GJS = { raid: 'js/raid.js?v=20261229t', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
   const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
   const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES };
   function gameJs(sec) { /* 이 화면에 필요한 스크립트가 없으면 불러온 뒤 다시 그림 */
