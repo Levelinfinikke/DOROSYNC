@@ -897,11 +897,15 @@ async function feedback(req, env, out) {
  * POST /arena {adel:['w>l', …]} · {awipe:uid}      관리자: 그 전투를 모든 유저에게서 삭제(다시 올라오지 않게 숨김 목록에도) · 그 유저 기록만 전량 삭제
  * arenavotes/_sum: 투표 합계 v(JSON {키:[개추,비추]}), 숨긴 전투 hide(JSON [키]) · arenavotes/<uid>: 그 유저의 투표 v(JSON {키:1|-1})
  *   합계를 한 문서에 모아 두어, 조회할 때 유저 수만큼 읽지 않음. 유저 문서와 합계는 한 번에(커밋 하나로) 씀
+ * GET  /arena?c=<대상>        코멘트 목록 [{id,t,x,n,pf,fr,o}] 최신순. 대상 = n_<니케> 또는 d_<니케>_…(5명, 정렬). o = 작성자 확인용(작성자만 맞춰 볼 수 있는 값). 1분 캐시
+ * POST /arena {cmt:대상, x:'글', prof:{…}} 로그인한 유저의 코멘트(200자, 대상마다 최근 200개) · {cdel:대상, id} 자기 코멘트 삭제(관리자는 모두)
+ * arenacmt/<대상>: 코멘트 j(JSON [{id,uid,t,x,n,pf,fr}]) · 코멘트 수는 arenavotes/_sum.cn{대상:수}에 두어 GET /arena와 함께 줌
  * 유저의 쓰기는 ban 필드를 건드리지 않고(updateMask), 읽은 뒤 문서가 바뀌었으면 다시 읽어 씀(updateTime 조건) */
 const ARENA_TTL = 120000, ARENA_FULL = 43200000, ARENA_BACK = 120000; /* 목록 캐시 2분 · 전체 다시 읽기 12시간 · 겹쳐 읽는 시간(커밋이 늦은 것 대비) */
 let ARENA_ST = null; /* { t 읽은 때, full 전체를 읽은 때, L 유저 문서들 } */
 let ARENA_MEM = null, ARENA_OWN = null; /* ARENA_OWN: 기록 키 → 처음 올린 유저(5분) */
 const ARENA_UP = 100; /* 내 기록이 개추받을 때마다 받는 싱크칩 */
+const CMT_ID = /^(n_c[0-9A-Za-z]{1,16}|d_c[0-9A-Za-z]{1,16}(_c[0-9A-Za-z]{1,16}){4})$/, cmtKey = (id) => new Request('https://cache.dorosync/arena/c1/' + id);
 const ARENA_KEY = () => new Request('https://cache.dorosync/arena/v1');
 const ARENA_STK = () => new Request('https://cache.dorosync/arena/st1');
 const arenaDrop = async () => { ARENA_MEM = null; ARENA_OWN = null; try { await caches.default.delete(ARENA_KEY()); } catch (e) { /* 캐시 없음 */ } };
@@ -946,6 +950,17 @@ async function arena(req, env, out) {
   const profOf = async (H, id, b) => { const d = await one(H, id, 'users'), f = (d && d.f) || {}, nk = String(f.nickname || '').slice(0, 24), pp = pfFrOf(b && typeof b === 'object' ? b : {}, f.raidFrames); return { nk: nk || maskNick(String(f.username || '').slice(0, 24)), pf: pp[0], fr: String(pp[1] || ''), pn: nk && +b.pn ? 1 : 0 }; };
   const pubOf = (u) => ({ n: ((nk) => (u.pn ? nk : maskNick(nk)))(ADMIN_UIDS.includes(u.uid) && RANK_ALIAS[u.nk] ? RANK_ALIAS[u.nk] : u.nk), pf: u.pf || '', fr: u.fr || '' });
   const commit = async (H, id, f0, m0, pre, fields = Object.assign({ up: Date.now() }, f0), mask = m0.concat('up')) => (await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes: [Object.assign({ update: { name: FS_DOC('arena/' + id), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: mask } }, pre ? { currentDocument: pre } : {})] }) })).status;
+  /* 코멘트: uid는 밖으로 내보내지 않음. o = sha256(uid|코멘트 id) 앞 16자 → 본인 브라우저만 자기 글인지 알 수 있음 */
+  const cmtOut = async (L) => Promise.all(L.slice().reverse().map(async (c) => ({ id: c.id, t: c.t, x: c.x, n: c.n || '', pf: c.pf || '', fr: c.fr || '', o: [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c.uid + '|' + c.id)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('') })));
+  const cmtPut = async (id, L) => { const b = JSON.stringify({ ok: true, c: await cmtOut(L) }); try { await caches.default.put(cmtKey(id), new Response(b, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=60' } })); } catch (e) { /* 캐시 없음 */ } return b; };
+  /* 코멘트 문서와 개수(_sum.cn)를 한 번에 씀. fn(목록)이 새 목록을 돌려줌(null이면 그대로) */
+  const cmtEdit = async (H, id, fn) => { for (let t = 0; t < 4; t++) { const cur = await one(H, id, 'arenacmt'), L = fn(arr(cur && cur.f.j)); if (!L) return null; const st = await multi(H, [wr('arenacmt/' + id, { j: JSON.stringify(L), up: Date.now() }, cur), { update: { name: FS_DOC('arenavotes/_sum'), fields: { cn: { mapValue: { fields: L.length ? { [id]: { integerValue: String(L.length) } } : {} } } } }, updateMask: { fieldPaths: ['cn.`' + id + '`'] } }]); if (st === 200) return L; if (st !== 400 && st !== 409) throw new Error('save'); await new Promise((res) => setTimeout(res, 60 + Math.random() * 200)); } throw new Error('busy'); };
+  if (req.method === 'GET' && new URL(req.url).searchParams.has('c')) {
+    const id = String(new URL(req.url).searchParams.get('c')); if (!CMT_ID.test(id)) return out(400, { ok: false, error: 'bad' });
+    try { const c = await caches.default.match(cmtKey(id)); if (c) return out(200, await c.text(), { 'X-Cache': 'HIT' }); } catch (e) { /* 캐시 없음 */ }
+    if (!rlHit('arc:' + ipOf(req), 60000, 60)) return out(429, { ok: false, error: 'rate' });
+    try { const d = await one(await head(), id, 'arenacmt'); return out(200, await cmtPut(id, arr(d && d.f.j))); } catch (e) { return out(502, { ok: false, error: 'read' }); }
+  }
   if (req.method === 'GET') {
     const now = Date.now(); if (ARENA_MEM && now - ARENA_MEM.t < ARENA_TTL) return out(200, ARENA_MEM.b, { 'X-Cache': 'MEM' });
     try { const c = await caches.default.match(ARENA_KEY()); if (c) { const t = +c.headers.get('X-T') || 0; if (now - t < ARENA_TTL) { ARENA_MEM = { t, b: await c.text() }; return out(200, ARENA_MEM.b, { 'X-Cache': 'HIT' }); } } } catch (e) { /* 캐시 없음 */ }
@@ -954,7 +969,7 @@ async function arena(req, env, out) {
     L.forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r), t = r.t || 0, o = best.get(k); if (!HS.has(k) && (!o || t < o.t)) best.set(k, { r, t, u }); }); });
     const uOf = (u) => { if (!u.nk) return -1; if (!uix.has(u.uid)) { uix.set(u.uid, users.length); users.push(pubOf(u)); } return uix.get(u.uid); };
     const recs = [...best.values()].map(({ r, t, u }) => { const o = { w: r.w, l: r.l, a: r.a || '', t }, i = uOf(u); if (i >= 0) o.u = i; return o; });
-    ARENA_MEM = { t: now, b: JSON.stringify({ ok: true, recs, users, votes: obj(sm && sm.f.v), hide }) }; /* 글자로 두어 캐시에서 줄 때 다시 풀고 묶지 않음 */
+    ARENA_MEM = { t: now, b: JSON.stringify({ ok: true, recs, users, votes: obj(sm && sm.f.v), hide, cn: (sm && sm.f.cn) || {} }) }; /* 글자로 두어 캐시에서 줄 때 다시 풀고 묶지 않음 */
     try { await caches.default.put(ARENA_KEY(), new Response(ARENA_MEM.b, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=120', 'X-T': String(now) } })); } catch (e) { /* 캐시 저장 실패는 무시 */ }
     return out(200, ARENA_MEM.b, { 'X-Cache': ARENA_ST.full === now || (f0 !== ARENA_ST.full && ARENA_ST.full === ARENA_ST.t) ? 'FULL' : 'PART' }); /* FULL = 유저 문서 전체를 읽음, PART = 바뀐 것만 읽음 */
   }
@@ -981,6 +996,10 @@ async function arena(req, env, out) {
       }
       const tid = body.ban || body.unban || body.awipe; if (!okId(tid)) return out(400, { ok: false, error: 'bad' });
       if (body.ban) { const sv = await sumEdit(H, tid, (v, h, ud) => { const my = obj(ud && ud.f.v), K = Object.keys(my); if (!K.length) return null; K.forEach((k) => bump(v, k, my[k], 0)); return [wr('arenavotes/' + tid, { v: '{}' }, ud)]; }); if (sv !== 200) return out(502, { ok: false, error: 'save' }); }
+      if (body.ban) { /* 그 유저의 코멘트도 삭제 */
+        let pt = ''; do { const res = await fetch(FS + '/arenacmt?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), { headers: H }); if (!res.ok) return out(502, { ok: false, error: 'read' }); const j = await res.json();
+          for (const d of j.documents || []) { const id = d.name.split('/').pop(); if (!arr(d.fields && d.fields.j ? dec(d.fields.j) : '').some((c) => c.uid === tid)) continue; const L = await cmtEdit(H, id, (a) => a.filter((c) => c.uid !== tid)); await cmtPut(id, L); } pt = j.nextPageToken; } while (pt);
+      }
       const st = body.awipe ? await commit(H, tid, { j: '[]', n: 0 }, ['j', 'n']) : body.ban ? await commit(H, tid, { j: '[]', n: 0, ban: true, at: now }, ['j', 'n', 'ban', 'at']) : await commit(H, tid, { ban: false, at: now }, ['ban', 'at']);
       await arenaDrop(); return out(st === 200 ? 200 : 502, { ok: st === 200 });
     }
@@ -995,6 +1014,20 @@ async function arena(req, env, out) {
         paid = true; p.push(src.k); return [wr('arenavotes/' + uid, { v: JSON.stringify(my), p: JSON.stringify(p) }, ud), pay]; });
       if (full) return out(409, { ok: false, error: 'full' }); if (st !== 200) return out(st === 409 || st === 400 ? 409 : 502, { ok: false, error: 'busy' });
       return out(200, { ok: true, v: nv, up: c[0], down: c[1], paid });
+    }
+    if (body.cmt != null) {
+      const id = String(body.cmt), x = String(body.x == null ? '' : body.x).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!CMT_ID.test(id) || (id[0] === 'd' && id.slice(2).split('_').sort().join('_') !== id.slice(2)) || !x || Array.from(x).length > 200) return out(400, { ok: false, error: 'bad' });
+      if (!rlHit('arcm:' + uid, 60000, 5) || !rlHit('arcd:' + uid, 86400000, 100)) return out(429, { ok: false, error: 'rate' });
+      const [mine, sm] = await Promise.all([one(H, uid), one(H, '_sum', 'arenavotes')]); if (mine && mine.f.ban) return out(403, { ok: false, error: 'ban' });
+      const cn = (sm && sm.f.cn) || {}; if (!cn[id] && Object.keys(cn).length >= 4000) return out(409, { ok: false, error: 'full' });
+      const p = pubOf(Object.assign({ uid }, await profOf(H, uid, body.prof || {}))), c = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), uid, t: now, x, n: p.n, pf: p.pf, fr: p.fr };
+      let dup = false; const L = await cmtEdit(H, id, (a) => { dup = a.slice(-20).some((y) => y.uid === uid && y.x === x); return dup ? null : a.concat(c).slice(-200); }); if (dup) return out(409, { ok: false, error: 'dup' });
+      await arenaDrop(); return out(200, await cmtPut(id, L));
+    }
+    if (body.cdel != null) {
+      const id = String(body.cdel), adm = ADMIN_UIDS.includes(uid); if (!CMT_ID.test(id) || !okId(body.id)) return out(400, { ok: false, error: 'bad' });
+      let no = ''; const L = await cmtEdit(H, id, (a) => { const c = a.find((y) => y.id === body.id); no = !c ? 'gone' : c.uid !== uid && !adm ? 'own' : ''; return no ? null : a.filter((y) => y !== c); }); if (no) return out(no === 'own' ? 403 : 404, { ok: false, error: no });
+      await arenaDrop(); return out(200, await cmtPut(id, L));
     }
     if (body.prof && !Array.isArray(body.add) && !Array.isArray(body.del) && !body.wipe) { /* 프로필만 갱신 */
       const cur = await one(H, uid); if (!cur || cur.f.ban) return out(200, { ok: true, set: 0 });
@@ -1016,5 +1049,5 @@ async function arena(req, env, out) {
       if (st !== 400 && st !== 409) return out(502, { ok: false, error: 'save' });
     }
     return out(409, { ok: false, error: 'busy' });
-  } catch (e) { return out(502, { ok: false, error: 'read' }); }
+  } catch (e) { return out(502, { ok: false, error: e && e.message === 'busy' ? 'busy' : 'read' }); }
 }
