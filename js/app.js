@@ -2673,9 +2673,6 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const sv = srvChips(), p = qSum(q.ev), m = { d: sv.d + p.d, r: sv.r + p.r, o: uid };
     if (m.d !== l.d || m.r !== l.r || l.o !== uid) chipSave(m);
     if (q.ev.length) chipFlush(800);
-    /* 내가 올린 아레나 기록이 개추를 받았으면(칩은 서버가 이미 넣음) 새로 받은 만큼 알림 */
-    const up = Math.floor(+(a.doc && a.doc.arUp) || 0), UK = 'dorosync-arup', o = lsJ(UK, {}), was = o.u === uid ? +o.n || 0 : 0;
-    if (up > was) setTimeout(() => toast('내 아레나 기록이 개추 ' + (up - was) + '번을 받아 싱크칩 ' + ((up - was) * 100).toLocaleString('ko-KR') + '개를 받았습니다', 6000), 1500); if (up !== was) lsS(UK, { u: uid, n: up });
   });
   /* 가챠 머신 하루 상한(한국 시간 자정 기준): 싱크칩(환산) 100,000 · DORO칩 100. 둘 중 하나라도 채우면 컴플리트 → 그날 뽑기 종료. 서버도 같은 상한으로 검사 */
   const GM_CAP = { d: 100000, r: 100 }, GM_SRC = { ssr: 1, label: 1, cap: 1, streak: 1 }, GM_K = 'dorosync-gmday';
@@ -3833,7 +3830,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229d'];
+  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229e'];
   /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
   window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
