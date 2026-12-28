@@ -3830,7 +3830,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229j'];
+  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229k'];
   /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
   window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {

@@ -1568,8 +1568,8 @@
   const tgChip = (x, sm) => { const [t, k, d] = TAGS[x[0]]; return '<span class="lg-tg k' + k + '"' + (sm ? ' title="' + esc(x.slice(1).join(' / ')) + '"' : '') + '>' + IC(d) + t + '</span>'; };
   /* 짧게 = 태그만, 길게 = 태그마다 설명 */
   const tgHtml = (id, long) => { const L = tgOf(id); return !L.length ? (long ? '<span class="lg-tgl"><small>특별한 PvP 스킬 없음</small></span>' : '') : long ? '<span class="lg-tgl">' + L.map((x) => '<span>' + tgChip(x) + '<small>' + x.slice(1).map(esc).join('<br>') + '</small></span>').join('') + '</span>' : '<span class="lg-tgs">' + L.map((x) => tgChip(x, 1)).join('') + '</span>'; };
-  /* 덱의 핵심 태그: 다섯 명의 태그를 하나로 합쳐 승부를 가르는 순서로 최대 4개. 자기 자신만 지키는 효과는 빼고, 버스트 충전은 2RL 안에 다 차는 덱만 */
-  const DTG = ['inv', 'undy', 'slash', 'stun', 'decoy', 'purge', 'gauge', 'rev', 'hp', 'taunt', 'share', 'noheal', 'snipe', 'dr', 'shield', 'heal'], SELF = new Set(['inv', 'undy', 'rev', 'hp', 'dr', 'shield', 'heal']);
+  /* 덱의 핵심 태그: 다섯 명의 태그를 하나로 합쳐 최대 4개. CC기·일섬류를 먼저, 체력 관련(부활·체력 증가·회복)은 맨 뒤. 자기 자신만 지키는 효과는 빼고, 버스트 충전은 2RL 안에 다 차는 덱만 */
+  const DTG = ['stun', 'slash', 'taunt', 'snipe', 'purge', 'inv', 'decoy', 'undy', 'gauge', 'noheal', 'share', 'dr', 'shield', 'rev', 'hp', 'heal'], SELF = new Set(['inv', 'undy', 'rev', 'hp', 'dr', 'shield', 'heal']);
   function dkTags(o) {
     const S = deckStats(), M = S.dtg || (S.dtg = new Map()); if (M.has(o.k)) return M.get(o.k); const T = {};
     o.deck.forEach((id) => tgOf(id).forEach((x) => { const D = SELF.has(x[0]) ? x.slice(1).filter((d) => d.indexOf('자신') < 0) : x.slice(1); if (D.length) (T[x[0]] = T[x[0]] || []).push([id, D]); }));
