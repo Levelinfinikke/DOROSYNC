@@ -3102,7 +3102,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
       }
     } catch (e) { /* 비교 생략 */ }
     const pf = blPfp(), cb = pk.best || (pk.cand || []).find((x) => x.c && x.c.chapter != null) || null;
-    let html = '<div class="card"><div class="row-ctl sp"><h2 class="inline me-who"><span class="pfw"><button type="button" class="me-pfp" id="me-pfp" title="프로필 니케·테두리 바꾸기" aria-label="프로필 니케·테두리 바꾸기" aria-expanded="' + !!renderMe.pick + '">' + (pf ? '<img src="' + BL_IMG(pf.code) + '" alt="" onerror="this.remove()">' : '') + '</button>' + frmHtml() + '</span>' + esc(m.role || '전초기지') + '</h2><button class="ghost sm icb" id="me-apply" type="button" title="싱크로 탭에 다시 적용" aria-label="싱크로 탭에 다시 적용"><svg class="icb-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="3.5" rx=".8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button></div>' +
+    let html = '<div class="card"><div class="row-ctl sp"><h2 class="inline me-who"><span class="pfw"><button type="button" class="me-pfp" id="me-pfp" title="프로필 니케·테두리 바꾸기" aria-label="프로필 니케·테두리 바꾸기" aria-expanded="' + !!renderMe.pick + '">' + (pf ? '<img src="' + BL_IMG(pf.code) + '" alt="" onerror="this.remove()">' : '') + '</button>' + frmHtml() + '</span>' + '<span class="me-nm">' + esc(m.role || '전초기지') + (m.role ? '<label class="chk me-pn" title="포커레이드 순위와 아레나 기록에 내 닉네임을 그대로 보여 줍니다. 끄면 가운데 글자를 가립니다."><input type="checkbox" id="me-pn"' + (pnOn() ? ' checked' : '') + '>내 닉네임 표시</label>' : '') + '</span></h2><button class="ghost sm icb" id="me-apply" type="button" title="싱크로 탭에 다시 적용" aria-label="싱크로 탭에 다시 적용"><svg class="icb-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="3.5" rx=".8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></button></div>' +
       '<div class="mekpis">' + kpB('현재 싱크로', fmt(m.synchro || 0)) + kpB('전초기지 레벨', fmt(m.outpost || 0), peer.l) + kpB('1군 전투력', fmt(m.top5 || 0), peer.p) +
       meDexCard() + '</div>' +
       (renderMe.pick ? (frmOwned().length ? '<div class="frm-pick" aria-label="프로필 테두리 선택"><span class="muted sm">테두리</span><button type="button" data-frm="0" class="' + (frmNow() ? '' : 'on') + '" title="없음">없음</button>' + frmOwned().map((t) => '<button type="button" data-frm="' + esc(t) + '" class="' + (frmNow() === t ? 'on' : '') + '" title="포커레이드 ' + esc(frmName(t)) + '"><img alt="' + esc(frmName(t)) + '" src="' + esc(FRM_IMG(t)) + '"></button>').join('') + '</div>' : '') + '<div class="pfp-pick" role="listbox" aria-label="프로필 니케 선택">' + d.nikkes.slice().sort((x, y) => y.combat - x.combat).map((n) => '<button type="button" role="option" data-pfp="' + n.code + '" class="' + (pf && pf.code === n.code ? 'on' : '') + '" title="' + esc(BL_NM(n)) + '" aria-selected="' + !!(pf && pf.code === n.code) + '"><img src="' + BL_IMG(n.code) + '" alt="' + esc(BL_NM(n)) + '" loading="lazy" onerror="this.parentNode.remove()"></button>').join('') + '</div>' : '') +
@@ -3116,6 +3116,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     { const iv = $('#me-inv'), nk = $('#me-nk'), pg = $('#me-prog'); if (iv && nk) nk.before(iv); if (iv && pg) iv.before(pg); }
     $('#me-apply').addEventListener('click', () => { blApplyUser(); toast('싱크로 탭에 적용했습니다.'); });
     $('#me-pfp').addEventListener('click', () => { renderMe.pick = !renderMe.pick; renderMe(); });
+    { const c = $('#me-pn'); if (c) c.addEventListener('change', () => { try { localStorage.setItem(PN_K, c.checked ? '1' : '0'); } catch (e) { /* 저장 불가 */ } pfRank(); toast(c.checked ? '순위표와 아레나 기록에 닉네임을 표시합니다' : '닉네임 가운데 글자를 가립니다'); }); }
     root.querySelectorAll('[data-frm]').forEach((b) => b.addEventListener('click', () => { try { localStorage.setItem(FRM_K, b.dataset.frm); } catch (e) { /* 무시 */ } acctPfp(); renderMe(); pfRank(); }));
     root.querySelectorAll('[data-pfp]').forEach((b) => b.addEventListener('click', () => { try { localStorage.setItem(PFP_K, b.dataset.pfp); } catch (e) { /* 무시 */ } renderMe.pick = false; blNick(); renderMe(); pfRank(); }));
     { const g = $('#me-fixgo'); if (g) g.addEventListener('click', () => { const tb = document.querySelector('#tabs button[data-tab="boss"]'); if (tb) tb.click(); setTimeout(() => { const f = $('#btn-boss-fix'); if (f && f.getAttribute('aria-expanded') !== 'true') f.click(); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); }); }
@@ -3786,6 +3787,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function subAlign(grp) {
     const sub = $('#subtabs'), top = document.querySelector('#tabs button[data-tab="' + grp + '"]'); if (!sub || !top) return;
     const bs = [...sub.querySelectorAll('button')].filter((b) => !b.hidden); if (!bs.length) return;
+    if (MOB.matches) { sub.style.paddingLeft = sub.style.justifyContent = ''; return; } document.querySelector('.subbar').style.left = '';
     sub.style.paddingLeft = '0px'; sub.style.justifyContent = 'flex-start';
     const sr = sub.getBoundingClientRect(), tr = top.getBoundingClientRect();
     const w = bs[bs.length - 1].getBoundingClientRect().right - bs[0].getBoundingClientRect().left;
@@ -3793,7 +3795,19 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const x = Math.max(pl, Math.min(sr.width - w - pl, tr.left + tr.width / 2 - sr.left - w / 2));
     sub.style.paddingLeft = Math.round(x) + 'px';
   }
-  addEventListener('resize', () => subAlign(curGrp));
+  addEventListener('resize', () => { subUp(''); subAlign(curGrp); });
+  /* 휴대폰: 하단 메뉴의 싱크로·아레나를 누르면 그 탭 바로 위에 하위 탭이 세로로 뜸. 같은 탭을 다시 누르거나 바깥을 누르거나 화면을 밀면 닫힘 */
+  const MOB = matchMedia('(max-width:760px)'), SUBG = { main: 1, arena: 1 }; let subOn = '', subY = 0;
+  function subUp(grp) {
+    subOn = MOB.matches && SUBG[grp] ? grp : ''; document.body.classList.toggle('subup', !!subOn);
+    $$('#tabs button').forEach((b) => { if (SUBG[b.dataset.tab]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', String(b.dataset.tab === subOn)); } });
+    if (!subOn) return; subY = window.scrollY; const bar = document.querySelector('.subbar'), t = document.querySelector('#tabs button[data-tab="' + grp + '"]').getBoundingClientRect(), W = document.documentElement.clientWidth;
+    $$('#subtabs button').forEach((b) => { b.hidden = b.dataset.grp !== grp; });
+    const w = bar.offsetWidth, x = Math.max(6, Math.min(W - w - 6, t.left + t.width / 2 - w / 2)); bar.style.left = Math.round(x) + 'px'; bar.style.setProperty('--ax', Math.round(t.left + t.width / 2 - x) + 'px');
+  }
+  document.addEventListener('pointerdown', (e) => { if (subOn && !e.target.closest('.subbar,#tabs')) subUp(''); });
+  document.addEventListener('keydown', (e) => { if (subOn && e.key === 'Escape') subUp(''); });
+  addEventListener('scroll', () => { if (subOn && Math.abs(window.scrollY - subY) > 40) subUp(''); }, { passive: true });
   (() => {
     const tabs = $('#tabs'), top = document.querySelector('.top'), zone = document.querySelector('.subzone');
     const pv = (e) => { const b = e.target.closest('button[data-tab]'); if (b) previewSub(b.dataset.tab); };
@@ -3804,7 +3818,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   /* 필요할 때 한 번만 불러오는 스크립트(첫 화면을 빠르게): 게임·표·아레나. 실패하면 다음에 다시 시도 */
   const loadJs = (src) => (loadJs[src] = loadJs[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete loadJs[src]; sc.remove(); rej(new Error(src)); }; document.head.appendChild(sc); }));
-  const GJS = { raid: 'js/raid.js?v=20261212a', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
+  const GJS = { raid: 'js/raid.js?v=20261228i', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
   const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
   const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES };
   function gameJs(sec) { /* 이 화면에 필요한 스크립트가 없으면 불러온 뒤 다시 그림 */
@@ -3813,7 +3827,9 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     Promise.all(L.map((k) => loadJs(GJS[k]))).then(() => { if (curTab !== sec) return; if (sec === 'game') renderLobby(); else if (sec === 'dex') renderDex(); else gameMount(sec); }).catch(() => { if (curTab === sec && el && (sec === 'game' || !el.querySelector('.gjs-w'))) return; if (curTab === sec && el) el.innerHTML = '<p class="muted" style="padding:24px;text-align:center">게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; });
   }
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
-  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261213a')).then(() => loadJs('js/arena.js?v=20261228h'));
+  /* 안드로이드: 홈 화면에 추가한 앱이 스크린샷 '공유' 목록에 뜨게(manifest share_target). sw.js는 그 요청만 처리 */
+  if (/Android/.test(navigator.userAgent) && 'serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261213a')).then(() => loadJs('js/arena.js?v=20261228i'));
   function showTab(name) {
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
@@ -3824,10 +3840,10 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (lastGrp[grp]) lastGrp[grp] = name;
     $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === grp));
     { const t = $('#tabs'), b = t && t.querySelector('button.on'); if (b && t.scrollWidth > t.clientWidth) { const r = b.getBoundingClientRect(), q = t.getBoundingClientRect(); t.scrollLeft += r.left - q.left - (q.width - r.width) / 2; } } /* 모바일: 고른 탭이 화면 밖에 있으면 보이게 */
-    $$('#subtabs button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === (RULES[name] ? 'rules' : name)); b.hidden = b.dataset.grp !== grp; });
+    $$('#subtabs button').forEach((b) => { if (!b.dataset.al) b.classList.toggle('on', b.dataset.tab === (RULES[name] ? 'rules' : name)); b.hidden = b.dataset.grp !== grp; });
     { let rn = $('#rules-nav'); if (!rn) { rn = document.createElement('div'); rn.id = 'rules-nav'; rn.innerHTML = Object.keys(RULES).map((k) => '<button type="button" data-go="' + k + '">' + RULES[k] + '</button>').join(''); const tg = $('#tab-main'); tg.parentNode.insertBefore(rn, tg); } rn.hidden = !RULES[name]; rn.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.go === name)); }
     $('#subtabs').classList.toggle('show', grp === 'main');
-    curGrp = grp; subAlign(grp);
+    curGrp = grp; if (!MOB.matches) subAlign(grp); subUp('');
     $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + (OLV[name] ? 'ol' : sec)));
     if (sec === 'gcm') { gmMount(); gmFsTry(); }
     if (name === 'daily') renderDaily();
@@ -3863,8 +3879,10 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const on = showTab.nav, y = (e.state && +e.state.y) || 0; showTab.nav = false; try { showTab(h); } finally { showTab.nav = on; } window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 60);
   });
   setTimeout(() => { showTab.nav = true; }, 0); /* 첫 화면이 정해진 뒤부터 */
-  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
-  $('#subtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (!b) return; const g = b.dataset.tab;
+    if (MOB.matches && SUBG[g]) { const open = subOn === g; if (curGrp !== g) showTab(g); subUp(open ? '' : g); return; } showTab(g); });
+  $('#subtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (!b) return; showTab(b.dataset.tab); window.scrollTo(0, 0);
+    if (b.dataset.al) window.doroArenaLoad().then(() => { window.doroArena.show(); window.doroArena.mode(b.dataset.al); }).catch(() => {}); });
   let rsT = 0;
 
   /* 다크 / 일반 모드 토글 (선택은 이 브라우저에만 기억) */
@@ -4686,7 +4704,14 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     let last = performance.now(); const tick = (now) => { if (!lb.isConnected) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (lb.offsetParent !== null && !document.hidden) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const t = now / 1000; for (const f of F) { f.y += f.v * dt; if (f.y > H + 6) Object.assign(f, mk(false)); const x = f.x + Math.sin(t * 0.7 + f.ph) * f.sw; cx.globalAlpha = f.a; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, f.y, f.r, 0, 6.283); cx.fill(); } } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   /* 포커레이드 입구 오른쪽의 실시간 랭킹(1분마다 새로 읽음 · 로그인 없이도 보임) */
   const lbRk = { t: 0, j: null, busy: 0 };
-  function pfRank() { try { loadJs(GJS.raid).then(() => window.doroRaid.pfSync()).then(() => { lbRk.t = 0; }).catch(() => {}); } catch (e) { /* 무시 */ } } /* 프로필 니케·테두리를 바꾸면 순위표에도 반영 */
+  /* 순위표·아레나 기록에 보이는 내 프로필(니케·테두리·닉네임 표시 여부). 바뀌었을 때만 아레나 서버에 알림 */
+  const PN_K = 'dorosync-raid-pn', pnOn = () => { try { return localStorage.getItem(PN_K) === '1' ? 1 : 0; } catch (e) { return 0; } };
+  window.doroPf = { img: (c) => BL_IMG(c), fr: (k) => FRM_IMG(k), now: () => ({ pf: String((blPfp() || {}).code || ''), fr: frmNow() || '', pn: pnOn() }), nick: () => (doroBL.data && doroBL.data.me && doroBL.data.me.role) || '',
+    async sync() {
+      const a = window.doroAccount, K = 'dorosync-arprof'; if (!a || !a.user || !a.doc || !doroBL.data) return; const p = window.doroPf.now(), k = JSON.stringify([a.user.uid, p.pf, p.fr, p.pn, a.doc.nickname || '']);
+      try { if (localStorage.getItem(K) === k) return; const j = await (await fetch('https://dorosync.bomullee88.workers.dev/arena', { method: 'POST', headers: { Authorization: 'Bearer ' + (await a.token()), 'Content-Type': 'application/json' }, body: JSON.stringify({ prof: p }) })).json(); if (j && j.ok) localStorage.setItem(K, k); } catch (e) { /* 다음 기회에 */ }
+    } };
+  function pfRank() { window.doroPf.sync(); try { loadJs(GJS.raid).then(() => window.doroRaid.pfSync()).then(() => { lbRk.t = 0; }).catch(() => {}); } catch (e) { /* 무시 */ } } /* 프로필 니케·테두리를 바꾸면 순위표에도 반영 */
   /* 시즌이 끝난 뒤 처음 니슬렁에 들어오면: 지난 시즌 테두리 지급(서버) → 축하 화면(시즌당 기기에서 한 번). 포커레이드에 안 들어가도 받음 */
   const FRCEL_K = 'dorosync-frcel';
   function frameCelebrate(o) {

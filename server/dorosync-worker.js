@@ -508,8 +508,6 @@ async function raid(req, env, out) {
   const isMe = (x) => !!uid && (x.uid === uid || (x.al || []).includes(uid) || (!!gKey && x.k === gKey));
   const rankAll = async (colId, snx, final) => { const real = await rankOf(colId); let bots = []; try { bots = raidBots(String(colId).replace(/^raid_/, ''), snx || {}, now, real, final); } catch (e) { bots = []; } return real.concat(bots).sort((x, y) => y.sc - x.sc || x.at - y.at); }; /* 실제 기록 + AI 기록 */
   const tierOf = (i, N) => (i < 0 ? 0 : i < Math.max(3, Math.ceil(N * 0.03)) ? 1 : i < Math.max(10, Math.ceil(N * 0.1)) ? 2 : i < Math.max(30, Math.ceil(N * 0.3)) ? 3 : 0); /* 테두리: 3%·3위 / 10%·10위 / 30%·30위 */
-  const RANK_ALIAS = { '벨벳탄환주머니': '내일캐삭' }; /* 관리자 계정이 순위표에 보이는 이름 */
-const maskNick = (v) => { const c = Array.from(String(v || '지휘관')); return c.length <= 2 ? c[0] + '*' : c[0] + '*'.repeat(c.length - 2) + c[c.length - 1]; };
   if (a === 'set') { /* 관리자: 시즌 열기·닫기 { e, r, days } / { off: true } */
     if (!admin) return out(403, { ok: false, error: 'admin' });
     const e = R_CYC.includes(B.e) ? B.e : R_CYC[now % 5], r = R_RNG[B.r] ? B.r : ['NEAR', 'MID', 'FAR'][now % 3], days = Math.max(1, Math.min(31, Math.floor(+B.days || 5)));
@@ -640,7 +638,7 @@ const maskNick = (v) => { const c = Array.from(String(v || '지휘관')); return
     const view = (g2, extra) => Object.assign({ ok: true, season, admin, tries: n, max: mx, best: f.sc || 0, game: g2 ? { hand: rList(g2.hand).map((k) => [k, g2.cnt[k] || 1]), rd: g2.rd, fu: g2.fu ? 1 : 0, sq: g2.sq ? rList(g2.sq) : null, cr: g2.sq ? String(g2.cr || '').split('').map(Number) : null, left: rList(g2.deck).length, pool: rList(g2.deck).sort().map((k) => [k, g2.cnt[k] || 1]), total: g2.total } : null }, extra || {});
     const pre = my ? { updateTime: my.updateTime } : { exists: false };
     const save = (fields, mask) => ({ update: { name: docName(col + '/' + uid), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: mask }, currentDocument: pre });
-    const pfFr = (rf) => { const pf = String(B.pf || '').replace(/\D/g, '').slice(0, 6), fm = String(B.fr || '').match(/^([0-9a-zA-Z-]{1,20}):([123])$/), fr = fm ? (+rf[fm[1]] === +fm[2] ? fm[0] : 0) : [1, 2, 3].includes(+B.fr) && Object.values(rf).map(Number).includes(+B.fr) ? +B.fr : 0; return [pf, fr]; }; /* 랭킹에 보일 프로필 니케·테두리(가진 테두리만) */
+    const pfFr = (rf) => pfFrOf(B, rf); /* 랭킹에 보일 프로필 니케·테두리(가진 테두리만) */
     if (a === 'state') { const ud = await getDoc('users/' + uid); let fr = (ud && ud.f.raidFrames) || {}, newFrame = 0;
       { const junk = Object.keys(fr).filter((k) => /^test/i.test(k)); /* 시험용 시즌(test-…)에서 받은 임시 테두리는 지움 */
         if (junk.length && ud) { const f2 = Object.assign({}, fr); junk.forEach((k) => { delete f2[k]; }); if (await commit([{ update: { name: ud.name, fields: { raidFrames: fsv(f2) } }, updateMask: { fieldPaths: ['raidFrames'] } }])) fr = f2; } }
@@ -724,6 +722,10 @@ const maskNick = (v) => { const c = Array.from(String(v || '지휘관')); return
 
 /* ================= 관리자 현황 =================
  * 관리자(아래 UID)만: 계정별 싱크칩 잔고·오늘 기록·싱크로 자동 기록 설정. 이메일·연동 상세는 보내지 않음 */
+const RANK_ALIAS = { '벨벳탄환주머니': '내일캐삭' }; /* 관리자 계정이 순위표·아레나에 보이는 이름 */
+/* 남에게 보일 프로필: B = { pf 니케 코드, fr 테두리 }, rf = 그 계정이 받은 테두리(가진 것만 인정) → [pf, fr] */
+const pfFrOf = (B, rf) => { rf = rf || {}; const pf = String(B.pf || '').replace(/\D/g, '').slice(0, 6), fm = String(B.fr || '').match(/^([0-9a-zA-Z-]{1,20}):([123])$/), fr = fm ? (+rf[fm[1]] === +fm[2] ? fm[0] : 0) : [1, 2, 3].includes(+B.fr) && Object.values(rf).map(Number).includes(+B.fr) ? +B.fr : 0; return [pf, fr]; };
+const maskNick = (v) => { const c = Array.from(String(v || '지휘관')); return c.length <= 2 ? c[0] + '*' : c[0] + '*'.repeat(c.length - 2) + c[c.length - 1]; };
 const ADMIN_UIDS = ['bAdQg5xtIsbCntzxuEjBoSB93T22', 'PdkjvEMLcaR76Ie7h13N6cnpDvT2'];
 async function adminView(req, env, out) {
   if (!env.FIREBASE_SA) return out(503, { ok: false, error: 'not_ready' });
@@ -872,9 +874,11 @@ async function feedback(req, env, out) {
 }
 
 /* ================= 아레나 실전기록 공유 =================
- * arena/<uid>: 그 유저가 올린 기록 j(JSON [{w,l,a,t}]), n(판 수), nick, ban(차단), at.
+ * arena/<uid>: 그 유저가 올린 기록 j(JSON [{w,l,a,t}]), n(판 수), nick(로그인 아이디, 관리자만 봄), ban(차단), at,
+ *   남에게 보이는 프로필 nk(닉네임)·pf(니케)·fr(테두리)·pn(1 = 닉네임 그대로, 0 = 가운데를 가림). 아직 안 보낸 유저는 올린 사람 표시가 없음
  *   w 이긴 덱 · l 진 덱(니케 id 5개씩), a 공격한 쪽('w' 이긴 쪽 · 'l' 진 쪽 · '' 모름)
- * GET  /arena                 모든 유저 기록(차단된 유저 제외, 같은 전투는 하나). 1분 캐시
+ * GET  /arena                 모든 유저 기록(차단된 유저 제외, 같은 전투는 먼저 올린 유저 것 하나). recs[].u = users[] 번호(올린 유저 {n, pf, fr}). 1분 캐시
+ * POST /arena {prof:{pf,fr,pn}} 내 프로필 갱신(기록을 올린 적이 있을 때만 저장). add와 함께 보내면 같이 저장
  * POST /arena {add:[{w,l,a}]} 로그인한 유저가 자기 기록 추가(한 번에 100판) · {del:['w>l', …]} 자기 기록 삭제 · {wipe:1} 자기 기록 전부 삭제
  * POST /arena {vote:'덱|상대 덱', v:1|-1|0, r:['w>l', …]} 로그인한 유저의 개추·비추(카운터 덱 하나에 계정당 한 표, 0 = 취소)
  *   개추면 r(그 덱이 이긴 기록, 가까운 상대부터) 가운데 다른 유저가 올린 첫 기록의 주인에게 싱크칩 100개.
@@ -914,14 +918,19 @@ async function arena(req, env, out) {
     const d = await one(H, id, 'users'); if (!d) return null; const old = d.f.chips || {}, n = (x) => Math.max(0, Math.floor(+x || 0)), cv = d.f.chipsV || { d: n(old.d), r: n(old.r) };
     return wr('users/' + id, { chipsV: { d: n(cv.d) + ARENA_UP, r: n(cv.r) }, chipDay: dayUse(d.f, 'ar', 0, 0, ARENA_UP, 0), arUp: n(d.f.arUp) + 1 }, d);
   };
+  /* 기록 옆에 보일 프로필. 닉네임은 계정에 저장된 인게임 닉네임만 쓰고, 없으면 가린 아이디 */
+  const profOf = async (H, id, b) => { const d = await one(H, id, 'users'), f = (d && d.f) || {}, nk = String(f.nickname || '').slice(0, 24), pp = pfFrOf(b && typeof b === 'object' ? b : {}, f.raidFrames); return { nk: nk || maskNick(String(f.username || '').slice(0, 24)), pf: pp[0], fr: String(pp[1] || ''), pn: nk && +b.pn ? 1 : 0 }; };
+  const pubOf = (u) => ({ n: ((nk) => (u.pn ? nk : maskNick(nk)))(ADMIN_UIDS.includes(u.uid) && RANK_ALIAS[u.nk] ? RANK_ALIAS[u.nk] : u.nk), pf: u.pf || '', fr: u.fr || '' });
   const commit = async (H, id, fields, mask, pre) => (await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes: [Object.assign({ update: { name: FS_DOC('arena/' + id), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: mask } }, pre ? { currentDocument: pre } : {})] }) })).status;
   if (req.method === 'GET') {
     const now = Date.now(); if (ARENA_MEM && now - ARENA_MEM.t < 60000) return out(200, ARENA_MEM.b);
     try { const c = await caches.default.match(ARENA_KEY()); if (c) { const m = await c.json(); if (m && m.t && now - m.t < 60000) { ARENA_MEM = m; return out(200, m.b); } } } catch (e) { /* 캐시 없음 */ }
     let L, sm; try { const H = await head(); [L, sm] = await Promise.all([all(H), one(H, '_sum', 'arenavotes')]); } catch (e) { return ARENA_MEM ? out(200, ARENA_MEM.b) : out(502, { ok: false, error: 'read' }); } /* 못 읽으면 지난 결과, 없으면 오류(빈 목록을 저장해 두지 않음) */
-    const hide = arr(sm && sm.f.hide), seen = new Set(hide), recs = [];
-    L.forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r); if (seen.has(k)) return; seen.add(k); recs.push({ w: r.w, l: r.l, a: r.a || '', t: r.t || 0 }); }); });
-    ARENA_MEM = { t: now, b: { ok: true, recs, votes: obj(sm && sm.f.v), hide } };
+    const hide = arr(sm && sm.f.hide), HS = new Set(hide), best = new Map(), users = [], uix = new Map();
+    L.forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r), t = r.t || 0, o = best.get(k); if (!HS.has(k) && (!o || t < o.t)) best.set(k, { r, t, u }); }); });
+    const uOf = (u) => { if (!u.nk) return -1; if (!uix.has(u.uid)) { uix.set(u.uid, users.length); users.push(pubOf(u)); } return uix.get(u.uid); };
+    const recs = [...best.values()].map(({ r, t, u }) => { const o = { w: r.w, l: r.l, a: r.a || '', t }, i = uOf(u); if (i >= 0) o.u = i; return o; });
+    ARENA_MEM = { t: now, b: { ok: true, recs, users, votes: obj(sm && sm.f.v), hide } };
     try { await caches.default.put(ARENA_KEY(), new Response(JSON.stringify(ARENA_MEM), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=60' } })); } catch (e) { /* 캐시 저장 실패는 무시 */ }
     return out(200, ARENA_MEM.b);
   }
@@ -963,6 +972,12 @@ async function arena(req, env, out) {
       if (full) return out(409, { ok: false, error: 'full' }); if (st !== 200) return out(st === 409 || st === 400 ? 409 : 502, { ok: false, error: 'busy' });
       return out(200, { ok: true, v: nv, up: c[0], down: c[1], paid });
     }
+    if (body.prof && !Array.isArray(body.add) && !Array.isArray(body.del) && !body.wipe) { /* 프로필만 갱신 */
+      const cur = await one(H, uid); if (!cur || cur.f.ban) return out(200, { ok: true, set: 0 });
+      const p = await profOf(H, uid, body.prof); if (Object.keys(p).every((k) => String(cur.f[k] == null ? '' : cur.f[k]) === String(p[k]))) return out(200, { ok: true, set: 0 });
+      const st = await commit(H, uid, p, Object.keys(p), { exists: true }); if (st !== 200) return out(502, { ok: false, error: 'save' }); await arenaDrop(); return out(200, { ok: true, set: 1 });
+    }
+    const PR = body.prof && Array.isArray(body.add) ? await profOf(H, uid, body.prof) : {};
     const hid = Array.isArray(body.add) ? new Set(arr(((await one(H, '_sum', 'arenavotes')) || { f: {} }).f.hide)) : null;
     for (let t = 0; t < 3; t++) { /* 읽고 → 고치고 → 그 사이 안 바뀌었을 때만 씀 */
       const cur = await one(H, uid), f = (cur && cur.f) || {};
@@ -972,7 +987,7 @@ async function arena(req, env, out) {
       if (Array.isArray(body.add)) body.add.slice(0, 100).forEach((r) => { if (!r || !okDeck(r.w) || !okDeck(r.l)) return; const x = { w: r.w, l: r.l, a: r.a === 'w' || r.a === 'l' ? r.a : '', t: now }, k = keyOf(x); if (have.has(k) || hid.has(k) || recs.length >= 5000) return; have.add(k); recs.push(x); added++; });
       if (Array.isArray(body.del)) { const D = new Set(body.del.filter((x) => typeof x === 'string').slice(0, 200)), n0 = recs.length; recs = recs.filter((r) => !D.has(keyOf(r))); removed += n0 - recs.length; }
       if (!added && !removed) return out(200, { ok: true, added: 0, removed: 0, n: recs.length });
-      const st = await commit(H, uid, { j: JSON.stringify(recs), n: recs.length, nick: String(body.nick || f.nick || '').slice(0, 24), at: now }, ['j', 'n', 'nick', 'at'], cur ? { updateTime: cur.updateTime } : { exists: false });
+      const st = await commit(H, uid, Object.assign({ j: JSON.stringify(recs), n: recs.length, nick: String(body.nick || f.nick || '').slice(0, 24), at: now }, PR), ['j', 'n', 'nick', 'at'].concat(Object.keys(PR)), cur ? { updateTime: cur.updateTime } : { exists: false });
       if (st === 200) return out(200, { ok: true, added, removed, n: recs.length }); /* 다른 유저에게는 1분 캐시가 지난 뒤 보임 */
       if (st !== 400 && st !== 409) return out(502, { ok: false, error: 'save' });
     }

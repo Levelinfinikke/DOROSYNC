@@ -516,8 +516,8 @@
   const isGuest = () => { const ac = acct(); return !(ac && ac.user); }, guestId = () => { try { const d = data(); return d && d.purl ? { openid: d.purl, area: +d.area || 0 } : null; } catch (e) { return null; } }, canLive = () => !isGuest() || !!guestId();
   /* 랭킹에 내 닉네임 공개 여부(기본: 가림). 이 기기에 저장하고, 상태를 물을 때 함께 보내 서버 기록에 반영 */
   const PN_K = 'dorosync-raid-pn', pnGet = () => { try { return localStorage.getItem(PN_K) === '1' ? 1 : 0; } catch (e) { return 0; } };
-  const pnHtml = () => '<label class="rd-pn"><input type="checkbox"' + (pnGet() ? ' checked' : '') + '><i></i><span>내 닉네임 공개</span></label>';
-  async function pnSet(on) { try { localStorage.setItem(PN_K, on ? '1' : '0'); } catch (e) { /* 저장 불가 */ } $$('.rd-pn input').forEach((c) => { c.checked = !!on; }); try { await api('state'); if (!$('.rd-rank').hidden) showRank(); } catch (e) { /* 다음 기회에 반영 */ } }
+  const pnHtml = () => '<label class="rd-pn"><input type="checkbox"' + (pnGet() ? ' checked' : '') + '><i></i><span>내 닉네임 표시</span></label>';
+  async function pnSet(on) { try { localStorage.setItem(PN_K, on ? '1' : '0'); } catch (e) { /* 저장 불가 */ } $$('.rd-pn input').forEach((c) => { c.checked = !!on; }); if (window.doroPf) window.doroPf.sync(); try { await api('state'); if (!$('.rd-rank').hidden) showRank(); } catch (e) { /* 다음 기회에 반영 */ } }
   const pfNow = () => { try { const d = data(); return { pf: d.pf || '', fr: d.fr || 0, pn: pnGet() }; } catch (e) { return {}; } }; /* 상태를 물을 때마다 지금 프로필 니케·테두리를 함께 보내 순위표에 반영 */
   async function api(a, body) {
     const ac = acct(), on = !!(ac && ac.user), gd = guestId(); if (!on && !gd && a !== 'rank') throw new Error('login'); /* 순위표는 로그인 없이도 봄 · 비로그인은 연동한 게임 계정으로 참가 */

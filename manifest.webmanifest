@@ -10,6 +10,12 @@
  "background_color": "#12161c",
  "theme_color": "#12161c",
  "lang": "ko",
+ "share_target": {
+  "action": "share-arena",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": { "files": [{ "name": "shot", "accept": ["image/*", "video/*"] }] }
+ },
  "icons": [
   {
    "src": "assets/img/app-192.png?v=3",
