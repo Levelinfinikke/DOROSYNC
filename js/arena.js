@@ -243,7 +243,7 @@
   let built = false;
   function show() {
     const root = document.getElementById('tab-arena'); if (!root) return;
-    if (!document.getElementById('ar-css')) { const s = document.createElement('style'); s.id = 'ar-css'; s.textContent = CSS; document.head.appendChild(s); }
+    if (!document.getElementById('ar-css')) { const s = document.createElement('style'); s.id = 'ar-css'; s.textContent = CSS + BLINK + '#tab-arena #lg-st{padding:3px 8px;border-radius:8px}'; document.head.appendChild(s); }
     if (!built) { built = true; root.innerHTML = '<div class="ar"><div id="ar-vl"></div></div>'; root.addEventListener('click', onClick); }
     cfgSync(); renderLog(); sharedLoad(); logShared(); /* 탭을 열 때마다(1분에 한 번까지) 서버 기록을 다시 받음 */
   }
@@ -424,7 +424,7 @@
     return (lnT[c0] = { w, h, xs, ys, vs, col, cx, name });
   }
   /* 이름 틀을 미리 만들어 첫 판도 빨리 읽게 함(조금씩 나눠서) */
-  function lnWarm() { const A = Object.keys(DISP), kd = [['log', false], ['log', true], ['card', false]]; let i = 0; const go = () => { const t = performance.now(); while (i < A.length * 3 && performance.now() - t < 12) { const [k, sm] = kd[i / A.length | 0]; lnTpl(k, A[i % A.length], sm, LN[k].k, 0); i++; } if (i < A.length * 3) setTimeout(go, 0); }; go(); }
+  function lnWarm() { const A = Object.keys(DISP), kd = [['log', false], ['log', true], ['card', false]]; let i = 0; const go = () => { const t = performance.now(); while (i < A.length * 3 && performance.now() - t < 12) { const [k, sm] = kd[i / A.length | 0]; lnTpl(k, A[i % A.length], sm, LN[k].k, 0); i++; } if (i < A.length * 3) nap(0).then(go); }; go(); }
   /* (X, Y) = 칸 왼쪽 위(화면 좌표), sc = 화면 배율, side = 'l'|'r' 맞춤. → [{ k 이름, s 일치도 }] 높은 순 */
   function lnRead(D, key, X, Y, sc, side, names, fine) {
     const S = LN[key], k = fine ? S.k * 2 : S.k, W = S.W * k | 0, H = S.H * k | 0, N = W * H, O = new Float32Array(N), q = Math.max(1, Math.min(4, Math.ceil(sc / k * 1.5)));
@@ -628,10 +628,16 @@
   }
   /* 화면 한 장 { img, own(다 쓰면 닫을 것) }:
      ① 트랙에서 직접 받은 마지막 프레임(MediaStreamTrackProcessor, 탭이 뒤로 가도 계속 옴) ② 비디오 요소 ③ grabFrame(화면이 멈춰 있으면 안 끝나므로 1초 제한) */
+  /* 기다리기: 게임에 가려진 탭은 크롬이 setTimeout을 1초 넘게 늦추므로 워커의 타이머를 씀 */
+  let napW = null, napN = 0; const napQ = new Map();
+  function nap(ms) {
+    if (napW === null) { try { napW = new Worker(URL.createObjectURL(new Blob(['onmessage=function(e){setTimeout(function(){postMessage(e.data[0])},e.data[1])}'], { type: 'text/javascript' }))); napW.onmessage = (e) => { const f = napQ.get(e.data); napQ.delete(e.data); if (f) f(); }; } catch (e) { napW = 0; } }
+    return new Promise((res) => { if (!napW) { setTimeout(res, ms); return; } napQ.set(++napN, res); napW.postMessage([napN, ms]); });
+  }
   async function watchGrab() {
     if (WATCH.frame) return { img: WATCH.frame };
     const v = WATCH.video; if (v && v.videoWidth && v.readyState >= 2) return { img: v };
-    if (WATCH.cap) { try { const b = await Promise.race([WATCH.cap.grabFrame(), new Promise((res) => setTimeout(() => res(null), 1000))]); if (b) return { img: b, own: true }; } catch (e) { /* 프레임이 아직 없음 */ } }
+    if (WATCH.cap) { try { const b = await Promise.race([WATCH.cap.grabFrame(), nap(1000).then(() => null)]); if (b) return { img: b, own: true }; } catch (e) { /* 프레임이 아직 없음 */ } }
     return null;
   }
   const TICK = 120; /* ms. 두 박자(0.25초쯤) 멈춰 있으면 읽음 */
@@ -650,7 +656,7 @@
       if (WATCH.changed || cheap) { WATCH.changed = false; WATCH.seen = L; const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { cheap }); if (r === 'later') WATCH.changed = true; if (r !== 'same') return; } /* 이름 글자는 원래 해상도로 읽어야 잘 맞음 */
       if (WATCH.cur && WATCH.still % 4 === 0) watchMore(frameOfSrc(src, 3840));
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e)); }
-    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; live(); if (WATCH.want) { WATCH.want = false; watchNow1(); } }
+    finally { if (got && got.own && src.close) src.close(); WATCH.busy = false; live(); }
   }
   /* Ds = 작게 줄인 화면(종류 판별용), full() = 원래 크기 화면(읽기용, 필요할 때만 만듦).
      o.cheap = 이미 아는 창 위치만 확인, o.force = [지금 읽기] → 'res'|'deck' 읽음, 'same' 방금 본 화면, 'later' 다음에 다시, 없음 = 찾지 못함 */
@@ -693,23 +699,32 @@
   }
   /* [지금 화면 읽기]·C 키: 화면이 움직이는 중이든 방금 본 화면이든 지금 화면을 바로 판별 */
   async function watchNow() {
-    if (WATCH.on && !WATCH.now) { WATCH.now = true; WATCH.err = null; live(); await new Promise((r) => setTimeout(r, 40)); try { await watchNow1(); } finally { setTimeout(() => { WATCH.now = false; WATCH.askK = null; live(); }, 350); } return; } /* 누르자마자 '읽는 중'을 보이고 나서 읽음 */
-    if (!WATCH.on) watchNow1();
-  }
-  async function watchNow1() {
     if (!WATCH.on) { flash('화면 인식이 꺼져 있습니다. 모니터 아이콘을 눌러 게임 창을 공유해 주세요.'); return; }
-    if (WATCH.busy) { WATCH.want = true; return; } WATCH.busy = true; let got = null; /* 읽는 중이면 끝난 뒤 이어서 */
+    const my = WATCH.nowN = (WATCH.nowN || 0) + 1, t = Date.now(); WATCH.now = true; WATCH.err = null; live(); blink('go'); /* 읽는 도중에 또 눌러도 표시가 다시 켜지고, 끝난 뒤 한 번 더 읽음 */
+    await watchNow1(); await nap(Math.max(0, 400 - (Date.now() - t)));
+    if (my !== WATCH.nowN || !WATCH.on) return; WATCH.now = false; live(); blink(WATCH.liveK || 'i');
+  }
+  /* C 표시: 상태 창 맨 위 줄(과 사이트의 상태 줄)이 읽는 동안 파랗게, 끝나면 결과 색으로 번쩍. 결과 글이 앞과 같아도 새로 읽은 것을 알 수 있음 */
+  function blink(k) {
+    const w = WATCH.pip; [w && !w.closed && w.document.getElementById('h'), $('#lg-st')].forEach((e) => { if (!e) return; e.classList.remove('bk-go', 'bk-ok', 'bk-w', 'bk-i'); void e.offsetWidth; e.classList.add('bk-' + k); });
+  }
+  /* 화면에 '읽는 중'이 실제로 그려진 뒤에 읽기 시작(읽는 동안은 화면이 멈춤) */
+  const painted = () => { const w = WATCH.pip && !WATCH.pip.closed ? WATCH.pip : window; return Promise.race([new Promise((res) => w.requestAnimationFrame(() => w.requestAnimationFrame(res))), nap(80)]); };
+  function watchNow1() { return WATCH.q1 || (WATCH.q1 = watchNow2()); }
+  async function watchNow2() {
+    await painted(); while (WATCH.busy && WATCH.on) await nap(15); WATCH.q1 = null; if (!WATCH.on) return; WATCH.busy = true; let got = null; /* 자동으로 읽는 중이면 끝난 뒤 이어서 */
     try {
       got = await watchGrab(); if (!got) { watchLog('게임 화면이 안 들어옵니다. 게임 창을 띄워 주세요.', false, 'w'); return; }
       const src = got.img; WATCH.hint.t = 0; WATCH.lastRes = ''; WATCH.cur = null;
       const r = watchClassify(frameOfSrc(src, dsW(src)), () => frameOfSrc(src, 3840), { force: true });
       if (!r) watchLog(st.ltab === 'r' ? '전투 기록 창이 안 보입니다.' : '대전 화면이 안 보입니다.', false, 'w');
     } catch (e) { watchLog('화면을 읽다 문제가 생겼습니다: ' + (e && e.message || e), false, 'w'); }
-    finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; WATCH.want = false; live(); }
+    finally { if (got && got.own && got.img.close) got.img.close(); WATCH.busy = false; live(); }
   }
+  const isC = (e) => (e.code === 'KeyC' || /^[cCㅊ]$/.test(e.key)) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat; /* 한글 상태에서는 key가 'Process'로 와서 자판 위치로도 봄 */
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'c' && e.key !== 'C' && e.key !== 'ㅊ') return;
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !canWatch()) return;
+    if (!isC(e)) return;
+    if (!canWatch()) return;
     const t = document.getElementById('tab-arena'), a = document.activeElement;
     if (!t || !t.classList.contains('on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (a && a.isContentEditable)) return;
     e.preventDefault(); watchNow();
@@ -746,8 +761,9 @@
   }
   /* ---------- 상태 창: Chrome·Edge 문서 PIP(항상 위에 떠 있는 작은 창) ----------
      게임 위에서 인식 결과를 바로 보게 함. 창 안의 버튼·C 키로 지금 화면 읽기 */
+  const BLINK = '@keyframes bkg{from{background:#2b8fe0;color:#fff}to{background:#1f5f96;color:#fff}}@keyframes bko{0%,45%{background:#23a55a;color:#fff}}@keyframes bkw{0%,45%{background:#c47a00;color:#fff}}@keyframes bki{0%,45%{background:#4a5568;color:#fff}}.bk-go,.bk-go #n{animation:bkg .35s infinite alternate}.bk-ok,.bk-ok #n{animation:bko 1.4s}.bk-w,.bk-w #n{animation:bkw 1.4s}.bk-i,.bk-i #n{animation:bki 1.4s}.bk-go #n,.bk-ok #n,.bk-w #n,.bk-i #n{background:none!important}';
   const PIP_CSS = '*{box-sizing:border-box}html,body{margin:0;background:#14171d;color:#e8edf6;font:13px/1.35 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:100vh}button{font:inherit;color:inherit;cursor:pointer}'
-    + '#h{display:flex;align-items:center;gap:8px}#n{flex:1;font-weight:700;word-break:keep-all}#n.go{color:#5ab8ff}#n.w{color:#ffb02e}#n.ok{color:#2fe06a}#c{color:#9aa5b8;font-size:12px;white-space:nowrap}'
+    + BLINK + '#h{display:flex;align-items:center;gap:8px;margin:-4px -4px 0;padding:6px 8px;border-radius:8px}#n{flex:1;font-weight:700;word-break:keep-all}#n.go{color:#5ab8ff}#n.w{color:#ffb02e}#n.ok{color:#2fe06a}#c{color:#9aa5b8;font-size:12px;white-space:nowrap}'
     + '#d{display:grid;gap:6px}#d.old{opacity:.45}.r{display:grid;grid-template-columns:34px repeat(5,1fr);gap:4px;padding:4px;border-radius:10px;background:#1d2129}.r.w{background:#1c3a2b}.r.l{background:#3a2329}.r>small{align-self:center;text-align:center;font-size:12px;color:#9aa5b8}.r>small b{display:block;font-size:14px;color:#e8edf6}.r.w>small b{color:#2fe06a}.r>small button{display:block;margin:4px auto 0;padding:3px 6px;border:1px solid #ffb02e;border-radius:8px;background:none;color:#ffb02e;font-weight:700}'
     + '.p{display:block;min-width:0;padding:0;border:0;background:none;text-align:center;--cw:calc((100vw - 86px)/5)}.p .pk{touch-action:auto;transform:none}.p .pk-nm{display:none}.p em{display:block;margin-top:2px;font-size:11px;line-height:1.2;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p.dead .pk{filter:grayscale(1) brightness(.6)}'
     + '.p.wait .pk{animation:g .8s infinite alternate}@keyframes g{from{opacity:.45}to{opacity:.9}}.p.ask .pk{outline:2px dashed #ffb02e;border-radius:6px}.p.ask em{color:#ffb02e;font-weight:700}.p.ask.on .pk{outline-style:solid;box-shadow:0 0 10px #ffb02e}'
@@ -764,9 +780,10 @@
     const st0 = d.createElement('style'); pkRaw(ALL[0]); /* 카드 모양(.pk) 스타일은 사이트 것을 그대로 옮김 */
     let pc = ''; for (const x of document.styleSheets) { try { for (const r of x.cssRules) if (/(^|[\s,])\.pk[\s.{:-]|keyframes pk/.test(r.cssText.slice(0, 120)) && !/^[.#](rd|hv|pp|ar)/.test(r.cssText)) pc += r.cssText; } catch (e) { /* 다른 사이트 스타일 */ } }
     const bs = d.createElement('base'); bs.href = document.baseURI; d.head.appendChild(bs); st0.textContent = pc + PIP_CSS; d.head.appendChild(st0);
-    d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="d"></div><div id="f"></div><div id="b"><button type="button" data-p="now" title="단축키 C">지금 읽기 (C)</button><button type="button" data-p="stop">멈추기</button></div>';
+    d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="d"></div><div id="f"></div><div id="b"><button type="button" data-p="now" title="이 창을 한 번 누르면 C 키로도 읽습니다">지금 읽기 (C)</button><button type="button" data-p="stop">멈추기</button></div>';
     d.body.addEventListener('click', (e) => { const fx = e.target.closest('[data-bl-sug],[data-bl-win],[data-sask]'); if (fx) { pipFix(fx); return; } const sl = e.target.closest('[data-sel]'); if (sl) { WATCH.sel = sl.dataset.sel; pipLive(liveBoard()); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
-    d.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && !e.isComposing) { const id = tokOf(e.target.value.trim()); if (id && id[0] !== '?') pipSet(e.target.dataset.at, id); else e.target.select(); } return; } if ((e.key === 'c' || e.key === 'C' || e.key === 'ㅊ') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); watchNow(); } });
+    d.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && !e.isComposing) { const id = tokOf(e.target.value.trim()); if (id && id[0] !== '?') pipSet(e.target.dataset.at, id); else e.target.select(); } return; } if (isC(e)) { e.preventDefault(); watchNow(); } });
+    ['focus', 'blur'].forEach((n) => w.addEventListener(n, pipPaint));
     w.addEventListener('pagehide', () => { if (WATCH.pip === w) WATCH.pip = null; });
     WATCH.askK = null; pipPaint(); live();
   }
@@ -788,11 +805,11 @@
   function pipPaint() {
     const w = WATCH.pip; if (!w || w.closed) return; const d = w.document, c = d.getElementById('c'); if (!c) return;
     const pend = BLQ.filter(openQ).length; c.textContent = '기록 ' + (WATCH.added || 0) + '판' + (pend > 1 ? ' · 확인 ' + pend : '');
-    const nb = d.querySelector('[data-p=now]'); if (nb) nb.classList.toggle('go', !!WATCH.now);
+    const nb = d.querySelector('[data-p=now]'); if (nb) { nb.classList.toggle('go', !!WATCH.now); const t = d.hasFocus() ? '지금 읽기 (C)' : '지금 읽기'; if (nb.textContent !== t) nb.textContent = t; } /* C는 이 창이 선택돼 있을 때만 들으므로 그때만 (C)를 보임 */
     d.querySelectorAll('#b button').forEach((b) => { b.disabled = !WATCH.on; });
   }
   function watchStop(msg) {
-    WATCH.on = false; pipClose();
+    WATCH.on = false; WATCH.now = false; blink('x'); pipClose();
     if (WATCH.worker) { WATCH.worker.terminate(); WATCH.worker = null; }
     if (WATCH.stream) WATCH.stream.getTracks().forEach((t) => t.stop());
     if (WATCH.reader) { WATCH.reader.cancel().catch(() => {}); WATCH.reader = null; }
