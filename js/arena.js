@@ -1421,7 +1421,7 @@
   let SX = '';
   const recHtml = (x, no, top, Q) => { const h = evHtml(x.c, Q), nk = setKey(Q) + '|' + setKey(x.c.deck), dk = deckStats().dk, ob = x.deck.length === 5 && dk.get(setKey(x.deck)) || dk.get(setKey(x.c.deck)), sid = (typeof no === 'string' ? 'p' : 'r') + nk, op = !!ob && SX === sid; /* evHtml이 NEARX를 채운 뒤에 펼침 */
     return '<div class="lg-cw"><div class="lg-cd' + (top ? ' top' : '') + (op ? ' sxo' : '') + '"' + (ob ? ' data-sx="' + esc(sid) + '"' : '') + '><b class="lg-no">' + no + '</b>' + (ob ? '<button type="button" class="lg-sx" data-sxb aria-expanded="' + op + '" aria-label="덱 자세히" title="덱 자세히">' + I_OPEN + '</button>' : '') + recDeck(x) + '<div class="lg-in"><div class="lg-evs">' + h + '</div>' + '</div>'
-      + noHtml(x.no) + (NOPEN.has(nk) ? nearHtml(nk) : '') + '</div></div>' + (op ? '<div class="lg-sxd">' + dkDetail(ob, Q.length === 5 ? Q : null) + '</div>' : ''); };
+      + noHtml(x.no) + (NOPEN.has(nk) ? nearHtml(nk) : '') + '</div></div>' + (op ? '<div class="lg-sxd">' + dkDetail(ob, Q.length === 5 ? Q : null, true) + '</div>' : ''); };
   /* 덱 k와 싸운 전투 목록(뚫은 덱 · 막힌 덱) */
   const DT = {}, capOf = (n) => (n === 1 && window.innerWidth > 600 ? 20 : 8);
   function battlesHtml(k, T) {
@@ -1634,13 +1634,13 @@
     if (a && b) { const d = a.cast.length && b.cast.length ? last(a).f - last(b).f : a.full - b.full, t = Math.abs(d) + 'f(' + (Math.abs(d) / 60).toFixed(1) + '초)'; h = '<p class="lg-fd">' + (d ? '<b class="' + (d < 0 ? 'g' : 'r') + '">' + (d < 0 ? '이 덱이 ' : '상대가 ') + t + ' 먼저</b> 버스트를 켭니다' : '두 덱이 같은 때에 버스트를 켭니다') + '</p><div class="lg-bts">' + row('a', '이 덱', a) + row('b', '상대', b) + '</div>'; ch = frChart(deck, foe, a, b); }
     return h || side ? '<div class="w lg-frw"><div class="lg-frg"><div>' + h + '</div>' + side + '</div>' + ch + '</div>' : '';
   }
-  /* 덱 자세히. foe0 = 검색한 상대 덱(이기는 덱에서 펼쳤을 때) */
-  function dkDetail(o, foe0) {
+  /* 덱 자세히. foe0 = 검색한 상대 덱(이기는 덱에서 펼쳤을 때), inS = 검색 탭(어려운 덱·쉬운 덱은 티어 탭에서만) */
+  function dkDetail(o, foe0, inS) {
     frSet(o.k + (foe0 ? '|' + setKey(foe0) : '')); const OD = [...o.od.values()].sort((a, b) => b.n - a.n || b.w - a.w).slice(0, 3), HE = hardEasy(o.k), hot = popular(6).find((c) => c.k !== o.k);
     const f0 = HE.hard[0] || HE.easy[0], foe = FR.d || foe0 || (f0 ? f0.o.deck : hot && hot.deck), fk = foe && foe.length === 5 ? setKey(foe) : '';
     const list = (t, c, L) => (L.length ? '<div class="' + c + '"><h4>' + t + '</h4><span class="lg-dd">' + L.map((x) => '<button type="button" class="lg-gb' + (x.o.k === fk ? ' on' : '') + '" data-frd="' + esc(x.o.deck.join(',')) + '" aria-pressed="' + (x.o.k === fk) + '" title="버스트 비교">' + miniDeck(x.o.deck) + '<small>' + (x.w ? '<b>' + x.w + '승</b>' : '') + (x.w && x.l ? ' ' : '') + (x.l ? '<b class="r">' + x.l + '패</b>' : '') + '</small></button>').join('') + '</span></div>' : '');
     const od = OD.length > 1 ? '<div><h4>자주 쓰는 배치</h4><span class="lg-dd">' + OD.map((q) => '<span class="lg-gb st">' + miniDeck(q.deck) + '<small>' + pct([q.w, q.n]) + ' · ' + q.n + '판</small></span>').join('') + '</span></div>' : '';
-    return '<div class="lg-dx">' + (HE.hard.length + HE.easy.length ? '<div class="w lg-he">' + list('상대하기 어려운 덱', 'h', HE.hard) + list('상대하기 쉬운 덱', 'e', HE.easy) + '</div>' : '')
+    return '<div class="lg-dx">' + (!inS && HE.hard.length + HE.easy.length ? '<div class="w lg-he">' + list('상대하기 어려운 덱', 'h', HE.hard) + list('상대하기 쉬운 덱', 'e', HE.easy) + '</div>' : '')
       + btHtml(OD.length ? OD[0].deck : o.deck, foe, !foe0 && RK.s === 'd', od) + cmHtml('d_' + o.k.split(',').join('_')) + '</div>';
   }
   /* 지금 고른 보기(덱/니케, 공격/방어, 정렬)대로 줄 세운 목록 */
