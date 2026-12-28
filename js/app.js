@@ -59,6 +59,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     m.cpsAt = cps;
     m.fac = inp.power > 0 ? inp.power / cps(m.S0) : 1;
     m.boss = D.boss.concat(inp.noFut ? [] : futBoss(D.boss, inp.trail || D.trail, m.startMs)); m.relD = m.boss.filter((r) => r[7]).map((r) => r[7]).sort((a, b) => a - b); m.qt = D.qt; m.skip = D.skip || 18; m._tot = new Map();
+    if (inp.bf) m.boss = m.boss.map((r) => { const f = inp.bf[r[0]] || (r[7] && inp.bf[r[1]]) || 1; return f === 1 ? r : r.map((x, i) => (i === 4 ? x * f : x)); }); /* 유저 클리어 기록으로 매달 보정한 판정 투력(예상 챕터는 그 모드의 마지막 보스 값) */
     m.tm = inp.tm && inp.tm.avg > 0 ? inp.tm : null; m.clr = inp.clr || null; m.need = bossNeed(m);
     m.BG = bossGains(m);
     m.autoL = !(m.L0 >= 1);
@@ -655,6 +656,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
       i.value = v; i.dispatchEvent(new Event('input', { bubbles: true }));
     }));
     bind('u-G', (v) => {
+      st.gb = 0; /* 직접 고른 투력차 */
       if (v === '__c') { // 커스텀: 현재 값을 채워 두고 입력 유도
         $('#u-Gc-w').hidden = false;
         const x = parseFloat($('#u-Gc').value);
@@ -665,7 +667,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     $('#u-Gc').addEventListener('input', (e) => {
       const x = parseFloat(e.target.value);
       if (!isFinite(x)) return;
-      st.G = gFromPct(x); gLabel(); onChange();
+      st.gb = 0; st.G = gFromPct(x); gLabel(); onChange();
     });
     bind('u-power', (v) => (st.power = +v || 0));
   }
@@ -1475,7 +1477,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     etcHSync(s);
     if (Array.isArray(o.em)) o.em.forEach((m) => { const e = s.etc.find((x) => x.name === m[0]); if (e) e.max = m[1]; });
     if (Array.isArray(o.ce)) o.ce.forEach((c) => s.etc.push(mkEtc({ cper: c[0], cname: c[1], price: c[2], use: !!c[3], comp: (c[4] || []).map((x) => ({ t: x[0], q: x[1] })), max: c[5] || 0, editing: false })));
-    s.ver = st.ver; s.tm = st.tm; s.clr = st.clr; s.fixClr = st.fixClr; /* 내 계정의 조합·클리어 기록은 그대로 */
+    s.ver = st.ver; s.tm = st.tm; s.clr = st.clr; s.fixClr = st.fixClr; s.bf = st.bf; s.gb = 0; /* 내 계정의 조합·클리어 기록은 그대로 */
     return s;
   }
   function makePin(slot, snap, label) {
@@ -1610,6 +1612,29 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     });
     return o.노말 || o.하드 ? o : null;
   }
+  /* 매달 보정: 서버가 준 보스별 클리어 투력 중간값 ÷ 기본 판정 투력(투력차 -35% 기준). 기록이 모자란 보스는 같은 모드의 앞뒤 보스 값을 이어서 씀 */
+  const bossKey = (r) => (r[1] === '하드' ? 'h' : 'n') + String(r[2]).replace(' (STAGE)', '');
+  function bossFac() {
+    const c = cfgGet().clr, B = c && c.b; if (!B) return null; const o = {}, all = [], md = {};
+    ['노말', '하드'].forEach((k) => { const L = D.boss.filter((r) => r[1] === k).sort((a, b) => a[5] - b[5]), K = []; L.forEach((r) => { const v = B[bossKey(r)]; if (!v || !(v[0] > 0)) return; const f = Math.min(1.25, Math.max(0.8, v[0] / (r[4] * E.CLR * 0.65))); K.push([r[5], f]); all.push(f); }); md[k] = [L, K]; });
+    if (!all.length) return null; const mid = all.sort((a, b) => a - b)[Math.floor(all.length / 2)];
+    Object.keys(md).forEach((k) => { const [L, K] = md[k]; L.forEach((r) => { const i = K.findIndex((q) => q[0] >= r[5]), x = r[5]; let f = mid; if (K.length) f = i < 0 ? K[K.length - 1][1] : i === 0 ? K[0][1] : K[i - 1][1] + (K[i][1] - K[i - 1][1]) * (x - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); o[r[0]] = o[k] = f; }); });
+    return o;
+  }
+  /* 투력차 칸에 값 넣기(목록에 없는 값은 커스텀) */
+  function gSet(g) {
+    const sel = $('#u-G'); if (!sel) { st.G = g; return; }
+    const opt = Array.from(sel.options).find((o) => o.value !== '__c' && Math.abs(+o.value - g) < 1e-9);
+    if (opt) { sel.value = opt.value; $('#u-Gc-w').hidden = true; }
+    else { sel.value = '__c'; $('#u-Gc-w').hidden = false; $('#u-Gc').value = Math.round(g * 1000) / 10; }
+    st.G = g; sel.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  /* 클리어 기록으로 맞춘 투력차(기준 보스 st.gb, 그때의 보정값 st.gf)는 매달 보정값이 바뀌면 같은 투력을 가리키게 다시 맞춤 */
+  function gRebase() {
+    if (st.gb == null) { st.gb = 0; const d = doroBL.data, L = !d || !d.clear ? [] : ['normal', 'hard'].map((k) => (d.clear[k] && d.clear[k].power > 0 ? clrBoss(k, d.clear[k]) : null)).filter(Boolean).sort((a, b) => b[4] - a[4]); if (L[0]) { st.gb = L[0][0]; st.gf = 1; } }
+    if (!st.gb) return; const f = (st.bf && st.bf[st.gb]) || 1, f0 = st.gf || 1, gb = st.gb; if (Math.abs(f / f0 - 1) < 1e-6) return; const gk = st.gk || (1 + st.G) * f0; /* 반올림이 쌓이지 않게 처음 맞춘 값에서 다시 계산 */
+    gSet(Math.min(0, Math.max(-0.9, Math.floor((gk / f - 1) * 1000 + 1e-6) / 1000))); st.gb = gb; st.gf = f; st.gk = gk; save();
+  }
   function recalc0() {
     const pr = problems();
     const box = $('#result');
@@ -1620,7 +1645,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     }
     const warn = [];
     if (st.S0 < 200) warn.push('200 싱크로 레벨 미만은 레벨업 비용표가 없어 정확하지 않습니다(1군의 오버작+소장품+스킬작 완료 후 사용).');
-    st.tm = tmRatio(); st.clr = bossClr();
+    st.tm = tmRatio(); st.clr = bossClr(); try { st.bf = bossFac(); } catch (e) { st.bf = null; } try { gRebase(); } catch (e) { /* 초기화 전 */ }
     M = E.buildModel(st, D);
     TR = E.simulate(M, null, true);
     const t = TR;
@@ -1892,11 +1917,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const gHi = P / (c[4] / tmr * DoroEngine.CLR) - 1; st.fixClr = c[0];
     let g = Math.min(0, Math.max(-0.9, Math.floor(gHi * 1000) / 1000)), note = ''; // 0.1% 단위 커스텀 값(내림 → 해당 보스는 확실히 클리어)
     if (gHi < -0.9) note = ' 선택한 보스를 잡으려면 -90%보다 큰 차이가 필요합니다. 1군 전투력과 현재 싱크로를 확인해 주세요.';
-    const old = st.G, sel = $('#u-G');
-    const opt = Array.from(sel.options).find((o) => o.value !== '__c' && Math.abs(+o.value - g) < 1e-9);
-    if (opt) { sel.value = opt.value; $('#u-Gc-w').hidden = true; }
-    else { sel.value = '__c'; $('#u-Gc-w').hidden = false; $('#u-Gc').value = Math.round(g * 1000) / 10; }
-    st.G = g; sel.dispatchEvent(new Event('input', { bubbles: true }));
+    const old = st.G; gSet(g); st.gb = c[0]; st.gf = (st.bf && st.bf[c[0]]) || 1; st.gk = (1 + g) * st.gf;
     const pc = (x) => (x === 0 ? '0%' : (Math.round(x * 1000) / 10) + '%');
     msg.textContent = '투력차를 ' + pc(old) + ' → ' + pc(g) + '(으)로 보정해 다시 계산했습니다.' + extra + note;
   });
@@ -1935,7 +1956,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   function workerURL() {
     const s = document.getElementById('wsrc');
     if (s) return URL.createObjectURL(new Blob([s.textContent], { type: 'text/javascript' }));
-    return 'js/worker.js?v=20261229y';
+    return 'js/worker.js?v=20261229z';
   }
 
   function runOpt() {
@@ -2209,7 +2230,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     '<div><h3>기본 흐름</h3><ul><li>시작 날짜를 1일차로 보고 기본 수급 재화는 1일차부터 반영합니다. 패키지(과금)는 시작 날짜 다음 날(2일차)부터 구매합니다.</li><li>입력한 보유 재화는 시작 시점에 더하고, 이후 매일 아래 순서로 계산합니다.<ol><li>당일 획득 재화 + 보관 중인 상자를 당일 전초기지 Lv의 1h 값으로 환산합니다.</li><li>그 값으로 올릴 수 있는 싱크로 레벨을 구하고, 레벨까지 모자란 재화만큼만 상자를 엽니다.</li><li>남은 상자는 보관되어, 전초기지 Lv이 오른 뒤 더 높은 가치로 쓰입니다.</li></ol></li><li>코더·배데·크레딧 중 가장 부족한 재화가 레벨업을 막습니다(셋 중 최소).</li><li>도달 판정은 해당일 종료 시점의 누적 지급량 ≥ 필요량이며, 최대 1500일까지 계산합니다.</li></ul></div>',
     '<div><h3>패키지 구매</h3><ul><li><b>구매 주기</b><ul><li>일일: 매일 / 주간: 설정한 요일 / 월간: 매월 N일</li><li>(기간): 2일차부터 N일 간격 / 월정액: 2일차부터 적용 일수마다(만료 다음 날 자동 재구매)</li><li>1회: 2일차에 구매. 구매 횟수를 늘리면 그 횟수만큼 2일차에 한꺼번에 구매하고, 비워 두면 1회만 구매합니다.</li></ul></li><li><b>구매 중단·제한</b><ul><li>패키지가 주는 재화가 모두 목표에 도달하면 더 구매하지 않습니다(과금 최소화).</li><li>최대 구매 횟수를 넣으면 그 횟수까지만 구매합니다(월정액은 시작 횟수 기준). 비어 있거나 \'-\'이면 제한이 없습니다.</li></ul></li><li><b>재화선택형</b>(커스텀 패키지, 월정액, 백업마스터): 선택한 재화 하나에 기준h × 비율을 지급합니다. 비율은 코더 1 : 배데 1 : 크레딧 3으로 고정이고, 월정액 적용 일수도 30일로 고정입니다.</li><li><b>패키지 탭 순서</b>: 재화상자 대비 효율 순이며, 전체 재화 효율이 아닙니다. 자세한 사항은 <a href="https://docs.google.com/spreadsheets/d/1qUSwYnpDtWAD_aq_4L6dC6py2vM19WtLed2AGKSdIPk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">니케 과금 재화 효율표</a>를 확인하세요.</li></ul></div>',
     '<div><h3>기타 패키지</h3><ul><li>싱크 재화가 없는 패키지(쥬얼·티켓·몰드 등)입니다. 싱크로 레벨 계산에는 영향이 없고, 과금액에만 더해집니다.</li><li>체크하면 해당 주기마다 필수로 구매한다고 보고, 구매 내역에 \'기타·필수\'로 표시합니다.</li><li>구매 횟수(최대)를 비우면 \'-\'로 표시되며 제한 없이 구매합니다. 1회 주기는 입력한 횟수만큼 2일차에 구매합니다.</li><li>직접 추가한 패키지의 이름 앞 주기(월간·주간·일일·1회·(기간)·월정액)는 선택한 주기에 맞춰 자동으로 붙습니다.</li></ul></div>',
-    '<div><h3>전초기지 레벨 · 보스 클리어</h3><ul><li><b>예상 전투력</b> = 평균 유저 전투력표(싱크로 Lv별) × 1군 전투력 보정계수. 1군 전투력을 입력하면 현재 싱크로 기준으로 곡선 전체가 보정됩니다.</li><li><b>보스별 조합</b>: 연동하면 보스마다 1버 1명, 2버 1명, 약점 우월코드 3버 딜러 2명, 버퍼 1명으로 짠 조합의 전투력을 씁니다. 자리마다 전투력이 가장 높은 니케를 고르고, 연동하지 않으면 입력한 1군 전투력을 그대로 씁니다.</li><li><b>클리어 판정</b>: 예상 전투력 ≥ 보스 판정 투력 × (1+투력차)이면 클리어로 봅니다. 판정 투력은 기준전투력의 88%입니다(실제 클리어 기록 기준). 보스 트라이는 매일 한다고 가정합니다.</li><li><b>이미 잡은 보스</b>: 연동한 진행 스테이지까지의 보스와 보스 탭의 [예측이 빗나갔나요?]에서 고른 보스까지는 예상 투력과 관계없이 잡은 것으로 봅니다.</li><li><b>전초기지 Lv</b> = 1 + 내림((노말 클리어 스테이지 + 하드 클리어 스테이지) ÷ 5). 챕터는 모드별 순서대로만 열리므로 같은 모드에서 앞선 보스의 판정 투력 최댓값을 씁니다.</li><li><b>방지턱</b>(하드 15~50장 보스): <a href="https://enikk.app/campaign" target="_blank" rel="noopener noreferrer">enikk</a> KR 최저 20위 평균 전투력 기준 보정계수를 반영합니다. 노말 방지턱은 하드 계수를 준용한 추정입니다.</li><li>전초기지 Lv이 오르면 다음 날부터 재화상자 가치와 일일 수급량이 늘어납니다.</li></ul></div>',
+    '<div><h3>전초기지 레벨 · 보스 클리어</h3><ul><li><b>예상 전투력</b> = 평균 유저 전투력표(싱크로 Lv별) × 1군 전투력 보정계수. 1군 전투력을 입력하면 현재 싱크로 기준으로 곡선 전체가 보정됩니다.</li><li><b>보스별 조합</b>: 연동하면 보스마다 1버 1명, 2버 1명, 약점 우월코드 3버 딜러 2명, 버퍼 1명으로 짠 조합의 전투력을 씁니다. 자리마다 전투력이 가장 높은 니케를 고르고, 연동하지 않으면 입력한 1군 전투력을 그대로 씁니다.</li><li><b>클리어 판정</b>: 예상 전투력 ≥ 보스 판정 투력 × (1+투력차)이면 클리어로 봅니다. 판정 투력은 기준전투력의 88%입니다(실제 클리어 기록 기준). 보스 트라이는 매일 한다고 가정합니다.</li><li><b>이미 잡은 보스</b>: 연동한 진행 스테이지까지의 보스와 보스 탭의 [예측이 빗나갔나요?]에서 고른 보스까지는 예상 투력과 관계없이 잡은 것으로 봅니다.</li><li><b>매달 자동 보정</b>: 보스 탭에서 참여한 유저들의 클리어 기록(보스·투력·싱크로·날짜, 익명)으로 매달 1일에 보스별 판정 투력을 고칩니다. 최근 1년 기록이 10개 이상인 보스는 클리어 투력의 중간값을 쓰고, 그보다 적은 보스는 앞뒤 보스의 보정값을 이어서 씁니다. 중간값은 한 달에 10%까지만 바뀝니다.</li><li><b>전초기지 Lv</b> = 1 + 내림((노말 클리어 스테이지 + 하드 클리어 스테이지) ÷ 5). 챕터는 모드별 순서대로만 열리므로 같은 모드에서 앞선 보스의 판정 투력 최댓값을 씁니다.</li><li><b>방지턱</b>(하드 15~50장 보스): <a href="https://enikk.app/campaign" target="_blank" rel="noopener noreferrer">enikk</a> KR 최저 20위 평균 전투력 기준 보정계수를 반영합니다. 노말 방지턱은 하드 계수를 준용한 추정입니다.</li><li>전초기지 Lv이 오르면 다음 날부터 재화상자 가치와 일일 수급량이 늘어납니다.</li></ul></div>',
     '<div><h3>보스 탭</h3><ul><li>예상 날짜는 예상 투력이 판정 투력 × (1+투력차) 이상이 되는 첫 날입니다. 1500일 안에 도달하지 못하면 \'미도달\'로 표시합니다.</li><li>시작 시점에 이미 클리어 가능한 보스는 기본으로 생략하며, 우측 상단의 \'모든 보스 표시\'를 체크하면 함께 보여 줍니다.</li><li>방지턱 보스는 붉은 배경으로 표시합니다. 한섭 최저클 평균은 하드 보스의 enikk KR 참고값입니다.</li><li>49·50챕터는 개방 직후라 신뢰도가 낮습니다.</li></ul></div>',
     '<div><h3>최적 조합 탐색</h3><ul><li>[패키지] 탭에서 체크한 패키지가 후보입니다. 스텝업5도 다른 패키지처럼 후보로 계산합니다.</li><li>월정액·커스텀1·커스텀2는 없음/코더/배데/크레딧 중 하나를 고르는 슬롯이라, 기본 13개 기준 조합은 65,536가지입니다. 조합이 50만 가지를 넘으면 느려지므로 최대 17개를 권장하고, 비효율 패키지는 구매 횟수를 조절하세요.</li><li>비용이 같으면 가장 빠른 조합을 고르고, 비용이 늘어도 일수가 줄지 않는 조합은 제외해 곡선을 만듭니다.</li><li>효율 구간(초록색)은 돈을 더 쓸수록 1만원당 줄어드는 일수가 점점 줄어드는 지점만 남긴 것으로, 멈추기 좋은 후보입니다.</li></ul></div>',
     '<div><h3>일일 수급량 · 기본 항목</h3><ul><li>[일일 수급] 탭에서 항목별로 켜고 끄며, 주기와 h값도 직접 고칠 수 있습니다. 표의 h는 전초기지 Lv의 1h 기준 값입니다.</li><li><b>로그인</b>: 매일 코더·배데·크레딧 각 24h.</li><li><b>일일 퀘스트</b>: 매일 크레딧 2h + 코더 50개. <b>주간 퀘스트</b>: 7일 주기 크레딧 16h.</li><li><b>고철상점</b>: 매주 상점을 턴다고 가정합니다(7일 주기 코더 36h · 배데 36h · 크레딧 72h + 크레딧 500,000). 굿 팀워크 박스는 80만 장비 경험치 + 80만 크레딧으로 서로 상쇄되어 계산하지 않았습니다.</li><li><b>챔피언 아레나 응원</b>: 2주(14일)마다 응원 6회, 1회당 크레딧 6h(최대 36h). 적중을 반반으로 보고 기댓값 크레딧 18h로 계산합니다.</li><li><b style="color:#e5484d">장비 경험치(크레딧 소모)</b>: 매일 장비 경험치만큼 크레딧을 차감합니다. 자세한 기준은 아래 [장비 경험치] 항목을 보세요.</li><li><b>시뮬레이션 룸</b>: 일일 배데 18h, 월평균 5일 풀버스트(재화 2배) 가정 = 일일 배데 21h.</li><li><b>레벨인피 출석</b>: 30일 주기 코더 9h + 30개, 배데 6h, 크레딧 9h(기본 체크).</li></ul></div>',
@@ -2993,7 +3014,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
       try { doroBL.win.close(); } catch (err) { /* 무시 */ }
       blStep('', true);
       blSay('지휘관, 니케들이 도착했습니다! (' + doroBL.data.nikkes.length + '명)', 'ok');
-      blNick(); blLinked(); blApplyUser(); blNudge(); renderMe(); try { dexRefresh(); } catch (err) { /* 초기화 전 */ }
+      blNick(); blLinked(); blApplyUser(); blNudge(); clrSend(); renderMe(); try { dexRefresh(); } catch (err) { /* 초기화 전 */ }
       try { const w = $('#ol-frame').contentWindow; if (w && w.__blLoad) w.__blLoad(doroBL.data); } catch (err) { /* 오버로드 탭 미로드 */ }
       toast('지휘관, 니케들이 도착했습니다!', 4000);
       setTimeout(() => { if (doroBL.stage === 'done') $('#bl-modal').hidden = true; }, 1200);
@@ -3231,15 +3252,47 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (c < 0) return { mode, chapter: null, stageId: null, lv: 0, power: 0, clearedAt: 0, progress, manual: true };
     return { mode, chapter: c, stageId: Number(digit + String(c).padStart(3, '0') + String(BL_CHAP[c]).padStart(3, '0')), lv: 0, power: 0, clearedAt: 0, progress, manual: true };
   }
+  /* 연동 기록의 챕터 → 그 챕터의 마지막 보스(연동 기록의 스테이지 번호는 게임 내부 번호라 화면 번호와 다름) */
+  const clrBoss = (k, c) => (!c || c.chapter == null ? null : D.boss.filter((r) => r[1] === BL_MODE[k] && new RegExp('^' + c.chapter + '-\\d+$').test(r[2])).sort((a, b) => b[5] - a[5])[0] || null);
+  /* 프로필 주소 연동은 클리어 당시 투력이 오지 않음 → 일주일 안에 다시 연동했을 때 새 보스를 잡았으면, 지금 그 보스에 쓸 조합의 투력으로 추정(c.est) */
+  function clrEst(a, b) {
+    if (b.src !== 'relay' || !a || a.src !== 'relay' || !a.clear || !b.clear) return;
+    ['normal', 'hard'].forEach((k) => {
+      const x = b.clear[k], y = a.clear[k]; if (!x || !y || x.chapter == null) return; if (x.stageId === y.stageId) { if (y.est) x.est = y.est; return; }
+      if (b.at - (a.at || 0) > 7 * DAY || !y.progress || x.progress <= y.progress) return;
+      const v = tmTeams(), row = clrBoss(k, x), t = v && row && v[BWK[String(row[2]).replace(' (STAGE)', '')]]; if (t && t.p > 0) x.est = { p: t.p, s: (b.me && b.me.synchro) || 0, d: kstDate(Date.now()) };
+    });
+  }
+  /* 보스 클리어 기록 익명 참여: 보스 탭에서 한 번만 물어봄. '1' 참여 · '0' 안 함 */
+  const CLRK = 'dorosync-boss-share', clrOpt = () => { try { return localStorage.getItem(CLRK); } catch (e) { return null; } }, clrUser = () => !!(window.doroAccount && window.doroAccount.user), clrOk = () => !!(doroBL.data && doroBL.data.clear && clrUser());
+  function clrRows() {
+    const d = doroBL.data, out = []; if (!d || !d.clear) return out;
+    ['normal', 'hard'].forEach((k) => { const c = d.clear[k], row = clrBoss(k, c); if (!row) return; const b = bossKey(row); if (c.power > 0) out.push({ b, p: Math.round(c.power), s: c.lv || 0, d: c.clearedAt ? kstDate(c.clearedAt * 1000) : '' }); else if (c.est) out.push({ b, p: Math.round(c.est.p), s: c.est.s, d: c.est.d, e: 1 }); });
+    return out;
+  }
+  async function clrPost(body) { try { const t = await window.doroAccount.token(); if (!t) return false; const r = await fetch(BL_WORKER + '/clear', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json(); return !!(j && j.ok); } catch (e) { return false; } }
+  let clrBusy = false;
+  async function clrSend() { /* 바뀐 기록이 있을 때만 */
+    if (clrBusy || clrOpt() !== '1' || !clrOk()) return; const L = clrRows(), g = JSON.stringify(L); if (!L.length) return; try { if (localStorage.getItem('dorosync-boss-sent') === g) return; } catch (e) { return; }
+    clrBusy = true; const ok = await clrPost({ r: L }); clrBusy = false; if (ok) try { localStorage.setItem('dorosync-boss-sent', g); } catch (e) { /* 저장 불가 */ }
+  }
+  function clrAsk() { const a = $('#boss-ask'), j = $('#boss-join'), o = clrOpt(), ok = clrOk(); a.hidden = !ok || o != null; j.hidden = !ok || o == null; j.textContent = o === '1' ? '클리어 기록 보내기 끄기' : '클리어 기록 보내기 켜기'; }
+  async function clrSet(v) {
+    if (v === '0' && clrOpt() === '1') { if (!await clrPost({ off: 1 })) { toast('서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주십시오, 지휘관.'); return; } toast('보낸 기록을 지웠습니다.'); try { localStorage.removeItem('dorosync-boss-sent'); } catch (e) { /* 무시 */ } }
+    try { localStorage.setItem(CLRK, v); } catch (e) { /* 저장 불가 */ } clrAsk(); if (v === '1') { toast('감사합니다, 지휘관. 예상 날짜를 더 정확하게 맞추겠습니다.'); clrSend(); }
+  }
+  $('#boss-ask').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) clrSet(b.dataset.v); });
+  $('#boss-join').addEventListener('click', () => clrSet(clrOpt() === '1' ? '0' : '1'));
+  window.addEventListener('doroacct', () => { clrAsk(); if (curTab === 'boss') clrSend(); });
   function blStore(d) {
     if (d.src === 'relay' && d.clear) {
       const old = doroBL.data && doroBL.data.src === 'relay' && doroBL.data.clear;
       if (old) ['normal', 'hard'].forEach((k) => { const a = d.clear[k], b = old[k]; if (a && b && a.stageId && a.stageId === b.stageId) { a.power = b.power; a.lv = b.lv; a.clearedAt = b.clearedAt; } });
     }
-    doroBL.data = { area: d.area, me: d.me, clear: d.clear, nikkes: d.nikkes || [], at: Date.now(), src: d.src || '' };
+    const prev = doroBL.data; doroBL.data = { area: d.area, me: d.me, clear: d.clear, nikkes: d.nikkes || [], at: Date.now(), src: d.src || '' }; try { clrEst(prev, doroBL.data); } catch (err) { /* 추정 실패는 무시 */ }
     try { localStorage.setItem(BLK, JSON.stringify(doroBL.data)); } catch (err) { /* 저장 불가 */ }
     histAdd(doroBL.data);
-    blNick(); blLinked(); blApplyUser(); blNudge(); renderMe(); try { dexRefresh(); } catch (err) { /* 초기화 전 */ }
+    blNick(); blLinked(); blApplyUser(); blNudge(); clrSend(); renderMe(); try { dexRefresh(); } catch (err) { /* 초기화 전 */ }
     try { const w = $('#ol-frame').contentWindow; if (w && w.__blLoad) w.__blLoad(doroBL.data); } catch (err) { /* 오버로드 탭 미로드 */ }
   }
   window.doroBLImport = async (code) => {
@@ -3893,7 +3946,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + (OLV[name] ? 'ol' : sec)));
     if (sec === 'gcm') { gmMount(); gmFsTry(); }
     if (name === 'daily') renderDaily();
-    if (name === 'boss') renderBoss();
+    if (name === 'boss') { renderBoss(); clrAsk(); clrSend(); }
     if (name === 'data') renderData();
     if (name === 'me') { renderMe(); try { invCard(); } catch (e) { /* 초기화 전 */ } }
     if (name === 'jw') renderJw();
@@ -3952,7 +4005,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const b = $('#btn-reset');
     if (!rsT) { b.textContent = '한 번 더 누르면 초기화'; rsT = setTimeout(() => { rsT = 0; b.innerHTML = RS_ICO; }, 3000); return; }
     clearTimeout(rsT); rsT = 0; b.innerHTML = RS_ICO;
-    Object.assign(st, { S0: 200, T: 600, L0: '', sortie: 3, power: 0, start: todayStr(), G: -0.35, fixClr: 0, must: false, boxes: [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], loose: [0, 0, 0] });
+    Object.assign(st, { S0: 200, T: 600, L0: '', sortie: 3, power: 0, start: todayStr(), G: -0.35, fixClr: 0, gb: 0, must: false, boxes: [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], loose: [0, 0, 0] });
     save(); init();
     toast('유저 정보를 초기화했습니다.');
   });
@@ -4955,15 +5008,16 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
       { id: 'hr', n: '홍련 : 신살', rate: 1, corp: '필그림', cover: 'assets/img/7456775bf4b4.webp', face: '', s: K(2026, 11, 5, 5), e: K(2026, 11, 26, 4, 59, 59) },
       { id: 'mq', n: '마리안 : 퀸', rate: 1, corp: '필그림', cover: 'assets/img/27f563d98449.webp', face: '', s: K(2026, 10, 29, 15), e: K(2026, 11, 19, 4, 59, 59) }],
       raid: { nm: '승리의 여신', img: '' }, notice: '', season: { id: 'S43', e: '', r: '', start: K(2026, 11, 19, 5), end: K(2026, 11, 24, 5) } }; }
-  function cfgMerge(d, s) { const c = (s && s.cfg) || {}, now = Date.now(), ss = s && s.srv ? s.season : null; /* 시즌: 서버 것이 아직 안 끝났으면 그것, 아니면 기본 일정(안 끝난 경우만) */
+  function cfgMerge(d, s) { const x = cfgMerge0(d, s); x.clr = (s && s.clr && s.clr.b && s.clr) || null; return x; } /* clr = 매달 보정값 */
+  function cfgMerge0(d, s) { const c = (s && s.cfg) || {}, now = Date.now(), ss = s && s.srv ? s.season : null; /* 시즌: 서버 것이 아직 안 끝났으면 그것, 아니면 기본 일정(안 끝난 경우만) */
     return { gacha: Array.isArray(c.gacha) && c.gacha.length ? c.gacha : d.gacha, raid: { nm: (c.raid && c.raid.nm) || d.raid.nm, img: (c.raid && c.raid.img) || '' }, notice: c.notice || '', al: c.al || {}, frames: c.frames || {}, tiers: c.tiers || null, nk: Array.isArray(c.nk) ? c.nk : [], packs: Array.isArray(c.packs) ? c.packs : [], sets: Array.isArray(c.sets) ? c.sets : null, season: ss && ss.end > now ? ss : d.season.end > now ? d.season : ss, srvSeason: ss, srv: !!(s && s.srv), saved: !!(s && s.cfg) }; }
   function cfgGet() { if (!cfgGet.c) { let s = null; try { s = JSON.parse(localStorage.getItem('dorosync-cfg') || 'null'); } catch (e) { /* 저장 불가 */ } cfgGet.c = cfgMerge(cfgDef(), s); } return cfgGet.c; }
   function cfgImg(v) { v = String(v || ''); return v.startsWith('img:') ? BL_WORKER + '/img/' + v.slice(4) : v; }
   function cfgCss() { const c = cfgGet(), st = document.documentElement.style; try { const now = Date.now(); document.documentElement.classList.toggle('xmas', (c.gacha || []).some((m) => m && /산타|슈톨렌|루돌프|크리스마스|홀리/.test(m.n || '') && (!m.e || now < m.e))); } catch (e) { /* 무시 */ } /* 크리스마스 픽업 기간: 로비 등 꾸밈 */ if (c.raid.img) st.setProperty('--rd-boss', 'url("' + new URL(cfgImg(c.raid.img), location.href).href + '")'); else st.removeProperty('--rd-boss'); }
-  function cfgApply(s) { try { localStorage.setItem('dorosync-cfg', JSON.stringify(s)); } catch (e) { /* 저장 불가 */ } cfgGet.c = cfgMerge(cfgDef(), s); cfgCss(); try { nkExtraApply(); } catch (e) { /* 초기화 전 */ } window.dispatchEvent(new Event('dorocfg')); try { acctPfp(); } catch (e) { /* 초기화 전 */ } try { trRebuild(); } catch (e) { /* 초기화 전 */ } if (curTab === 'game') renderLobby(); }
+  function cfgApply(s) { try { localStorage.setItem('dorosync-cfg', JSON.stringify(s)); } catch (e) { /* 저장 불가 */ } const c0 = JSON.stringify(cfgGet().clr); cfgGet.c = cfgMerge(cfgDef(), s); if (M && JSON.stringify(cfgGet.c.clr) !== c0) try { recalc(); } catch (e) { /* 초기화 전 */ } cfgCss(); try { nkExtraApply(); } catch (e) { /* 초기화 전 */ } window.dispatchEvent(new Event('dorocfg')); try { acctPfp(); } catch (e) { /* 초기화 전 */ } try { trRebuild(); } catch (e) { /* 초기화 전 */ } if (curTab === 'game') renderLobby(); }
   /* 관리 탭: 니케 하나의 줄임말을 고친 뒤 이 브라우저에도 바로 반영(v = '줄임말 줄임말 …', null이면 기본값) */
   function cfgAl(n, v) { let s = null; try { s = JSON.parse(localStorage.getItem('dorosync-cfg') || 'null'); } catch (e) { /* 저장 불가 */ } s = s || { srv: 1 }; s.cfg = s.cfg || {}; const al = Object.assign({}, cfgGet().al); if (v == null) delete al[n]; else al[n] = v; s.cfg.al = al; cfgApply(s); }
-  function cfgLoad() { return fetch(BL_WORKER + '/config').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.ok) cfgApply({ cfg: j.cfg, season: j.season, srv: 1 }); return j; }).catch(() => null); }
+  function cfgLoad() { return fetch(BL_WORKER + '/config').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.ok) cfgApply({ cfg: j.cfg, season: j.season, clr: j.clr || null, srv: 1 }); return j; }).catch(() => null); }
   /* 대표 픽업: 고정한 것 > 진행 중(가장 최근에 시작) > 곧 시작 > 목록 첫째. 니슬렁 표지·2048 타일이 함께 씀 */
   function cfgFeat() { const L = cfgGet().gacha, now = Date.now(), pin = L.find((x) => x.pin); if (pin) return { m: pin, st: pin.s && now < pin.s ? 'next' : 'now' };
     const act = L.filter((x) => (x.s || x.e) && (!x.s || now >= x.s) && (!x.e || now < x.e)).sort((a, b) => (b.s || 0) - (a.s || 0)); if (act[0]) return { m: act[0], st: 'now' };

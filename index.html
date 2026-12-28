@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Jua&family=Aldrich&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Jua&family=Aldrich&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/main.css?v=20261229c">
+<link rel="stylesheet" href="css/main.css?v=20261229d">
 
 
 
@@ -187,6 +187,7 @@
     <div class="card">
       <div class="row-ctl sp"><h2 class="inline">보스</h2><span class="bossctl" data-html2canvas-ignore><span class="bossbtns"><button class="ghost sm" id="btn-boss-fix" type="button" aria-expanded="false" data-html2canvas-ignore>예측이 빗나갔나요?</button><button class="ghost sm icb" id="btn-boss-img" type="button" data-html2canvas-ignore title="이미지 저장" aria-label="이미지 저장"><svg class="icb-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H5v12h14V9h-3.5"/><path d="M12 15V2.5"/><path d="M7.5 7l4.5-4.5L16.5 7"/></svg></button></span><span class="bossopts"><label class="gtb"><input type="checkbox" id="boss-all"> 전체보기</label><label class="gtb"><input type="checkbox" id="boss-nofut"> 미출시 챕터 제외</label></span></span></div>
       <p class="rapisay" id="rapi-boss" data-html2canvas-ignore><button type="button" class="rapix" id="rapi-boss-x" aria-label="안내 닫기">×</button>매일 보스에 도전할 필요는 없습니다. 출격할 날짜는 제가 계산해 두겠습니다. 그날에 명령만 내려 주십시오, 지휘관.</p>
+      <p class="rapisay" id="boss-ask" hidden data-html2canvas-ignore><button type="button" class="rapix" data-v="0" aria-label="참여하지 않기">×</button>클리어 기록(보스·투력·싱크로·날짜)을 익명으로 보내 주시면, 매달 예상 날짜를 더 정확하게 바로잡겠습니다. <button type="button" class="sm" data-v="1">참여</button></p>
       <div class="bossfix" id="boss-fix" hidden data-html2canvas-ignore>
         <p class="fixsay">죄송합니다, 지휘관. 돌파/모듈작에 따라 ±6% 오차가 발생할 수 있습니다. <a href="https://www.blablalink.com/shiftyspad/home" target="_blank" rel="noopener noreferrer">실제 기록</a>을 알려 주시면 즉시 바로잡겠습니다.</p>
         <div class="fixrow"><label for="fix-cl">내가 클리어한 가장 어려운 보스</label><select id="fix-cl"></select></div>
@@ -200,7 +201,7 @@
       </div>
       <p class="muted" id="boss-note"></p>
       <div class="tscroll tall"><table class="tbl compact" id="t-boss"></table></div>
-      <p class="note" id="boss-help"><span class="warnic" aria-hidden="true">⚠</span> 예상 투력은 돌파, 모듈작 여하에 따라 ±6% 오차가 있습니다.<br><span class="warnic" aria-hidden="true">⚠</span> 49·50챕터는 개방 직후라 신뢰도가 낮습니다.</p>
+      <p class="note" id="boss-help"><span class="warnic" aria-hidden="true">⚠</span> 예상 투력은 돌파, 모듈작 여하에 따라 ±6% 오차가 있습니다.<br><span class="warnic" aria-hidden="true">⚠</span> 49·50챕터는 개방 직후라 신뢰도가 낮습니다.<br><button type="button" class="linkish" id="boss-join" hidden data-html2canvas-ignore></button></p>
     </div>
   </section>
 
@@ -480,7 +481,7 @@
 <div id="img-ov" class="ov" hidden><div class="ov-in"><p class="muted" id="img-msg"></p><img id="img-out" alt="계산기 캡처"><div><button class="ghost sm" id="img-close" type="button">닫기</button></div></div></div>
 
 
-<script src="js/app.js?v=20261229y"></script>
+<script src="js/app.js?v=20261229z"></script>
 <script data-goatcounter="https://levelinfinikke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 <script>

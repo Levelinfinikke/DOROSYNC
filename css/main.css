@@ -2150,3 +2150,5 @@ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 }
 #tab-arena{min-height:100vh}
 :root[data-theme="light"] .bik.bcr{--bc:#946c00}
+/* 보스 탭: 클리어 기록 보내기 켜기·끄기(글자 버튼) */
+#boss-join{border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;min-height:0!important;color:var(--muted)!important;font:inherit!important;text-decoration:underline;cursor:pointer}#boss-join[hidden]{display:none!important}#boss-ask .sm{margin-left:6px;vertical-align:middle;background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}

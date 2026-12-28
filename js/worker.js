@@ -48,6 +48,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     m.cpsAt = cps;
     m.fac = inp.power > 0 ? inp.power / cps(m.S0) : 1;
     m.boss = D.boss.concat(inp.noFut ? [] : futBoss(D.boss, inp.trail || D.trail, m.startMs)); m.relD = m.boss.filter((r) => r[7]).map((r) => r[7]).sort((a, b) => a - b); m.qt = D.qt; m.skip = D.skip || 18; m._tot = new Map();
+    if (inp.bf) m.boss = m.boss.map((r) => { const f = inp.bf[r[0]] || (r[7] && inp.bf[r[1]]) || 1; return f === 1 ? r : r.map((x, i) => (i === 4 ? x * f : x)); }); /* 유저 클리어 기록으로 매달 보정한 판정 투력(예상 챕터는 그 모드의 마지막 보스 값) */
     m.tm = inp.tm && inp.tm.avg > 0 ? inp.tm : null; m.clr = inp.clr || null; m.need = bossNeed(m);
     m.BG = bossGains(m);
     m.autoL = !(m.L0 >= 1);

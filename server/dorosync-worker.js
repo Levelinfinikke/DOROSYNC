@@ -24,7 +24,7 @@ const CACHE_SEC = 300; // 같은 계정을 5분 안에 다시 요청하면 저�
 const AREAS = [81, 82, 83, 84, 85];
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(autoRecord(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil((async () => { let did = false; try { did = await clearMonthly(env); } catch (e) { /* 못 읽으면 다음 실행(2분 뒤)에 다시 */ } if (!did) await autoRecord(env); })()); }, /* 한 번에 부를 수 있는 요청 수가 정해져 있어 매달 보정을 한 실행에서는 자동 기록을 쉼 */
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const allow = (env.ALLOW_ORIGINS ? env.ALLOW_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_ORIGINS);
@@ -67,6 +67,7 @@ async function route(req, env, ctx, { out, cors, okOrigin }) {
       return raid(req, env, out);
     }
     if (url.pathname === '/arena') { if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return arena(req, env, out); }
+    if (url.pathname === '/clear') { if (req.method !== 'POST') return out(405, { ok: false, error: 'method' }); if (!okOrigin) return out(403, { ok: false, error: 'origin' }); if (!rlHit('clear:' + ipOf(req), 60000, 10)) return out(429, { ok: false, error: 'too_many' }); return clearLog(req, env, out); }
     if (url.pathname === '/feedback') { if (req.method !== 'POST') return out(405, { ok: false, error: 'method' }); if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return feedback(req, env, out); }
     if (url.pathname === '/config') { if (req.method !== 'GET') return out(405, { ok: false, error: 'method' }); return siteConfig(env, out); }
     if (url.pathname.startsWith('/img/')) { if (req.method !== 'GET') return out(405, { ok: false, error: 'method' }); return siteImg(url.pathname.slice(5), env, out); }
@@ -775,15 +776,59 @@ let CFG_MEM = null;
 const FS_COMMIT = FS.replace(/\/documents$/, '/documents:commit'), FS_DOC = (path) => 'projects/' + FB_PROJECT + '/databases/(default)/documents/' + path;
 async function saHead(env) { const sa = JSON.parse(env.FIREBASE_SA); return { Authorization: 'Bearer ' + await saToken(sa, 'https://www.googleapis.com/auth/datastore') }; }
 async function fsGet(path, H) { const r = await fetch(FS + '/' + path, { headers: H }); if (!r.ok) return null; const d = await r.json(), o = {}; Object.entries(d.fields || {}).forEach(([k, v]) => { o[k] = dec(v); }); return { name: d.name, updateTime: d.updateTime, f: o }; }
+/* ================= 보스 클리어 기록 → 매달 자동 보정 =================
+ * 보스 탭에서 참여를 누른 로그인 유저만 보냄. 문서 clears/<uid를 되돌릴 수 없게 바꾼 값> { j: JSON [{ b 'h41-40', p 클리어 투력, s 싱크로, d 날짜, e 1=추정 }], up }
+ *   닉네임·계정 번호·uid는 저장하지 않음. 문서 이름은 같은 유저의 기록이 두 번 세어지지 않게 하고, 그만둘 때 지우는 데만 씀
+ * 매달 첫 예약 실행(1일 오전 5시)에 보스마다 최근 1년 기록의 중간값을 meta/clr { m 'YYYY-MM', u 유저 수, j: JSON { b: [중간값, 기록 수] } } 에 저장 → /config 로 사이트에 전달
+ *   기록이 CLR_MIN개보다 적은 보스는 뺌. 지난달 값에서 한 번에 10%까지만 움직임 */
+const CLR_MIN = 10, CLR_STEP = 0.1, CLR_BOSS = /^[nh]\d{1,2}-\d{1,2}$/, CLR_KEY = () => new Request('https://cache.dorosync/clr/v1');
+let CLR_MEM = null;
+const clrId = async (uid, sa) => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(sa.private_key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('clears|' + uid)))].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join(''); };
+const clrRow = (r, today) => { if (!r || !CLR_BOSS.test(r.b)) return null; const p = Math.round(+r.p), s = Math.round(+r.s) || 0, d = /^20\d\d-\d\d-\d\d$/.test(r.d) && r.d <= today ? r.d : today; return p >= 1000 && p <= 2e7 && s >= 0 && s <= 1500 ? { b: r.b, p, s, d, e: r.e ? 1 : 0 } : null; };
+async function clearLog(req, env, out) {
+  if (!env.FIREBASE_SA) return out(503, { ok: false, error: 'not_ready' });
+  const idt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''); if (!idt) return out(401, { ok: false, error: 'auth' });
+  const lk = await (await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: idt }) })).json();
+  const uid = lk && lk.users && lk.users[0] && lk.users[0].localId; if (!uid) return out(401, { ok: false, error: 'auth' });
+  let body; try { body = await req.json(); } catch (e) { return out(400, { ok: false, error: 'bad' }); }
+  const H = Object.assign({ 'Content-Type': 'application/json' }, await saHead(env)), id = await clrId(uid, JSON.parse(env.FIREBASE_SA)), at = FS + '/clears/' + id;
+  if (body.off) { const r = await fetch(at, { method: 'DELETE', headers: H }); return r.ok || r.status === 404 ? out(200, { ok: true }) : out(502, { ok: false, error: 'write' }); }
+  const today = kstDay(Date.now()), add = (Array.isArray(body.r) ? body.r.slice(0, 20) : []).map((r) => clrRow(r, today)).filter(Boolean); if (!add.length) return out(400, { ok: false, error: 'empty' });
+  const res = await fetch(at, { headers: H }); if (!res.ok && res.status !== 404) return out(502, { ok: false, error: 'read' });
+  let old = []; if (res.ok) { try { old = JSON.parse(dec(((await res.json()).fields || {}).j) || '[]'); } catch (e) { old = []; } }
+  const m = new Map(old.map((r) => [r.b, r])); add.forEach((r) => { const o = m.get(r.b); if (!o || o.e || !r.e) m.set(r.b, r); }); /* 보스마다 하나: 실제 클리어 투력이 추정값보다 먼저 */
+  const j = JSON.stringify([...m.values()].slice(-110)); if (j === JSON.stringify(old)) return out(200, { ok: true, n: m.size });
+  const w = await fetch(at, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { j: fsv(j), up: fsv(Date.now()) } }) }); return w.ok ? out(200, { ok: true, n: m.size }) : out(502, { ok: false, error: 'write' });
+}
+function clrMedians(docs, prev, since) {
+  const by = {}, o = {}; docs.forEach((L) => { const seen = new Set(); (Array.isArray(L) ? L : []).forEach((r) => { if (!r || !CLR_BOSS.test(r.b) || !(r.p > 0) || !(r.d >= since) || seen.has(r.b)) return; seen.add(r.b); (by[r.b] = by[r.b] || []).push(r.p); }); });
+  Object.keys(by).forEach((b) => { const a = by[b].sort((x, y) => x - y), n = a.length; if (n < CLR_MIN) return; let v = n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; const q = prev && prev[b] && prev[b][0]; if (q > 0) v = Math.min(q * (1 + CLR_STEP), Math.max(q * (1 - CLR_STEP), v)); o[b] = [Math.round(v), n]; });
+  return o;
+}
+async function clearMonthly(env) {
+  if (!env.FIREBASE_SA) return false; const now = Date.now(), month = kstDay(now).slice(0, 7), H = Object.assign({ 'Content-Type': 'application/json' }, await saHead(env));
+  const cr = await fetch(FS + '/meta/clr', { headers: H }); if (!cr.ok && cr.status !== 404) return false;
+  const cf = cr.ok ? (await cr.json()).fields || {} : {}; if (dec(cf.m) === month) return false; let prev = {}; try { prev = JSON.parse(dec(cf.j) || '{}'); } catch (e) { prev = {}; }
+  const docs = []; let pt = ''; for (let i = 0; i < 20; i++) { const r = await fetch(FS + '/clears?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), { headers: H }); if (!r.ok) throw new Error('read'); const x = await r.json(); (x.documents || []).forEach((d) => { try { docs.push(JSON.parse(dec((d.fields || {}).j) || '[]')); } catch (e) { /* 깨진 기록은 뺌 */ } }); pt = x.nextPageToken; if (!pt) break; }
+  const w = await fetch(FS + '/meta/clr', { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { m: fsv(month), at: fsv(now), u: fsv(docs.length), j: fsv(JSON.stringify(clrMedians(docs, prev, kstDay(now - 365 * 86400000)))) } }) }); if (!w.ok) throw new Error('write');
+  CLR_MEM = null; CFG_MEM = null; try { await caches.default.delete(CLR_KEY()); } catch (e) { /* 캐시 없음 */ } return true;
+}
+/* 한 달에 한 번만 바뀌는 값이라 6시간 저장해 두고 씀 */
+async function clrGet(H) {
+  const now = Date.now(); if (CLR_MEM && now - CLR_MEM.t < 21600000) return CLR_MEM.v;
+  try { const c = await caches.default.match(CLR_KEY()); if (c) { CLR_MEM = await c.json(); if (now - CLR_MEM.t < 21600000) return CLR_MEM.v; } } catch (e) { /* 캐시 없음 */ }
+  try { const r = await fetch(FS + '/meta/clr', { headers: H }); if (!r.ok && r.status !== 404) return CLR_MEM ? CLR_MEM.v : null; const f = r.ok ? (await r.json()).fields || {} : {}; let b = {}; try { b = JSON.parse(dec(f.j) || '{}'); } catch (e) { b = {}; } CLR_MEM = { t: now, v: Object.keys(b).length ? { m: dec(f.m), b } : null }; } catch (e) { return null; }
+  try { await caches.default.put(CLR_KEY(), new Response(JSON.stringify(CLR_MEM), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=21600' } })); } catch (e) { /* 캐시 저장 실패는 무시 */ } return CLR_MEM.v;
+}
 async function siteConfig(env, out) {
   if (!env.FIREBASE_SA) return out(503, { ok: false, error: 'not_ready' });
   const now = Date.now();
   if (!CFG_MEM || now - CFG_MEM.t > 30000) {
-    const H = await saHead(env), [st, rd] = await Promise.all([fsGet('meta/site', H), fsGet('meta/raid', H)]);
+    const H = await saHead(env), [st, rd, clr] = await Promise.all([fsGet('meta/site', H), fsGet('meta/raid', H), clrGet(H)]);
     let cfg = null; try { cfg = st && st.f.j ? JSON.parse(st.f.j) : null; if (cfg) delete cfg.tv; } catch (e) { cfg = null; }
     if (st && st.f.al && Object.keys(st.f.al).length) cfg = Object.assign(cfg || {}, { al: st.f.al });
     const f = rd && rd.f, season = f && f.on && f.id ? { id: f.id, e: f.e, r: f.r, start: f.start, end: f.end } : null;
-    CFG_MEM = { t: now, body: { cfg, season } };
+    CFG_MEM = { t: now, body: { cfg, season, clr } };
   }
   return out(200, Object.assign({ ok: true, now }, CFG_MEM.body), { 'Cache-Control': 'public, max-age=30' });
 }
