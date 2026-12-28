@@ -1574,14 +1574,16 @@
      체력 태그(체력 증가·회복)는 다른 태그가 2개도 안 될 때만. 단, 버스트로 아군 전체를 크게 회복(준 대미지 50% 또는 최대 체력 40% 이상, 애헬름 등)하면 특수 효과로 봄. 2RL = 2RL 안에(딱 맞춰 차는 덱 포함) 버스트가 켜지는 덱 */
   const DTG = ['stun', 'slash', 'taunt', 'snipe', 'purge', 'inv', 'bigheal', 'undy', 'rev', 'decoy', 'noheal', 'gauge', 'share', 'dr', 'shield', 'clean', 'hp', 'heal'], DSP = DTG.indexOf('gauge'), SELF = new Set(['inv', 'undy', 'rev', 'hp', 'dr', 'shield', 'heal', 'clean']);
   const bigHeal = (d) => { const m = /^버스트: 아군 전체 (준 대미지의|최대 체력) ([\d.]+)% 회복(?: ×(\d+)번)?/.exec(d); return !!m && m[2] * (m[3] || 1) >= (m[1] === '최대 체력' ? 40 : 50); };
+  /* 효과가 걸리는 때(작을수록 먼저): 전투 시작·늘 켜짐 0 → 게이지 5 → 쏘거나 맞는 동안 15 → 1·2·3버스트 20·30·40 → 풀버스트 50 → 체력이 줄거나 쓰러졌을 때 60. b = 그 니케가 쓰는 버스트 */
+  const tgWhen = (d, b) => { const m = /^버스트 (\d)단계/.exec(d); return m ? 9 + 10 * m[1] : /^버스트(?: 사용 때)?:/.test(d) ? 10 + 10 * b : /^풀버스트 시작/.test(d) ? 50 : /^(체력 \d|아군이|중첩|\d+번 맞으면)/.test(d) ? 60 : /^[^:]*(풀차지|마다|맞을 때|회복받을 때|마지막 탄|상태일 때)[^:]*:/.test(d) && !/^전투 시작/.test(d) ? 15 : 0; };
   function dkTags(o) {
     const S = deckStats(), M = S.dtg || (S.dtg = new Map()); if (M.has(o.k)) return M.get(o.k);
-    const f = popular(2).find((c) => c.k !== o.k), r = burstTime(o.deck, f && f.deck, false), C = new Set(r ? r.cast.map((c) => canon(c.id)) : []), T = {};
-    const put = (k, id, D, b) => { if (!D.length) return; const x = T[k] = T[k] || { b: 0, W: [] }; if (b) x.b = 1; x.W[b ? 'unshift' : 'push']([id, D]); }, own = (d) => /^버스트(?: 사용 때)?:/.test(d);
+    const f = popular(2).find((c) => c.k !== o.k), r = burstTime(o.deck, f && f.deck, false), C = new Map(r ? r.cast.map((c) => [canon(c.id), c.b]) : []), T = {};
+    const put = (k, id, D, b) => { if (!D.length) return; const x = T[k] = T[k] || { b: 0, W: [] }; if (b) x.b = 1; x.W.push([id, D, Math.min(...D.map((d) => tgWhen(d, +C.get(canon(id)) || (E.get(id) || {}).b || 3)))]); }, own = (d) => /^버스트(?: 사용 때)?:/.test(d);
     o.deck.forEach((id) => tgOf(id).forEach((x) => { const D = x.slice(1).filter((d) => !(SELF.has(x[0]) && d.indexOf('자신') >= 0) && (!C.size || C.has(canon(id)) || !own(d))), H = x[0] === 'heal' && C.has(canon(id)) ? D.filter(bigHeal) : []; put('bigheal', id, H, 1); put(x[0], id, D.filter((d) => H.indexOf(d) < 0), C.has(canon(id)) && D.some(own)); }));
     if (!r || r.rl !== '2RL') delete T.gauge; else if (!T.gauge) T.gauge = { b: 0, W: [] };
     const rk = (k) => { const i = DTG.indexOf(k); return i < DSP ? (T[k].b ? 0 : 100) + i : 200 + i; }, K = Object.keys(T).filter((k) => DTG.indexOf(k) >= 0).sort((a, b) => rk(a) - rk(b)), A = K.filter((k) => k !== 'hp' && k !== 'heal');
-    const L = (A.length < 2 ? A.concat(K.filter((k) => A.indexOf(k) < 0 && !(k === 'heal' && T.bigheal))).slice(0, 2) : A.slice(0, 4)).map((k) => [k === 'bigheal' ? 'heal' : k === 'gauge' ? 'rl2' : k, T[k].W]); M.set(o.k, L); return L;
+    const L = (A.length < 2 ? A.concat(K.filter((k) => A.indexOf(k) < 0 && !(k === 'heal' && T.bigheal))).slice(0, 2) : A.slice(0, 4)).map((k) => { const W = T[k].W.sort((a, b) => a[2] - b[2]); return [k === 'bigheal' ? 'heal' : k === 'gauge' ? 'rl2' : k, W, k === 'gauge' ? 5 : W[0][2]]; }).sort((a, b) => a[2] - b[2]); M.set(o.k, L); return L; /* 고른 태그는 효과가 걸리는 순서로 보임 */
   }
   const dkTgHtml = (o, long) => { const L = dkTags(o); return !L.length ? '' : long ? '<span class="lg-tgl">' + L.map(([k, W]) => '<span>' + tgChip([k]) + '<small>' + W.map(([id, D]) => '<b>' + esc(nameOf(id)) + '</b> ' + D.map(esc).join(' / ')).join('<br>') + '</small></span>').join('') + '</span>' : '<span class="lg-tgs">' + L.map(([k, W]) => tgChip([k, W.map(([id]) => nameOf(id)).join(', ')], 1)).join('') + '</span>'; };
   const tgBtn = () => '<button type="button" class="lg-tt' + (st.tg ? ' on' : '') + '" data-tagd aria-pressed="' + !!st.tg + '">태그 자세히</button>';

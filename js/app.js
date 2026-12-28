@@ -2546,7 +2546,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     window.addEventListener('scroll', req, { passive: true }); window.addEventListener('resize', req);
     new ResizeObserver(req).observe(fr);
     new MutationObserver(syncTheme).observe(rootEl, { attributes: true, attributeFilter: ['data-theme'] });
-    fetch('ol.html').then((r) => r.text()).then((t) => { fr.srcdoc = t.replace('</head>', OL_THEME + '</head>'); }).catch(() => { fr.srcdoc = '<p style="font:14px sans-serif;padding:20px">오버로드 계산기를 불러오지 못했습니다. 새로고침해 주세요.</p>'; });
+    fetch('ol.html').then((r) => r.text()).then((t) => { fr.srcdoc = t.replace('</head>', OL_THEME + '</head>'); }).catch(() => { fr.srcdoc = '<p style="font:14px sans-serif;padding:20px">모듈 계산기를 불러오지 못했습니다. 새로고침해 주세요.</p>'; });
   }
 
   /* ---------- 블라블라링크 연동 · 내 정보 ---------- */
@@ -3055,7 +3055,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const ov = blSum(n).slice(0, 4).map((a) => '<span class="t' + a.k + '" title="4부위 평균 ' + (a.v / 4).toFixed(1) + '% · 상위 ' + Math.round(a.p * 100) + '% 확률 구간"><em>' + a.name + '</em><b>' + a.v.toFixed(1) + '</b></span>').join('');
     const eq = n.eq ? ['head', 'torso', 'arm', 'leg'].map((p) => '<i class="' + (n.eq[p] > 0 ? '' : 'z') + '">+' + (n.eq[p] || 0) + '</i>').join('') : '';
     const sk = n.sk ? '스킬 ' + n.sk.join('·') : '';
-    return '<div class="nk" role="button" tabindex="0" data-go-nk="' + esc(n.code) + '" title="클릭하면 오버로드 계산으로 이동"><div class="nk-pic"><img loading="lazy" alt="" src="' + BL_IMG(n.code) + '" onerror="this.remove()">' + ico + bd + '</div><div class="nk-in"><b class="nk-nm">' + esc(BL_NM(n)) + '</b>' +
+    return '<div class="nk" role="button" tabindex="0" data-go-nk="' + esc(n.code) + '" title="클릭하면 모듈 계산으로 이동"><div class="nk-pic"><img loading="lazy" alt="" src="' + BL_IMG(n.code) + '" onerror="this.remove()">' + ico + bd + '</div><div class="nk-in"><b class="nk-nm">' + esc(BL_NM(n)) + '</b>' +
       '<div class="nk-cp"><i>전투력</i><b>' + fmt(n.combat) + '</b></div>' +
       (ov ? '<div class="nk-ov">' + ov + '</div>' : '') +
       (eq ? '<div class="nk-eq">장비' + eq + '</div>' : '') +
@@ -3142,7 +3142,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         w.__blApplyNikke(n); w.__blSel({ img: window.doroBLImg(n.code), name: BL_NM(n) });
         toast(BL_NM(n) + ' 오버로드 옵션을 불러왔습니다.', 2500); return;
       }
-      if (++tries < 40) setTimeout(go, 200); else toast('오버로드 탭을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 3000);
+      if (++tries < 40) setTimeout(go, 200); else toast('모듈 탭을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 3000);
     };
     go();
   }
@@ -3776,9 +3776,9 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#nk-modal').hidden = true; });
 
   /* ---------- 탭 ---------- */
-  /* 상위 탭: 싱크로 · 작전날짜 · 오버로드 · 쥬얼 · 니슬렁 · 전초기지. 하위 탭은 싱크로에만 있음(데이터와 모든 계산 규칙을 여기로 모음) */
+  /* 상위 탭: 싱크로 · 작전날짜 · 모듈 · 쥬얼 · 니슬렁 · 전초기지. 하위 탭은 싱크로에만 있음(데이터와 모든 계산 규칙을 여기로 모음) */
   const GRP = { main: 'main', daily: 'main', pkg: 'main', inc: 'main', data: 'main', rules: 'main', olrules: 'main', jwrules: 'main', gcrules: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game', gcm: 'game', gcmg: 'game', gctier: 'game', dex: 'game', pack: 'game', plinko: 'game', tabs: 'game', g48: 'game', raid: 'game', admin: 'admin', arena: 'arena' }; let lastGrp = { admin: 'admin', arena: 'arena',  main: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game' };
-  const RULES = { rules: '싱크로', olrules: '오버로드', jwrules: '쥬얼', gcrules: '가챠' }; /* 계산 규칙 탭 안의 작은 탭 */
+  const RULES = { rules: '싱크로', olrules: '모듈', jwrules: '쥬얼', gcrules: '가챠' }; /* 계산 규칙 탭 안의 작은 탭 */
   const OLV = { ol: 'calc', olrules: 'rules' };
   let curGrp = 'main', curTab = 'main';
   function previewSub(grp) {
@@ -3832,7 +3832,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229u'];
+  const ARJ = ['js/arena-data.js?v=20261229v', 'js/arena.js?v=20261229v'];
   /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
   window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {

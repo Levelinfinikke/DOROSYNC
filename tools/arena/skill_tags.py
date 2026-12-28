@@ -206,9 +206,9 @@ def main():
         elif key in sheet: cl, s = clauses_sheet(sheet[key]), '시트'
         else: miss.append(n['ko']); continue
         if s == '공식' and not tags(cl) and key in sheet: cl, s = clauses_sheet(sheet[key]), '시트'
-        t = tags(cl + (EXTRA.get(base, []) if n.get('tr') else [])); g = (n.get('g') or [0] * 5)[2]
+        t = tags(cl + (EXTRA.get(base, []) if n.get('tr') else [])); G = n.get('g') or [0] * 5; g = G[2]  # G = [2RL, 2.5RL, 3RL, 3.5RL, 4RL] 충전량. 태그는 3RL로 정하고 글은 2RL 충전량으로 적음
         if g >= GAUGE:
-            old = next((x for x in t if x[0] == 'gauge'), None); tx = '3RL 동안 혼자 %s%% 충전' % fmt(g)
+            old = next((x for x in t if x[0] == 'gauge'), None); tx = '2RL 동안 혼자 %s%% 충전' % fmt(G[0])
             if old: old.insert(1, tx)
             else: t.append(['gauge', tx])
         for k, tx in MORE.get(n['ko'], []):

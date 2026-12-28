@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#12161c">
-<meta name="description" content="승리의 여신: 니케 도구 모음. 싱크로 레벨업 시간·과금 계산, 아레나 상대 덱의 카운터 덱 검색, 오버로드·쥬얼 계산, 가챠·포커레이드 등 니슬렁 미니게임">
+<meta name="description" content="승리의 여신: 니케 도구 모음. 싱크로 레벨업 시간·과금 계산, 아레나 상대 덱의 카운터 덱 검색, 모듈·쥬얼 계산, 가챠·포커레이드 등 니슬렁 미니게임">
 <script>/* 화면 모드: 고른 적 없으면 다크(첫 화면부터 깜빡임 없이) */(function(){var t='dark';try{var v=localStorage.getItem('dorosync-theme');if(v==='light'||v==='dark')t=v}catch(e){}document.documentElement.setAttribute('data-theme',t)})();</script>
 <script>/* 주소의 탭을 첫 화면부터 표시: 무거운 스크립트가 끝나기 전 '모집' 탭이 잠깐 보이는 현상 방지 */
 (function(){try{var h=(location.hash||'').slice(1);if(!h||/^dorobl=/.test(h))return;if(h==='gc'||h==='gccs'||h==='gcco')h='gcm';var t=h==='olrules'?'ol':h;if(!/^[a-z]+$/.test(t))return;var st=document.createElement('style');st.id='pre-tab';st.textContent='html .tab.on{display:none!important}#tab-'+t+'{display:block!important}';document.head.appendChild(st)}catch(e){}})();
@@ -55,7 +55,7 @@
   <nav class="wrap tabs" id="tabs" role="tablist" aria-label="메뉴">
     <button role="tab" data-tab="main" class="on"><i class="tic" style="--m:url(../assets/img/f94e3bd23945.png)"></i>싱크로</button>
     <button role="tab" data-tab="boss"><i class="tic" style="--m:url(../assets/img/794c84bd5c6a.png)"></i>작전날짜</button>
-    <button role="tab" data-tab="ol"><img class="olic" alt="" src="assets/img/683e69799e86.png">오버로드</button>
+    <button role="tab" data-tab="ol"><img class="olic" alt="" src="assets/img/683e69799e86.png">모듈</button>
     <button role="tab" data-tab="jw"><img class="olic jwic" alt="" src="assets/img/95134e0dd4f5.png">쥬얼</button>
     <button role="tab" data-tab="arena" id="arena-tab"><img class="olic" alt="" src="assets/img/arena.svg?v=1">아레나</button>
     <button role="tab" data-tab="game" class="dxtab"><span class="gmtic" aria-hidden="true"></span>니슬렁</button>
@@ -221,7 +221,7 @@
   </section>
 
   <!-- 규칙 -->
-  <section id="tab-ol" class="tab"><iframe id="ol-frame" title="니케 오버로드 시뮬레이터" scrolling="no"></iframe></section>
+  <section id="tab-ol" class="tab"><iframe id="ol-frame" title="니케 모듈 시뮬레이터" scrolling="no"></iframe></section>
 
   <div class="blm" id="bl-modal" hidden role="dialog" aria-modal="true" aria-label="BlaBla 연동">
   <div class="blm-box">
@@ -479,7 +479,7 @@
 <div id="img-ov" class="ov" hidden><div class="ov-in"><p class="muted" id="img-msg"></p><img id="img-out" alt="계산기 캡처"><div><button class="ghost sm" id="img-close" type="button">닫기</button></div></div></div>
 
 
-<script src="js/app.js?v=20261229u"></script>
+<script src="js/app.js?v=20261229v"></script>
 <script data-goatcounter="https://levelinfinikke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 <script>

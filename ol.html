@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>니케 오버로드 시뮬레이터</title>
+<title>니케 모듈 시뮬레이터</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -401,7 +401,7 @@ section.simsec{position:relative}
 <body data-view="calc">
 <div class="wrap">
 <header>
-  <h1>니케 오버로드 <span>시뮬레이터</span></h1>
+  <h1>니케 모듈 <span>시뮬레이터</span></h1>
 </header>
 
 <div class="toprow" data-sec="calc">
@@ -757,7 +757,7 @@ section.simsec{position:relative}
     afterRoll(piece);
     if (S) {
       afterRoll(old);
-      if (!(S.val(S.stateOfPiece(piece)) < S.val(S.stateOfPiece(old)))) for (let i = 0; i < 3; i++) { piece[i].eff = old[i].eff; piece[i].tier = old[i].tier; piece[i].lock = old[i].lock; }
+      if (!(S.better ? S.better(piece, old) : S.val(S.stateOfPiece(piece)) < S.val(S.stateOfPiece(old)))) for (let i = 0; i < 3; i++) { piece[i].eff = old[i].eff; piece[i].tier = old[i].tier; piece[i].lock = old[i].lock; }
     }
     return {mod, key};
   }
@@ -1079,6 +1079,7 @@ const GEAR = ['머리', '팔', '가슴', '다리'];
 const U = OL.EIDX.U, T = OL.EIDX.ATK;
 const OPT = {modFee: [2, 3], keyFee: [20, 30], keySurcharge: true, maxLocks: 2};
 const INC = {m: 1.6562, k: 7.098};
+const PW = {U: .59, ATK: .42, CRR: .32, CRD: .10, AMMO: .05, CHD: .3, CHS: .8, ACC: .1, DEF: .05}; /* 옵션 1%p의 화력 비중(어림값): 추천 순서에 씀 */
 let goalMode = 0, perDay = 5;
 const tierName = k => k === 1 ? '1단계 (아무거나)' : k + '단계';
 const tierColor = k => k === 15 ? 'tc15' : k >= 12 ? 'tc12' : k === 11 ? 'tc11' : '';
@@ -1206,7 +1207,7 @@ function stateOf(piece) {
     const i = tracked.indexOf(sl.eff); if (i < 0) return 0;
     return (sl.tier + 1 >= trackMin[sl.eff]) ? 2 + 2 * i : 1 + 2 * i;
   });
-  const mm = piece.reduce((a, sl, i) => a | (sl.lock === 'mod' ? 1 << i : 0), 0);
+  const mm = piece.reduce((a, sl, i) => a | (sl.lock === 'mod' && lab[i] ? 1 << i : 0), 0); /* 목표에 없는 줄의 잠금은 어차피 무료로 풀 것이므로 없는 셈 */
   return (lab[0] * L * L + lab[1] * L + lab[2]) * 8 + mm;
 }
 const decode = c => c === -100 ? null : c < 0 ? {stop: true, cat: -1 - c} : {mode: (c & 64) ? 'reset' : 'change', tmod: (c >> 3) & 7, tkey: 0};
@@ -1349,7 +1350,63 @@ function pay(gi, mod, key) {
   stock.m -= mod; stock.k -= key; spent[gi].mod += mod; spent[gi].key += key;
 }
 function recFor(p, key) { if (!model || !key || !model.per[key]) return null; return OL.ruleAction({best: s => actAt(key, s), stateOfPiece: stateOf}, p, stock.k, OPT); }
-const chooser = key => { const P = model && model.per[key]; return P && P.val ? {stateOfPiece: stateOf, val: s => P.val[s]} : null; };
+/* ---------- 추천 계산 ----------
+   강함 점수 = 유효 옵션 수치 × 수치 1%p가 화력에 주는 대략적인 크기(우코 > 공증 > 기타). 목표에 없는 옵션은 0 */
+const EPS = .015, NEAR = .85;
+const pwOf = (e, t) => model.tracked.includes(e) ? PW[E[e].id] * E[e].vals[t] : 0;
+const strOf = p => p.reduce((a, s) => a + (s.eff === null ? 0 : pwOf(s.eff, s.tier)), 0);
+/* 기존 a와 신규 b 비교: 끝까지 드는 비용이 적은 쪽, 같으면 지금 더 강한 쪽. 양수 = a가 나음 */
+const cmpPiece = (key, a, b) => { const V = model.per[key].val, d = V[stateOf(b)] - V[stateOf(a)]; return Math.abs(d) > EPS ? d : strOf(a) - strOf(b); };
+const chooser = key => { const P = model && model.per[key]; return P && P.val ? {stateOfPiece: stateOf, val: s => P.val[s], better: (n, o) => cmpPiece(key, n, o) > 1e-9} : null; };
+/* 효과 e가 목표 단계 이상(ok) 또는 미달로 떴을 때의 확률·점수 분포 */
+function condT(e, ok) {
+  const C = model._ct || (model._ct = {}), k = e + '|' + ok; if (C[k]) return C[k];
+  const mn = model.trackMin[e], L = []; let q = 0, m = 0;
+  for (let t = 0; t < 15; t++) if ((t + 1 >= mn) === ok) { L.push([OL.TIER_W[t], pwOf(e, t)]); q += OL.TIER_W[t]; }
+  L.forEach(x => { x[0] /= q; m += x[0] * x[1]; }); return C[k] = {q, L, m};
+}
+/* 행동 하나를 한 번 했을 때: fee 잠금 비용, roll 1회 비용, g 평균 상승, pa 신규를 고를 확률, up 강해질 확률, q 그 뒤 최선으로 갈 때 끝까지의 비용 */
+function rollOf(p, a, key, full) {
+  const V = model.per[key].val, L = model.L, mm = a.tmod; let fee = 0, n = 0, g = 0, pa = 0, up = 0, q = 0;
+  for (let i = 0; i < 3; i++) if ((mm >> i & 1) && p[i].lock) n++;
+  for (let i = 0; i < 3; i++) if ((mm >> i & 1) && !p[i].lock) fee += OPT.modFee[n++];
+  const roll = 1 + n, s0 = strOf(p), LB = p.map(sl => sl.eff === null || !model.tracked.includes(sl.eff) ? 0 : (okSl(sl) ? 2 : 1) + 2 * model.tracked.indexOf(sl.eff));
+  const at = () => V[(LB[0] * L * L + LB[1] * L + LB[2]) * 8 + mm], vo = at(), fx = p.reduce((x, sl, i) => x + ((mm >> i & 1) && sl.eff !== null ? pwOf(sl.eff, sl.tier) : 0), 0);
+  const leaf = (pr, C) => {
+    const v = at(); q += pr * Math.min(v, vo); if (v > vo + EPS) return;
+    const win = v < vo - EPS; if (win) { g += pr * (C.reduce((x, c) => x + c.m, fx) - s0); pa += pr; if (!full) return; }
+    let D = [[pr, fx]]; C.forEach(c => { const N = []; D.forEach(x => c.L.forEach(y => N.push([x[0] * y[0], x[1] + y[1]]))); D = N; });
+    D.forEach(x => { if (x[1] > s0 + 1e-9) { up += x[0]; if (!win) { g += x[0] * (x[1] - s0); pa += x[0]; } } });
+  };
+  (function rec(i, used, pr, C) {
+    if (i === 3) return leaf(pr, C); if (mm >> i & 1) return rec(i + 1, used, pr, C);
+    const put = (e, r) => { const ti = model.tracked.indexOf(e); if (ti < 0) { LB[i] = 0; return rec(i + 1, used | 1 << e, r, C); }
+      [true, false].forEach(ok => { const c = condT(e, ok); if (c.q > 0) { LB[i] = (ok ? 2 : 1) + 2 * ti; rec(i + 1, used | 1 << e, r * c.q, C.concat([c])); } }); };
+    if (a.mode === 'reset') { if (p[i].eff === null) { LB[i] = 0; return rec(i + 1, used, pr, C); } return put(p[i].eff, pr); }
+    if (OL.PRES[i] < 1) { LB[i] = 0; rec(i + 1, used, pr * (1 - OL.PRES[i]), C); }
+    let W = 0; E.forEach((e, j) => { if (!(used >> j & 1)) W += e.w; });
+    for (let j = 0; j < E.length; j++) if (!(used >> j & 1)) put(j, pr * OL.PRES[i] * E[j].w / W);
+  })(0, p.reduce((x, sl, i) => x | ((mm >> i & 1) && sl.eff !== null ? 1 << sl.eff : 0), 0), 1, []);
+  return {fee, roll, g, pa, up, q: q + fee + roll, V: V[stateOf(p)]};
+}
+/* 이 부위에서 아직 부족한 것(우코 → 공증 → 3번옵 순): e 효과, t 지금 단계(0 = 효과 없음), d 채웠을 때 오르는 점수 */
+function lackOf(p, key) {
+  const v = key.split(',').map(Number), th = (model.cfg.spec && model.cfg.spec.thirds) || [], out = [], find = e => p.find(s => s.eff === e);
+  [EU, EG].forEach(e => { const s = find(e); if (!s || !okSl(s)) out.push({e: [e], t: s ? s.tier + 1 : 0, d: condT(e, true).m - (s ? pwOf(e, s.tier) : 0)}); });
+  const T3 = th.filter(t => v[t.group] > 0).map(t => OL.EIDX[t.eff]), free = v[v.length - 1] > 0;
+  if (T3.length && !free && !T3.some(e => { const s = find(e); return s && okSl(s); })) {
+    const have = T3.filter(find).sort((a, b) => pwOf(b, find(b).tier) - pwOf(a, find(a).tier))[0], w = T3.reduce((a, e) => a + E[e].w, 0), m = T3.reduce((a, e) => a + E[e].w * condT(e, true).m, 0) / w;
+    out.push(have === undefined ? {e: T3, t: 0, d: m} : {e: [have], t: find(have).tier + 1, d: condT(have, true).m - pwOf(have, find(have).tier)});
+  }
+  return out;
+}
+/* 부위의 효율 = 모듈 1개당 강해지는 정도. '지금 행동이 성공할 때까지'와 '이 부위를 끝낼 때까지' 중 큰 쪽 */
+function effOf(p, key) {
+  const C = model._ef || (model._ef = new Map()), ck = key + '|' + p.map(s => s.eff + ',' + s.tier + ',' + s.lock).join('|'); if (C.has(ck)) return C.get(ck);
+  const s = stateOf(p), a = actAt(key, s); let r = null;
+  if (a && !a.stop) { const o = rollOf(p, a, key), lk = lackOf(p, key), vp = model.per[key].vp[s]; r = {a, lk, vp, x: Math.max(lk.reduce((x, l) => x + l.d, 0) / vp, o.pa > 0 ? (o.g / o.pa) / (o.fee + o.roll / o.pa) : 0)}; }
+  if (C.size > 4000) C.clear(); C.set(ck, r); return r;
+}
 function doRec(gi, key) {
   const p = pieces[gi]; p.forEach(s => { if (s.lock === 'key') s.lock = null; });
   const a = recFor(p, key); if (!a || a.stop) return false;
@@ -1390,7 +1447,7 @@ function stepsList(p, key, stockK) {
     const sl = p[i], okv = sl.eff !== null && model.tracked.includes(sl.eff) && sl.tier + 1 >= model.trackMin[sl.eff];
     if (!okv && stockK - need >= kf) { steps.push(`${i + 1}줄 락키 잠금`); need += kf; } else steps.push(`${i + 1}줄 모듈 잠금`);
     ord++; }
-  steps.sort((x, y) => parseInt(x) - parseInt(y));
+  steps.sort((x, y) => y.endsWith('해제') - x.endsWith('해제') || parseInt(x) - parseInt(y)); /* 두 줄까지만 잠기므로 해제를 먼저 */
   steps.push(a.mode === 'change' ? '효과 변경' : '수치 재설정');
   return {steps, vp: model.per[key].vp[s]};
 }
@@ -1403,20 +1460,16 @@ function stepsHtml(p, key) {
   return `<div class="steprow"><span class="recpill sm"><span class="ric">${STAR}</span>${stepsHtmlOf(r)}</span><span class="note mneed">더 필요한 모듈 ${fmt(r.vp)}</span></div>`;
 }
 const okSl = sl => sl.eff !== null && model.tracked.includes(sl.eff) && sl.tier + 1 >= model.trackMin[sl.eff];
-const nvOf = gi => pieces[gi].filter(okSl).length;
 const EU = E.findIndex(e => e.short === '우코'), EG = E.findIndex(e => e.short === '공증');
-const uOf = gi => pieces[gi].filter(sl => sl.eff === EU && okSl(sl)).length, gOf = gi => pieces[gi].filter(sl => sl.eff === EG && okSl(sl)).length;
-const uAny = gi => pieces[gi].filter(sl => sl.eff === EU).length;
-const coreOf = gi => uAny(gi) * 100 + uOf(gi) * 10 + gOf(gi), othOf = gi => nvOf(gi) - uOf(gi) - gOf(gi);
-const vsOf = gi => pieces[gi].reduce((a, sl) => a + (okSl(sl) ? sl.tier + 1 : 0), 0);
 function pickNext(as) {
   const cand = pieces.map((p, gi) => ({gi, r: as.done[gi] === null ? stepsList(p, as.key) : null})).filter(x => x.r && x.r.steps);
   if (!cand.length) return null;
-  cand.sort((x, y) => (Math.abs(y.r.vp - x.r.vp) > 1e-6 ? y.r.vp - x.r.vp : (coreOf(x.gi) - coreOf(y.gi) || othOf(x.gi) - othOf(y.gi) || spent[x.gi].roll - spent[y.gi].roll || x.gi - y.gi)));
-  const isCh = x => x.r.steps[x.r.steps.length - 1].indexOf('효과 변경') === 0;
-  let c = cand[0], ch = null;
-  if (isCh(c)) { ch = cand.filter(isCh); ch.sort((x, y) => coreOf(x.gi) - coreOf(y.gi) || othOf(x.gi) - othOf(y.gi) || vsOf(x.gi) - vsOf(y.gi) || y.r.vp - x.r.vp || spent[x.gi].roll - spent[y.gi].roll || x.gi - y.gi); c = ch[0]; }
-  return {c, cand, ch, key: as.key};
+  cand.forEach(x => { x.f = effOf(pieces[x.gi], as.key); });
+  const lackKey = x => { const g = e => { const l = x.f.lk.find(q => q.e[0] === e); return l ? 15 - l.t : 0; }; return g(EU) * 100 + g(EG); };
+  /* 효율이 1위의 85% 이상이면 비슷한 것으로 보고 우코 → 공증이 더 부족한 부위를 먼저 */
+  const mx = Math.max(...cand.map(x => x.f.x)), near = x => x.f.x >= mx * NEAR - 1e-12;
+  cand.sort((x, y) => near(y) - near(x) || (near(x) ? lackKey(y) - lackKey(x) : 0) || (Math.abs(y.f.x - x.f.x) > 1e-9 ? y.f.x - x.f.x : 0) || spent[x.gi].roll - spent[y.gi].roll || x.gi - y.gi);
+  return {c: cand[0], cand, key: as.key};
 }
 function renderNext(as) {
   $('nextBox').classList.remove('pillmode'); $('nextBox').classList.remove('donemode');
@@ -1429,60 +1482,65 @@ function renderNext(as) {
   $('nextBox').classList.add('pillmode'); $('nextBox').classList.toggle('flying', recOut);
   $('nextBox').innerHTML = `<span class="recpill"><button type="button" class="rictog" id="ricTog" title="${recOut ? '추천 별 복귀' : '추천 별 날리기'}"><span class="ric">${STAR}</span></button><span class="rtx"><b>${GEAR[c.gi]}</b> / ${locks.length ? `<b>${locks.join(', ')}</b> / ` : ''}<b>${act}</b> 추천</span><button type="button" class="why" id="whyBtn">이유</button></span>`;
 }
-function simFirst(gi, key, first, N) {
-  const base = pieces[gi], S = {best: s => actAt(key, s), stateOfPiece: stateOf}; let M = 0, K = 0, ok = 0;
-  for (let t = 0; t < N; t++) {
-    const p = base.map(x => ({...x})); let mod = 0, keys = 0, n = 0, a;
-    p.forEach(x => { if (x.lock === 'key') x.lock = null; });
-    if (first === 'rec') a = OL.ruleAction(S, p, Infinity, OPT); else a = {mode: first, tmod: 0, tkey: 0};
-    while (a && !a.stop && n++ < 400) {
-      const r = OL.applyAction(p, a, OPT, Math.random, chooser(key)); mod += r.mod; keys += r.key;
-      p.forEach(x => { if (x.lock === 'key') x.lock = null; });
-      a = OL.ruleAction(S, p, Infinity, OPT);
-      if (!a) { p.forEach(x => { if (x.lock === 'mod' && !model.tracked.includes(x.eff)) x.lock = null; }); a = OL.ruleAction(S, p, Infinity, OPT); }
-    }
-    if (a && a.stop) { M += mod; K += keys; ok++; }
+const iga = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? '이' : '가'); };
+const lkNm = l => l.e.map(e => E[e].short).join('·');
+const lkTxt = l => l.t ? `${lkNm(l)} ${l.t}단계 → ${model.trackMin[l.e[0]]}단계` : `${lkNm(l)} 없음`;
+/* 단계만 조금 모자란 부위(효과는 다 있고 부족한 줄이 전부 목표까지 2단계 이내) */
+const nearOnly = f => f.lk.length > 0 && f.lk.every(l => l.t && model.trackMin[l.e[0]] - l.t <= 2);
+function whyPart(pk) {
+  const c = pk.c, o = pk.cand[1], nm = GEAR[c.gi], out = [], f = c.f, top = f.lk[0];
+  const need = top ? (top.t ? `<b>${iga(lkNm(top))} ${top.t}단계로 낮아서</b>` : `<b>${iga(lkNm(top))} 없어서</b>`) : '';
+  if (!o) out.push(`남은 부위가 ${nm}뿐이에요.${top ? ` ${need} 이어서 올려요.` : ''}`);
+  else {
+    const k = c.f.x / Math.max(o.f.x, 1e-9), on = GEAR[o.gi], wa = w => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '과' : '와'), at = (x, e) => { const l = x.f.lk.find(q => q.e[0] === e); return l ? l.t : 15; };
+    if (k >= NEAR && k <= 1 / NEAR) {
+      const why = at(c, EU) !== at(o, EU) ? '<b>우코가 더 부족한 부위</b>를 먼저 해요.' : at(c, EG) !== at(o, EG) ? '우코 사정이 같아서 <b>공증이 더 부족한 부위</b>를 먼저 해요.' : Math.abs(k - 1) > 1e-6 ? '그중 효율이 가장 좋은 부위예요.' : spent[c.gi].roll !== spent[o.gi].roll ? '부족한 것도 같아서 덜 누른 부위를 골랐어요.' : '부족한 것도 같아서 머리·팔·가슴·다리 순으로 골랐어요.';
+      out.push(`${wa(nm)} ${on}의 효율이 비슷해요. ${why}`);
+    } else out.push(`${need} <b>모듈 1개당 가장 많이 강해지는 부위</b>예요. 다음 순위인 ${on}보다 ${k >= 10 ? '10배 넘게' : k.toFixed(1) + '배'} 효율이 좋아요.`);
+    pk.cand.slice(1).filter(x => nearOnly(x.f) && x.f.x < c.f.x * .7).forEach(x => out.push(`${GEAR[x.gi]}는 ${x.f.lk.map(lkTxt).join(', ')}만 남았어요. 평균 모듈 ${fmt(x.f.vp)}개를 써도 조금만 오르니 <b>뒤로 미뤄요</b>.`.replace(/^(\S+)는/, (m, w) => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '은' : '는'))));
   }
-  return ok ? {mod: M / ok, key: K / ok} : null;
+  if (nearOnly(f) && f.lk.reduce((x, l) => x + l.d, 0) < .8) out.push(`이제 남은 것은 ${f.lk.map(lkTxt).join(', ')} 정도예요. 평균 모듈 ${fmt(f.vp)}개가 들어서, <b>여기서 멈춰도 손해가 작아요</b>.`);
+  return out;
+}
+function whyAct(p, f, r) {
+  const a = f.a, free = [0, 1, 2].filter(i => !(a.tmod >> i & 1)), lock = [0, 1, 2].filter(i => a.tmod >> i & 1), ln = i => `${i + 1}줄 ${E[p[i].eff].short}`, out = [], miss = f.lk.filter(l => !l.t), low = f.lk.filter(l => l.t);
+  if (a.mode === 'reset') {
+    if (!miss.length) out.push(`필요한 효과가 다 있고 <b>${low.map(lkNm).join(', ')} 단계만 부족</b>해요. 효과 변경은 맞춘 효과까지 잃을 수 있어요.`);
+    else out.push(`${miss.map(lkNm).join(', ')} 효과가 아직 없지만, <b>${low.map(lkNm).join(', ') || '지금 있는 줄'} 단계를 먼저 올려 두는 편</b>이 끝까지 보면 더 싸요.`);
+    if (!lock.length && low.length > 1) out.push('부족한 줄이 여러 개라, 잠그지 않고 한 번에 다시 뽑아요.');
+  } else {
+    if (miss.length) out.push(`<b>${miss.map(lkNm).join(', ')} 효과가 없어요.</b> 수치 재설정으로는 효과가 생기지 않아서 효과를 새로 뽑아요.`);
+    else out.push(`효과는 있지만 단계가 낮은 줄(${low.map(lkNm).join(', ')})이라, 효과째 새로 뽑는 편이 더 싸요.`);
+    const ok = free.filter(i => okSl(p[i])), bad = free.filter(i => p[i].eff !== null && model.tracked.includes(p[i].eff) && !okSl(p[i]));
+    if (ok.length) out.push(`${ok.map(ln).join(', ')}은 좋은 줄이지만 <b>잠그지 않아요</b>. 잠그는 비용이 다시 뽑는 비용보다 비싸요. 결과가 나쁘면 기존 유지를 누르면 돼요.`.replace(/(.)은 좋은/, (m, w) => w + ((w.charCodeAt(0) - 0xAC00) % 28 ? '은' : '는') + ' 좋은'));
+    else if (bad.length && lock.length) out.push(`${bad.map(ln).join(', ')} ${bad.map(i => p[i].tier + 1 + '단계').join(', ')}는 낮아서 지키지 않아요.`);
+  }
+  if (lock.length) out.push(`${lock.map(ln).join(', ')} 줄은 <b>잠가서 지켜요</b>.${r.fee ? ` 잠금 비용 모듈 ${r.fee}개는 처음 한 번만 들어요.` : ''}`);
+  return out;
+}
+/* 다른 방법과 비교: 한 번만 다른 행동을 하고 그 뒤로는 최선으로 갈 때, 이 부위를 끝낼 때까지의 평균 모듈(정확한 계산) */
+function whyAlt(p, f, key) {
+  const has = [0, 1, 2].filter(i => p[i].eff !== null), rows = [];
+  for (const mode of ['change', 'reset']) for (let t = 0; t < 8; t++) {
+    const lk = [0, 1, 2].filter(i => t >> i & 1); if (lk.length > 2 || lk.some(i => !okSl(p[i])) || (mode === f.a.mode && t === f.a.tmod)) continue;
+    if (mode === 'reset' && !has.some(i => !(t >> i & 1))) continue;
+    const r = rollOf(p, {mode, tmod: t}, key); if (r.V < 9000 && r.q < 9000) rows.push({mode, t, d: Math.max(0, r.q - r.V)});
+  }
+  rows.sort((x, y) => x.d - y.d); const same = rows.find(x => x.mode === f.a.mode), opp = rows.find(x => x.mode !== f.a.mode);
+  return [same, opp].filter(Boolean).sort((x, y) => x.d - y.d);
 }
 function whyOpen() {
-  const as = assign(); const pk = pickNext(as); if (!pk || !window.parent || !window.parent.dsWhy) return;
-  const c = pk.c, gi = c.gi, st = c.r.steps, mode = st[st.length - 1].indexOf('효과 변경') === 0 ? 'change' : 'reset', locks = st.slice(0, -1);
-  const f1 = x => (Math.round(x * 10) / 10).toFixed(1), nm = g => GEAR[g];
-  const list = pk.ch || pk.cand, o = list[1];
-  let pr;
-  const cs = g => `우코 ${uAny(g)}${uAny(g) !== uOf(g) ? `(충족 ${uOf(g)})` : ''}·공증 ${gOf(g)}`;
-  if (!o) pr = '지금 추천할 수 있는 부위가 이 부위뿐이에요.';
-  else if (pk.ch) {
-    if (coreOf(gi) !== coreOf(o.gi)) pr = `효과 변경이 필요한 부위 중 <b>핵심 유효 옵션(우코·공증)이 가장 적은 부위</b>예요 (${nm(gi)} ${cs(gi)}, ${nm(o.gi)} ${cs(o.gi)}). 우코는 단계와 관계없이 있으면 유효 옵션으로 보고 가장 먼저 챙겨요(단계까지 충족한 우코가 더 높은 순위). 이미 갖춘 부위는 건드리지 않아요. 8줄작에서 멈추더라도 손해가 없게 하려는 순서예요.`;
-    else if (othOf(gi) !== othOf(o.gi)) pr = `핵심 유효 옵션이 같아서 <b>그 외 유효 옵션(장탄·크확·크뎀)이 더 적은 부위</b>를 골랐어요.`;
-    else if (vsOf(gi) !== vsOf(o.gi)) pr = `유효 옵션 수가 같아서 <b>수치(단계)가 더 낮은 부위</b>를 골랐어요. 항상 가장 강한 상태를 유지하며 약한 부위부터 굴려요.`;
-    else if (Math.abs(c.r.vp - o.r.vp) > 1e-6) pr = `조건이 같아서 <b>더 필요한 모듈이 많은 부위</b>를 골랐어요.`;
-    else if (spent[gi].roll !== spent[o.gi].roll) pr = `조건이 같아서 <b>딸깍 횟수가 더 적은 부위</b>를 골랐어요.`;
-    else pr = `모든 조건이 같아서 머리-팔-가슴-다리 순서로 골랐어요.`;
-  } else {
-    if (Math.abs(c.r.vp - o.r.vp) > 1e-6) pr = `<b>더 필요한 모듈이 가장 많은 부위</b>예요 (${nm(gi)} ${fmt(c.r.vp)}, ${nm(o.gi)} ${fmt(o.r.vp)}). 끝낼 때까지 가장 많이 남은 부위부터 처리해요.`;
-    else if (coreOf(gi) !== coreOf(o.gi)) pr = `더 필요한 모듈이 같아서 <b>핵심 유효 옵션(우코·공증)이 더 적은 부위</b>를 골랐어요 (${nm(gi)} ${cs(gi)}, ${nm(o.gi)} ${cs(o.gi)}). 우코를 먼저 챙겨요.`;
-    else if (othOf(gi) !== othOf(o.gi)) pr = `더 필요한 모듈과 핵심 유효 옵션이 같아서 <b>그 외 유효 옵션이 더 적은 부위</b>를 골랐어요.`;
-    else if (spent[gi].roll !== spent[o.gi].roll) pr = `조건이 같아서 <b>딸깍 횟수가 더 적은 부위</b>를 골랐어요.`;
-    else pr = `모든 조건이 같아서 머리-팔-가슴-다리 순서로 골랐어요.`;
-  }
-  const rows = pk.cand.map(x => `<tr${x.gi === gi ? ' class="me"' : ''}><td>${nm(x.gi)}</td><td class="l">${pieceText(pieces[x.gi])}</td><td>${fmt(x.r.vp)}</td><td>${cs(x.gi)}</td><td>${othOf(x.gi)}</td><td>${x.r.steps[x.r.steps.length - 1]}</td></tr>`).join('');
-  const N = 3000, A = simFirst(gi, pk.key, 'rec', N), B = simFirst(gi, pk.key, mode === 'change' ? 'reset' : 'change', N);
-  const opp = mode === 'change' ? '수치 재설정' : '효과 변경', me = mode === 'change' ? '효과 변경' : '수치 재설정';
-  let cmp = '';
-  if (A && B) {
-    const d = B.mod - A.mod, dk = B.key - A.key;
-    cmp = `<table class="wtb"><tr><th>첫 행동</th><th>끝까지 평균 모듈</th><th>평균 락키</th></tr><tr class="me"><td>${locks.length ? locks.map(t => t.replace(/^(\d+)번 줄 /, '$1번 ')).join(', ') + ' → ' : ''}${me} (추천)</td><td>${f1(A.mod)}</td><td>${f1(A.key)}</td></tr><tr><td>잠금 없이 ${opp}</td><td>${f1(B.mod)}</td><td>${f1(B.key)}</td></tr></table>` +
-      (d > 0.05 || dk > 0.5 ? `<p>추천 쪽이 평균 <b>모듈 ${f1(Math.max(d, 0))}개</b>${dk > 0.5 ? `, <b>락키 ${f1(dk)}개</b>` : ''} 덜 들어요.</p>` : `<p>두 방식의 평균 비용이 거의 같아요. 이 경우 계산상 가장 낮은 쪽을 보여줘요.</p>`);
-  }
-  const ex = mode === 'reset'
-    ? '수치 재설정은 이미 있는 효과를 그대로 두고 <b>단계만 다시 뽑아요</b>. 효과 변경은 줄의 효과와 단계를 모두 새로 뽑아요. 굴린 결과가 기존보다 나쁘면 기존 상태를 그대로 유지할 수 있다고 보고 계산했어요(선택 비용 없음). 이미 맞는 효과가 있는 줄은 먼저 단계를 올려 두는 편이 싸요.'
-    : '지금은 목표에 맞는 효과가 부족해서 <b>효과를 새로 뽑아야</b> 해요. 결과가 기존보다 나쁘면 기존 상태를 유지할 수 있으니(선택 비용 없음), 효과가 갖춰진 뒤에 수치 재설정으로 단계를 올려요.';
-  const html = `<p class="wlead">${nm(gi)} / ${locks.length ? locks.map(t => t.replace(/^(\d+)번 줄 /, '$1번 ')).join(', ') + ' / ' : ''}${me}</p>
-<h4>1. 왜 ${nm(gi)}인가요?</h4><p>${pr}</p>
-<div class="wsc"><table class="wtb"><tr><th>부위</th><th>현재 상태</th><th>더 필요한 모듈</th><th>핵심 유효옵</th><th>그 외</th><th>추천 행동</th></tr>${rows}</table></div>
-<h4>2. 왜 ${me}인가요?</h4><p>${ex}</p>${cmp}`;
+  const as = assign(), pk = pickNext(as); if (!pk || !window.parent || !window.parent.dsWhy) return;
+  const c = pk.c, gi = c.gi, p = pieces[gi], f = c.f, r = rollOf(p, f.a, pk.key, true), st = c.r.steps, locks = st.slice(0, -1);
+  const nmA = m => m === 'change' ? '효과 변경' : '수치 재설정', lkA = t => t ? [0, 1, 2].filter(i => t >> i & 1).map(i => i + 1).join('·') + '줄 잠금 + ' : '잠금 없이 ', top = Math.max(...pk.cand.map(x => x.f.x)) || 1;
+  const rows = pk.cand.map(x => `<tr${x === c ? ' class="me"' : ''}><td>${GEAR[x.gi]}</td><td class="l">${pieceText(pieces[x.gi])}</td><td class="l">${x.f.lk.map(lkTxt).join(', ') || '—'}</td><td>${fmt(x.f.vp)}</td><td>${Math.max(1, Math.round(x.f.x / top * 100))}</td></tr>`).join('');
+  const alt = whyAlt(p, f, pk.key), li = L => '<ul>' + L.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  const html = `<p class="wlead">${GEAR[gi]} / ${locks.length ? locks.join(', ') + ' / ' : ''}${nmA(f.a.mode)}</p>
+<p>이번 클릭: 모듈 <b>${r.fee + r.roll}개</b> · 바로 강해질 확률 <b>${(r.up * 100).toFixed(r.up < .1 ? 1 : 0)}%</b></p>
+<h4>1. 왜 ${GEAR[gi]}인가요?</h4>${li(whyPart(pk))}
+<div class="wsc"><table class="wtb"><tr><th>부위</th><th>현재 상태</th><th>부족한 것</th><th>더 필요한<br>모듈</th><th>효율<br>(1위 = 100)</th></tr>${rows}</table></div>
+<h4>2. 왜 ${nmA(f.a.mode)}인가요?</h4>${li(whyAct(p, f, r))}
+${alt.length ? `<table class="wtb"><tr><th>이번 행동</th><th>이 부위를 끝낼 때까지 평균 모듈</th></tr><tr class="me"><td>${lkA(f.a.tmod)}${nmA(f.a.mode)} (추천)</td><td>${fmt(f.vp)}</td></tr>${alt.map(x => `<tr><td>${lkA(x.t)}${nmA(x.mode)}</td><td>${fmt(f.vp + x.d)}${x.d < .05 ? '' : ` (+${fmt(x.d)})`}</td></tr>`).join('')}</table>` : ''}`;
   window.parent.dsWhy('추천 이유', html);
 }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#whyBtn')) { e.preventDefault(); try { whyOpen(); } catch (err) { console.error(err); } } });
@@ -1528,10 +1586,10 @@ function catPool(cat, key) {
 }
 let cmp = false;
 function pickHtml(gi, as) { return ''; }
-/* 기존 유지 추천 여부: 이전 옵션 기대 모듈이 더 적으면 true */
+/* 기존 유지 추천 여부: 이전 옵션이 끝까지 덜 들거나, 비용이 같은데 지금 더 강하면 true */
 function keepRec(gi, as) {
   const pd = pend[gi]; if (!pd) return false;
-  try { const P = model && as.key && model.per[as.key]; if (P && P.val) { const vn = P.val[stateOf(pieces[gi])], vo = P.val[stateOf(pd.old)]; return vo < vn; } } catch (e) { /* 무시 */ }
+  try { const P = model && as.key && model.per[as.key]; if (P && P.val) return cmpPiece(as.key, pd.old, pieces[gi]) > 1e-9; } catch (e) { /* 무시 */ }
   return false;
 }
 
@@ -1787,7 +1845,10 @@ function renderRules() {
     <li>볼 확률: 오버로드 직후부터 해당 부위를 완성할 때까지 그 상태를 한 번 이상 마주칠 확률</li>
     <li>최적 행동표: 잠금·해제·수치 재설정이 필요한 상태만 표시, 나머지는 '그 외 → 효과 변경'. 3번옵은 옵션 이름으로 묶고, 미달 옵션을 모듈로 잠근 상태는 제외</li>
     <li>전략: 기본 행동(충족 옵션 잠금 → 효과 변경, 단 1번 줄 단독 충족은 잠그지 않음, 미달 옵션은 잠그지 않음)과 최적 행동이 다르고 0.3모듈 이상 차이 나는 상황만 표시 (잠금 없는 상태 기준, 최대 6개)</li>
-    <li>시뮬레이션 다음 행동: 미완성 부위 중 더 필요한 모듈이 가장 많은 부위부터 추천(시뮬레이션상 모듈·요격전 횟수는 같고 락키 소모가 더 적음). 같으면 핵심 유효옵(우코·공증, 우코 최우선·우코는 단계 무관)이 더 적은 부위 → 그 외 유효옵이 더 적은 부위 → 딸깍 횟수가 적은 부위 → 머리·팔·가슴·다리 순. 효과 변경을 추천할 때는 핵심 유효옵이 더 적은 부위(같으면 그 외 유효옵, 수치가 낮은 부위 순)를 먼저 골라 이미 잘 뜬 부위를 유지. 유효옵은 목표 효과이면서 최소 단계 이상인 줄. 직접 입력한 상태는 비용으로 세지 않음</li>
+    <li>추천 부위: <b>모듈 1개당 가장 많이 강해지는 부위</b>부터. 한 부위씩 끝내는 것보다 훨씬 빨리 강해지고, 끝까지 드는 평균 모듈은 8줄작은 같고 12줄작은 3~4% 많음(3번옵 자리가 겹칠 수 있어서). AUTO는 총 모듈이 가장 적은 '한 부위씩' 방식. 효율 = '지금 행동이 성공할 때까지'와 '이 부위를 끝낼 때까지' 중 (오르는 강함 ÷ 드는 모듈)이 큰 쪽</li>
+    <li>강함: 목표에 넣은 옵션의 수치에 1%p당 화력 비중을 곱해 더한 값. 비중은 우코 ${PW.U} · 공증 ${PW.ATK} · 크확 ${PW.CRR} · 크뎀 ${PW.CRD} · 장탄 ${PW.AMMO} · 차뎀 ${PW.CHD} · 차속 ${PW.CHS} · 명중 ${PW.ACC} · 방어 ${PW.DEF}인 어림값(니케·조합에 따라 다름). 같은 단계면 우코 → 공증 → 나머지 순으로 큼</li>
+    <li>목표까지 한두 단계만 모자란 줄은 비용에 비해 조금만 강해지므로 자연히 뒤로 밀림</li>
+    <li>기존·신규 고르기: 끝까지 드는 모듈이 적은 쪽, 같으면 지금 더 강한 쪽. 효율이 비슷한 부위끼리는(1위의 85% 이상) 우코 → 공증이 더 부족한 부위 → 효율 → 딸깍 횟수가 적은 부위 → 머리·팔·가슴·다리 순. 직접 입력한 상태는 비용으로 세지 않음</li>
     <li>효과 확률은 인게임 공지 기준 (크확 12%, 크뎀 10%)</li></ul>`;
   { const box = $('rules'); [...box.querySelectorAll(':scope > h3')].forEach((h3) => { const d = document.createElement('details'), sm = document.createElement('summary'), bd = document.createElement('div'); d.className = 'rsec'; let n = h3.nextSibling; while (n && !(n.nodeType === 1 && n.tagName === 'H3')) { const nx = n.nextSibling; bd.appendChild(n); n = nx; } h3.replaceWith(d); sm.appendChild(h3); d.appendChild(sm); d.appendChild(bd); }); }
 }
