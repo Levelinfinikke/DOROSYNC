@@ -203,7 +203,7 @@
       let n = byKo[x.n];
       if (!n) {
         const rk = pvp[x.n]; n = { id, ko: x.n, r: 1, w: x.wp || '', b: +x.bu || 3, e: EL[String(x.el || '')[0]] || 0, rank: hasOwn(RANKS, rk) ? rk : 'N/A' };
-        ALL.push(n); byKo[n.ko] = n; const k = dispOf(n); (DISP[k] = DISP[k] || []).push(n);
+        ALL.push(n); byKo[n.ko] = n; const k = dispOf(n); (DISP[k] = DISP[k] || []).push(n); (DEL[k] = DEL[k] || new Set()).add(n.e); /* 화면 인식의 속성 거르기에도 넣어야 함 */
         const sub = (x.n.split(' : ')[1] || '').replace(/\s+/g, ''); if (sub && !hasOwn(AL, sub)) { AL[sub] = n.ko; NICK[id] = sub; (NICKS[id] = NICKS[id] || []).push(sub.toLowerCase()); }
       }
       byId[id] = n; nkPic[n.id] = String(x.code); add = 1;
