@@ -605,7 +605,7 @@ async function raid(req, env, out) {
     return out(409, { ok: false, error: 'busy' });
   }
   /* 순위표 응답. 순위 자료는 45초 동안 기억해 두고 다시 씀: 로비의 실시간 랭킹이 사람마다 주기적으로 물어 오므로, 매번 DB를 읽으면 무료 한도(하루 읽기 5만)를 넘김 */
-  const rankOut = (sn, season, all) => { const N = all.length, pub = (x, k) => Object.assign({ rank: k + 1, me: isMe(x), nick: ((nk) => (x.pn ? String(nk || '지휘관') : maskNick(nk)))(ADMIN_UIDS.includes(x.uid) && RANK_ALIAS[x.nick] ? RANK_ALIAS[x.nick] : x.nick), pn: x.pn ? 1 : 0, sc: x.sc, deck: x.deck, chips: x.chips, mult: x.mult, f: x.f, pf: x.pf, fr: x.fr }, admin && x.ai ? { ai: 1 } : {}); /* AI 표시는 관리자에게만 */
+  const rankOut = (sn, season, all) => { const N = all.length, pub = (x, k) => Object.assign({ rank: k + 1, me: isMe(x), nick: x.pn ? String(x.nick || '지휘관') : maskNick(x.nick), pn: x.pn ? 1 : 0, sc: x.sc, deck: x.deck, chips: x.chips, mult: x.mult, f: x.f, pf: x.pf, fr: x.fr }, admin && x.ai ? { ai: 1 } : {}); /* AI 표시는 관리자에게만 */
     const mi = uid ? all.findIndex(isMe) : -1;
     return out(200, { ok: true, season, total: N, cut: [Math.max(3, Math.ceil(N * 0.03)), Math.max(10, Math.ceil(N * 0.1)), Math.max(30, Math.ceil(N * 0.3))], rows: all.slice(0, 100).map(pub), mine: mi >= 0 ? pub(all[mi], mi) : null }); };
   if (a === 'rank') { const m = await rankLoad(now); if (m) return m.sn ? rankOut(m.sn, Object.assign({}, m.season, { active: now >= m.sn.start && now < m.sn.end }), m.all) : out(200, { ok: true, season: null, admin }); }
@@ -722,7 +722,6 @@ async function raid(req, env, out) {
 
 /* ================= 관리자 현황 =================
  * 관리자(아래 UID)만: 계정별 싱크칩 잔고·오늘 기록·싱크로 자동 기록 설정. 이메일·연동 상세는 보내지 않음 */
-const RANK_ALIAS = { '벨벳탄환주머니': '내일캐삭' }; /* 관리자 계정이 순위표·아레나에 보이는 이름 */
 /* 남에게 보일 프로필: B = { pf 니케 코드, fr 테두리 }, rf = 그 계정이 받은 테두리(가진 것만 인정) → [pf, fr] */
 const pfFrOf = (B, rf) => { rf = rf || {}; const pf = String(B.pf || '').replace(/\D/g, '').slice(0, 6), fm = String(B.fr || '').match(/^([0-9a-zA-Z-]{1,20}):([123])$/), fr = fm ? (+rf[fm[1]] === +fm[2] ? fm[0] : 0) : [1, 2, 3].includes(+B.fr) && Object.values(rf).map(Number).includes(+B.fr) ? +B.fr : 0; return [pf, fr]; };
 const maskNick = (v) => { const c = Array.from(String(v || '지휘관')); return c.length <= 2 ? c[0] + '*' : c[0] + '*'.repeat(c.length - 2) + c[c.length - 1]; };
@@ -930,7 +929,7 @@ async function arena(req, env, out) {
   const hideAdd = async (H, D) => { for (let t = 0; t < 5; t++) { const sm = await one(H, '_sum', 'arenavotes'), h = arr(sm && sm.f.hide), n0 = h.length; D.forEach((k) => { if (h.indexOf(k) < 0) h.push(k); }); if (h.length === n0) return 200; if (h.length > 3000) h.splice(0, h.length - 3000); const st = await multi(H, [wr('arenavotes/_sum', { hide: JSON.stringify(h) }, sm)]); if (st === 200 || (st !== 400 && st !== 409)) return st; await new Promise((res) => setTimeout(res, 60 + Math.random() * 200)); } return 409; };
   /* 기록 옆에 보일 프로필. 닉네임은 계정에 저장된 인게임 닉네임만 쓰고, 없으면 가린 아이디 */
   const profOf = async (H, id, b) => { const d = await one(H, id, 'users'), f = (d && d.f) || {}, nk = String(f.nickname || '').slice(0, 24), pp = pfFrOf(b && typeof b === 'object' ? b : {}, f.raidFrames); return { nk: nk || maskNick(String(f.username || '').slice(0, 24)), pf: pp[0], fr: String(pp[1] || ''), pn: nk && +b.pn ? 1 : 0 }; };
-  const pubOf = (u) => ({ n: ((nk) => (u.pn ? nk : maskNick(nk)))(ADMIN_UIDS.includes(u.uid) && RANK_ALIAS[u.nk] ? RANK_ALIAS[u.nk] : u.nk), pf: u.pf || '', fr: u.fr || '' });
+  const pubOf = (u) => ({ n: u.pn ? u.nk : maskNick(u.nk), pf: u.pf || '', fr: u.fr || '' });
   const commit = async (H, id, f0, m0, pre, fields = Object.assign({ up: Date.now() }, f0), mask = m0.concat('up')) => (await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes: [Object.assign({ update: { name: FS_DOC('arena/' + id), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: mask } }, pre ? { currentDocument: pre } : {})] }) })).status;
   /* 코멘트: uid는 밖으로 내보내지 않음. o = sha256(uid|코멘트 id) 앞 16자 → 본인 브라우저만 자기 글인지 알 수 있음 */
   const cmtOut = async (L) => Promise.all(L.slice().reverse().map(async (c) => ({ id: c.id, t: c.t, x: c.x, n: c.n || '', pf: c.pf || '', fr: c.fr || '', o: [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c.uid + '|' + c.id)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('') })));

@@ -3830,7 +3830,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229f'];
+  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229g'];
   /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
   window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
@@ -4709,9 +4709,11 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   const lbRk = { t: 0, j: null, busy: 0 };
   /* 순위표·아레나 기록에 보이는 내 프로필(니케·테두리·닉네임 표시 여부). 바뀌었을 때만 아레나 서버에 알림 */
   window.doroPf = { img: (c) => BL_IMG(c), fr: (k) => FRM_IMG(k), now: () => ({ pf: String((blPfp() || {}).code || ''), fr: frmNow() || '', pn: pnOn() }), nick: () => (doroBL.data && doroBL.data.me && doroBL.data.me.role) || '',
-    async sync() {
+    async sync() { /* 보내는 중에 또 바뀌면 끝난 뒤 한 번 더 보냄(닉네임 가리기가 늦게 도착한 예전 값에 덮이지 않게) */
       const a = window.doroAccount, K = 'dorosync-arprof'; if (!a || !a.user || !a.doc || !doroBL.data) return; const p = window.doroPf.now(), k = JSON.stringify([a.user.uid, p.pf, p.fr, p.pn, a.doc.nickname || '']);
-      try { if (localStorage.getItem(K) === k) return; const j = await (await fetch('https://dorosync.bomullee88.workers.dev/arena', { method: 'POST', headers: { Authorization: 'Bearer ' + (await a.token()), 'Content-Type': 'application/json' }, body: JSON.stringify({ prof: p }) })).json(); if (j && j.ok) localStorage.setItem(K, k); } catch (e) { /* 다음 기회에 */ }
+      if (this.busy) { this.again = 1; return; } if (localStorage.getItem(K) === k) return; this.busy = 1;
+      try { const j = await (await fetch('https://dorosync.bomullee88.workers.dev/arena', { method: 'POST', headers: { Authorization: 'Bearer ' + (await a.token()), 'Content-Type': 'application/json' }, body: JSON.stringify({ prof: p }) })).json(); if (j && j.ok) { localStorage.setItem(K, k); if (j.set && window.doroArena) window.doroArena.reload(); } } catch (e) { /* 다음 기회에 */ }
+      this.busy = 0; if (this.again) { this.again = 0; this.sync(); }
     } };
   function pfRank() { window.doroPf.sync(); try { loadJs(GJS.raid).then(() => window.doroRaid.pfSync()).then(() => { lbRk.t = 0; }).catch(() => {}); } catch (e) { /* 무시 */ } } /* 프로필 니케·테두리를 바꾸면 순위표에도 반영 */
   /* 시즌이 끝난 뒤 처음 니슬렁에 들어오면: 지난 시즌 테두리 지급(서버) → 축하 화면(시즌당 기기에서 한 번). 포커레이드에 안 들어가도 받음 */

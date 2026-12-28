@@ -2175,5 +2175,5 @@
 
   /* 하단 메뉴의 하위 탭(검색·등록). 인자 없이 부르면 지금 탭 */
   const mode = (m) => { if (m) { st.ltab = TABS(m); const q = $('#lg-q'); if (q) { q.value = ''; q.style.height = ''; } save(); renderLog(); } return TABS(st.ltab); };
-  window.doroArena = { show, admin, mode, _test: { dbg: () => ({ dlg: (D) => alignTo(D, DLG), saCell, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
+  window.doroArena = { show, reload: () => { if (!built) return; sharedAt = 0; sharedLoad(); }, /* 내 프로필·닉네임 표시가 바뀌면 순위를 바로 다시 받음 */ admin, mode, _test: { dbg: () => ({ dlg: (D) => alignTo(D, DLG), saCell, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
 })();
