@@ -3831,7 +3831,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* 안드로이드: 홈 화면에 추가한 앱이 스크린샷 '공유' 목록에 뜨게(manifest share_target). sw.js는 그 요청만 처리 */
   if (/Android/.test(navigator.userAgent) && 'serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261228a')).then(() => loadJs('js/arena.js?v=20261228q'));
+  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261228a')).then(() => loadJs('js/arena.js?v=20261228r'));
   function showTab(name) {
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }

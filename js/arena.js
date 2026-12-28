@@ -198,7 +198,9 @@
     '.av-bt{display:flex;gap:8px}.av-bt span{padding:7px 16px;border-radius:99px;border:1px solid #56627a;font-size:14px;font-weight:700}.av-bt .p{animation:avPress .4s var(--d) both}@keyframes avPress{from{background:transparent;color:#e8edf6}50%{transform:scale(.88)}}.av-bt .p{background:#ffb21c;border-color:#ffb21c;color:#1a0f05}',
     '@media(prefers-reduced-motion:reduce){.av *,.av *::after{animation-duration:.01s!important;animation-delay:0s!important}}',
   ].join('');
-  const A = window.DORO_ARENA_DATA, ALL = A.nikke.nikkes, byId = {}; ALL.forEach((n) => { byId[n.id] = n; });
+  const A = window.DORO_ARENA_DATA, byId = {};
+  /* 애장품이 있는 니케는 항상 애장품 버전 한 명으로 봄: 이름의 ' +'를 떼고, 애장품 없는 버전의 id도 같은 니케로 읽음 */
+  const ALL = (() => { const N = A.nikke.nikkes, T = {}; N.forEach((n) => { if (n.tr && n.bl) T[n.bl] = n; }); N.forEach((n) => { n.ko = n.ko.replace(/ \+$/, ''); if (n.en) n.en = n.en.replace(/ \+$/, ''); byId[n.id] = T[n.bl] || n; }); return N.filter((n) => byId[n.id] === n); })();
   const E = { get: (id) => byId[id] || null };
   const byCode = {};
   ALL.forEach((n) => { if (n.bl) (byCode[n.bl] = byCode[n.bl] || []).push(n); });
@@ -226,7 +228,7 @@
 
   const st = {};
   try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'ex', 'ltab', 'hv'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
-  { const fx = (t) => { if (!/^\d+$/.test(t || '')) return t; const L = byCode[t] || []; return (L.find((n) => n.tr) || L[0] || {}).id || null; }; /* 니슬렁 번호로 잘못 저장된 칸을 바로잡음 */ if (Array.isArray(st.lqs)) st.lqs = st.lqs.map((d) => (Array.isArray(d) ? d.map(fx) : d)); if (Array.isArray(st.ex)) st.ex = st.ex.map(fx).filter(Boolean); }
+  { const fx = (t) => (byId[t] || (/^\d+$/.test(t || '') ? (byCode[t] || [])[0] || { id: null } : { id: t })).id; /* 애장품 없는 버전 → 애장품 버전, 니슬렁 번호로 잘못 저장된 칸도 바로잡음 */ if (Array.isArray(st.lqs)) st.lqs = st.lqs.map((d) => (Array.isArray(d) ? d.map(fx).map((t, i, L) => (t && L.indexOf(t) < i ? null : t)) : d)); if (Array.isArray(st.ex)) st.ex = [...new Set(st.ex.map(fx))].filter(Boolean); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ } };
 
   const img = (n) => { const c = n && (n.bl || nkPic[n.id]); return c ? (window.doroBLImg ? window.doroBLImg(c) : 'portraits/' + c + '.webp') : ''; };
@@ -345,7 +347,7 @@
     for (let i = 0; i < a.m.length; i++) if (a.m[i] && b.m[i]) for (let c = 0; c < 3; c++) { const x = a.v[i * 3 + c] - ma, y = b.v[i * 3 + c] - mb; ab += x * y; aa += x * x; bb += y * y; }
     return aa && bb ? ab / Math.sqrt(aa * bb) : -1;
   }
-  const pickVariant = (code) => { const L = byCode[code] || []; if (L.length < 2) return L[0]; const tr = L.find((n) => n.tr), bs = L.find((n) => !n.tr); return RANKS[tr.rank] < RANKS[bs.rank] ? tr : bs; };
+  const pickVariant = (code) => (byCode[code] || [])[0];
 
   /* ---------- 대전 화면(상대 덱 + 내 덱) 읽기 ----------
      화면 배치는 2000×1125 스크린샷 기준 좌표. 초상화 비교는 카드 오른쪽 위 그림 부분만, 속성 아이콘 색으로 후보를 먼저 거름 */
@@ -807,18 +809,18 @@
   const LOGK = 'dorosync-arena-log-v1';
   const LSIDE = { na: '공격 덱', nd: '방어 덱', ex: '제외할 니케' };
   /* 기록에 쓰는 별명 → 니케 이름(데이터의 ko). null = 데이터에 없는 니케 */
-  let AL = { 아니스: '아니스 : 스타', SR아니스: '아니스', 센티: '센티 +', 프바: '프리바티 +', 리버: '리버렐리오', 베스티: '베스티 : 택티컬 업', 노아: '노아', 트리나: '트리나',
-    드레이크빌런: '드레이크 : 그레이트 빌런', 드레이크: '드레이크 +', 클이든: '메이든 : 아이스 로즈', 세이렌: '리틀 머메이드', 목단: '목단 +', 홍련: '홍련 : 신살', 헬름: '헬름 +',
-    스화: '스노우 화이트 : 헤비암즈', 자칼: '자칼', 블랑: '블랑', 비스킷: '비스킷', 네온: '네온 : 비전 아이', 루마니: '루마니', 라플: '라플라스 : 얼티밋 히어로', 애라플: '라플라스 +',
-    마리안: '마리안 : 퀸', 신데: '신데렐라', 길티: '길티', 노이즈: '노이즈', 미하라: '미하라 : 본딩 체인', 소다: '소다', 나유타: '나유타', 레후: '레드 후드', 로산나: '로산나 +',
-    브래디: '브래디 : 산타 슈톨렌', 에이드: '에이드 : 에이전트 바니', 마나: '마나', 라푼젤: '라푼젤', 삼푼젤: '라푼젤 : 생츄어리', 푼젤: '라푼젤 : 생츄어리', 플로라: '플로라 +',
-    신: '신데렐라', 센: '센티 +', 푸바: '프리바티 +', 트니라: '트리나' };
+  let AL = { 아니스: '아니스 : 스타', SR아니스: '아니스', 센티: '센티', 프바: '프리바티', 리버: '리버렐리오', 베스티: '베스티 : 택티컬 업', 노아: '노아', 트리나: '트리나',
+    드레이크빌런: '드레이크 : 그레이트 빌런', 드레이크: '드레이크', 클이든: '메이든 : 아이스 로즈', 세이렌: '리틀 머메이드', 목단: '목단', 홍련: '홍련 : 신살', 헬름: '헬름',
+    스화: '스노우 화이트 : 헤비암즈', 자칼: '자칼', 블랑: '블랑', 비스킷: '비스킷', 네온: '네온 : 비전 아이', 루마니: '루마니', 라플: '라플라스 : 얼티밋 히어로', 애라플: '라플라스',
+    마리안: '마리안 : 퀸', 신데: '신데렐라', 길티: '길티', 노이즈: '노이즈', 미하라: '미하라 : 본딩 체인', 소다: '소다', 나유타: '나유타', 레후: '레드 후드', 로산나: '로산나',
+    브래디: '브래디 : 산타 슈톨렌', 에이드: '에이드 : 에이전트 바니', 마나: '마나', 라푼젤: '라푼젤', 삼푼젤: '라푼젤 : 생츄어리', 푼젤: '라푼젤 : 생츄어리', 플로라: '플로라',
+    신: '신데렐라', 센: '센티', 푸바: '프리바티', 트니라: '트리나' };
   /* 사용자 별명 목록(2026-12-13). 앞에서 이미 정한 별명(홍련·라플·신데 등)은 그대로 둠 */
   Object.entries({ '라피 : 레드 후드': '라피', '엠마 : 택티컬 업': '택엠마', '베스티 : 택티컬 업': '택스티', '은화 : 택티컬 업': '택은화', '네온 : 비전 아이': '네네온', '라플라스 : 얼티밋 히어로': '풍플라스 풍플',
     '드레이크 : 그레이트 빌런': '풍드황 풍드끼', '아니스 : 스파클링 서머': '수니스', '아니스 : 스타': '돌니스', '레드 후드': '레드호동 레듀듀', '스노우 화이트 : 헤비암즈': '각스화 각설 수화 백설',
     '신데렐라': '렐루 선데', '신데렐라 : 크리스탈 웨이브': '수렐루 비데', '도로시 : 세렌디피티': '수로시 수도세', '홍련': '홍북이', '홍련 : 흑영': '흑련 흑북이', '홍련 : 신살': '홍삼 삼북이 갑북이',
     '리버렐리오': '해파리 버렐리 버렐루 버', '에밀리아': '에밀 에미 애미', '앵커 : 이노센트 메이드': '메앵', '솔린 : 프로스트 티켓': '프솔린', '미하라 : 본딩 체인': '마허라', '마리안 : 퀸': '모앵 모앵이 모엥 모엥이',
-    '드레이크 +': '드끼 드황', '앨리스': '앨끼 핑그림', '소다 : 트윙클링 바니': '바소다' }).forEach(([ko, L]) => L.split(' ').forEach((k) => { if (!(k in AL)) AL[k] = ko; }));
+    '드레이크': '드끼 드황', '앨리스': '앨끼 핑그림', '소다 : 트윙클링 바니': '바소다' }).forEach(([ko, L]) => L.split(' ').forEach((k) => { if (!(k in AL)) AL[k] = ko; }));
   const TYPO = new Set(['신', '센', '푸바', '트니라']); /* 줄임·오타: 읽기만 하고 표시에는 안 씀 */
   const byKo = {}; ALL.forEach((n) => { byKo[n.ko] = n; });
   const AL0 = Object.assign({}, AL); /* 기본 줄임말. 관리 탭에서 고친 니케(설정 al: 이름 → '줄임말 줄임말 …')는 그 목록으로 통째로 바꿈. 맨 앞이 카드에 보이는 이름 */
@@ -836,7 +838,7 @@
   function withBase(fn) { const a = AL, b = NIDX, c = INI; AL = AL0; NIDX = null; INI = {}; try { return fn(); } finally { AL = a; NIDX = b; INI = c; } }
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function tokOf(w) {
-    w = String(w || '').trim(); if (!w) return null;
+    w = String(w || '').trim().replace(/(.)\s*\+$/, '$1'); if (!w) return null; /* '헬름+'도 헬름 */
     if (hasOwn(AL, w)) { const n = AL[w] && byKo[AL[w]]; return n ? n.id : '?' + w; }
     const flat = w.replace(/\s+/g, '').toLowerCase();
     const n = byKo[w] || E.get(w) || ALL.find((x) => x.ko.replace(/\s+/g, '').toLowerCase() === flat || (x.en || '').replace(/\s+/g, '').toLowerCase() === flat);
@@ -859,7 +861,7 @@
   }
   function iniBest(ch) {
     if (ch in INI) return INI[ch];
-    const m = {}; /* 같은 니케(애장품 유무)는 하나로 */
+    const m = {}; 
     Object.keys(AL).forEach((k) => { const n = !TYPO.has(k) && k[0] === ch && AL[k] && byKo[AL[k]]; if (n && !m[canon(n.id)]) m[canon(n.id)] = { id: n.id, al: 0 }; });
     ALL.forEach((n) => { if (n.ko[0] === ch && !m[canon(n.id)]) m[canon(n.id)] = { id: idOfDisp(dispOf(n)) || n.id, al: 1 }; });
     const L = Object.values(m).map((x) => Object.assign(x, { r: RANKS[(E.get(x.id) || {}).rank] })).sort((a, b) => (a.r == null ? 9 : a.r) - (b.r == null ? 9 : b.r) || a.al - b.al);
@@ -893,7 +895,7 @@
     if (!w.length || !lo.length) return null;
     return { w, l: lo, m: (l.match(/\((.*?)\)/g) || []).map((x) => x.slice(1, -1).trim()).filter(Boolean).join(', ') };
   }
-  const nameOf = (tok) => { if (tok[0] === '?') return tok.slice(1); const n = E.get(tok); return n ? NICK[tok] || n.ko : tok; };
+  const nameOf = (tok) => { if (tok[0] === '?') return tok.slice(1); const n = E.get(tok); return n ? NICK[n.id] || n.ko : tok; };
   const lineOf = (r) => r.w.map(nameOf).join(' ') + '>' + r.l.map(nameOf).join(' ') + (r.m ? ' (' + r.m + ')' : '');
 
   let logClean = false;
@@ -976,7 +978,7 @@
   function logSave(L) { const seen = new Set(); L.recs = L.recs.filter((r) => { delete r.h; const k = recKeyOf(r); if (seen.has(k)) return false; seen.add(k); return true; }); try { localStorage.setItem(LOGK, JSON.stringify(L)); } catch (e) { /* 저장 불가 */ } }
 
 
-  /* 비교용: 애장품 있는 버전과 없는 버전은 같은 니케로(초상화 코드가 같음) */
+  /* 비교용: 같은 니케는 초상화 코드로 */
   const canonC = new Map();
   const canon = (tok) => { let c = canonC.get(tok); if (c === undefined) { c = canon0(tok); canonC.set(tok, c); } return c; };
   const canon0 = (tok) => { if (tok[0] === '?') { const t = tokOf(tok.slice(1)); if (t[0] === '?') return tok; tok = t; } /* 글자로 저장된 이름도 나중에 별명이 생기면 같은 니케로 */ const n = E.get(tok); return n ? (n.bl ? 'c' + n.bl : n.id) : tok; };
@@ -1001,7 +1003,7 @@
     const nn = (t) => String(t || '').replace(/[^가-힣A-Za-z0-9]/g, '');
     if (!dexMap) { const m = {}; try { (window.doroRaidData().list || []).forEach((x) => { if (x.code) m[String(x.code)] = x; m['n:' + nn(x.n)] = x; }); } catch (e) { /* 아직 준비 전 */ } if (Object.keys(m).length) dexMap = m; else return ''; }
     /* 코드로 찾고, 없으면 이름으로(게임 이름이 다른 니케: 리틀 머메이드 = 세이렌) */
-    const x = (n.bl && dexMap[String(n.bl)]) || dexMap['n:' + nn(n.ko)] || dexMap['n:' + nn(n.ko.replace(/ \+$/, ''))] || dexMap['n:' + nn({ '리틀 머메이드': '세이렌' }[n.ko])] || { n: n.ko, c: COR[n.m] || '?', e: ELK[n.e] || '?', w: n.w || '?', b: n.b || 'A', code: n.bl || n.id, img: img(n) };
+    const x = (n.bl && dexMap[String(n.bl)]) || dexMap['n:' + nn(n.ko)] || dexMap['n:' + nn({ '리틀 머메이드': '세이렌' }[n.ko])] || { n: n.ko, c: COR[n.m] || '?', e: ELK[n.e] || '?', w: n.w || '?', b: n.b || 'A', code: n.bl || n.id, img: img(n) };
     try { return window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n })); } catch (e) { return ''; }
   }
   /* 못 읽은 칸: 같은 카드 틀에 화면에서 오린 그림 */
@@ -1635,9 +1637,8 @@
      전투불능(DISCONNECTED) 5기인 쪽이 진 쪽. 고른 결과로 이름 모양·스킨 초상화를 기억(LOGM, 계정 동기화) */
   const LOGM = 'dorosync-arena-logmem-v1';
   const BLG = { nx: [852, 1018], ny: 12, nw: 126, nh: 21, ix: [744, 1236], iy: 84, iw: 22, ih: 23, px: [754, 1157], pw: 90, ph: 92, row: (i) => 324 + 110 * i };
-  const DISP = {}; ALL.forEach((n) => { const k = n.ko.replace(/ \+$/, ''); (DISP[k] = DISP[k] || []).push(n); }); /* 게임 화면 이름(애장품 + 없음) → 니케 */
-  const dispOf = (n) => n.ko.replace(/ \+$/, '');
-  const idOfDisp = (k) => { const L = DISP[k] || []; const tr = L.find((n) => n.tr); return (tr || L[0] || {}).id || null; }; /* 이름만으로는 애장품 여부를 모름 → 기록 별명처럼 애장품 버전 */
+  const DISP = {}; ALL.forEach((n) => { (DISP[n.ko] = DISP[n.ko] || []).push(n); }); /* 게임 화면 이름 → 니케 */
+  const dispOf = (n) => n.ko, idOfDisp = (k) => ((DISP[k] || [])[0] || {}).id || null;
   const DEL = {}; Object.keys(DISP).forEach((k) => { DEL[k] = new Set(DISP[k].map((n) => n.e)); });
   let BLQ = [], blMsg = '';
   const lmGet = () => { let m = null; try { m = JSON.parse(localStorage.getItem(LOGM) || 'null'); } catch (e) { /* 없음 */ } return m && m.nm && m.pt ? m : { nm: {}, pt: {}, cl: {} }; };
