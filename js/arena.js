@@ -129,7 +129,7 @@
     '#tab-arena .lg-pp:hover,#tab-arena .lg-pp:focus-visible{border-color:var(--accent);outline:0}',
     '#tab-arena .lg-pp .ar-pk{--cw:inherit}',
     '#tab-arena .lg-pp>span{display:flex;gap:4px}',
-    '#tab-arena .lg-pp small{font-size:12.5px;color:var(--muted)}',
+    '#tab-arena .lg-pp small{font-size:12.5px;color:var(--muted)}#tab-arena .lg-pp small b{color:var(--ok)}#tab-arena .lg-pp{position:relative}#tab-arena .lg-pp>.lg-no{position:absolute;left:-1px;top:-1px;z-index:7;min-width:24px;height:22px;line-height:22px;padding:0 6px;box-sizing:border-box;text-align:center;font-size:12.5px;border-radius:14px 0 9px 0;background:var(--line);color:var(--ink)}#tab-arena .lg-pp.top>.lg-no{background:var(--ok);color:var(--card)}#tab-arena .lg-sec+.lg-sec{margin-top:22px}',
     '@media(max-width:600px){#tab-arena .lg-pops{grid-template-columns:1fr}#tab-arena .lg-r:not(.lg-rec){justify-content:center;gap:4px 3px;padding:7px 0}#tab-arena .lg-r+.lg-r{border-top:1px solid var(--line)}#tab-arena .lg-r .lg-tm{padding:3px;gap:2px;border-radius:8px}#tab-arena .lg-r .ar-pk{--cw:min(34px,calc((100vw - 104px)/10))}#tab-arena .lg-r .ar-pk em{font-size:9px;max-width:var(--cw)}#tab-arena .lg-r .lg-ar{font-size:13px;width:14px;text-align:center}#tab-arena .lg-r .lg-m{flex:1 1 60%;font-size:11.5px}#tab-arena .lg-r>.lg-who{max-width:45%}#tab-arena #lg-decks{margin-top:12px;gap:8px}#tab-arena #lg-decks.multi{--sl:min(46px,calc((100vw - 124px)/5))}#tab-arena .multi .ar-s .x{width:18px;height:18px;line-height:18px;font-size:12px}#tab-arena .lg-bar{padding-left:12px;gap:2px}#tab-arena #lg-q{font-size:16px}}',
     '@media(max-width:760px){#tab-arena #lg-tabs{display:none}#tab-arena .lg-hd{float:right;margin:7px 0 0 6px;width:40px;height:40px}#tab-arena .lg-q{width:40px;height:40px}}', /* 휴대폰: 검색·등록은 하단 메뉴에서 */
     /* 결과 */
@@ -150,7 +150,7 @@
     '@media(max-width:780px){#tab-arena .lg-addg,#tab-arena .lg-bl .lg-bg{grid-template-columns:auto}#tab-arena .lg-addg>.lg-ar,#tab-arena .lg-bl .lg-bg>.lg-ar{transform:rotate(90deg);justify-self:start;margin-left:150px}}',
     '#tab-arena .lg-addg .lg-tm{padding:6px 6px 4px;position:relative;margin-top:16px}',
     '#tab-arena .lg-addg .lg-tm::before{content:attr(data-cap);position:absolute;left:4px;top:-17px;font-size:11.5px;color:var(--muted)}',
-    '#tab-arena .lg-addr{margin-top:10px;gap:8px}',
+    '#tab-arena .lg-addr{margin-top:10px;gap:8px}#tab-arena .lg-pay{display:inline-flex;align-items:center;gap:4px}#tab-arena .lg-pay svg{flex:none}#tab-arena .lg-pay b{color:var(--ink)}',
     '#tab-arena .lg-bl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}',
     '#tab-arena .lg-bl .lg-bg{margin-top:8px}',
     '#tab-arena .lg-bs{display:grid;gap:6px;align-content:start}',
@@ -402,8 +402,9 @@
   /* ---------- 이름 글자 읽기 ----------
      게임이 쓰는 글꼴은 Noto Sans KR 굵은체 → 같은 글꼴로 모든 니케 이름을 그려 화면의 이름 칸과 겹쳐 봄.
      이름은 스킨을 바꿔도 그대로라 초상화를 몰라도 읽힘. 칸보다 긴 이름은 옆으로 흘러가므로 어느 위치든 맞춰 봄.
+     fd 전투 기록 창에서 흐르는 이름이 양끝 9px에서 옅어지는 범위(글자 하나만 보이는 순간에도 맞춰 보려고 똑같이 옅게 함)
      P 글자 크기 · k 표본 배율 · W×H 칸 · base 글자 밑선 · l/r 왼쪽·오른쪽 맞춤 위치(모두 2000×1125 기준) */
-  const LN = { log: { P: 14.4, P2: 13.7, k: 1, W: 108, H: 20, base: 15, l: 4, r: 109.5 }, card: { P: 11.7, k: 1.5, W: 65, H: 14, base: 10, l: 2, r: 62, j: 3, white: 1 } };
+  const LN = { log: { P: 14.4, P2: 13.7, k: 1, W: 108, H: 20, base: 15, l: 4, r: 109.5, fd: { l: [3, 111], r: [2, 109] } }, card: { P: 11.7, k: 1.5, W: 65, H: 14, base: 10, l: 2, r: 62, j: 3, white: 1 } };
   let NFONT = '"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif', fontP = null, lnT = {};
   const nameFont = () => fontP || (fontP = Promise.race([document.fonts.load('700 30px "Noto Sans KR"', Object.keys(DISP).join('')), new Promise((res) => setTimeout(res, 8000))]).catch(() => {}).then(() => { lnT = {}; }));
   /* sc를 주면 정밀 비교용: 화면과 같은 크기로 그린 뒤 늘려서 흐린 정도까지 맞춤 */
@@ -426,15 +427,16 @@
     let so = 0, soo = 0; const col = new Float32Array(W); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = O[y * W + x] - mn; O[y * W + x] = v; so += v; soo += v * v; col[x] += v; }
     const vo = soo - so * so / N; if (vo <= 0) return [];
     let c1 = 0, c2 = 0; for (let x = 0; x < W; x++) { c1 += col[x]; c2 += col[x] * col[x]; } const cv = c2 - c1 * c1 / W;
-    const at = (T, dx, dy) => { let st = 0, stt = 0, ot = 0; for (let i = 0; i < T.xs.length; i++) { const x = T.xs[i] + dx, y = T.ys[i] + dy; if (x < 0 || x >= W || y < 0 || y >= H) continue; const v = T.vs[i]; st += v; stt += v * v; ot += v * O[y * W + x]; } const vt = stt - st * st / N; return vt > 0 ? (ot - so * st / N) / Math.sqrt(vo * vt) : -1; };
+    const F0 = S.fd && S.fd[side], RP = F0 && new Float32Array(W).map((_, x) => Math.max(0, Math.min(1, ((x + 0.5) / k - F0[0]) / 9, (F0[1] - (x + 0.5) / k) / 9)));
+    const at = (T, dx, dy, rp) => { let st = 0, stt = 0, ot = 0; for (let i = 0; i < T.xs.length; i++) { const x = T.xs[i] + dx, y = T.ys[i] + dy; if (x < 0 || x >= W || y < 0 || y >= H) continue; const v = rp ? T.vs[i] * rp[x] : T.vs[i]; st += v; stt += v * v; ot += v * O[y * W + x]; } const vt = stt - st * st / N; return vt > 0 ? (ot - so * st / N) / Math.sqrt(vo * vt) : -1; };
     const R = names.map((nm) => {
       const tp = (small) => lnTpl(key, nm, small, k, fine ? sc : 0), ry = fine ? 4 : 2, m = fine ? 2 : 1;
-      let T = tp(false), s = -1; const near = (d0, r) => { r *= m; for (let dx = d0 - r; dx <= d0 + r; dx++) for (let dy = -ry; dy <= ry; dy++) { const v = at(T, dx, dy); if (v > s) s = v; } };
+      let T = tp(false), s = -1; const near = (d0, r, rp) => { r *= m; for (let dx = d0 - r; dx <= d0 + r; dx++) for (let dy = -ry; dy <= ry; dy++) { const v = at(T, dx, dy, rp) - (rp ? 0.03 : 0); if (v > s) s = v; } };
       const fit = () => {
         near(Math.round(side === 'r' ? S.r * k - T.w : S.l * k), S.j || 2);
         if (T.w > (S.W - 10) * k) { /* 흘러가는 이름: 세로로 합친 모양으로 위치 셋을 고른 뒤 자세히 */
-          const best = []; for (let dx = 24 * k - T.w | 0; dx <= (S.l + 3) * k; dx++) { let st = 0, stt = 0, ot = 0; for (let x = Math.max(0, dx); x < Math.min(W, dx + T.w); x++) { const v = T.col[x - dx]; st += v; stt += v * v; ot += v * col[x]; } const vt = stt - st * st / W, v = vt > 0 && cv > 0 ? (ot - c1 * st / W) / Math.sqrt(cv * vt) : -1; best.push([v, dx]); }
-          best.sort((a, b) => b[0] - a[0]); const use = []; for (const [, dx] of best) { if (use.some((u) => Math.abs(u - dx) < 3)) continue; use.push(dx); if (use.length === 3) break; } use.forEach((dx) => near(dx, 1));
+          const best = [], d1 = RP ? W - 8 * k : (S.l + 3) * k; for (let dx = (RP ? 8 : 24) * k - T.w | 0; dx <= d1; dx++) { let st = 0, stt = 0, ot = 0; for (let x = Math.max(0, dx); x < Math.min(W, dx + T.w); x++) { const v = T.col[x - dx] * (RP ? RP[x] : 1); st += v; stt += v * v; ot += v * col[x]; } const vt = stt - st * st / W, v = vt > 0 && cv > 0 ? (ot - c1 * st / W) / Math.sqrt(cv * vt) : -1; best.push([v, dx]); }
+          best.sort((a, b) => b[0] - a[0]); const use = []; for (const [, dx] of best) { if (use.some((u) => Math.abs(u - dx) < 3)) continue; use.push(dx); if (use.length === 3) break; } use.forEach((dx) => { if (!RP || dx <= (S.l + 3) * k) near(dx, 1); if (RP) near(dx, 1, RP); }); /* 흐르는 중으로 본 점수는 조금 낮춤: 멈춰 있는 짧은 이름(네온)이 긴 이름의 앞부분(네온 : …)과 비기지 않게 */
         }
       };
       fit(); if (S.P2 && T.w > (S.W - 18) * k) { T = tp(true); fit(); } /* 긴 이름은 게임이 조금 작게 그리기도 함 */
@@ -1153,6 +1155,11 @@
     const m = new Map(); logAll().forEach((r) => [[r.w, 1], [r.l, 0]].forEach(([d, win]) => { if (d.length !== 5) return; const k = setKey(d); let c = m.get(k); if (!c) { c = { deck: d, n: 0, w: 0 }; m.set(k, c); } c.n++; if (win) c.w++; }));
     return [...m.values()].filter((c) => c.n >= 3).sort((a, b) => b.n - a.n).slice(0, 6);
   }
+  /* 방덱 순위: 공격·방어를 아는 기록에서 방어 쪽 덱이 막은 비율. 판 수가 적은 덱이 100%로 맨 위에 오지 않게 (막음+1)/(판+3)으로 줄 세움, 2판 이상 */
+  function defTop() {
+    const m = new Map(); logAll().forEach((r) => { if (r.a !== 'w' && r.a !== 'l') return; const d = r.a === 'w' ? r.l : r.w; if (d.length !== 5) return; const k = setKey(d); let c = m.get(k); if (!c) m.set(k, c = { deck: d, n: 0, w: 0 }); c.n++; if (r.a === 'l') c.w++; });
+    const sc = (c) => (c.w + 1) / (c.n + 3); return [...m.values()].filter((c) => c.n >= 2 && c.w).sort((a, b) => sc(b) - sc(a) || b.n - a.n).slice(0, 6);
+  }
   function renderLog() {
     buildLog(); const el = $('#ar-vl'); if (!el) return; logState();
     const R = logAll(), N = st.lqs.length;
@@ -1166,7 +1173,7 @@
     $('#lg-q').placeholder = reg ? '이긴 덱>진 덱' : window.innerWidth <= 480 ? '예: 자블마비홍' : '상대 덱 (예: 자블마비홍)'; $('.lg-q').classList.toggle('new', !st.hv); $('#lg-allw').hidden = !reg;
     ap.innerHTML = reg ? '<div class="lg-addg"><div class="lg-tm ' + cls('a') + '" data-cap="공격"><div class="ar-slots" id="ar-na">' + teamOf(NEWD.a).map((n, i) => slotHtml('na', n, i)).join('') + '</div></div><span class="lg-ar" title="공격 → 방어">→</span><div class="lg-tm ' + cls('d') + '" data-cap="방어"><div class="ar-slots" id="ar-nd">' + teamOf(NEWD.d).map((n, i) => slotHtml('nd', n, i)).join('') + '</div></div></div>'
       + '<div class="ar-row lg-addr"><span class="ar-seg"><button type="button" data-newr="a" class="' + (NEWD.res === 'a' ? 'on' : '') + '">공격 승</button><button type="button" data-newr="d" class="' + (NEWD.res === 'd' ? 'on' : '') + '">방어 승</button></span>'
-      + (me() ? '<button class="primary" type="button" data-newadd' + (full && NEWD.res ? '' : ' disabled') + '>추가</button>' : '<button type="button" class="primary" data-arlogin>로그인하고 등록하기</button>') + '<small class="muted">내 기록이 개추받을 때마다 싱크칩 100개</small></div>' : '';
+      + (me() ? '<button class="primary" type="button" data-newadd' + (full && NEWD.res ? '' : ' disabled') + '>추가</button>' : '<button type="button" class="primary" data-arlogin>로그인하고 등록하기</button>') + '<small class="muted lg-pay" title="다른 유저가 내 기록에 개추를 누르면 싱크칩 100개">개추받으면 ' + (window.doroChipSvg ? window.doroChipSvg('b', 18, false, true) : '싱크칩') + '<b>100</b></small></div>' : '';
     /* 글로 넣는 기록 미리 보기 */
     const NL = newLines();
     $('#lg-new').innerHTML = NL.length ? NL.map((o) => (o.bad ? '<div class="lg-r"><small class="lg-m">' + esc(o.x) + ' — 이긴 덱 5기 &gt; 진 덱 5기로 써 주세요</small></div>' : battleHtml(o.r, null, null))).join('')
@@ -1191,8 +1198,8 @@
         h += '<details class="lg-dt" data-alt' + (ALTO ? ' open' : '') + '><summary>상대별 다른 후보</summary><div class="lg-alt">' + (ALTO ? ALTR() : '') + '</div></details>';
       }
     } else if (!reg) { /* 아무것도 안 넣었을 때: 자주 나온 덱(누르면 검색) */
-      const P = popular();
-      if (P.length) h = '<div class="lg-sec"><div class="lg-hh"><h2>자주 나온 덱</h2></div><div class="lg-pops">' + P.map((c) => '<div class="lg-pp" role="button" tabindex="0" data-lq-set="' + esc(c.deck.join(',')) + '" title="이 덱의 카운터 찾기"><span>' + c.deck.map((t) => pkCard(t)).join('') + '</span><small>' + c.n + '판 · 승률 ' + Math.round(c.w / c.n * 100) + '%</small></div>').join('') + '</div></div>';
+      const sec = (t, L, f) => (L.length ? '<div class="lg-sec"><div class="lg-hh"><h2>' + t + '</h2></div><div class="lg-pops">' + L.map((c, i) => { const [no, sm] = f(c, i); return '<div class="lg-pp' + (no && !i ? ' top' : '') + '" role="button" tabindex="0" data-lq-set="' + esc(c.deck.join(',')) + '" title="이 덱의 카운터 찾기">' + no + '<span>' + c.deck.map((t2) => pkCard(t2)).join('') + '</span><small>' + sm + '</small></div>'; }).join('') + '</div></div>' : ''), pc = (c) => Math.round(c.w / c.n * 100) + '%';
+      h = sec('자주 나온 덱', popular(), (c) => ['', c.n + '판 · 승률 ' + pc(c)]) + sec('방덱 순위', defTop(), (c, i) => ['<b class="lg-no">' + (i + 1) + '</b>', '방어 <b>' + c.w + '승</b> ' + (c.n - c.w) + '패 · ' + pc(c)]);
     }
     const NC = reg ? 0 : Math.min(3, QS.filter((Q) => Q.length).length); /* PC: 상대 3명까지 나란히 */
     $('#lg-res').innerHTML = h; $('#lg-res').style.opacity = ''; $('#lg-res').className = NC > 1 ? 'cols' : ''; { const pc = $('#lg-res').querySelectorAll('.lg-pg .lg-cd').length; $('#lg-res').style.setProperty('--pn', Math.min(3, pc) || 1); } $('#lg-res').style.setProperty('--n', NC || 1);
@@ -1296,7 +1303,7 @@
       [PHONE ? '스크린샷·화면 녹화로도 됩니다' : '스크린샷으로도 됩니다', !PHONE ? '대전 화면 이미지나 녹화 영상을 넣으면 상대 덱을 읽어 옵니다.' : /Android/.test(navigator.userAgent) ? '이미지 버튼으로 넣거나, 이 사이트를 홈 화면에 추가한 뒤 스크린샷의 공유에서 도로싱크를 고르세요.' : '이미지 버튼으로 넣거나, 스크린샷을 복사한 뒤 붙여넣기 버튼을 누르세요.' + (canWatch() ? ' 모니터 버튼으로 화면을 공유할 수도 있습니다.' : ''), '<div class="av-shot" style="--cw:20px">' + dk(Q, 'o', 0) + 'VS' + dk(cd, '', 0) + '</div><div style="--cw:46px">' + dk(Q, 'o', 1.9, 0.12) + '</div>'],
       ['이 덱을 실제로 이긴 덱이 나옵니다', '기록을 올린 유저도 함께 보입니다. 통했으면 개추, 아니면 비추를 눌러 주세요.', '<div style="--cw:40px">' + dk(Q, 'o', 0) + '</div>' + up(1, '<div style="--cw:46px">' + dk(cd, 'c', 1, 0.1) + '</div>') + (best ? up(2, '<div class="av-tag">' + (best.w[0] ? '<b>' + best.w[0] + '승</b> ' + best.l[0] + '패' : '비슷한 덱 <b>' + (best.w[1] + best.w[2]) + '승</b> ' + (best.l[1] + best.l[2]) + '패') + '</div>') : '')],
       ['여러 덱도 한 번에', '+ 로 상대 덱을 더하면 니케가 겹치지 않게, 3덱 중 이기기 쉬운 2덱을 골라 줍니다. 3덱 모두 고르게 바꿀 수도 있습니다.', PS.map((d, k) => '<div class="av-row" style="--cw:24px">' + up(0.2 + k * 0.3, dk(d, 'o', 0)) + '<span class="av-tag">→</span>' + (pick(k) ? up(1.6 + k * 0.4, dk(pick(k), 'c', 0)) : '<span class="av-tag" style="width:145px;text-align:center">-</span>') + '</div>').join('')],
-      ['내 전투도 등록해 주세요', '등록 탭에서 두 덱과 이긴 쪽을 고르면 됩니다(로그인 필요). 다른 유저가 내 기록에 개추를 누를 때마다 싱크칩 100개를 받습니다.', '<div class="av-row" style="--cw:26px">' + dk(cd, 'c', 0.2, 0.08) + '<span class="av-tag">→</span>' + dk(Q, 'o', 0.8, 0.08) + '</div><div class="av-bt"><span class="p" style="--d:2s">공격 승</span><span>방어 승</span></div><div class="av-bt"><span class="p" style="--d:3s">추가</span></div>']
+      ['내 전투도 등록해 주세요', '등록 탭에서 두 덱과 이긴 쪽을 고르면 됩니다(로그인 필요). 내 기록이 개추받으면 싱크칩 100개를 받습니다.', '<div class="av-row" style="--cw:26px">' + dk(cd, 'c', 0.2, 0.08) + '<span class="av-tag">→</span>' + dk(Q, 'o', 0.8, 0.08) + '</div><div class="av-bt"><span class="p" style="--d:2s">공격 승</span><span>방어 승</span></div><div class="av-bt"><span class="p" style="--d:3s">추가</span></div>']
     ];
   }
   function helpShow(i) {
