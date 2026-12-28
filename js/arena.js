@@ -1168,6 +1168,8 @@
   }
   /* 니케 한 기: 어디서나 니슬렁 탭 카드(포커레이드 카드) 모양. 니슬렁에 없는 니케(SR·R 등)도 아레나 자료로 같은 카드를 만듦 */
   const COR = { 1: '엘리시온', 2: '미실리스', 3: '테트라', 4: '필그림', 5: '어브노멀' }, ELK = { 1: '작', 2: '풍', 3: '철', 4: '전', 5: '수' };
+  /* 작은 카드는 144px 그림(portraits/s/)을 씀. 없으면 원본으로 바꿔 다시 받음 */
+  const smallPt = (h) => h.replace(/portraits\/(\d+)\.webp([^"]*)" onerror="this\.remove\(\)"/g, 'portraits/s/$1.webp$2" onerror="this.onerror=function(){this.remove()};this.src=\'portraits/$1.webp\'"');
   let dexMap = null;
   function pkRaw(n, label) {
     if (!n || !window.doroRaid || !window.doroRaidData) return '';
@@ -1175,7 +1177,7 @@
     if (!dexMap) { const m = {}; try { (window.doroRaidData().list || []).forEach((x) => { if (x.code) m[String(x.code)] = x; m['n:' + nn(x.n)] = x; }); } catch (e) { /* 아직 준비 전 */ } if (Object.keys(m).length) dexMap = m; else return ''; }
     /* 코드로 찾고, 없으면 이름으로(게임 이름이 다른 니케: 리틀 머메이드 = 세이렌) */
     const x = (n.bl && dexMap[String(n.bl)]) || dexMap['n:' + nn(n.ko)] || dexMap['n:' + nn({ '리틀 머메이드': '세이렌' }[n.ko])] || { n: n.ko, c: COR[n.m] || '?', e: ELK[n.e] || '?', w: n.w || '?', b: n.b || 'A', code: n.bl || n.id, img: img(n) };
-    try { return window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n })); } catch (e) { return ''; }
+    try { return smallPt(window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n }))); } catch (e) { return ''; }
   }
   /* 못 읽은 칸: 같은 카드 틀에 화면에서 오린 그림 */
   const askCard = (pt) => '<div class="pk"><div class="pk-in">' + (pt ? '<img class="pk-pt" alt="" src="' + pt + '">' : '') + '</div></div>';
@@ -1448,8 +1450,13 @@
   /* 3덱·5덱 추천: 방어 기록이 있는 덱 중 니케가 하나도 겹치지 않는 n덱. 막을 가능성의 합이 가장 큰 묶음을 고름 */
   let DS = {}, DSk = null;
   function defSet(n) {
-    const S = deckStats(); if (DSk !== S) { DSk = S; DS = {}; } if (DS[n]) return DS[n];
-    const C = [...S.dk.values()].filter((c) => c.d[1] >= 2 && c.d[0]).map((c) => ({ c, s: (c.d[0] + 1) / (c.d[1] + 3), k: c.deck.map(canon) })).sort((a, b) => b.s - a.s || b.c.d[1] - a.c.d[1]).slice(0, 80);
+    const S = deckStats(), O = owned(); if (DSk !== S || DS.o !== O) { DSk = S; DS = { o: O }; } if (DS[n]) return DS[n];
+    const C0 = [...S.dk.values()].filter((c) => c.d[1] >= 2 && c.d[0]), my = O ? defPick(C0.filter((c) => !lacks(c.deck).length), n) : [];
+    if (my.length) { my.my = true; return (DS[n] = my); } /* 연동했고 가진 니케로 n덱이 나오면 그것 */
+    return (DS[n] = defPick(C0, n));
+  }
+  function defPick(L, n) {
+    const C = L.map((c) => ({ c, s: (c.d[0] + 1) / (c.d[1] + 3), k: c.deck.map(canon) })).sort((a, b) => b.s - a.s || b.c.d[1] - a.c.d[1]).slice(0, 80);
     let best = null, bs = -1, left = 200000; const used = new Set(), pick = [];
     const go = (i, sc) => {
       const m = n - pick.length; if (!m) { if (sc > bs + 1e-9) { bs = sc; best = pick.slice(); } return; }
@@ -1459,7 +1466,7 @@
         x.k.forEach((c) => used.add(c)); pick.push(x); go(j + 1, sc + x.s); pick.pop(); x.k.forEach((c) => used.delete(c));
       }
     };
-    go(0, 0); return (DS[n] = best ? best.map((x) => x.c) : []);
+    go(0, 0); return best ? best.map((x) => x.c) : [];
   }
   /* 티어(OP·1~5): 승률 + 판 수 + 픽률.
      ① 승률을 K판만큼 50% 쪽으로 당기고 ② 판 수가 적을수록 큰 오차를 빼고 ③ 많이 쓰일수록 조금(최대 6%p) 더함. 판 수가 모자라면 OP·1티어를 주지 않음 */
@@ -1701,7 +1708,7 @@
     } else if (rank) h = rankHtml();
     else if (!reg) { /* 아무것도 안 넣었을 때: 지금 핫한 덱·방덱 순위(누르면 검색) */
       const dfL = (c) => '방어 <b>' + c.d[0] + '승</b> ' + (c.d[1] - c.d[0]) + '패 · ' + pct(c.d), dfN = (c, i) => ['<b class="lg-no">' + (i + 1) + '</b>', dfL(c)], sec = (t, L, f, cl) => (L.length ? '<div class="lg-sec"><div class="lg-hh"><h2>' + t + '</h2></div><div class="lg-pops' + (cl || '') + '">' + L.map((c, i) => { const [no, sm] = f(c, i); return '<div class="lg-pp' + (no && !i ? ' n1' : '') + '" role="button" tabindex="0" data-lq-set="' + esc(c.deck.join(',')) + '" title="이 덱의 카운터 찾기">' + no + '<span>' + c.deck.map((t2) => pkCard(t2)).join('') + '</span><small>' + sm + '</small></div>'; }).join('') + '</div></div>' : '');
-      h = sec(I_FIRE + '지금 핫한 덱', popular(), (c) => ['', c.n + '판 · 승률 ' + pct([c.w, c.n])]) + sec(I_SHLD + '방덱 순위', defTop(), dfN) + [3, 5].map((n) => sec(I_SHLD + '방덱 ' + n + '덱 추천', defSet(n), (c) => ['', dfL(c)], ' df')).join('');
+      h = sec(I_FIRE + '지금 핫한 덱', popular(), (c) => ['', c.n + '판 · 승률 ' + pct([c.w, c.n])]) + sec(I_SHLD + '방덱 순위', defTop(), dfN) + [3, 5].map((n) => sec(I_SHLD + (defSet(n).my ? '내 니케로 ' : '') + '방덱 ' + n + '덱 추천', defSet(n), (c) => ['', dfL(c)], ' df')).join('');
     }
     const NC = reg || rank ? 0 : Math.min(3, QS.filter((Q) => Q.length).length); /* PC: 상대 3명까지 나란히 */
     const cf = document.activeElement, cq = cf && cf.closest && cf.closest('.lg-cmf') && cf.tagName === 'INPUT' ? [cf.closest('.lg-cmt').dataset.cm, cf.selectionStart, cf.selectionEnd] : null;

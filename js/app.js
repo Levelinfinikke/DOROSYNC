@@ -684,6 +684,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     for (let k = 0; k < 3; k++) h += '<td>' + num('s-' + k + '-L', st.loose[k], 0, null, 1) + '</td>';
     h += '</tr></tbody><tfoot><tr><td title="보유 합계 (낱개 환산)">TOTAL</td><td id="s-sum-0"></td><td id="s-sum-1"></td><td id="s-sum-2"></td></tr></tfoot>';
     $('#t-stock').innerHTML = h;
+    $$('#t-stock input').forEach((el) => { const [, k, i] = el.id.split('-'); el.setAttribute('aria-label', ['코어더스트', '배틀데이터', '크레딧'][k] + ' ' + (i === 'L' ? '낱개' : BNAMES[i])); });
     $$('#t-stock input').forEach((el) => el.addEventListener('input', () => {
       const [, k, i] = el.id.split('-');
       const v = Math.max(0, +el.value || 0);
@@ -1170,6 +1171,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     });
     h += '</tbody><tfoot><tr><td></td><td class="l">합계</td><td></td><td colspan="6"></td><td id="inc-s0"></td><td id="inc-s1"></td><td id="inc-s2"></td></tr></tfoot>';
     $('#t-inc').innerHTML = h;
+    { const H = $$('#t-inc thead th').map((x) => x.textContent.trim()); $$('#t-inc tbody tr').forEach((tr) => [...tr.cells].forEach((td, i) => td.querySelectorAll('input,select').forEach((x) => { if (!x.title && !x.getAttribute('aria-label')) x.setAttribute('aria-label', (tr.cells[1] && tr.cells[1].firstChild ? tr.cells[1].firstChild.textContent.trim() + ' ' : '') + (H[i] || '')); }))); }
   }
   function shAuto() { // 단기섬멸 횟수를 바꾸면 일반상점 쥬얼 구매 구간을 자동 선택
     const r = st.inc.find((x) => x.name === '일반상점' && !x.custom); if (!r) return;
@@ -1870,7 +1872,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const kr = {};
     if (self.TABLES) { self.TABLES.bump.stage.rows.forEach((r) => { if (typeof r[6] === 'number') kr[r[1]] = r[6]; }); self.TABLES.bump.sum.rows.forEach((r) => { if (typeof r[6] === 'number') kr[r[1]] = r[6]; }); }
     rows.forEach((b) => {
-      h += '<tr' + (b.K ? ' class="bump"' : '') + '><td>' + b.no + '</td><td class="l">' + b.mode + '</td><td class="l name">' + (nxt[b.mode] === b ? '<span class="gdot" title="현재 막힌 보스"></span>' : '') + bossCell(b) + '</td><td>' + (b.fut ? '<span class="muted" title="예상: 최근 3챕터 평균 증가율 적용 · 판정은 ' + fmt(b.judge) + '">≈</span>' : '') + fmt(b.base) + '</td><td>' + (b.P == null ? '-' : (b.day === 0 ? '<span class="muted" title="과거 추산">' + (b.lo ? '≤' : '≈') + '</span>' : '') + fmt(b.P)) + '</td><td class="hs">' + (b.S == null ? '-' : '<span class="lvc">' + (b.day === 0 && b.lo ? '≤' : '') + b.S + '</span>') + '</td><td class="' + (b.day === null ? 'bad' : '') + '">' + (b.day === null ? '미도달' : b.day === 0 ? '-' : dstr(b.day, true)) + '</td><td>' + (b.day === null || b.day === 0 ? '-' : b.day) + '</td><td>' + (b.mode === '하드' && kr[b.name.replace(' (STAGE)', '')] ? fmt(kr[b.name.replace(' (STAGE)', '')]) : '-') + '</td></tr>';
+      h += '<tr' + (b.K ? ' class="bump"' : '') + '><td class="c-no">' + b.no + '</td><td class="l c-md">' + b.mode + '</td><td class="l name">' + (nxt[b.mode] === b ? '<span class="gdot" title="현재 막힌 보스"></span>' : '') + bossCell(b) + '</td><td class="c-bs">' + (b.fut ? '<span class="muted" title="예상: 최근 3챕터 평균 증가율 적용 · 판정은 ' + fmt(b.judge) + '">≈</span>' : '') + fmt(b.base) + '</td><td class="c-pw">' + (b.P == null ? '-' : (b.day === 0 ? '<span class="muted" title="과거 추산">' + (b.lo ? '≤' : '≈') + '</span>' : '') + fmt(b.P)) + '</td><td class="hs">' + (b.S == null ? '-' : '<span class="lvc">' + (b.day === 0 && b.lo ? '≤' : '') + b.S + '</span>') + '</td><td class="c-dt' + (b.day === null ? ' bad' : '') + '">' + (b.day === null ? '미도달' : b.day === 0 ? '-' : dstr(b.day, true)) + '</td><td class="c-dd' + (b.day ? '' : ' z') + '">' + (b.day === null || b.day === 0 ? '-' : b.day) + '</td><td class="c-kr' + (b.mode === '하드' && kr[b.name.replace(' (STAGE)', '')] ? '' : ' z') + '">' + (b.mode === '하드' && kr[b.name.replace(' (STAGE)', '')] ? fmt(kr[b.name.replace(' (STAGE)', '')]) : '-') + '</td></tr>';
     });
     $('#t-boss').innerHTML = h + '</tbody>';
   }
@@ -3829,9 +3831,11 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     Promise.all(L.map((k) => loadJs(GJS[k]))).then(() => { if (curTab !== sec) return; if (sec === 'game') renderLobby(); else if (sec === 'dex') renderDex(); else gameMount(sec); }).catch(() => { if (curTab === sec && el && (sec === 'game' || !el.querySelector('.gjs-w'))) return; if (curTab === sec && el) el.innerHTML = '<p class="muted" style="padding:24px;text-align:center">게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; });
   }
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
-  /* 안드로이드: 홈 화면에 추가한 앱이 스크린샷 '공유' 목록에 뜨게(manifest share_target). sw.js는 그 요청만 처리 */
-  if (/Android/.test(navigator.userAgent) && 'serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  window.doroArenaLoad = () => loadJs(GJS.raid).then(() => loadJs('js/arena-data.js?v=20261228z')).then(() => loadJs('js/arena.js?v=20261229b'));
+  /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const ARJ = ['js/arena-data.js?v=20261228z', 'js/arena.js?v=20261229c'];
+  /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
+  window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
@@ -4875,7 +4879,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function nkExtraApply() { let L = []; try { L = cfgGet().nk || []; } catch (e) { return; }
     nkXRows.forEach((r) => { const i = GC_NK.indexOf(r); if (i >= 0) GC_NK.splice(i, 1); }); nkXRows = [];
     L.forEach((x) => { if (!x || !x.n || !/^\d{3,6}$/.test(String(x.code))) return; const code = String(x.code); if (!GC_NK.some((r) => r[0] === x.n)) { const r = [x.n, x.corp || '', 'SSR', x.el || '', x.wp || '', x.bu || 3, 0]; r.nw = 1; GC_NK.push(r); nkXRows.push(r); }
-      if (!NK_CODE[nkNorm(x.n)] || BL_IMGX[NK_CODE[nkNorm(x.n)]] !== undefined) { NK_CODE[nkNorm(x.n)] = code; if (!BLN[code]) BLN[code] = x.n; BL_IMGX[code] = x.img ? cfgImg(x.img) : ''; } });
+      if (!NK_CODE[nkNorm(x.n)] || BL_IMGX[NK_CODE[nkNorm(x.n)]] !== undefined) { NK_CODE[nkNorm(x.n)] = code; if (!BLN[code]) BLN[code] = x.n; BL_IMGX[code] = x.img === 'img:c69614b8bc9baccf' ? 'portraits/5191.webp' : x.img ? cfgImg(x.img) : ''; /* 도로시 : 갓데스 = 배경을 지우고 얼굴 높이를 맞춘 그림(관리 탭에서 새 그림을 올리면 그것을 씀) */ } });
     try { trList = null; } catch (e) { /* 초기화 전 */ } }
   /* 가챠 머신별 니케풀: 기본 = 상시 SSR. 머신 설정의 pool.out(빼기)·pool.inc(더하기)로 조정 */
   function gmPoolOf(m) { const out = new Set((m.pool && m.pool.out) || []), inc = ((m.pool && m.pool.inc) || []).filter((n) => n !== m.n), row = (n) => GC_NK.find((r) => r[0] === n && r[2] === 'SSR'), cfgM = (n) => cfgGet().gacha.find((g) => g.n === n);
