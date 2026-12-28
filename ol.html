@@ -38,7 +38,7 @@ input[type=number]{width:72px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{background:var(--panel2);color:var(--dim);border:0;padding:6px 14px;font:inherit;cursor:pointer}
 .seg button.on{background:var(--accent);color:#1a0f05;font-weight:700}
-.chk{display:inline-flex;align-items:center;gap:5px;color:var(--text);cursor:pointer}
+.chk{display:inline-flex;align-items:center;gap:5px;color:var(--text);cursor:pointer}.chk:has(input:disabled){opacity:.35;cursor:default}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{color:var(--dim);font-weight:500;font-size:12px}
@@ -408,15 +408,15 @@ section.simsec{position:relative}
 <section class="card" id="settings">
   <div class="setgrid"><div class="setmain">  <h2 class="goalhd"><span>목표</span><span class="goalnow" id="goalNow"></span></h2>
   <div class="row">
-    <div class="seg" id="segGoal"><button data-v="8">8줄작</button><button data-v="0" class="on">12줄작</button></div>
+    <div class="seg" id="segGoal"><button data-v="8">8줄작</button><button data-v="0" class="on">12줄작</button><button data-v="1">커스텀</button></div>
   </div>
-  <div class="row minrow">
+  <div class="row minrow" id="minRow">
     <label>최소 우코 <select id="minU" class="tiersel"></select></label>
     <label>최소 공증 <select id="minT" class="tiersel"></select></label>
   </div>
   </div><button type="button" class="nkbtn" id="nkBtn" title="니케 선택" aria-label="니케 선택"><span class="nkfr"><img id="nkImg" alt="" hidden><img class="nkph" id="nkPh" alt="" src="assets/img/1578c084590c.webp"><b id="nkTxt">니케 선택</b></span></button></div>
   <div id="recipeRow" style="margin-bottom:10px">
-    <label>3번옵 구성</label>
+    <label id="recipeLbl">3번옵 구성</label>
     <div id="groupEd"></div>
   </div>
   <div class="row" style="display:none">
@@ -778,14 +778,14 @@ section.simsec{position:relative}
     const labOk = l => l > 0 && (l - 1) % 2 === 1;
     const dec = s => [Math.floor(s / (L * L)), Math.floor(s / L) % L, s % L];
     const enc = a => a[0] * L * L + a[1] * L + a[2];
-    const validLab = new Uint8Array(LN), utLab = new Uint8Array(LN), grpLab = new Int8Array(LN).fill(-1);
+    const validLab = new Uint8Array(LN), utLab = new Uint8Array(LN), grpLab = new Int8Array(LN).fill(-1), rowLab = new Uint8Array(LN);
     for (let s = 0; s < LN; s++) {
       const ls = dec(s), es = ls.filter(l => l).map(labEff);
       if (new Set(es).size !== es.length) continue;
       validLab[s] = 1;
       const okSet = new Set(ls.filter(labOk).map(labEff));
       utLab[s] = reqIdx.every(j => okSet.has(j)) ? 1 : 0;
-      for (const j of okSet) if (j in groupOf) grpLab[s] = groupOf[j];
+      for (const j of okSet) if (j in groupOf) { grpLab[s] = groupOf[j]; rowLab[s] |= 1 << groupOf[j]; }
     }
     function transChange(ls, lockMask, qArr) {
       const QQ = qArr || qOk, out = new Map();
@@ -857,7 +857,7 @@ section.simsec{position:relative}
       lam = lam || 0;
       const term = new Float64Array(LN).fill(Infinity), cat = new Int8Array(LN).fill(-9);
       let maxT = 0;
-      for (const l of labs) { const t = termFn(utLab[l] === 1, grpLab[l]); if (t) { term[l] = t.cost; cat[l] = t.cat; maxT = Math.max(maxT, t.cost); } }
+      for (const l of labs) { const t = termFn(utLab[l] === 1, grpLab[l], rowLab[l]); if (t) { term[l] = t.cost; cat[l] = t.cat; maxT = Math.max(maxT, t.cost); } }
       let pg = 0; transChange([0,0,0], 0).forEach((p, k) => { if (isFinite(term[k])) pg += p; });
       const V = new Float64Array(N), pol = new Int16Array(N).fill(-1), A = [];
       const init = pg > 0 ? 1 / pg + maxT : 1e7;
@@ -956,6 +956,34 @@ section.simsec{position:relative}
     return {W, sol, key, full, G, totM: TM.get(full), totK: TK.get(full)};
   }
 
+  /* 커스텀 목표: 옵션(행)마다 부위 수만 정하고, 어느 부위에 나눠 맞출지는 계산이 고른다.
+     상태 v = [행별 남은 부위 수…, 남은 부위 수 k]. 한 부위를 끝낼 때 갖춘 행들(비트마스크)을 한 번에 차감 */
+  const cuRows = v => v.slice(0, -1), cuZero = v => cuRows(v).every(x => !x);
+  const cuNext = (v, S) => { const n = v.map((x, i) => i < v.length - 1 && (S >> i & 1) && x > 0 ? x - 1 : x); n[n.length - 1]--; return n; };
+  const cuOk = v => { const k = v[v.length - 1], r = cuRows(v); return r.every(x => x <= k) && r.reduce((a, x) => a + x, 0) <= 3 * k; };
+  const cuPop = x => { let n = 0; while (x) { n += x & 1; x >>= 1; } return n; };
+  /* 한 부위에 맞출 최소 줄 수: 남은 줄을 남은 부위에 고르게 나눈 만큼(한 부위에 몰면 훨씬 비싸서 볼 필요가 없음) */
+  const cuMin = v => Math.floor(cuRows(v).reduce((a, x) => a + x, 0) / v[v.length - 1]);
+  function solveCustom(model, counts, spec, opt, onProgress) {
+    const key = v => v.join(','), W = new Map(), sol = new Map(), full = counts.concat([4]), seen = new Map([[key(full), full]]), q = [full], G = counts.length;
+    while (q.length) { const v = q.pop(); for (let S = 0; S < 1 << G; S++) { const T = v.reduce((a, x, i) => i < G && x > 0 ? a | 1 << i : a, 0); if ((S & T) !== S || cuPop(S) > 3 || cuPop(S) < cuMin(v)) continue; const n = cuNext(v, S); if (n[G] < 0 || !cuOk(n) || cuZero(n) || seen.has(key(n))) continue; seen.set(key(n), n); q.push(n); } }
+    const L = [...seen.values()].sort((a, b) => a[G] - b[G] || a.reduce((x, y) => x + y, 0) - b.reduce((x, y) => x + y, 0)); let done = 0;
+    /* 이미 다 채운 옵션은 잡옵과 같으므로 빼고 작은 문제로 푼 뒤, 전체 상태 번호로 옮겨 적음 */
+    const subs = new Map(), subOf = act => {
+      if (subs.has(act)) return subs.get(act);
+      const m = act === (1 << G) - 1 ? model : buildModel({req: [], thirds: spec.thirds.filter(t => act >> t.group & 1)}, opt), l2 = [0]; model.tracked.forEach(e => { const i = m.tracked.indexOf(e); l2.push(i < 0 ? 0 : 1 + 2 * i, i < 0 ? 0 : 2 + 2 * i); });
+      const map = new Int32Array(model.N).fill(-1); for (let s = 0; s < model.N; s++) if (model.validState(s)) { const a = model.dec(s).map(l => l2[l]); map[s] = ((a[0] * m.L + a[1]) * m.L + a[2]) * 8 + a.reduce((x, l, i) => l && (s >> i & 1) ? x | 1 << i : x, 0); }
+      const r = {m, map}; subs.set(act, r); return r;
+    };
+    for (const v of L) {
+      const act = v.reduce((a, x, i) => i < G && x > 0 ? a | 1 << i : a, 0), mn = cuMin(v), {m, map} = subOf(act);
+      const r = m.solve((ut, g, S) => { S &= act; if (cuPop(S) < mn) return null; const n = cuNext(v, S); if (!cuOk(n)) return null; return {cost: cuZero(n) ? 0 : W.get(key(n)), cat: S}; }, 0);
+      const V = new Float64Array(model.N), Vp = new Float64Array(model.N); for (let s = 0; s < model.N; s++) if (map[s] >= 0) { V[s] = r.V[map[s]]; Vp[s] = r.Vpiece[map[s]]; }
+      W.set(key(v), r.E0.V); sol.set(key(v), {V, Vpiece: Vp, E0: r.E0, best: s => map[s] < 0 ? null : r.best(map[s]), qValue: (s, a, t, k) => map[s] < 0 ? null : r.qValue(map[s], a, t, k)}); if (onProgress) onProgress(++done / L.length);
+    }
+    return {W, sol, key, full: key(full), G};
+  }
+
   // 실전 규칙: 모듈 정책의 잠금 대상 중 아직 모듈잠금이 아닌 슬롯은, 락키 재고가 있으면 락키로 잠금
   function ruleAction(S, piece, stockK, cfg) {
     const a = S.best(S.stateOfPiece(piece)); if (!a || a.stop) return a;
@@ -973,23 +1001,24 @@ section.simsec{position:relative}
     [['mod', a.tmod], ['key', a.tkey]].forEach(([kind, m]) => { for (let i = 0; i < 3; i++) if ((m >> i & 1) && cl[i].lock !== kind) { const f = lockFee(cl, i, kind, cfg); mod += f.mod; key += f.key; cl[i].lock = kind; } });
     return {mod: mod + rollCost(cl, cfg).mod, key, roll: rollCost(cl, cfg).mod};
   }
-  const api = {ruleAction, actionCost, INIT_TIER, EFFECTS, EIDX, TIER_W, PRES, tierAtLeast, newPiece, overloadPiece, lockFee, rollCost, doChange, doReset, afterRoll, applyAction, buildModel, solveRecipe};
+  const api = {ruleAction, actionCost, INIT_TIER, EFFECTS, EIDX, TIER_W, PRES, tierAtLeast, newPiece, overloadPiece, lockFee, rollCost, doChange, doReset, afterRoll, applyAction, buildModel, solveRecipe, solveCustom, cuNext, cuZero};
   if (typeof module !== 'undefined') module.exports = api; else root.OL = api;
 })(this);
 
 </script>
 <script id="workersrc" type="text/plain">
 self.onmessage = function (e) {
-  const {spec, counts, free, glabels, opt, inc, id, start} = e.data;
+  const {spec, counts, free, glabels, opt, inc, id, start, custom} = e.data;
   const post = pct => postMessage({type: 'progress', id, pct: Math.min(99, Math.round(pct))});
   const q = (arr, p) => arr[Math.min(arr.length - 1, Math.floor(arr.length * p))];
   const rng = Math.random;
   post(1);
   const M = OL.buildModel(spec, opt);
   post(8);
-  const R = OL.solveRecipe(M, counts, free, f => post(8 + 32 * f));
+  const R = custom ? OL.solveCustom(M, counts, spec, opt, f => post(8 + 32 * f)) : OL.solveRecipe(M, counts, free, f => post(8 + 32 * f));
+  const nx = (v, c) => { if (custom) return OL.cuNext(v, c); v[c]--; return v; };
   const G = R.G, full = R.full;
-  const adapter = key => { const S0 = R.sol.get(key); return {stateOfPiece: M.stateOfPiece, best: s => S0.best(s), val: s => S0.V[s]}; };
+  const adapter = key => { const S0 = R.sol.get(key); if (!S0) return {stateOfPiece: M.stateOfPiece, best: () => ({stop: true, cat: 0}), val: () => 0}; return {stateOfPiece: M.stateOfPiece, best: s => S0.best(s), val: s => S0.V[s]}; };
   // 실전 운용 (니케 1기, 락키는 모인 만큼 잠글 때 우선 사용)
   const rollsFull = R.sol.get(full).E0.roll * 4;
   const dynT = Math.max(200, Math.min(3000, Math.floor(2e6 / Math.max(1, rollsFull))));
@@ -999,12 +1028,12 @@ self.onmessage = function (e) {
       let v = full.split(',').map(Number), stM = 0, stK = 0, runs = 0, uM = 0, uK = 0;
       const pcs = startPcs ? startPcs.map(p => p.map(s => ({eff: s.eff, tier: s.tier, lock: null}))) : [0, 1, 2, 3].map(() => OL.overloadPiece(rng));
       const todo = [0, 1, 2, 3];
-      if (startPcs) { let ch = true; while (ch && todo.length) { ch = false; for (const i of todo.slice()) { const a = OL.ruleAction(adapter(v.join(',')), pcs[i], stK, opt); if (a && a.stop) { v[a.cat]--; todo.splice(todo.indexOf(i), 1); ch = true; } } } }
+      if (startPcs) { let ch = true; while (ch && todo.length) { ch = false; for (const i of todo.slice()) { const a = OL.ruleAction(adapter(v.join(',')), pcs[i], stK, opt); if (a && a.stop) { v = nx(v, a.cat); todo.splice(todo.indexOf(i), 1); ch = true; } } } }
       for (const gi of todo) {
         const pc = pcs[gi], u0 = uM; let guard = 0;
         while (guard++ < 200000) {
           const ad = adapter(v.join(',')), a = OL.ruleAction(ad, pc, stK, opt);
-          if (a.stop) { v[a.cat]--; if (!startPcs) { pm.push(uM - u0); (pmc[a.cat] = pmc[a.cat] || []).push(uM - u0); } break; }
+          if (a.stop) { v = nx(v, a.cat); if (!startPcs) { pm.push(uM - u0); (pmc[a.cat] = pmc[a.cat] || []).push(uM - u0); } break; }
           const c0 = OL.actionCost(pc, a, opt);
           while (stM < c0.mod || stK < c0.key) { stM += inc.m; stK += inc.k; runs++; }
           const c = OL.applyAction(pc, a, opt, rng, ad); stM -= c.mod; stK -= c.key; uM += c.mod; uK += c.key;
@@ -1031,7 +1060,7 @@ self.onmessage = function (e) {
   keys.forEach((key, ki) => {
     const S = R.sol.get(key), v = key.split(',').map(Number);
     const visits = new Map();
-    const visT = Math.max(300, Math.min(20000, Math.floor(4e5 / Math.max(1, S.E0.roll))));
+    const visT = Math.max(300, Math.min(20000, Math.floor((custom ? 4e4 : 4e5) / Math.max(1, S.E0.roll))));
     for (let t = 0; t < visT; t++) {
       const pc = OL.overloadPiece(rng), seen = new Set(); let g = 0;
       while (g++ < 200000) {
@@ -1093,35 +1122,39 @@ const CANDS = ['AMMO', 'CRD', 'CRR', 'CHD', 'CHS', 'ACC', 'DEF'];
 const thirdDefault = new Set(['AMMO', 'CRD', 'CRR']);
 // 종결 그룹 편집기
 const groups = [{effs: new Set(['AMMO']), n: 2, min: 10}, {effs: new Set(['CRR', 'CRD']), n: 2, min: 10}, {effs: new Set(), n: 0, min: 10}];
-const GN = ['A', 'B', 'C'];
-const gcol = new Set([0, 1, 2]);
+/* 커스텀: 우코·공증도 고를 수 있고 옵션 A~E마다 부위 수 0~4 (한 부위 최대 3줄 → 합 12까지, 효과 종류는 CU_MAX개까지) */
+const cgroups = [{effs: new Set(['U']), n: 4, min: 10}, {effs: new Set(['ATK']), n: 4, min: 10}, {effs: new Set(['AMMO']), n: 2, min: 10}, {effs: new Set(['CRR', 'CRD']), n: 2, min: 10}, {effs: new Set(), n: 0, min: 10}];
+const CU_MAX = 5, isCu = () => goalMode === 1, curG = () => isCu() ? cgroups : groups, curC = () => isCu() ? ['U', 'ATK'].concat(CANDS) : CANDS;
+const GN = ['A', 'B', 'C', 'D', 'E'];
+const gcol = new Set([0, 1, 2, 3, 4]);
 function renderGroups() {
-  const used = groups.reduce((a, g) => a + g.n, 0);
-  $('groupEd').innerHTML = groups.map((g, gi) => gcol.has(gi) ? `<div class="grp"><button type="button" class="gtog" data-c="${gi}" aria-label="옵션 펼치기">▸</button><b>옵션 ${GN[gi]}</b><span class="note">${glabel(g) || '미지정'} · ${g.n}부위 · 최소 ${tierName(g.min)}</span></div>` : `<div class="grp"><button type="button" class="gtog" data-c="${gi}" aria-label="옵션 접기">▾</button><b>옵션 ${GN[gi]}</b>
-    <span>${CANDS.map(id => `<label class="chk" style="margin-right:8px"><input type="checkbox" data-g="${gi}" data-x="${id}" ${g.effs.has(id) ? 'checked' : ''}> ${E[OL.EIDX[id]].short}</label>`).join('')}</span>
+  const G = curG(), nE = G.reduce((a, g) => a + g.effs.size, 0);
+  $('groupEd').innerHTML = G.map((g, gi) => gcol.has(gi) ? `<div class="grp"><button type="button" class="gtog" data-c="${gi}" aria-label="옵션 펼치기">▸</button><b>옵션 ${GN[gi]}</b><span class="note">${glabel(g) || '미지정'} · ${g.n}부위 · 최소 ${tierName(g.min)}</span></div>` : `<div class="grp"><button type="button" class="gtog" data-c="${gi}" aria-label="옵션 접기">▾</button><b>옵션 ${GN[gi]}</b>
+    <span>${curC().map(id => `<label class="chk" style="margin-right:8px"><input type="checkbox" data-g="${gi}" data-x="${id}" ${g.effs.has(id) ? 'checked' : isCu() && nE >= CU_MAX && !G.some(x => x.effs.has(id)) ? 'disabled' : ''}> ${E[OL.EIDX[id]].short}</label>`).join('')}</span>
     <span class="stepper sm"><button type="button" data-g="${gi}" data-d="-1">−</button><span class="num">${g.n}</span><button type="button" data-g="${gi}" data-d="1">+</button></span><label>부위</label>
     <label>최소 <select class="gmin tiersel ${tierColor(g.min)}" data-g="${gi}">${Array.from({length: 15}, (_, k) => `<option value="${k + 1}" class="${tierColor(k + 1)}" ${g.min === k + 1 ? 'selected' : ''}>${tierName(k + 1)}</option>`).join('')}</select></label></div>`).join('') +
     '';
   if (typeof updGoalNow === 'function') updGoalNow();
 }
 const glabel = g => [...g.effs].map(x => E[OL.EIDX[x]].short).join('·');
-const GSHORT = {AMMO: '장', CRR: '크확', CRD: '크뎀', CHD: '차뎀', CHS: '차속', ACC: '명중', DEF: '방어'};
+const GSHORT = {U: '우', ATK: '공', AMMO: '장', CRR: '크확', CRD: '크뎀', CHD: '차뎀', CHS: '차속', ACC: '명중', DEF: '방어'};
 function updGoalNow() {
-  let t = '<span class="gn">4</span>우<span class="gn">4</span>공';
-  if (goalMode === 0) groups.filter(g => g.n > 0 && g.effs.size).forEach(g => { t += `<span class="gn">${g.n}</span>` + [...g.effs].map(x => GSHORT[x] || x).join('or'); });
+  let t = isCu() ? '' : '<span class="gn">4</span>우<span class="gn">4</span>공';
+  if (goalMode !== 8) curG().filter(g => g.n > 0 && g.effs.size).forEach(g => { t += `<span class="gn">${g.n}</span>` + [...g.effs].map(x => GSHORT[x] || x).join('or'); });
   ['goalNow', 'simGoal'].forEach(id => { const el = $(id); if (el) el.innerHTML = t; });
 }
 function recipeText() { return '4우코 4공증' + groups.filter(g => g.n > 0 && g.effs.size).map(g => ` ${g.n}${glabel(g).replace(/·/g, 'or')}`).join(''); }
 $('groupEd').addEventListener('change', e => {
   const c = e.target;
-  if (c.classList.contains('gmin')) { groups[+c.dataset.g].min = +c.value; renderGroups(); markDirty(); return; }
+  if (c.classList.contains('gmin')) { curG()[+c.dataset.g].min = +c.value; renderGroups(); markDirty(); return; }
   if (!c.dataset.x) return; const gi = +c.dataset.g, x = c.dataset.x;
-  if (c.checked) { groups.forEach((g, j) => { if (j !== gi) g.effs.delete(x); }); groups[gi].effs.add(x); } else groups[gi].effs.delete(x);
+  const G = curG(); if (c.checked) { G.forEach((g, j) => { if (j !== gi) g.effs.delete(x); }); G[gi].effs.add(x); if (isCu() && !G[gi].n) G[gi].n = Math.min(4, 12 - G.reduce((a, g) => a + g.n, 0)); } else { G[gi].effs.delete(x); if (isCu() && !G[gi].effs.size) G[gi].n = 0; }
   renderGroups(); markDirty();
 });
 $('groupEd').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.c !== undefined) { const c = +b.dataset.c; if (gcol.has(c)) { gcol.delete(c); [0, 1, 2].forEach(i => { if (i !== c) gcol.add(i); }); } else gcol.add(c); renderGroups(); return; } const gi = +b.dataset.g, d = +b.dataset.d;
+  if (b.dataset.c !== undefined) { const c = +b.dataset.c; if (gcol.has(c)) { gcol.delete(c); [0, 1, 2, 3, 4].forEach(i => { if (i !== c) gcol.add(i); }); } else gcol.add(c); renderGroups(); return; } const gi = +b.dataset.g, d = +b.dataset.d;
+  if (isCu()) { const g = cgroups[gi], u = cgroups.reduce((a, x) => a + x.n, 0); if (!g.effs.size || (d > 0 && u >= 12)) return; g.n = Math.max(0, Math.min(4, g.n + d)); renderGroups(); markDirty(); return; }
   const used = groups.reduce((a, g) => a + g.n, 0);
   if (d > 0 && used >= 4) {
     let k = -1; for (let o = 1; o < groups.length; o++) { const j = (gi + o) % groups.length; if (groups[j].n > 0) { k = j; break; } }
@@ -1132,18 +1165,18 @@ $('groupEd').addEventListener('click', e => {
 renderGroups();
 document.querySelectorAll('#segGoal button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#segGoal button').forEach(x => x.classList.toggle('on', x === b));
-  goalMode = +b.dataset.v; syncMode(); updGoalNow(); markDirty();
+  goalMode = +b.dataset.v; gcol.clear(); [0, 1, 2, 3, 4].forEach(i => gcol.add(i)); renderGroups(); syncMode(); markDirty();
 });
-function syncMode() { const st = $('settings'); if (goalMode !== 0 && st) { const cur = Math.round(st.getBoundingClientRect().height), mh = parseInt(st.style.minHeight) || 0; if (cur > mh) st.style.minHeight = cur + 'px'; } $('recipeRow').style.display = goalMode === 0 ? '' : 'none'; }
+function syncMode() { const st = $('settings'); if (goalMode !== 0 && st) { const cur = Math.round(st.getBoundingClientRect().height), mh = parseInt(st.style.minHeight) || 0; if (cur > mh) st.style.minHeight = cur + 'px'; } $('recipeRow').style.display = goalMode === 8 ? 'none' : ''; $('minRow').style.display = isCu() ? 'none' : ''; $('recipeLbl').textContent = isCu() ? '옵션 구성' : '3번옵 구성'; }
 /* 목표 위젯 높이 영구 고정: 12줄작 + 옵션 A 펼침 상태의 높이를 최소 높이로 잡는다 */
 let fixW = 0;
 function fixH() {
   const st = $('settings'); if (!st || !st.offsetParent) return;
   const w = Math.round(st.getBoundingClientRect().width); if (!w || w === fixW) return; fixW = w;
-  const saveG = new Set(gcol), saveM = goalMode, saveD = $('recipeRow').style.display;
+  const saveG = new Set(gcol), saveM = goalMode, saveD = $('recipeRow').style.display, saveR = $('minRow').style.display; $('minRow').style.display = '';
   st.style.minHeight = ''; goalMode = 0; $('recipeRow').style.display = '';
   let hh = 0; [[1, 2], [0, 2], [0, 1], [0, 1, 2]].forEach(a => { gcol.clear(); a.forEach(i => gcol.add(i)); renderGroups(); hh = Math.max(hh, Math.round(st.getBoundingClientRect().height)); });
-  gcol.clear(); saveG.forEach(i => gcol.add(i)); goalMode = saveM; $('recipeRow').style.display = saveD; renderGroups();
+  gcol.clear(); saveG.forEach(i => gcol.add(i)); goalMode = saveM; $('recipeRow').style.display = saveD; $('minRow').style.display = saveR; renderGroups();
   st.style.minHeight = hh + 'px';
 }
 if (window.ResizeObserver) new ResizeObserver(() => fixH()).observe(document.documentElement);
@@ -1165,6 +1198,10 @@ $('vSel').addEventListener('change', () => { if (model) { renderIns(); renderPol
 renderRules();
 
 function readCfg() {
+  if (isCu()) {
+    const gs = cgroups.filter(g => g.n > 0 && g.effs.size), thirds = []; gs.forEach((g, gi) => g.effs.forEach(x => thirds.push({eff: x, min: g.min, group: gi})));
+    return {spec: {req: [], thirds}, counts: gs.map(g => g.n), free: 4, glabels: gs.map(glabel), gmins: gs.map(g => g.min), custom: true};
+  }
   const req = [{eff: 'U', min: +$('minU').value}, {eff: 'ATK', min: +$('minT').value}];
   if (goalMode === 8) return {spec: {req, thirds: []}, counts: [], free: 4, glabels: []};
   const gs = groups.filter(g => g.n > 0 && g.effs.size);
@@ -1180,6 +1217,7 @@ function applyModel(d) {
   renderAnalysis(); renderGears();
 }
 function recompute() {
+  if (isCu() && !readCfg().counts.length) { setStatus('옵션을 하나 이상 골라 주세요.', 'dirty'); return; }
   if (worker) worker.terminate();
   worker = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'})));
   const id = ++reqId, cfg = readCfg();
@@ -1192,12 +1230,12 @@ function recompute() {
     model = Object.assign(d, {cfg});
     applyModel(d);
   };
-  worker.postMessage({id, spec: cfg.spec, counts: cfg.counts, free: cfg.free, glabels: cfg.glabels, opt: OPT, inc: INC, start: startFromGear ? pieces.map(pc => pc.map(s => ({eff: s.eff, tier: s.tier}))) : null});
+  worker.postMessage({id, spec: cfg.spec, counts: cfg.counts, free: cfg.free, glabels: cfg.glabels, custom: !!cfg.custom, opt: OPT, inc: INC, start: startFromGear ? pieces.map(pc => pc.map(s => ({eff: s.eff, tier: s.tier}))) : null});
 }
 function vText(k) {
   const v = k.split(',').map(Number), gl = model.cfg.glabels, tot = v.reduce((a, b) => a + b, 0);
   const parts = gl.map((g, i) => v[i] ? `${g} ${v[i]}` : null).filter(x => x);
-  if (v[v.length - 1]) parts.push(`8줄 ${v[v.length - 1]}`);
+  if (v[v.length - 1] && !model.cfg.custom) parts.push(`8줄 ${v[v.length - 1]}`);
   return `남은 ${tot}부위: ${parts.join(' · ')}${k === model.full ? ' (시작)' : ''}`;
 }
 function stateOf(piece) {
@@ -1264,7 +1302,7 @@ function renderAnalysis() {
 function goalText() {
   const c = model.cfg, u = +$('minU').value, t = +$('minT').value;
   const tier = k => k > 1 ? `(${k}↑)` : '';
-  let s = `4우코${tier(u)} 4공증${tier(t)}`;
+  let s = c.custom ? '' : `4우코${tier(u)} 4공증${tier(t)}`;
   c.glabels.forEach((g, i) => s += ` ${c.counts[i]}${g.replace(/·/g, 'or')}${tier(c.gmins[i])}`);
   return s;
 }
@@ -1341,10 +1379,16 @@ const pieceText = p => p.map(s => s.eff === null ? '—' : `${s.lock === 'mod' ?
 function assign() {
   if (!model) return {done: [null, null, null, null], key: null};
   let v = model.full.split(',').map(Number); const done = [null, null, null, null];
+  if (model.cfg.custom) { /* 갖춘 옵션이 많은 부위부터 차감, 더 끝난 부위가 없을 때까지 반복 */
+    const C = model.cfg.spec.thirds, hit = p => C.filter(t => { const s = p.find(x => x.eff === OL.EIDX[t.eff]); return s && okSl(s); }).length, od = [0, 1, 2, 3].sort((a, b) => hit(pieces[b]) - hit(pieces[a]) || a - b);
+    for (let ch = true; ch && !OL.cuZero(v);) { ch = false; for (const gi of od) { if (done[gi] !== null || OL.cuZero(v)) continue; const a = actAt(v.join(','), stateOf(pieces[gi])); if (a && a.stop) { done[gi] = a.cat; v = OL.cuNext(v, a.cat); ch = true; } } }
+    if (OL.cuZero(v)) done.forEach((x, i) => { if (x === null) done[i] = 0; });
+    return {done, key: v.join(',')};
+  }
   pieces.forEach((p, gi) => { const k = v.join(','); if (!model.per[k]) return; const a = actAt(k, stateOf(p)); if (a && a.stop) { done[gi] = a.cat; v[a.cat]--; } });
   return {done, key: v.join(',')};
 }
-const catName = c => c >= model.cfg.glabels.length ? '8줄' : model.cfg.glabels[c];
+const catName = c => model.cfg.custom ? model.cfg.glabels.filter((g, i) => c >> i & 1).join(' + ') : c >= model.cfg.glabels.length ? '8줄' : model.cfg.glabels[c];
 function pay(gi, mod, key) {
   while (stock.m < mod || stock.k < key) { stock.m += INC.m; stock.k += INC.k; runs++; }
   stock.m -= mod; stock.k -= key; spent[gi].mod += mod; spent[gi].key += key;
@@ -1392,11 +1436,18 @@ function rollOf(p, a, key, full) {
 /* 이 부위에서 아직 부족한 것(우코 → 공증 → 3번옵 순): e 효과, t 지금 단계(0 = 효과 없음), d 채웠을 때 오르는 점수 */
 function lackOf(p, key) {
   const v = key.split(',').map(Number), th = (model.cfg.spec && model.cfg.spec.thirds) || [], out = [], find = e => p.find(s => s.eff === e);
+  const row = es => { const have = es.filter(find).sort((a, b) => pwOf(b, find(b).tier) - pwOf(a, find(a).tier))[0], w = es.reduce((a, e) => a + E[e].w, 0); return have === undefined ? {e: es, t: 0, d: es.reduce((a, e) => a + E[e].w * condT(e, true).m, 0) / w} : {e: [have], t: find(have).tier + 1, d: condT(have, true).m - pwOf(have, find(have).tier)}; };
+  if (model.cfg.custom) { /* 남은 부위 모두에 필요한 옵션은 꼭, 나머지는 자리가 모자라지 않을 만큼(이미 있는 것 → 화력 비중 큰 것 먼저) */
+    const k = v[v.length - 1], R = v.slice(0, -1).map((n, g) => ({n, es: th.filter(t => t.group === g).map(t => OL.EIDX[t.eff])})).filter(x => x.n > 0), ok = x => x.es.some(e => { const s = find(e); return s && okSl(s); });
+    sm = R.reduce((a, x) => a + x.n, 0), min = Math.max(1, Math.floor(sm / k), sm - 3 * (k - 1)), must = R.filter(x => x.n >= k), opt = R.filter(x => x.n < k); let left = min - must.length - opt.filter(ok).length;
+    must.filter(x => !ok(x)).forEach(x => out.push(row(x.es)));
+    opt.filter(x => !ok(x)).map(x => row(x.es)).sort((a, b) => (b.t > 0) - (a.t > 0) || b.d - a.d).forEach(l => { if (left-- > 0 || !out.length) out.push(l); });
+    const rk = l => l.e[0] === EU ? 0 : l.e[0] === EG ? 1 : 2; return out.sort((a, b) => rk(a) - rk(b));
+  }
   [EU, EG].forEach(e => { const s = find(e); if (!s || !okSl(s)) out.push({e: [e], t: s ? s.tier + 1 : 0, d: condT(e, true).m - (s ? pwOf(e, s.tier) : 0)}); });
   const T3 = th.filter(t => v[t.group] > 0).map(t => OL.EIDX[t.eff]), free = v[v.length - 1] > 0;
   if (T3.length && !free && !T3.some(e => { const s = find(e); return s && okSl(s); })) {
-    const have = T3.filter(find).sort((a, b) => pwOf(b, find(b).tier) - pwOf(a, find(a).tier))[0], w = T3.reduce((a, e) => a + E[e].w, 0), m = T3.reduce((a, e) => a + E[e].w * condT(e, true).m, 0) / w;
-    out.push(have === undefined ? {e: T3, t: 0, d: m} : {e: [have], t: find(have).tier + 1, d: condT(have, true).m - pwOf(have, find(have).tier)});
+    out.push(row(T3));
   }
   return out;
 }
@@ -1574,12 +1625,13 @@ function rankOf(arr, x) {
   return {top, bot, sd: top > 50 ? `하위 ${bot}%` : top <= 1 ? `상위 ${Math.max(raw, 0.001).toFixed(3)}%` : `상위 ${top}%`};
 }
 function guessCat(p, key) {
+  if (model.cfg.custom) return null;
   const v = key.split(',').map(Number), th = (model.cfg.spec && model.cfg.spec.thirds) || [];
   for (const s of p) { if (s.eff === null) continue; const id = OL.EFFECTS[s.eff].id, t = th.find(x => x.eff === id); if (t && v[t.group] > 0) return t.group; }
   return null;
 }
 function catPool(cat, key) {
-  const d = model.dyn; if (cat !== null && d.pmc && d.pmc[cat] && d.pmc[cat].length >= 30) return d.pmc[cat];
+  const d = model.dyn; if (model.cfg.custom && cat === null) return d.pm; if (cat !== null && d.pmc && d.pmc[cat] && d.pmc[cat].length >= 30) return d.pmc[cat];
   const pc = model._pc || (model._pc = {}), ck = 'r|' + key; if (pc[ck]) return pc[ck];
   let arr = []; key.split(',').map(Number).forEach((n, c) => { if (n > 0 && d.pmc && d.pmc[c]) arr = arr.concat(d.pmc[c]); });
   return pc[ck] = arr.length >= 30 ? arr.sort((a, b) => a - b) : d.pm;
@@ -1631,10 +1683,10 @@ function renderGears() {
         rcls = t[0]; res = done ? `${t[0] === 'gt1' ? CROWN : ''}${t[1]} ${rk.sd}` : `지금 끝나면 ${rk.sd}`;
       }
     }
-    const rec = model ? (done ? `✔ 완료 (${catName(as.done[gi])} 담당)` : stepsHtml(p, as.key)) : '';
+    const rec = model ? (done ? `✔ 완료${catName(as.done[gi]) ? ` (${catName(as.done[gi])} 담당)` : ''}` : stepsHtml(p, as.key)) : '';
     const nLock = p.filter(s => s.lock).length, plOk = prevLockPlan(gi).length > 0;
     const slots = p.map((s, i) => {
-      const useful = s.eff === U ? 'useful-u' : s.eff === T ? 'useful-t' : (model && s.eff !== null && model.tracked.includes(s.eff)) ? 'useful-x' : '';
+      const tk = !model || model.tracked.includes(s.eff), useful = s.eff === U && tk ? 'useful-u' : s.eff === T && tk ? 'useful-t' : (model && s.eff !== null && model.tracked.includes(s.eff)) ? 'useful-x' : '';
       const can = s.eff !== null && (s.lock || nLock < 2);
       const eff = `<select class="effsel" data-g="${gi}" data-s="${i}"><option value="-1">효과 없음</option>${E.map((x, j) => `<option value="${j}" ${s.eff === j ? 'selected' : ''}>${x.short}</option>`).join('')}</select>` +
         (s.eff === null ? '' : `<select class="tsel ${tierCls(s.tier)}" data-g="${gi}" data-s="${i}">${E[s.eff].vals.map((v, t) => `<option value="${t}" class="${tierColor(t + 1)}" ${s.tier === t ? 'selected' : ''}>${t + 1}단계 · ${v.toFixed(2)}%</option>`).join('')}</select>`);
@@ -1836,7 +1888,8 @@ function renderRules() {
     <li>12줄작: 4부위 모두 우코 + 공증 + 3번옵. 3번옵 구성은 옵션 A·B·C별 부위 수와 최소 단계로 지정</li>
     <li>옵션 A·B·C는 우선순위가 없음. 모든 부위에서 자리가 남은 옵션 칸을 동시에 노리고, 먼저 뜬 효과가 그 칸의 자리를 채움. 자리가 다 찬 칸의 효과는 이후 잡옵 취급</li>
     <li>옵션별 부위 수 합이 4 미만이면 나머지 부위는 3번옵 없이 8줄로 완성</li>
-    <li>한 효과는 A·B·C 중 한 칸에만 속함</li></ul>
+    <li>한 효과는 A·B·C 중 한 칸에만 속함</li>
+    <li>커스텀: 우코·공증까지 포함해 옵션 A~E마다 효과와 부위 수(0~4)를 직접 정함. 부위 수의 합은 12까지, 효과는 ${CU_MAX}종까지. 한 칸에 효과를 여러 개 넣으면 그중 하나만 떠도 됨. 어느 부위에 나눠 맞출지는 정하지 않고, 총 모듈이 가장 적게 드는 쪽으로 계산이 고름</li></ul>
   <h3>계산 방식</h3><ul>
     <li>슬롯 상태(옵션·단계 충족 여부·모듈 잠금)마다 기대 소모가 가장 적은 행동(잠금·해제·효과 변경·수치 재설정)을 마르코프 결정 모델로 정확히 계산</li>
     <li>부위는 하나씩 완성한다고 보고, 남은 3번옵 수요별로 최적 정책을 따로 계산 (남은 목표 기준 선택칸)</li>

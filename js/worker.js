@@ -48,6 +48,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     m.cpsAt = cps;
     m.fac = inp.power > 0 ? inp.power / cps(m.S0) : 1;
     m.boss = D.boss.concat(inp.noFut ? [] : futBoss(D.boss, inp.trail || D.trail, m.startMs)); m.relD = m.boss.filter((r) => r[7]).map((r) => r[7]).sort((a, b) => a - b); m.qt = D.qt; m.skip = D.skip || 18; m._tot = new Map();
+    m.tm = inp.tm && inp.tm.avg > 0 ? inp.tm : null; m.need = bossNeed(m);
     m.BG = bossGains(m);
     m.autoL = !(m.L0 >= 1);
     m.avgL = lupd(m, m.S0, 1);
@@ -133,6 +134,10 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   /** 스테이지 클리어 합(전초기지 계산용) : 클리어 가능한 노말/하드 스테이지 수의 합 */
   /* 싱크로 s, t일차에 밀 수 있는 스테이지 수: 모드별로 아직 못 잡는 첫 보스까지(전부 잡으면 출시된 마지막 스테이지까지).
      예상 챕터는 출시일(t) 이후에만 포함 */
+  /* 연동한 니케로 짠 보스별 조합의 전투력 ÷ 1군 전투력. 약점을 모르는 보스(예상 챕터)는 다섯 코드의 평균 */
+  const tmOf = (m, r) => { const t = m.tm; if (!t) return 1; return t[t.w[String(r[2]).replace(' (STAGE)', '')]] || t.avg || 1; };
+  /* 보스마다 필요한 1군 기준 전투력: 판정 투력 ÷ 조합 비율. 챕터는 순서대로만 열리므로 앞선 보스까지의 최댓값 */
+  function bossNeed(m) { const o = {}, mx = {}; m.boss.slice().sort((a, b) => a[5] - b[5]).forEach((r) => { o[r[0]] = mx[r[1]] = Math.max(mx[r[1]] || 0, r[4] / tmOf(m, r)); }); return o; }
   const CLR = 0.88; // 실제 클리어는 기준전투력의 약 88%에서 가능(유저 클리어 기록 기준)
   function totAt(m, s, t) {
     const rd = m.relD || [], tt = t || 0; let nr = 0; while (nr < rd.length && rd[nr] <= tt) nr++;
@@ -147,7 +152,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         if (r[1] !== mo) continue;
         const rel = r[7] || 0; if (rel && rel > tt) continue;
         if (rel && r[5] > mx) mx = r[5];
-        if (r[4] * CLR > c && r[5] < mn) mn = r[5];
+        if (m.need[r[0]] * CLR > c && r[5] < mn) mn = r[5];
       }
       tot += mn === Infinity ? mx : mn;
     }
@@ -182,7 +187,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const B = m.boss || [], p0 = m.fac * m.cpsAt(m.S0), prev = {}, by = {}, out = [];
     B.forEach((r) => { (by[r[1]] = by[r[1]] || []).push(r); });
     Object.keys(by).forEach((md) => { by[md].slice().sort((a, b) => a[5] - b[5]).forEach((r, i, a) => { prev[r[0]] = i ? a[i - 1][5] : 0; }); });
-    B.forEach((r) => { const thr = r[4] * CLR * (1 + m.G), rel = r[7] || 0; if (!rel && p0 >= thr) return; const g = Math.max(0, r[5] - prev[r[0]]); out.push({ thr, rel, h: [2, g, g], nm: r[1] === '노말' }); });
+    B.forEach((r) => { const thr = m.need[r[0]] * CLR * (1 + m.G), rel = r[7] || 0; if (!rel && p0 >= thr) return; const g = Math.max(0, r[5] - prev[r[0]]); out.push({ thr, rel, h: [2, g, g], nm: r[1] === '노말' }); });
     out.sort((a, b) => a.thr - b.thr);
     return out;
   }
@@ -363,7 +368,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const out = [];
     const rows = tr.rows;
     for (const r of m.boss) {
-      const thr = r[4] * CLR * (1 + m.G), rel = r[7] || 0;
+      const thr = m.need[r[0]] * CLR * (1 + m.G), rel = r[7] || 0;
       let day = null;
       if (!rel && tr.p0 >= thr) day = 0;
       else {
@@ -379,7 +384,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         P = f0 * m.cpsAt(S);
       }
       else if (day !== null) { const x = rows[day - 1]; S = x.S; P = x.power; }
-      out.push({ no: r[0], mode: r[1], name: r[2], base: r[3], judge: Math.round(r[4] * CLR), stages: r[5], day, S, P, lo, K: r[6], rel, fut: !!rel });
+      out.push({ no: r[0], mode: r[1], name: r[2], base: r[3], judge: Math.round(r[4] * CLR), stages: r[5], day, S, P: P == null ? P : P * tmOf(m, r), lo, K: r[6], rel, fut: !!rel });
     }
     return out;
   }
@@ -463,7 +468,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     return Q;
   }
 
-  const api = { trimBuys, trimPareto, optSetup, RES, BOXH, MAXD, periodOf, buildModel, simulate, rankPackages, bossTable, totAt, lupd, CLR };
+  const api = { trimBuys, trimPareto, optSetup, RES, BOXH, MAXD, periodOf, buildModel, simulate, rankPackages, bossTable, totAt, lupd, CLR, tmOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DoroEngine = api;
 })(typeof self !== 'undefined' ? self : this);
