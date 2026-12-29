@@ -222,7 +222,7 @@
       const e = elem(c), D = rgba(c), g1 = H.grid(D, 49, 7, 10, 36, 32, 6, 5), g2 = H.grid(D, 49, 7, 10, 36, 32, 12, 11), A = [];
       H.ports.forEach((p) => { if ((e && H.ELS[p.c] && !H.ELS[p.c].has(e)) || !okW(p.c)) return; let b = [-1]; for (const w of [40, 46, 52, 60, 70]) { const pw = 36 * 64 / w, ph = 32 * 64 / w; for (let y = 0; y + ph <= 100; y += 3) for (let x = -2; x + pw <= 66; x += 3) { const s = H.corr(g1, H.pGrid(p.S, x, y, pw, ph, 6, 5)); if (s > b[0]) b = [s, w, x, y]; } } A.push({ c: p.c, b }); });
       A.sort((a, b) => b.b[0] - a.b[0]); const O = A.slice(0, 22).map((a) => { let m = -1; for (const k of [0.94, 1, 1.06]) { const w = a.b[1] * k, pw = 36 * 64 / w, ph = 32 * 64 / w; for (let y = a.b[3] - 2; y <= a.b[3] + 2; y++) for (let x = a.b[2] - 2; x <= a.b[2] + 2; x++) if (y >= 0) m = Math.max(m, H.corr(g2, H.pGrid(a.S || (a.S = H.byPort(a.c)), x, y, pw, ph, 12, 11))); } return { c: a.c, s: m }; });
-      (H.mem || []).forEach((q) => { const s = H.corr(g2, { v: q.v, m: g2.m }) + 0.04, o = O.find((x) => x.c === q.c); if (o) o.s = Math.max(o.s, s); else O.push({ c: q.c, s }); });
+      (H.mem || []).forEach((q) => { if (!okW(q.c) || (e && H.ELS[q.c] && !H.ELS[q.c].has(e))) return; const s = H.corr(g2, { v: q.v, m: g2.m }) + 0.04, o = O.find((x) => x.c === q.c); if (o) o.s = Math.max(o.s, s); else O.push({ c: q.c, s }); });
       return { e, L: O.sort((a, b) => b.s - a.s), g: g2 };
     });
   }
