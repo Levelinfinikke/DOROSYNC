@@ -23,7 +23,7 @@
     '.ar-seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}',
     '#tab-arena :is(.ar-s,.lg-tm,.lg-ib,.lg-tb,.lg-pl,.lg-lk,.lg-cell):focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
     /* 패널 */
-    '#tab-arena .lg{max-width:860px;margin:20px auto 60px;padding:22px 22px 18px;background:url(assets/img/arena-wm.svg?v=1) -44px -46px/200px auto no-repeat var(--card);border:1px solid var(--line);border-radius:20px}', /* 왼쪽 위 모서리에 걸친 아레나 문양(다른 탭 카드와 같은 진하기, 내용 뒤에 깔림) */
+    '#tab-arena .lg{max-width:860px;margin:20px auto 60px;padding:22px 22px 18px;background:url(assets/img/arena-wm.webp?v=1) -44px -46px/200px auto no-repeat var(--card);border:1px solid var(--line);border-radius:20px}', /* 왼쪽 위 모서리에 걸친 아레나 문양(게임 아이콘을 업스케일해 회색으로 바꾼 것, 다른 탭 카드와 같은 진하기, 내용 뒤에 깔림) */
     '@media(max-width:600px){#tab-arena .lg{padding:14px 12px;margin-top:10px;border-radius:14px;background-size:170px auto}}',
     '#tab-arena .lg-hd{position:relative;margin:0 0 14px}',
     '#tab-arena #lg-tabs{justify-content:center;margin:0}',
