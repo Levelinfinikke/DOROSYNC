@@ -769,7 +769,7 @@
     $('.rd-main').style.setProperty('--sk', '7px'); shake(); sfx.fin(res.newBest); let ci = 0; const ct = setInterval(() => sfx.count(ci++), 70); await countTo($('.rd-fs b'), 0, score, Math.min(1400, 500 + score)); clearInterval(ct);
     busy = false; ui();
   }
-  const pfHtml = (r) => { const d = data(); return '<div class="rk-pf">' + (r.pf && d.pfImg ? '<img alt="" src="' + esc(d.pfImg(r.pf)) + '" onerror="this.style.visibility=\'hidden\'">' : '<img alt="" style="visibility:hidden">') + (r.fr && d.frImg ? '<img class="ff" alt="" src="' + esc(d.frImg(r.fr)) + '">' : '') + '</div>'; };
+  const pfHtml = (r) => { const d = data(); return '<div class="rk-pf">' + (d.pfImg ? '<img alt="" src="' + esc(d.pfImg(r.pf || '3001')) + '" onerror="this.style.visibility=\'hidden\'">' : '<img alt="" style="visibility:hidden">') + (r.fr && d.frImg ? '<img class="ff" alt="" src="' + esc(d.frImg(r.fr)) + '">' : '') + '</div>'; };
   const rkRow = (r, total, bottom) => { const t = r.rank <= 3 ? ' t' + r.rank : '', pct = total ? r.rank / total * 100 : 0;
     const no = bottom ? (r.rank <= 100 ? r.rank + '위' : pct.toFixed(pct < 10 ? 2 : 1) + '%') : r.rank + (r.rank <= 3 ? '<small>' + ['ST', 'ND', 'RD'][r.rank - 1] + '</small>' : '');
     return '<div class="rd-rk' + t + (r.me && !bottom ? ' me' : '') + '"><div class="rk-n">' + no + '</div>' + pfHtml(r) + '<div class="rk-nm">' + esc(r.nick) + (r.ai ? ' <small style="font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;background:#3d8bff;color:#fff;vertical-align:middle">AI</small>' : '') + '</div><div class="rk-sc">' + fmt(r.sc) + '억</div><button type="button" class="rk-dk" data-r="dk" title="덱 보기" aria-label="덱 보기">☰</button>' +
