@@ -83,16 +83,17 @@
   if (typeof document === 'undefined') { self.onmessage = (e) => self.postMessage({ id: e.data.id, r: solve(e.data.q) }); return; }
 
   /* ---------- 상태 ---------- */
-  const SRC = document.currentScript && document.currentScript.src, KEY = 'dorosync-coll2', still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const SRC = document.currentScript && document.currentScript.src, KEY = 'dorosync-coll2';
   const int = (v, a, b, d) => (Number.isFinite(+v) ? Math.max(a, Math.min(b, Math.floor(+v))) : d), fmt = (n) => Math.round(n).toLocaleString('ko-KR');
   const inv = () => KIT.map((k) => { try { return window.doroInvGet ? int(window.doroInvGet(k[2]), 0, 999999, 0) : 0; } catch (e) { return 0; } });
   const pos = (o) => { const g = o && REQ[o.g] ? o.g : 'R', lv = int(o && o.lv, 0, 15, 0); return { g, lv, exp: lv >= 15 ? 0 : Math.floor(int(o && o.exp, 0, REQ[g] - 100, 0) / 100) * 100, left: [0, 1, 2].map((i) => int(((o && o.left) || [])[i], 0, 999999, 0)) }; };
   let S, root = null, R = null, busy = false, auto = false, wk = null, qid = 0, token = 0;
   { let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { o = {}; }
-    S = Object.assign(pos(o), { base: pos(o.base || o), mode: o.mode === 'free' ? 'free' : 'own', n: int(o.n, 0, 1e6, 0), hit: (Array.isArray(o.hit) ? o.hit : []).filter((x) => Array.isArray(x)).map((x) => [int(x[0], 0, 1e6, 0), int(x[1], 0, 2, 0), x[2] === 'SR' ? 'SR' : 'R', int(x[3], 0, 15, 0), int(x[4], 0, 15, 0)]).slice(-6), sig: String(o.sig || ''), sel: -1, msg: '' }); }
+    S = Object.assign(pos(o), { base: pos(o.base || o), mode: o.mode === 'free' ? 'free' : 'own', n: int(o.n, 0, 1e6, 0), hit: (Array.isArray(o.hit) ? o.hit : []).filter((x) => Array.isArray(x)).map((x) => [int(x[0], 0, 1e6, 0), int(x[1], 0, 2, 0), x[2] === 'SR' ? 'SR' : 'R', int(x[3], 0, 15, 0), int(x[4], 0, 15, 0)]).slice(-6), sig: String(o.sig || ''), sel: -1, rep: 1, msg: '' }); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ g: S.g, lv: S.lv, exp: S.exp, left: S.left, base: S.base, mode: S.mode, n: S.n, hit: S.hit, sig: S.sig })); } catch (e) { /* 저장 불가 */ } };
-  const mark = () => { S.base = pos(S); S.n = 0; S.hit = []; S.msg = ''; S.sel = -1; };
+  const mark = () => { S.base = pos(S); S.n = 0; S.hit = []; S.msg = ''; S.sel = -1; S.rep = 1; };
   const uses = (a) => a.map((x) => Math.floor(x / NEED)), can = (i) => S.mode === 'free' || S.left[i] >= NEED;
+  const maxRep = (k) => (k < 0 || S.lv >= 15 ? 0 : Math.min(Math.ceil((REQ[S.g] - S.exp) / KIT[k][1]), S.mode === 'own' ? uses(S.left)[k] : 99)); /* 다음 단계까지 쓸 수 있는 최대 횟수(보유 키트는 가진 수량까지) */
   const cur = () => (S.sel >= 0 && can(S.sel) ? S.sel : R && R.k >= 0 ? R.k : -1);
 
   /* ---------- 추천 ---------- */
@@ -121,49 +122,59 @@
       for (;;) { freePlan(g, lv, exp).seq.forEach(([k, l]) => { const z = L[L.length - 1]; if (z && z.g === g && z.k === k) z.b = l; else if (!z || z.g !== g || z.b !== l) L.push({ g, k, a: l, b: l }); }); const n = NEXT[g + Math.floor(lv / 5) * 5]; if (!n) break; g = secG(n); lv = secL(n); exp = 0; }
       return '<ol class="co-plan">' + L.map((x) => '<li><span>' + x.g + ' ' + range(x.a, x.b) + '</span><b><img alt="" src="' + KIT[x.k][3] + '">' + KIT[x.k][0] + '</b></li>').join('') + '</ol>';
     }
-    R.seq.forEach(([k, l]) => { let z = L[L.length - 1]; if (!z || z.l !== l) L.push(z = { l, r: [] }); const y = z.r[z.r.length - 1]; if (y && y[0] === k) y[1]++; else z.r.push([k, 1]); });
+    R.seq.forEach(([k, l]) => { if (l === S.lv) return; let z = L[L.length - 1]; if (!z || z.l !== l) L.push(z = { l, r: [] }); const y = z.r[z.r.length - 1]; if (y && y[0] === k) y[1]++; else z.r.push([k, 1]); });
     const M = []; L.forEach((x) => { const z = M[M.length - 1]; if (z && z.r.length === 1 && x.r.length === 1 && z.r[0][0] === x.r[0][0]) { z.b = x.l; z.r[0][1] += x.r[0][1]; } else M.push({ l: x.l, b: x.l, r: x.r }); }); /* 같은 키트만 쓰는 단계는 한 줄로 */
-    return '<ol class="co-plan">' + M.map((x) => '<li><span>' + S.g + ' ' + range(x.l, x.b) + '</span><b>' + x.r.map(([k, n]) => '<i title="' + KIT[k][0] + '"><img alt="' + KIT[k][0] + '" src="' + KIT[k][3] + '">' + n * NEED + '</i>').join('') + '</b></li>').join('') + '</ol>';
+    return !M.length ? '' : '<ol class="co-plan">' + M.map((x) => '<li><span>' + S.g + ' ' + range(x.l, x.b) + '</span><b>' + x.r.map(([k, n]) => '<i title="' + KIT[k][0] + '"><img alt="' + KIT[k][0] + '" src="' + KIT[k][3] + '">' + n * NEED + '</i>').join('') + '</b></li>').join('') + '</ol>';
+  }
+  const HUE = ['파랑', '보라', '노랑'];
+  function now() { // 이번 단계에서 쓸 순서: 노랑 1 → 보라 2 → 나머지 파랑 (숫자 = 강화 횟수)
+    const L = []; R.seq.forEach(([k, l]) => { if (l !== S.lv) return; const z = L[L.length - 1]; if (z && z[0] === k) z[1]++; else L.push([k, 1]); });
+    return L.map(([k, n], i) => '<span class="co-c' + k + '">' + (i && i === L.length - 1 && n > 1 ? '나머지 ' + HUE[k] : HUE[k] + ' ' + n) + '</span>').join('<i>→</i>');
   }
   function head() {
     if (S.lv >= 15) return S.g === 'SR' ? ['SR 15단계', '완료'] : ['SR 5단계로 변환', 'R 15단계'];
     if (S.mode === 'own' && !uses(S.left).some((x) => x > 0)) return ['보유 키트를 입력하세요', '키트 10개 = 1회'];
     if (!R) return ['계산 중', '&nbsp;']; const k = cur(); if (k < 0) return ['키트가 부족해요', '&nbsp;'];
-    if (S.mode === 'free') return [KIT[k][0] + ' 키트', '대성공 ' + GS[S.g][S.lv][k] + '%'];
-    return [KIT[k][0] + ' 키트', (R.near ? (S.g + ' ' + (Math.floor(S.lv / 5) + 1) * 5) : 'SR 15') + '단계 달성 ' + pct(R.q[k])];
+    if (S.mode === 'free') return [now(), '대성공 ' + GS[S.g][S.lv][k] + '%'];
+    return [now(), (R.near ? (S.g + ' ' + (Math.floor(S.lv / 5) + 1) * 5) : 'SR 15') + '단계 달성 ' + pct(R.q[k])];
   }
   function draw() {
     if (!root) return; const max = S.lv >= 15, k = cur(), h = head(), req = REQ[S.g], dis = busy || auto ? ' disabled' : '', a = document.activeElement, keep = a && root.contains(a) ? (a.id ? '#' + a.id : a.dataset.co ? '[data-co="' + a.dataset.co + '"]' : a.dataset.cok ? '[data-cok="' + a.dataset.cok + '"]' : '') : '';
-    const last = S.msg || '&nbsp;';
+    const last = S.msg || '&nbsp;', mr = maxRep(k); if (!auto) S.rep = Math.max(1, Math.min(S.rep, mr)); const step = (c, n, off, l) => '<button type="button" data-co="' + c + '" aria-label="' + l + '"' + (dis || (off ? ' disabled' : '')) + '>' + n + '</button>', now = auto === 'rep' ? S.at : S.rep, all = auto === 'rep' ? S.rep : mr;
     root.innerHTML = '<div class="card co"><h2 class="co-sr">소장품 강화</h2><div class="co-seg" role="group" aria-label="키트 기준">' + [['own', '보유 키트'], ['free', '무한 키트']].map(([m, n]) => '<button type="button" data-co="' + m + '" aria-pressed="' + (S.mode === m) + '"' + dis + '>' + n + '</button>').join('') + '</div>' +
       '<div class="co-now"><select id="co-g" aria-label="등급"' + dis + '>' + opts([['R', 'R'], ['SR', 'SR']], S.g) + '</select><select id="co-l" aria-label="단계"' + dis + '>' + opts(Array.from({ length: 16 }, (_, i) => [i, i + '단계']), S.lv) + '</select></div>' +
       '<div class="co-bar"><i style="width:' + (max ? 100 : S.exp / req * 100) + '%"></i></div>' +
       (max ? '<div class="co-exp">&nbsp;</div>' : '<div class="co-exp"><select id="co-e" aria-label="경험치"' + dis + '>' + opts(Array.from({ length: req / 100 }, (_, i) => [i * 100, fmt(i * 100)]), S.exp) + '</select> / ' + fmt(req) + '</div>') +
       '<p class="co-msg' + (/^대성공/.test(S.msg) ? ' hit' : '') + '" role="status">' + last + '</p>' +
       '<div class="co-head"><strong>' + h[0] + '</strong><span>' + h[1] + '</span></div>' +
-      (max ? '' : '<div class="co-kits">' + KIT.map((x, i) => '<div class="co-kit' + (i === k ? ' on' : '') + '"><button type="button" data-cok="' + i + '" aria-pressed="' + (i === k) + '"' + (dis || (can(i) ? '' : ' disabled')) + '>' + (R && R.k === i ? '<em>추천</em>' : '') + '<img alt="" src="' + x[3] + '"><b>' + x[0] + '</b><small>' + GS[S.g][S.lv][i] + '%</small></button>' + (S.mode === 'own' ? '<input type="number" inputmode="numeric" min="0" id="co-n' + i + '" value="' + S.left[i] + '" aria-label="' + x[0] + ' 보유"' + dis + '>' : '') + '</div>').join('') + '</div>') +
-      '<div class="co-act">' + (max ? (S.g === 'R' ? '<button type="button" class="co-go" data-co="cv">변환</button>' : '') : '<button type="button" class="co-go" data-co="one"' + (dis || (k < 0 ? ' disabled' : '')) + '>강화</button><button type="button" class="co-ln" data-co="auto"' + (!auto && (busy || k < 0) ? ' disabled' : '') + '>' + (auto ? '멈춤' : '대성공까지 추천대로') + '</button>') + (S.n ? '<button type="button" class="co-ln" data-co="undo"' + dis + '>처음으로</button>' : '') + '</div>' +
+      (max ? '' : '<div class="co-kits">' + KIT.map((x, i) => '<div class="co-kit' + (i === k ? ' on' : '') + '"><button type="button" data-cok="' + i + '" aria-pressed="' + (i === k) + '"' + (dis || (can(i) ? '' : ' disabled')) + '>' + (R && R.k === i ? '<em>추천</em>' : '') + '<img alt="" src="' + x[3] + '"><b><i class="co-d co-c' + i + '"></i>' + x[0] + '</b><small>' + GS[S.g][S.lv][i] + '%</small></button>' + (S.mode === 'own' ? '<input type="number" inputmode="numeric" min="0" id="co-n' + i + '" value="' + S.left[i] + '" aria-label="' + x[0] + ' 보유"' + dis + '>' : '') + '</div>').join('') + '</div>') +
+      (max ? '' : '<div class="co-rep" role="group" aria-label="강화 횟수">' + step('min', 'MIN', S.rep <= 1, '최소') + step('dec', '−', S.rep <= 1, '한 번 줄이기') + '<span>' + (mr || auto ? now + ' / ' + all : '0') + '</span>' + step('inc', '+', S.rep >= mr, '한 번 늘리기') + step('max', 'MAX', S.rep >= mr, '최대') + '</div>') +
+      '<div class="co-act">' + (max ? (S.g === 'R' ? '<button type="button" class="co-go" data-co="cv">변환</button>' : '') : '<button type="button" class="co-go" data-co="one"' + (dis || (k < 0 ? ' disabled' : '')) + '>강화' + (k < 0 ? '' : ' · ' + S.rep * NEED + '개') + '</button><button type="button" class="co-ln" data-co="auto"' + (!auto && (busy || k < 0) ? ' disabled' : '') + '>' + (auto ? '멈춤' : '대성공까지 추천대로') + '</button>') + (S.n ? '<button type="button" class="co-ln" data-co="undo"' + dis + '>처음으로</button>' : '') + '</div>' +
       (S.hit.length ? '<ol class="co-hit">' + S.hit.map((x) => '<li><b>' + x[0] + '번째</b> ' + KIT[x[1]][0] + '<span>' + x[2] + ' ' + x[3] + ' → ' + x[4] + '단계</span></li>').join('') + '</ol>' : '') + guide() + '</div>';
     if (keep) { const e = $(keep); if (e && !e.disabled) e.focus({ preventScroll: true }); }
   }
 
   /* ---------- 한 번씩 강화 ---------- */
-  const wait = (ms) => new Promise((ok) => setTimeout(ok, still() ? Math.min(ms, 250) : ms));
+  const TICK = 760, wait = (ms) => new Promise((ok) => setTimeout(ok, Math.max(0, ms))); /* 인게임 영상 실측: 0.76초마다 한 칸씩 단숨에 오름. 단계가 오르거나 대성공이면 게이지가 다 찬 채 0.76초 뒤 결과 */
   async function one() { // 결과: 멈춰야 하면 true(대성공·5의 배수 단계·끝)
-    const k = cur(); if (busy || k < 0 || S.lv >= 15) return true; busy = true; const f = { g: S.g, lv: S.lv, exp: S.exp }, to = { g: S.g, lv: S.lv, exp: S.exp }, hit = use(to, k); S.msg = ''; draw();
-    const bar = $('.co-bar'), i = bar && bar.firstChild; if (i) { bar.classList.add('run'); void i.offsetWidth; i.style.width = Math.min(100, (f.exp + KIT[k][1]) / REQ[f.g] * 100) + '%'; }
-    await wait(1000); if (hit && root.isConnected && i) { bar.classList.add('hit'); i.style.width = '100%'; await wait(700); }
+    const k = cur(); if (busy || k < 0 || S.lv >= 15) return true; busy = true; const f = { g: S.g, lv: S.lv }, to = { g: S.g, lv: S.lv, exp: S.exp }, hit = use(to, k); S.msg = '';
+    if (hit || to.lv > f.lv) { draw(); const b = $('.co-bar'); if (b) { b.classList.add('pop'); b.firstChild.style.width = '100%'; if (hit) b.classList.add('hit'); } await wait(TICK); }
     Object.assign(S, to, { sel: -1 }); S.n++; if (S.mode === 'own') S.left[k] -= NEED;
     S.msg = hit ? '대성공 ' + f.lv + ' → ' + S.lv + '단계' : S.lv > f.lv ? S.n + '번째 · ' + S.lv + '단계' : S.n + '번째 · +' + fmt(KIT[k][1]); if (hit) S.hit.push([S.n, k, f.g, f.lv, S.lv]);
-    busy = false; save(); await refresh(); return hit || Math.floor(S.lv / 5) > Math.floor(f.lv / 5);
+    save(); await ask(); busy = false; if (auto) S.sel = auto === 'rep' && can(k) ? k : -1; draw(); if (S.lv === f.lv) { const b = $('.co-bar'); if (b) b.classList.add('pop'); } return hit || Math.floor(S.lv / 5) > Math.floor(f.lv / 5);
   }
-  async function run() { auto = true; S.sel = -1; while (auto && root.closest('.tab.on')) { if (await one()) break; await wait(500); } auto = false; draw(); }
+  async function reps() { // 고른 키트로 고른 횟수만큼 한 번씩. 단계가 오르거나 대성공이면 멈추고 남은 키트는 쓰지 않음
+    const k = cur(), n = S.rep, lv = S.lv; if (k < 0) return; auto = 'rep';
+    for (S.at = 1; auto && root.closest('.tab.on'); S.at++) { S.sel = k; const t0 = Date.now(), end = await one(); if (end || S.lv !== lv || S.at >= n || !can(k)) break; await wait(TICK - (Date.now() - t0)); }
+    auto = false; S.sel = -1; S.rep = 1; draw();
+  }
+  async function run() { auto = 'rec'; S.sel = -1; S.rep = 1; while (auto && root.closest('.tab.on')) { const t0 = Date.now(); if (await one()) break; await wait(TICK - (Date.now() - t0)); } auto = false; draw(); }
   function onClick(e) {
     const t = e.target.closest('[data-cok],[data-co]'); if (!t || t.disabled) return;
     if (t.dataset.cok) { S.sel = +t.dataset.cok; draw(); return; }
-    const a = t.dataset.co; if (a === 'auto' && auto) { auto = false; draw(); return; } if (busy || auto) return;
-    if (a === 'one') one(); else if (a === 'auto') run();
-    else { if (a === 'own' || a === 'free') { S.mode = a; S.sel = -1; } else if (a === 'cv') { Object.assign(S, { g: 'SR', lv: 5, exp: 0, msg: '' }); } else if (a === 'undo') { Object.assign(S, pos(S.base)); mark(); } save(); refresh(); }
+    const a = t.dataset.co; if (a === 'auto' && auto) { auto = false; return; } if (busy || auto) return;
+    if (a === 'one') reps(); else if (/^(min|dec|inc|max)$/.test(a)) { const m = maxRep(cur()); S.sel = cur(); S.rep = a === 'min' ? 1 : a === 'max' ? m : Math.max(1, Math.min(m, S.rep + (a === 'inc' ? 1 : -1))); draw(); } else if (a === 'auto') run();
+    else { if (a === 'own' || a === 'free') { S.mode = a; S.sel = -1; S.rep = 1; } else if (a === 'cv') { Object.assign(S, { g: 'SR', lv: 5, exp: 0, msg: '' }); } else if (a === 'undo') { Object.assign(S, pos(S.base)); mark(); } save(); refresh(); }
   }
   function onChange(e) {
     const t = e.target; if (busy || auto) return;
@@ -175,5 +186,5 @@
     const v = inv(), s = v.join(); if (!busy && !auto && s !== S.sig) { S.sig = s; if (v.some((x) => x)) { S.left = v; mark(); } save(); } /* 인벤토리가 바뀌면 그 수량으로 다시 시작 */
     if (!busy && !auto) refresh();
   }
-  window.doroColl = { mount, art: () => '<img class="lb-co1" alt="" src="' + KIT[1][3] + '">' };
+  window.doroColl = { mount, art: () => '<img class="lb-co1" alt="" src="assets/img/coll-case.webp">' };
 })();
