@@ -1655,6 +1655,8 @@
     const T = TTG[id] || [n.w === 'SR' ? [0, 0, 0, 0, h] : n.w === 'RL' ? [h, h] : [h]];
     return L.map(([f, c], j) => [f + 12, c, T[j % T.length]]).filter((e) => e[0] <= TMAX + 12);
   }
+  /* 버스트 재진입: 티아·앨리스 : 원더랜드 바니·루피 : 윈터 쇼퍼·아비스타·아니스 : 스타 = 1단계, 차임·바이퍼(애장품) = 2단계. 브래디 : 산타 슈톨렌은 쿠키 10개가 모여야 해서 첫 버스트에는 없음 */
+  const RE = { c451: 1, c195: 1, c203: 1, c441: 1, c017: 1, c331: 2, c112: 2 };
   /* 덱의 1·2·3버스트가 켜지는 프레임. foe = 상대 덱(자칼·홍련이 있을 때만 결과가 달라짐), df = 방어 쪽 */
   function burstTime(D0, foe0, df) {
     const nid = (x) => { const n = E.get(x); return n ? n.id.replace('treasure', '') : x; }, deck = D0.map(nid), foe = foe0 && foe0.map(nid);
@@ -1671,12 +1673,12 @@
       });
     }
     let sum = 0, full = 0; ev.sort((a, b) => a[0] - b[0]).some(([f, c]) => (sum = Math.round((sum + c) * 1e4) / 1e4) >= 99.9995 && (full = f)); if (!full) return null;
-    /* 쓰는 순서: 단계마다 쓸 수 있는 니케 중 가장 왼쪽. 레드 후드는 1·2·3버스트 모두 가능(한 번만). 티아·아니스 : 스타는 1버스트를 한 번 더 켤 수 있음. 1버스트가 없으면 라피 : 레드 후드가 대신 */
+    /* 쓰는 순서: 단계마다 쓸 수 있는 니케 중 가장 왼쪽. 레드 후드는 1·2·3버스트 모두 가능(한 번만). 재진입(RE) 니케가 쓰면 같은 단계를 다른 니케가 한 번 더 씀(없으면 거기서 멈춤). 아니스 : 스타는 다른 1버스트 니케가 있을 때만 재진입. 1버스트가 없으면 라피 : 레드 후드가 대신 */
     const B = N.map((n) => n.b), no1 = !B.some((b) => b === 1), rrh = (k) => no1 && deck[k] === 'c016' && B.filter((y) => y === 3).length > 1,
       at = (b, ...not) => B.findIndex((x, i) => not.indexOf(i) < 0 && (x === 0 || (rrh(i) ? b === 1 : x === b)));
-    const a = at(1), two = deck[a] === 'c451' || deck[a] === 'c017', a2 = two ? at(1, a) : -1, b2 = at(2, a, a2);
-    let ch = a2 >= 0 ? [a, a2, b2, at(3, a, a2, b2)] : [a, b2, at(3, a, b2)]; if (ch.indexOf(-1) >= 0 || (deck[a] === 'c451' && a2 < 0)) ch = []; /* 1·2·3버스트가 이어지지 않으면 충전만 */
-    return { full, rows, all: [...new Set(ev.map((e) => e[0]))].filter((f) => f <= full), rl: (RLN.find((r) => full <= r[0]) || ['', ''])[1], cast: ch.map((i, j) => ({ id: deck[i], b: ch.length === 4 ? [1, 1, 2, 3][j] : j + 1, f: full + (df ? 26 : 24) + 32 * j })) };
+    const re = (i, b) => RE[deck[i]] === b && (deck[i] !== 'c017' || B.some((x, k) => k !== i && x === 1));
+    let ch = [], cb = []; for (let b = 1; b <= 3 && ch; b++) for (;;) { const i = at(b, ...ch); if (i < 0) { ch = []; b = 9; break; } ch.push(i); cb.push(b); if (!re(i, b)) break; } /* 1·2·3버스트가 이어지지 않으면 충전만 */
+    return { full, rows, all: [...new Set(ev.map((e) => e[0]))].filter((f) => f <= full), rl: (RLN.find((r) => full <= r[0]) || ['', ''])[1], cast: ch.map((i, j) => ({ id: deck[i], b: cb[j], f: full + (df ? 26 : 24) + 32 * j })) };
   }
 
   /* 니케를 쓰는 이유(태그). 자료 = arena-data.js 의 tg [[태그, 설명, …], …] (tools/arena/skill_tags.py). [이름, 색, 아이콘] */
@@ -1813,7 +1815,7 @@
     const mx = Math.max(...[ra, rb].map((r) => Math.max(r.full, ...r.cast.map((c) => c.f)))) + 14, X = (f) => (f / mx * 100).toFixed(2) + '%', W = Math.min(1080, innerWidth) - (innerWidth > 600 ? 210 : 138), gp = innerWidth > 600 ? 46 : 31, tt = 32 / mx * W < (innerWidth > 600 ? 46 : 29), has = (id) => A.concat(B).some((x) => { const n = E.get(x); return n && n.id.replace('treasure', '') === id; });
     const dots = (F, to) => { let p = -9; return F.filter((f) => f <= to && (f - p >= 4) && ((p = f), 1)).map((f) => '<i data-f="' + f + '" style="left:' + X(f) + '"></i>').join(''); }, bar = (a, b) => '<u style="left:' + X(a) + ';width:' + ((b - a) / mx * 100).toFixed(2) + '%"></u>';
     const side = (D, r, c, t) => D.map((x, i) => { const F = (r.rows[i] || []).filter((f) => f <= r.full); return '<div class="r c' + i + '" data-n="' + esc(nameOf(x)) + '"><span>' + esc(nameOf(x)) + '</span><span class="t">' + (F.length ? bar(F[0], F[F.length - 1]) + dots(F, r.full) : '') + '</span></div>'; }).join('')
-      + '<div class="r sum ' + c + '" data-n="' + t + '"><span>' + t + '<small>' + r.full + 'f 충전</small></span><span class="t">' + bar(r.all[0], r.full) + dots(r.all, r.full) + (r.cast.length ? bar(r.cast[0].f, r.cast[r.cast.length - 1].f) : '') + r.cast.map((q, j) => (tt ? '<i data-f="' + q.f + '" data-n="' + esc(nameOf(q.id)) + ' ' + q.b + '버스트" style="left:' + X(q.f) + '"></i>' : '') + '<b style="left:' + (tt ? 'calc(clamp(' + gp * 1.5 + 'px,' + X(r.cast[Math.min(1, r.cast.length - 1)].f) + ',100% - ' + (gp * 1.5 - 8) + 'px) + ' + (j - 1) * gp + 'px)' : X(q.f)) + '" data-f="' + q.f + '" data-n="' + esc(nameOf(q.id)) + ' ' + q.b + '버스트">' + mini(q.id).replace(/ title="[^"]*"/, '') + '<em>' + q.f + 'f</em></b>').join('') + '</span></div>';
+      + '<div class="r sum ' + c + '" data-n="' + t + '"><span>' + t + '<small>' + r.full + 'f 충전</small></span><span class="t">' + bar(r.all[0], r.full) + dots(r.all, r.full) + (r.cast.length ? bar(r.cast[0].f, r.cast[r.cast.length - 1].f) : '') + r.cast.map((q, j) => (tt ? '<i data-f="' + q.f + '" data-n="' + esc(nameOf(q.id)) + ' ' + q.b + '버스트" style="left:' + X(q.f) + '"></i>' : '') + '<b style="left:' + (tt ? 'calc(clamp(' + gp * r.cast.length / 2 + 'px,' + X((r.cast[0].f + r.cast[r.cast.length - 1].f) / 2) + ',100% - ' + (gp * r.cast.length / 2 - 8) + 'px) + ' + (j - (r.cast.length - 1) / 2) * gp + 'px)' : X(q.f)) + '" data-f="' + q.f + '" data-n="' + esc(nameOf(q.id)) + ' ' + q.b + '버스트">' + mini(q.id).replace(/ title="[^"]*"/, '') + '<em>' + q.f + 'f</em></b>').join('') + '</span></div>';
     const V = RLN.filter((r, i) => i % 2 === 0 && r[0] <= mx).map((r) => ['rl', r[0], r[1]]); if (has('c280')) V.push(['ev', 108, '로산나']); if (has('c513')) V.push(['ev', 208, '머메이드 기절']);
     const T = []; for (let f = 0; f <= mx; f += 40 / mx * W < 27 ? 80 : 40) T.push('<i style="left:' + X(f) + '">' + f + '</i>');
     return '<div class="lg-fc' + (tt ? ' tt' : '') + '"><div class="ln">' + V.filter((v) => v[1] <= mx).map(([c, f, t]) => '<i class="' + c + '" style="left:' + X(f) + '"><b>' + t + '</b></i>').join('') + '<i class="a" style="left:' + X(ra.full) + '"></i><i class="b" style="left:' + X(rb.full) + '"></i></div>' + side(A, ra, 'a', nm ? nm[0] : '이 덱') + '<hr>' + side(B, rb, 'b', nm ? nm[1] : '상대') + '<div class="r ax"><span>프레임</span><span class="t">' + T.join('') + '</span></div></div>';
