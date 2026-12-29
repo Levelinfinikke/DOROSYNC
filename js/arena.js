@@ -124,6 +124,7 @@
     '#tab-arena .lg-dt{margin-top:8px}',
     '#tab-arena .lg-dt>summary{cursor:pointer;padding:8px 2px;font-size:14px;color:var(--muted)}',
     '#tab-arena .lg-dt>summary:hover{color:var(--ink)}',
+    '#tab-arena .lg-pgn{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}#tab-arena .lg-pgn b{min-width:46px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}#tab-arena .lg-pgn button{width:34px;height:34px;padding:0 0 5px;border:0;border-radius:8px;background:none;color:var(--text);font-size:22px;line-height:1;cursor:pointer}#tab-arena .lg-pgn button:hover{background:var(--accent-soft)}',
     '#tab-arena .lg-pops{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}',
     '#tab-arena .lg-pp{--cw:min(50px,calc((100vw - 96px)/5));display:grid;gap:8px;justify-items:center;padding:12px 10px 10px;border:1px solid var(--line);border-radius:14px;cursor:pointer}',
     '#tab-arena .lg-pops.df{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}#tab-arena .lg-pops.df .lg-pp{--cw:min(44px,calc((100vw - 96px)/5))}@media(max-width:600px){#tab-arena .lg-pops.df{gap:7px}#tab-arena .lg-pops.df .lg-pp{--cw:calc((100vw - 172px)/5);display:flex;align-items:center;justify-content:space-between;padding:8px 10px}#tab-arena .lg-pops.df .lg-pp small{width:74px;word-break:keep-all;text-align:center;line-height:1.5}}',
@@ -1623,12 +1624,32 @@
     B.forEach(([A, D, y]) => { const k = setKey(D), z = m.get(k) || [0, 0, 0]; z[0] += y - 1 + V(A, D); z[1]++; z[2] += y; m.set(k, z); });
     return { L: [...S.dk.values()].filter((c) => (m.get(c.k) || [0, 0, 0])[2]), v: (c) => { const z = m.get(c.k) || [0, 0]; return [...Q.values()].reduce((a, [A, n]) => a + n * (1 - V(A, c.deck)), 0) / (B.length || 1) + z[0] / (z[1] + 10); } };
   }
-  const defOk = () => DSk === deckStats() && DS.o === owned() && DS.x === exSet() && !!DS[3] && !!DS[5]; let dfsH = () => '';
+  const defOk = () => DSk === deckStats() && DS.o === owned() && DS.x === exSet() && !!DS[3] && !!DS[5]; let dfsH = () => '', df3H = () => '';
   function defSet(n) {
     const S = deckStats(), O = owned(), X = exSet(); if (DSk !== S || DS.o !== O || DS.x !== X) { DSk = S; DS = { o: O, x: X }; } if (DS[n]) return DS[n];
-    const C0 = [...S.dk.values()].filter((c) => c.d[1] >= 2 && c.d[0]), f = n === 3 ? defVal(S) : null, P = f ? [f.L, C0] : [C0], one = (ok) => { for (const L of P) { const r = defPick(ok ? L.filter(ok) : L, n, f && f.v); if (r.length) return r; } return []; };
+    const C0 = [...S.dk.values()].filter((c) => c.d[1] >= 2 && c.d[0]), f = n === 3 ? (DS.f = defVal(S)) : null, P = f ? [f.L, C0] : [C0], one = (ok) => { for (const L of P) { const r = defPick(ok ? L.filter(ok) : L, n, f && f.v); if (r.length) return r; } return []; };
     const my = O || X.size ? one((c) => !lacks(c.deck).length) : []; if (my.length) { my.my = true; return (DS[n] = my); } /* 연동했고 가진 니케로 n덱이 나오면 그것 */
     return (DS[n] = one());
+  }
+  /* 방덱 3덱 추천 후보 10세트(2026-12-29 사용자 제공). 블라블라 코드, 자리 순서대로. 5109|5186 = 에밀리아가 없으면 홍련 : 신살. 승패 기록이 아니므로 판 수·승률에는 넣지 않음 */
+  const DFSET = `5043 5170 5054 5169 1010/5134 5021 5051 5177 5066/5161 5109|5186 1021 5008 1020
+5161 1010 5008 1012 1020/5155 5007 5109|5186 5169 5021/5043 5054 1021 5066 5134
+1021 5111 5054 5170 5169/5043 5021 5051 5177 5066/5074 5148 5127 5008 1020
+5111 5054 5169 5007 5161/1021 5170 5066 5043 3004/5186 1010 5074 5008 1020
+5169 5008 5186 5054 5127/1021 5170 5161 5043 1020/5134 5021 5051 5177 5066
+5155 5054 5169 5066 5127/5074 5186 3004 5008 1020/1021 5043 5021 5148 5161
+5111 5170 5054 5161 5169/1021 5074 5043 5186 5134/5021 5177 5051 1020 5066
+5170 5066 5043 5045 5134/1021 5111 5054 5161 5169/5074 5186 5008 5021 1020
+5185 5169 5008 1010 5021/5177 5066 5051 5134 1020/1021 5043 5054 5186 5161
+5074 1020 5043 5186 5111/5155 5066 1010 1021 5021/5169 5008 5148 5054 5161`.split('\n').map((l) => l.split('/').map((d) => d.split(' ')));
+  let dfI = 0;
+  /* 기록에서 고른 3덱 + 후보 세트 → 못 쓰는 니케(미보유·안 키움)가 적은 것 먼저, 그다음 막을 가능성의 합이 큰 순 */
+  function defSets() {
+    const R = defSet(3); if (DS.L) return DS.L; dfI = 0;
+    const S = deckStats(), v = DS.f.v, no = (L) => L.reduce((a, c) => a + lacks(c.deck).length, 0), pk = (L) => ({ L, no: no(L), s: L.reduce((a, c) => a + v(c), 0) }), better = (a, b) => a.no - b.no || b.s - a.s;
+    const mk = (T, q) => pk(T.map((d) => { const deck = d.map((x) => { const o = x.split('|'); return (pickVariant(o[Math.min(q, o.length - 1)]) || {}).id; }); return { ...(S.dk.get(setKey(deck)) || { d: [0, 0] }), deck, k: setKey(deck) }; }));
+    const A = R.length ? [pk(R)] : []; DFSET.forEach((T) => { const V = (T.some((d) => d.some((x) => x.indexOf('|') > 0)) ? [mk(T, 0), mk(T, 1)] : [mk(T, 0)]).filter((x) => x.L.every((c) => c.deck.every(Boolean))).sort(better); if (V[0]) A.push(V[0]); });
+    const K = new Set(); return (DS.L = A.sort(better).filter((x) => { const k = x.L.map((c) => c.k).sort().join('/'); return !K.has(k) && K.add(k); }));
   }
   function defPick(L, n, v) {
     const C = L.map((c) => ({ c, s: v ? v(c) : (c.d[0] + 1) / (c.d[1] + 3), k: c.deck.map(canon) })).sort((a, b) => b.s - a.s || b.c.d[1] - a.c.d[1]).slice(0, 80);
@@ -2238,8 +2259,9 @@
     } else if (an) h = anHtml();
     else if (rank) h = rankHtml();
     else if (!reg) { /* 아무것도 안 넣었을 때: 지금 핫한 덱·방덱 순위(누르면 검색) */
-      const dfL = (c) => '방어 <b>' + c.d[0] + '승</b> ' + (c.d[1] - c.d[0]) + '패 · ' + pct(c.d), dfN = (c, i) => ['<b class="lg-no">' + (i + 1) + '</b>', dfL(c)], sec = (t, L, f, cl) => (L.length ? '<div class="lg-sec"><div class="lg-hh"><h2>' + t + '</h2></div><div class="lg-pops' + (cl || '') + '">' + L.map((c, i) => { const [no, sm] = f(c, i); return '<div class="lg-pp' + (no && !i ? ' n1' : '') + '" role="button" tabindex="0" data-lq-set="' + esc(c.deck.join(',')) + '" title="이 덱의 카운터 찾기">' + no + '<span>' + c.deck.map((t2) => pkCard(t2)).join('') + '</span><small>' + sm + '</small>' + ntLine(dkNote(c.deck)) + '</div>'; }).join('') + '</div></div>' : '');
-      const dfS = () => [3, 5].map((n) => sec(I_SHLD + (defSet(n).my ? '내 니케로 ' : '') + '방덱 ' + n + '덱 추천', defSet(n), (c) => ['', dfL(c)], ' df')).join(''); dfsH = dfS;
+      const dfL = (c) => !c.d[1] ? '방어 기록 없음' : '방어 <b>' + c.d[0] + '승</b> ' + (c.d[1] - c.d[0]) + '패 · ' + pct(c.d), dfN = (c, i) => ['<b class="lg-no">' + (i + 1) + '</b>', dfL(c)], sec = (t, L, f, cl, op) => (L.length ? '<div class="lg-sec"' + (op ? ' id="lg-d3"' : '') + '><div class="lg-hh"><h2>' + t + '</h2>' + (op || '') + '</div><div class="lg-pops' + (cl || '') + '">' + L.map((c, i) => { const [no, sm] = f(c, i); return '<div class="lg-pp' + (no && !i ? ' n1' : '') + '" role="button" tabindex="0" data-lq-set="' + esc(c.deck.join(',')) + '" title="이 덱의 카운터 찾기">' + no + '<span>' + c.deck.map((t2) => pkCard(t2, op && lacks(c.deck).indexOf(t2) >= 0 ? 'no' : '')).join('') + '</span><small>' + sm + '</small>' + ntLine(dkNote(c.deck)) + '</div>'; }).join('') + '</div></div>' : '');
+      const df3 = () => { const L = defSets(), x = L[dfI] || L[0]; return x ? sec(I_SHLD + ((owned() || exSet().size) && !x.no ? '내 니케로 ' : '') + '방덱 3덱 추천', x.L, (c) => ['', dfL(c)], ' df', '<span class="lg-pgn"><button type="button" data-dfp="-1" aria-label="이전 추천">‹</button><b>' + (dfI + 1) + ' / ' + L.length + '</b><button type="button" data-dfp="1" aria-label="다음 추천">›</button></span>') : ''; }; df3H = df3;
+      const dfS = () => df3() + sec(I_SHLD + (defSet(5).my ? '내 니케로 ' : '') + '방덱 5덱 추천', defSet(5), (c) => ['', dfL(c)], ' df'); dfsH = dfS;
       h = sec(I_FIRE + '지금 핫한 덱', popular(), (c) => ['', c.n + '판 · 승률 ' + pct([c.w, c.n])]) + sec(I_SHLD + '방덱 순위', defTop(), dfN) + (defOk() ? dfS() : '<div id="lg-dfs"></div>');
     }
     const NC = reg || rank ? 0 : st.vs ? 1 : Math.min(3, QS.filter((Q) => Q.length).length); /* PC: 상대 3명까지 나란히 */
@@ -2365,6 +2387,7 @@
     const nb = t.closest('[data-near]'); if (nb) { const k = nb.dataset.near, on = !NOPEN.has(k); if (on) NOPEN.add(k); else NOPEN.delete(k);
       document.querySelectorAll('#tab-arena [data-near]').forEach((b) => { if (b.dataset.near !== k) return; b.setAttribute('aria-expanded', on); const cd = b.closest('.lg-cd'), old = cd.querySelector('.lg-nr'); if (old) old.remove(); if (on) cd.insertAdjacentHTML('beforeend', nearHtml(k)); }); return true; }
     const ft = t.closest('[data-fight]'); if (ft) { const k = +ft.dataset.fight, L = (FG.go || []).slice(), i = L.indexOf(k); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else { while (L.length >= FG.mj) L.shift(); L.push(k); } FG.L = L; renderLog(); return true; } /* 다 찼으면 먼저 고른 상대(자동일 때는 이길 가능성이 낮은 상대)부터 빠짐 */
+    const dp = t.closest('[data-dfp]'); if (dp) { const n = defSets().length, w = dp.dataset.dfp; dfI = (dfI + +w + n) % n; $('#lg-d3').outerHTML = df3H(); const b = document.querySelector('#lg-d3 [data-dfp="' + w + '"]'); if (b) b.focus({ preventScroll: true }); return true; }
     const nd = t.closest('[data-need]'); if (nd) { st.need = nd.dataset.need; FG.L = null; save(); renderLog(); return true; }
     const mo = t.closest('[data-more]'); if (mo) { const k = mo.dataset.more; MORE[k] = Math.min(+mo.dataset.n, (MORE[k] || (k === 'rk' ? 30 : capOf(st.lqs.length))) + 40); renderLog(); return true; }
     if (t.closest('[data-exopen]')) { openPick('ex', 0); return true; }
