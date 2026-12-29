@@ -177,6 +177,14 @@
     const ev = B.E.filter((e) => e.lv && e.lv.k).map((e) => Object.assign(e.lv, { f: Math.max(0, Math.round(G(e.at) * 60)) })); share5(ev); const dead = new Array(10).fill(null); ev.forEach((e) => { if (e.k === 'kill') dead[e.to] = e.f; else if (e.k === 'rev') dead[e.to] = null; });
     return { id: B.t0, att: sw ? 0 : 1, face: mt.face, wpn: mt.wpn, ev, dead };
   }
+  const casts = (E) => [0, 1].map((s) => ['1', '2', '3'].map((k) => { const e = E.find((x) => x.t === s && x.k === k); return e ? { by: e.by, f: e.f, ex: !!e.exact } : null; }));
+  const downs = (E) => { const d = new Array(10).fill(null); E.forEach((e) => { if (e.k === 'kill') d[e.to] = e.f; else if (e.k === 'rev') d[e.to] = null; }); return d; };
+  const winner = (dn, end) => { const al = [0, 1].map((s) => dn.slice(s * 5, s * 5 + 5).filter((x) => x === null).length); return al[0] !== al[1] && (al[0] === 0 || al[1] === 0) ? (al[0] ? 0 : 1) : Math.abs(end[0] - end[1]) > 0.02 ? (end[0] > end[1] ? 0 : 1) : al[0] !== al[1] ? (al[0] > al[1] ? 0 : 1) : -1; };
+  /* 카드가 뜬 순서가 곧 일어난 순서: 몰려 나온 카드는 따로 잰 때가 몇 프레임 엇갈리므로, 순서가 뒤집힌 곳은 묶어서 같은 때로 맞춤(카운트다운으로 잰 버스트는 거의 안 움직임) */
+  function order(E) {
+    const P = []; E.forEach((e) => { let q = { g: e.g, w: e.exact ? 50 : e.ip ? 0.01 : 1, L: [e] }; while (P.length && P[P.length - 1].g > q.g) { const a = P.pop(); q = { g: (a.g * a.w + q.g * q.w) / (a.w + q.w), w: a.w + q.w, L: a.L.concat(q.L) }; } P.push(q); });
+    P.forEach((q) => q.L.forEach((e) => { e.g = q.g; e.f = Math.round(q.g * 60); }));
+  }
   function finish(B) {
     const sw = B.sv < 0; if (sw && !B.fx) { B.fx = 1; B.E.forEach((e) => { e.t = 1 - e.t; }); } /* 카드의 편: 빨강이 0 → 왼쪽이 0 */
     const { off, G, slow, halt, ck } = clock(B), mt = mats(B); if (!mt) return null; const { face, wpn } = mt, E = B.E.map((e) => card(e, e.t, mt)).filter(Boolean);
@@ -196,10 +204,9 @@
     const m1 = new Map(B.tm[1].map(([t, v]) => [t, v])), F3 = [0, 1].map((s) => cast[s].filter((e) => e.k === '3' && e.exact)[0]);
     if (F3[0] && F3[1]) { const ex = F3[0].exact - F3[1].exact, D = B.tm[0].filter(([t, v]) => m1.has(t) && Math.abs(t + v - 10 - F3[0].exact) < 0.1 && Math.abs(t + m1.get(t) - 10 - F3[1].exact) < 0.1).map(([t, v]) => v - m1.get(t)); if (D.length > 3) { const d = med(D), c = (F3[0].exact + F3[1].exact) / 2; if (Math.abs(d - ex) < 0.1) { F3[0].exact = c + d / 2; F3[1].exact = c - d / 2; } } }
     E.forEach((e) => { e.g = Math.max(0, G(e.exact || e.at - (pre[e.k] && pre[e.k].length ? med(pre[e.k]) : lg))); if (e.k === 'kill' && dead[e.to] !== null && Math.abs(dead[e.to] - e.at) < 0.6 && !rev) e.g = Math.max(0, G(Math.min(e.at - lg, dead[e.to]))); e.f = Math.round(e.g * 60); });
-    E.sort((a, b) => a.g - b.g || a.at - b.at);
-    const dn = new Array(10).fill(null); E.forEach((e) => { if (e.k === 'kill') dn[e.to] = e.f; else if (e.k === 'rev') dn[e.to] = null; });
-    const hp = B.hp.map(([t, a, b]) => [G(t), a, b]), hl = hp.slice(-12), end = [1, 2].map((k) => (hl.length ? med(hl.map((x) => x[k])) : 1)), al = [0, 1].map((s) => dn.slice(s * 5, s * 5 + 5).filter((x) => x === null).length);
-    const win = al[0] !== al[1] && (al[0] === 0 || al[1] === 0) ? (al[0] ? 0 : 1) : Math.abs(end[0] - end[1]) > 0.02 ? (end[0] > end[1] ? 0 : 1) : al[0] !== al[1] ? (al[0] > al[1] ? 0 : 1) : -1;
+    order(E);
+    const dn = downs(E);
+    const hp = B.hp.map(([t, a, b]) => [G(t), a, b]), hl = hp.slice(-12), end = [1, 2].map((k) => (hl.length ? med(hl.map((x) => x[k])) : 1)), win = winner(dn, end);
     /* 게이지가 꽉 찬 때 */
     const fl = B.gn.map((L) => { for (let i = 0; i + 2 < L.length; i++) if (L[i] > B.t0 + 0.8 && L[i + 2] - L[i] < 0.25) return Math.round(G(L[i]) * 60); return null; });
     const dieF = (i) => (dn[i] === null ? 1e9 : dn[i]), F6 = (t) => Math.round(G(t) * 60), stun = [], purge = [];
@@ -207,7 +214,68 @@
     [0, 1].forEach((s) => { const N = B.ib.length, md = (i, a, b) => med(B.ib.slice(a, b).map((x) => x[1][i])); let c = [], at = 0, big = 0; /* 같은 편 두 명 이상의 버프 아이콘이 한꺼번에 줄어든 때 */
       for (let k = 14; k < N - 14; k++) { const t = B.ib[k][0]; if (t - B.t0 < 0.8) continue; if (c.length && t - at > 0.12) { if (c.length > 1 && big) break; c = []; big = 0; } for (let i = s * 5; i < s * 5 + 5; i++) { if (c.indexOf(i) >= 0 || F6(t) + 12 >= dieF(i)) continue; const p = md(i, k - 9, k), q = md(i, k + 1, k + 11); if (p >= 14 && p - q >= 6 && q <= p * 0.8 && B.ib[k][1][i] <= (p + q) / 2) { if (!c.length) at = t; if (p - q >= 10) big = 1; c.push(i); } } }
       if (c.length > 1 && big) purge.push({ s, f: F6(at), to: c }); });
-    return { att: sw ? 0 : 1, stun, purge, fl, face, wpn, ev: E, dead: dn, hp, end, win, slow, halt, dim: B.dim, cast: cast.map((L) => ['1', '2', '3'].map((k) => { const e = L.filter((x) => x.k === k)[0]; return e ? { by: e.by, f: e.f, ex: !!e.exact } : null; })), dur: G(B.last), dbg: { st, dead, ck, off, t0: B.t0, lg, n: B.n } };
+    return { att: sw ? 0 : 1, stun, purge, fl, face, wpn, mt, ev: E, dead: dn, hp, end, win, slow, halt, dim: B.dim, cast: casts(E), dur: G(B.last), dbg: { st, dead, ck, off, t0: B.t0, lg, n: B.n } };
+  }
+
+  /* ---------- 전투 뒤에 여는 BATTLE LOG 창 ---------- */
+  /* 창 속 카드(가로 띠)는 안쪽 370×63, 간격 99(1920×1080 기준). 얼굴 위아래로 띠 색만 있는 줄이 카드마다 두 군데라 그 줄로 카드를 찾음 */
+  let G3 = null, G4 = null, G5 = null; const cv2 = () => document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function logFind(src) {
+    const [W, H] = dim(src); if (!W || !H) return null; { const g = G5 = G5 || cv2(); g.canvas.width = 160; g.canvas.height = 90; g.drawImage(src, 0, 0, 160, 90); const d = g.getImageData(0, 0, 160, 90).data; let a = 0, b = 0; for (let p = 0; p < d.length; p += 4) { const r = d[p], z = d[p + 2]; if (Math.min(r, d[p + 1], z) > 215) a++; else if (z - r > 50 || (r - z > 50 && r - d[p + 1] > 45)) b++; } if (a < 140 || b < 140) return null; } /* 작은 그림으로 먼저 거름 */
+    const w = Math.min(1280, W), q = W / w, h = Math.round(H / q), g = G3 = G3 || cv2(); if (g.canvas.width !== w || g.canvas.height !== h) { g.canvas.width = w; g.canvas.height = h; } g.drawImage(src, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, R = [], lt = (p) => Math.min(d[p], d[p + 1], d[p + 2]) > 165, side = (y, x, e) => { for (let k = 1; k < 5; k++) { const z = x + e * k; if (z >= 0 && z < w && lt((y * w + z) * 4)) return true; } return false; };
+    for (let y = 0; y < h; y++) { let a = 0, k = 0; for (let x = 0, p = y * w * 4; x <= w; x++, p += 4) { const r = d[p], b = d[p + 2], n = x === w ? 0 : b - r > 55 && b > 80 ? 1 : r - b > 55 && r - d[p + 1] > 50 && r > 85 ? 2 : 0; if (n === k) continue; if (k && x - a >= 110 && side(y, a, -1) && side(y, x - 1, 1)) R.push([y, a, x - a, k]); a = x; k = n; } }
+    if (R.length < 9) return null; let B = []; R.forEach((r) => { const L = R.filter((o) => Math.abs(o[1] - r[1]) <= 2 && Math.abs(o[2] - r[2]) <= 3); if (L.length > B.length) B = L; }); if (B.length < 9) return null;
+    const len = med(B.map((r) => r[2])), x0 = med(B.map((r) => r[1])), s = len / 370, G = []; B.forEach((r) => { const l = G[G.length - 1]; if (l && l.k === r[3] && r[0] - l.b <= 2) l.b = r[0]; else G.push({ a: r[0], b: r[0], k: r[3] }); });
+    const C = []; for (let i = 0; i + 1 < G.length; i++) if (G[i].k === G[i + 1].k && Math.abs(G[i + 1].b - G[i].a + 1 - 63 * s) <= Math.max(2, 3 * s)) { C.push({ y: (G[i].a + G[i + 1].b + 1) / 2 * q, c: G[i].k }); i++; }
+    if (C.length < 3) return null; const S = s * q, y0 = C[0].y; C.forEach((c) => { c.n = Math.round((c.y - y0) / (99 * S)); }); if (C.some((c) => Math.abs(c.y - y0 - c.n * 99 * S) > 6 * S)) return null;
+    /* 카드 왼쪽 흰 여백을 따라 창의 위아래 끝까지: 맨 위 카드는 86, 맨 아래 카드는 45 떨어져 있음 → 로그의 처음과 끝 */
+    const mx = Math.round(x0 - 85 * s), run = (y, e) => { let n = 0, k = 0; for (; y >= 0 && y < h && k < 3; y += e, n++) { const p = (y * w + mx) * 4; k = mx >= 0 && Math.min(d[p], d[p + 1], d[p + 2]) > 150 ? 0 : k + 1; } return (n - k) / s; }, l = C[C.length - 1];
+    if (Math.abs(run(Math.round(y0 / q - 31.5 * s), -1) - 86) < 4) C[0].top = true; if (Math.abs(run(Math.round(l.y / q + 31.5 * s), 1) - 45) < 4) l.end = true; return { S, x: x0 * q, C };
+  }
+  function logCard(src, L, c) { /* 가로 카드 → 전투 화면의 세로 카드와 같은 모양(57×165)으로 옮겨 같은 방법으로 읽음 */
+    const g = G4 = G4 || cv2(), m = G5 = G5 || cv2(), S = L.S, Y = c.y - 31.5 * S; g.canvas.width = 117; g.canvas.height = 32; g.drawImage(src, L.x + 68 * S, Y, 234 * S, 63 * S, 0, 0, 117, 32); const d = g.getImageData(0, 0, 117, 32).data; let n = 0; for (let y = 6; y < 26; y++) for (let x = 53; x < 64; x++) { const p = (y * 117 + x) * 4; if (Math.min(d[p], d[p + 1], d[p + 2]) > 190) n++; }
+    const z = new Float32Array(39 * 16 * 3); for (let k = 0; k < 3; k++) { const o = new Float32Array(117 * 32); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + k]; z.set(rs(o, 117, 0, 0, 117, 32, 39, 16), k * 624); }
+    m.canvas.width = 57; m.canvas.height = 165; m.fillStyle = c.c === 1 ? '#2a7ba0' : '#8c2b2b'; m.fillRect(0, 0, 57, 165); const D = (x, w, dx, dy, dw) => m.drawImage(src, L.x + x * S, c.y - w / 2 * S, w * S, w * S, dx, dy, dw, dw);
+    if (n >= 12) { D(68, 52, 3, 3, 51); D(163, 44, 7, 57, 44); D(250, 52, 3, 111, 51); } else { D(115, 52, 3, 32, 51); D(209, 44, 7, 89, 44); }
+    const e = m.getImageData(0, 0, 57, 165).data, im = new Uint8Array(57 * 165 * 3); for (let i = 0, j = 0; i < e.length; i += 4) { im[j++] = e[i]; im[j++] = e[i + 1]; im[j++] = e[i + 2]; } return { c: c.c, z: tp(z, 0, 0).z, im: [im], n: 1, top: c.top, end: c.end };
+  }
+  /* 스크롤하는 동안 본 카드들을 겹치는 카드로 이어 붙임. S = 이어진 토막들(끊기면 새 토막) */
+  function logs() {
+    let S = [];
+    const fit = (A, b, d, lo) => { let s = 0, n = 0; for (let i = 0; i < b.length; i++) { const a = A[i + d]; if (!a || !b[i]) continue; if (a.c !== b[i].c) return null; const v = dot(a.z, b[i].z); if (v < lo) return null; s += v; n++; } return n ? [s / n, n] : null; };
+    const join = (A, b) => { let r = null; for (let d = 1 - b.length; d < A.length; d++) { const f = fit(A, b, d, 0.75); if (f && (!r || f[1] * (f[0] - 0.7) > r.q)) r = { d, n: f[1], q: f[1] * (f[0] - 0.7) }; } return r && (r.n > 1 || r.q > 0.22) ? r : null; };
+    const put = (A, b, d) => { while (d < 0) { A.unshift(null); d++; } b.forEach((x, i) => { if (!x) return; const a = A[i + d]; if (!a) { while (A.length < i + d) A.push(null); A[i + d] = x; } else { a.z = x.z; a.n += x.n; a.top = a.top || x.top; a.end = a.end || x.end; if (a.im.length < 6) { a.im = a.im.concat(x.im).slice(0, 6); a.m = null; } } }); };
+    return {
+      get n() { return S.reduce((a, L) => a + L.filter(Boolean).length, 0); }, get S() { return S; }, clear() { S = []; },
+      push(src) { /* 창이 안 보이면 null, 보이면 새로 본 카드 수(로그의 처음·끝을 새로 알았을 때도 1) */
+        const L = logFind(src); if (!L) return null; const b = []; L.C.forEach((c) => { b[c.n] = logCard(src, L, c); }); for (let i = 0; i < b.length; i++) b[i] = b[i] || null; const n0 = this.n; let to = null, mk = () => S.map((A) => A.length + (A[0] && A[0].top ? 't' : '') + (A[A.length - 1] && A[A.length - 1].end ? 'e' : '')).join(), m0 = mk(); S.forEach((A) => { const r = join(A, b); if (r && (!to || r.q > to.r.q)) to = { A, r }; });
+        if (to) put(to.A, b, to.r.d); else S.push(b); for (let i = 0; i < S.length; i++) for (let j = S.length - 1; j > i; j--) { const r = join(S[i], S[j]); if (r && r.n > 1) { put(S[i], S[j], r.d); S.splice(j, 1); } } return this.n - n0 || (mk() !== m0 ? 1 : 0);
+      },
+    };
+  }
+  /* 창에서 읽은 카드(이어진 토막들 S)를 전투 r의 기록과 순서대로 맞춰 봄. q = 맞는 정도(0~1), f = 얼굴이 닮은 정도 */
+  function logFit(r, S) {
+    if (!r.mt || !r.ev.length) return { q: 0, f: 0, ok: false, A: [] }; const O = r.ev, A = [], F = []; let q = 0, N = 0;
+    S.forEach((L) => {
+      const E = []; let gap = 0; L.forEach((x) => { if (!x) { gap++; return; } x.m = x.m || new Map(); let o = x.m.get(r); if (o === undefined) x.m.set(r, o = card({ im: x.im, at: 0, n: x.n }, x.c === 1 ? r.att : 1 - r.att, r.mt)); if (o) { E.push(Object.assign({}, o, { gap, top: x.top, end: x.end })); gap = 0; F.push(o.fs); if (o.tg && o.k !== 'kill') F.push(Math.max(...o.tg)); } else gap++; }); const n = E.length, m = O.length; if (n < 2) return;
+      const sm = (a, b) => (a.t !== b.t || a.k !== b.k ? -9 : a.by === b.by && a.to === b.to ? 2 : a.by === b.by || a.to === b.to ? 0.9 : 0.4), M = Array.from({ length: n + 1 }, () => new Float32Array(m + 1)), P = []; for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) M[i][j] = Math.max(M[i - 1][j], M[i][j - 1], M[i - 1][j - 1] + sm(E[i - 1], O[j - 1]));
+      for (let i = n, j = m; i && j;) { if (M[i][j] === M[i - 1][j]) i--; else if (M[i][j] === M[i][j - 1]) j--; else { P.unshift([i - 1, j - 1]); i--; j--; } }
+      q += M[n][m] / 2; N += n; if (P.length > 1) A.push({ E, P });
+    });
+    q = N ? q / N : 0; const f = F.length ? med(F) : 0; return { q, f, ok: N > 2 && (q >= 0.6 || (q >= 0.3 && f >= 0.78)), A }; /* 같은 전투면 얼굴이 0.88~0.92, 다른 전투면 0.7 아래(영상 8개로 잼) */
+  }
+  /* 전투 r의 기록을 창에서 읽은 순서로 바꿈. 창에는 초 단위 때만 나오므로 프레임은 전투 중에 잰 것을 이어받고, 전투 중에 놓친 카드는 앞뒤 카드 사이로 둠 */
+  function relog(r, S) {
+    let all = false; for (let k = 0; k < S.length; k++) {
+      const { A } = logFit(r, [S[k]]); if (!A.length) continue; const { E, P } = A[0], O = r.ev, j0 = E[0].top ? 0 : P[0][1], j1 = E[E.length - 1].end ? O.length - 1 : P[P.length - 1][1]; if (!j0 && j1 === O.length - 1 && !E.some((e) => e.gap)) all = true;
+      P.forEach(([i, j]) => { const n = E[i], o = O[j]; Object.assign(n, { g: o.g, f: o.f, at: o.at, exact: o.exact, ok: 1, src: j }); if (n.tg) { const t = n.tg.slice().sort((a, b) => b - a); if (o.to != null && n.ft === o.ft && (t[0] < 0.5 || t[0] - n.tg[o.to % 5] < 0.04)) n.to = o.to; } if (n.fs - n.v[o.by % 5] < 0.04) n.by = o.by; });
+      E.forEach((n, i) => { if (n.ok) return; let a = i, b = i; while (a >= 0 && !E[a].ok) a--; while (b < E.length && !E[b].ok) b++; const x = E[a], y = E[b], u = x && y ? (i - a) / (b - a) : 0; n.ip = 1; n.g = x ? x.g + (y ? (y.g - x.g) * u : 0) : y.g; n.at = x ? x.at + (y ? (y.at - x.at) * u : 0) : y.at; });
+      const M = []; E.forEach((n, i) => { if (n.gap && i) { let a = i - 1, b = i; while (a >= 0 && E[a].src === undefined) a--; while (b < E.length && E[b].src === undefined) b++; if (a >= 0 && b < E.length) M.push(...O.slice(E[a].src + 1, E[b].src).slice(0, n.gap)); } M.push(n); }); /* 너무 빨리 내려서 못 읽은 자리에는 전투 중에 읽은 카드를 그대로 둠 */
+      const L = O.slice(0, j0).concat(M, O.slice(j1 + 1)); if (!L.some((e) => e.k === 'rev')) [0, 1].forEach((s) => { const K = E.filter((e) => e.k === 'kill' && e.ft === s), no = L.filter((e) => e.k === 'kill' && e.ft === s && K.indexOf(e) < 0).map((e) => e.to % 5); if (!K.length || K.length > 5) return; let b = -99, bp = null; perms(5, K.length, (p) => { let q = 0; p.forEach((i, j) => { q += K[j].tg[i] + (K[j].to % 5 === i ? 0.05 : 0) - (no.indexOf(i) >= 0 ? 1 : 0); }); if (q > b) { b = q; bp = p.slice(); } }); K.forEach((e, j) => { e.to = s * 5 + bp[j]; }); }); /* 한 니케는 한 번만 쓰러짐 */
+      order(L); r.ev = L;
+    }
+    r.dead = downs(r.ev); r.win = winner(r.dead, r.end); r.cast = casts(r.ev); if (all) r.lok = true; return all;
   }
 
   /* ---------- 얼굴 → 니케 ---------- */
@@ -237,7 +305,7 @@
       try { await v.play(); v.pause(); } catch (e) { /* iOS: 한 번 재생해야 장면이 그려짐 */ }
       if (!isFinite(v.duration)) await seek(1e7); const T = Math.min(600, isFinite(v.duration) ? v.duration : v.currentTime), S = [];
       for (const deep of [false, true]) { /* 흔한 배치로 못 찾으면 크기를 바꿔 가며 다시 */
-        let L = null, seg = null; for (let t = 0.2; t < T && !stop(); t += deep && !L ? 1.5 : 0.5) { if (!(await seek(t))) continue; opt.prog(0.4 * t / T); if (!L) L = locate(v, deep ? KS : null); const ok = L && vsAt(crop(v, L), 2)[0] > 0.6; if (ok) { if (!seg) S.push(seg = [t, t, L]); seg[1] = t; } else { if (seg && t - seg[1] > 1.6) seg = null; if (opt.onIdle) opt.onIdle(v); } await new Promise((r) => setTimeout(r, 0)); }
+        let L = null, seg = null, lgw = false; for (let t = 0.2; t < T && !stop(); t += lgw ? 0.25 : deep && !L ? 1.5 : 0.5) { if (!(await seek(t))) continue; opt.prog(0.4 * t / T); if (!L) L = locate(v, deep ? KS : null); const ok = L && vsAt(crop(v, L), 2)[0] > 0.6; if (ok) { lgw = false; if (!seg) S.push(seg = [t, t, L]); seg[1] = t; } else { if (seg && t - seg[1] > 1.6) seg = null; lgw = !!(opt.onLog && opt.onLog(v)); if (!lgw && opt.onIdle) opt.onIdle(v); } await new Promise((r) => setTimeout(r, 0)); }
         if (S.length) break;
       }
       const Q = S.filter((s) => s[1] - s[0] >= 2), tot = Q.reduce((a, s) => a + s[1] - s[0] + 1.5, 0); let done = 0;
@@ -263,12 +331,12 @@
     tr.addEventListener('ended', () => stop('end'));
     if (typeof MediaStreamTrackProcessor !== 'undefined') { rd = new MediaStreamTrackProcessor({ track: tr, maxBufferSize: 8 }).readable.getReader(); (async () => { for (;;) { const { value, done } = await rd.read(); if (done || !on) { if (value) value.close(); break; } try { one(value, value.timestamp / 1e6); } finally { if (keep) keep.close(); keep = null; if (R.on || !on) value.close(); else keep = value; } } })().catch(() => {}); } /* 탭이 게임에 가려져도 계속 옴 */
     else { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; v.play().catch(() => {}); vid = v; wk = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},25)'], { type: 'text/javascript' }))); wk.onmessage = () => { if (on && v.videoWidth) one(v, performance.now() / 1000); }; }
-    if (opt.onIdle) { tk = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},700)'], { type: 'text/javascript' }))); tk.onmessage = () => { const src = keep || (vid && vid.videoWidth ? vid : null); if (on && !R.on && src) opt.onIdle(src); }; } /* 전투 밖: 마지막 화면을 넘겨 줌(멈춘 화면은 새 장면이 안 옴) */
+    if (opt.onIdle) { let tn = 0, lgw = false; tk = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},233)'], { type: 'text/javascript' }))); tk.onmessage = () => { const src = keep || (vid && vid.videoWidth ? vid : null); if (!on || R.on || !src) return; tn++; if ((lgw || tn % 3 === 0) && opt.onLog) lgw = opt.onLog(src); if (!lgw && tn % 3 === 0) opt.onIdle(src); }; } /* 전투 밖: 마지막 화면을 넘겨 줌(멈춘 화면은 새 장면이 안 옴) */
     /* 화면이 멈춰 새 장면이 안 오면 전투가 끝난 것으로 봄 */
     let lp = 0, la = 0; const iv = setInterval(() => { if (!on) { clearInterval(iv); return; } if (R.on) { if (R.at === la) { if (++lp >= 4) { R.end(); opt.onState(R); lp = 0; } } else lp = 0; la = R.at; } }, 1000);
     return { stop, get on() { return on; } };
   }
   /* 로그 아이콘 그림(게임 화면에서 오린 것): 어두운 바탕은 투명하게 */
   function icon(k) { const v = dec(TPL.ic[k]), c = document.createElement('canvas'); c.width = 39; c.height = 38; const g = c.getContext('2d'), d = g.createImageData(39, 38), lo = k === 'rev' ? 75 : 62; for (let i = 0; i < v.length; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = Math.max(0, Math.min(255, (v[i] - lo) * 1.5)); } g.putImageData(d, 0, 0); return c.toDataURL(); }
-  window.doroBattle = { file, share, names, icon, _t: { reader, finish, locate, crop } };
+  window.doroBattle = { file, share, names, icon, logs, logFit, relog, _t: { reader, finish, locate, crop, logFind, logCard } };
 })();

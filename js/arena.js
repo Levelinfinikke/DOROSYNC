@@ -1837,7 +1837,7 @@
     });
     if (r.cast) r.cast.forEach((L, s) => L.forEach((x, k) => { const e = x && r.ev.find((q) => q.t === s && q.k === String(k + 1)); if (e) x.by = e.by; }));
   }
-  async function anAdd(r) { try { await anName(r); } catch (e) { r.ids = [E5(), E5()]; r.low = [[], []]; } r.no = AN.L.length ? AN.L[AN.L.length - 1].no + 1 : 1; AN.L.push(r); if (AN.L.length > 10) AN.L.shift(); AN.i = AN.L.length - 1; if (st.ltab === 'a') renderLog(); }
+  async function anAdd(r) { AN.lg = null; try { await anName(r); } catch (e) { r.ids = [E5(), E5()]; r.low = [[], []]; } r.no = AN.L.length ? AN.L[AN.L.length - 1].no + 1 : 1; AN.L.push(r); if (AN.L.length > 10) AN.L.shift(); AN.i = AN.L.length - 1; if (st.ltab === 'a') renderLog(); }
   /* ---------- 전투가 끝난 뒤 게임의 '전투 기록' 창(니케 이름이 나옴)이 보이면 읽어서, 얼굴로 잘못 읽은 니케를 고침 ---------- */
   const PK = { h: null, p: null, c: null, on: false }; /* on = 지금 화면에 기록 창이 있고 아직 못 읽은 칸이 있음 */
   function anPeek(src) { /* 화면 한 장 → 기록 창에서 읽은 것 또는 null. 창 찾기는 무거우므로 화면이 멈췄고 전에 찾아본 화면과 다를 때만 */
@@ -1856,21 +1856,33 @@
     [0, 1].forEach((s) => { const D = b.o ? 1 - s : s; Q[s].forEach((y, i) => { if (!y || !E.get(y)) return; const x = r.ids[D][i], same = x && canon(x) === canon(y); if (same && !r.low[D][i]) return; if (!same) { const j = r.ids[D].findIndex((z, k) => k !== i && z && canon(z) === canon(y)); if (j >= 0 && !Q[s][j]) { r.ids[D][j] = null; r.low[D][j] = true; } r.ids[D][i] = y; ch++; } r.low[D][i] = false; anLearn(r, D, i); }); });
     r.fix = r.low.every((d) => !d.some(Boolean)); anBy(r); return { r, ch };
   }
+  /* ---------- 전투 뒤 BATTLE LOG 창을 스크롤해 보여 주면 전투 순서를 그대로 고침 ---------- */
+  const evSig = (r) => r.ev.map((e) => [e.t, e.k, e.by, e.to].join()).join('|') + '/' + r.win;
+  function anLogFix(G) { /* G = 이어 붙인 카드들. 가장 잘 맞는 전투를 골라 고침 */
+    const L = AN.L.map((r) => Object.assign(window.doroBattle.logFit(r, G.S), { r })).filter((x) => x.ok).sort((a, b) => b.q + b.f - a.q - a.f || b.r.no - a.r.no), x = L[0]; if (!x) return null;
+    const r = x.r, a = evSig(r); if (G.r !== r) { G.r = r; G.ev = r.ev; } r.ev = G.ev.map((e) => Object.assign({}, e)); r.lok = false; window.doroBattle.relog(r, G.S); /* 스크롤할 때마다 창을 열기 전 기록에서 다시 맞춤(덜 읽은 상태가 쌓이지 않게) */ anBy(r); return { r, ch: evSig(r) !== a };
+  }
+  function anLog(src) { /* 화면 공유: 창이 보이는 동안 이어서 읽음 */
+    if (!AN.L.length) return false; const G = AN.lg = AN.lg || window.doroBattle.logs(), n = G.push(src);
+    if (n === null) { if (G.n && ++G.miss > 2) AN.lg = null; return !!(AN.lg && G.n); } G.miss = 0; if (!n && G.bad !== 1) return true; if (G.n < 3) return true;
+    const x = anLogFix(G); G.bad = x ? 0 : 1; if (!x) { AN.live = '읽은 전투와 다른 BATTLE LOG입니다'; anLvDraw(); return true; }
+    const r = x.r; AN.i = AN.L.indexOf(r); AN.lv = Object.assign({}, r, { id: 'r' + r.no, why: anWhy(r, anSum(r)) }); AN.live = '전투 ' + r.no + ' BATTLE LOG ' + G.n + '장 확인'; if (x.ch) renderLog(); anLvDraw(); return true;
+  }
   const qN = (q) => q.L.concat(q.R).filter(Boolean).length;
   async function anFile(f) {
-    if (AN.job || !f) return; AN.job = 'file'; AN.pr = 0; AN.stop = false; AN.msg = ''; renderLog(); let n = 0, bad = false, q = Promise.resolve(); const PQ = []; const n0 = AN.L.length;
-    try { await avLoad(); loadPorts(); const L = await window.doroBattle.file(f, { prog: (p) => { AN.pr = p; anSt(); }, stop: () => AN.stop, onIdle: (v) => { try { const x = anPeek(v); if (!x) return; const i = PQ.findIndex((y) => sameSig(y.hash, x.hash)); if (i < 0) PQ.push(x); else if (qN(x) > qN(PQ[i])) PQ[i] = x; } catch (e) { /* 기록 창은 없어도 됨 */ } }, onBattle: (r) => { n++; q = q.then(() => anAdd(r)); } }); bad = !L; await q; PQ.forEach(anFix); } catch (e) { bad = !n; }
+    if (AN.job || !f) return; AN.job = 'file'; AN.pr = 0; AN.stop = false; AN.msg = ''; renderLog(); let n = 0, bad = false, q = Promise.resolve(); const PQ = [], LQ = []; let lm = 9; const n0 = AN.L.length;
+    try { await avLoad(); loadPorts(); const L = await window.doroBattle.file(f, { prog: (p) => { AN.pr = p; anSt(); }, stop: () => AN.stop, onIdle: (v) => { try { const x = anPeek(v); if (!x) return; const i = PQ.findIndex((y) => sameSig(y.hash, x.hash)); if (i < 0) PQ.push(x); else if (qN(x) > qN(PQ[i])) PQ[i] = x; } catch (e) { /* 기록 창은 없어도 됨 */ } }, onLog: (v) => { try { if (lm > 2) LQ.push(window.doroBattle.logs()); const k = LQ[LQ.length - 1].push(v); if (k === null) { if (!LQ[LQ.length - 1].n) { LQ.pop(); lm = 9; } else lm++; return lm < 3; } lm = 0; return true; } catch (e) { return false; } }, onBattle: (r) => { n++; q = q.then(() => anAdd(r)); } }); bad = !L; await q; PQ.forEach(anFix); LQ.forEach((G) => { if (G.n > 2) anLogFix(G); }); } catch (e) { bad = !n; }
     AN.job = ''; AN.msg = bad ? '이 영상은 열 수 없습니다' : n || AN.stop ? '' : '영상에서 전투 화면을 찾지 못했습니다'; if (n > 1) AN.i = Math.max(0, Math.min(n0, AN.L.length - n)); renderLog();
   }
   /* ---------- 화면 공유 중 실시간 표시: 지금 읽은 덱과 로그. 탭 안과 떠 있는 작은 창에 같은 내용 ---------- */
   function anLvHtml(pip) {
     const v = AN.lv; if (!v) return pip ? '<p class="wt">아레나 전투를 시작해 주세요</p>' : ''; const C = (i, c) => { const id = v.ids[i > 4 ? 1 : 0][i % 5]; return pip ? (id ? pipCard(id, c) : '<span class="p' + c + '">' + askCard((v.pic = v.pic || {})[i] || (v.pic[i] = anPic(v, i))) + '<em>?</em></span>') : anCard(v, i, 'mn' + c); };
     const G = []; v.ev.forEach((e) => { const g = G.find((x) => x.by === e.by && x.k === e.k && Math.abs(x.f - e.f) <= 8); if (g) { if (e.to != null) g.to.push(e.to); } else G.push({ by: e.by, k: e.k, f: e.f, t: e.t, to: e.to != null ? [e.to] : [] }); });
-    return [0, 1].map((s) => '<div class="lr"><small>' + (s ? '상대' : '내 덱') + '<br>' + (s === v.att ? '공격' : '방어') + '</small>' + [0, 1, 2, 3, 4].map((i) => C(s * 5 + i, v.dead[s * 5 + i] !== null ? ' dead' : '')).join('') + '</div>').join('') + (v.why ? '<p class="wy">' + v.why + '</p>' : '') + (v.fix ? '' : '<p class="tp">인식한 니케가 틀리다면 전투 기록 창을 추가로 보여주세요</p>')
+    return [0, 1].map((s) => '<div class="lr"><small>' + (s ? '상대' : '내 덱') + '<br>' + (s === v.att ? '공격' : '방어') + '</small>' + [0, 1, 2, 3, 4].map((i) => C(s * 5 + i, v.dead[s * 5 + i] !== null ? ' dead' : '')).join('') + '</div>').join('') + (v.why ? '<p class="wy">' + v.why + '</p>' : '') + (v.fix ? '' : '<p class="tp">인식한 니케가 틀리다면 전투 기록 창을 추가로 보여주세요</p>') + (v.live || v.lok ? '' : '<p class="tp">순서가 틀리다면 BATTLE LOG를 천천히 내려주세요</p>')
       + '<div class="ll">' + G.slice(-6).reverse().map((g) => { const to = anTo(v, g, 0, C); return '<div><b>' + g.f + 'f</b>' + C(g.by, '') + anIcon(g.k, g.t === v.att ? 1 : 0) + to[0] + '<small>' + to[1] + '</small></div>'; }).join('') + '</div>';
   }
   function anLvDraw() {
-    const t = AN.live || '전투를 기다리는 중', e = $('#an-lv'), w = AN.pip, k = AN.lv ? [AN.lv.id, AN.lv.ev.length, AN.lv.ids, AN.lv.why, AN.lv.fix, AN.lv.ev.map((x) => x.by + ',' + x.to)].join() : ''; anSt();
+    const t = AN.live || '전투를 기다리는 중', e = $('#an-lv'), w = AN.pip, k = AN.lv ? [AN.lv.id, AN.lv.ev.length, AN.lv.ids, AN.lv.why, AN.lv.fix, AN.lv.lok, AN.lv.ev.map((x) => x.by + ',' + x.to)].join() : ''; anSt();
     const n = w && !w.closed && w.document.getElementById('n'); if (n && n.textContent !== t) n.textContent = t;
     if (k === AN.lk) return; AN.lk = k; if (e) e.innerHTML = anLvHtml(false); if (n) { w.document.getElementById('v').innerHTML = anLvHtml(true); w.document.getElementById('c').textContent = AN.lv ? '기록 ' + AN.lv.ev.length + '개' : ''; }
   }
@@ -1894,8 +1906,9 @@
       AN.sh = await window.doroBattle.share({
         onState: (R) => { try { const s = R.on ? '전투 읽는 중 ' + Math.floor(R.at) + '초' : ''; if (s !== was) { was = AN.live = s; anLvDraw(); } const now = performance.now(); if (R.on && now - lt > 180) { lt = now; const v = R.look(); if (v) anLive(v); } } catch (e) { /* 표시가 잘못돼도 읽기는 계속 */ } },
         onBattle: (r) => { anAdd(r).then(() => { AN.lv = Object.assign({}, r, { id: 'r' + r.no, why: anWhy(r, anSum(r)) }); AN.live = '전투 ' + r.no + ' 분석 완료'; anLvDraw(); }); },
+        onLog: (src) => { try { return anLog(src); } catch (e) { return false; } },
         onIdle: (src) => { try { if (!AN.L.length) return; const q = anPeek(src); if (!q) return; const x = anFix(q); if (!x) { AN.live = '읽은 전투와 다른 기록입니다'; anLvDraw(); return; } const r = x.r; AN.i = AN.L.indexOf(r); AN.lv = Object.assign({}, r, { id: 'r' + r.no, why: anWhy(r, anSum(r)) }); AN.live = '전투 ' + r.no + (r.fix ? ' 니케 확인 완료' : ' 니케 확인 중'); if (x.ch || st.ltab === 'a') renderLog(); anLvDraw(); } catch (e) { /* 기록 창은 없어도 됨 */ } },
-        onStop: () => { AN.job = ''; AN.sh = null; AN.lv = null; anPipClose(); if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(false); renderLog(); },
+        onStop: () => { AN.job = ''; AN.sh = null; AN.lv = null; AN.lg = null; anPipClose(); if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(false); renderLog(); },
       });
       AN.job = 'share'; loadPorts(); if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(true);
     } catch (e) { AN.job = ''; AN.msg = shareErr(e); anPipClose(); }
@@ -1934,7 +1947,7 @@
     const { l, w, fb } = a, cut = r.halt > 1 || r.dim > 1, out = [], raw = (i) => { const id = r.ids[i > 4 ? 1 : 0][i % 5]; return id ? nameOf(id) : 'P' + (i % 5 + 1); }, N = (i) => '<b>' + esc(raw(i)) + '</b>', NJ = (i, x, y) => N(i) + jo(raw(i), x, y), LJ = (L, x, y) => L.map(N).join('·') + jo(raw(L[L.length - 1]), x, y), add = (f, v, t, ev) => out.push({ f, v, t, ev: ev || [] });
     const bt = [0, 1].map((s) => (r.ids[0].every(Boolean) && r.ids[1].every(Boolean) && !a.lowN[s] ? burstTime(r.ids[s], r.ids[1 - s], s !== r.att) : null)), al = (i, f) => r.dead[i] === null || r.dead[i] > f, idx = (s) => [0, 1, 2, 3, 4].map((i) => s * 5 + i), nk = (i) => E.get(r.ids[i > 4 ? 1 : 0][i % 5]) || {}, tag = (s, ks) => idx(s).filter((i) => nk(i).id && tgOf(nk(i).id).some((x) => ks.indexOf(x[0]) >= 0)), who = (s) => (s ? '상대 ' : '아군 '), stF = (s, x, y) => r.stun.filter((q) => (q.i > 4 ? 1 : 0) === s && q.f <= y && q.e >= x && q.e - q.f >= 20), endF = r.dur * 60;
     let g = [], T = -1, left = 0; /* ① 가장 많이 쓰러뜨린 니케가 1초 안에 몰아서 쓰러뜨린 때 */
-    if (a.top) { T = a.top[0]; const K = a.top[1]; K.forEach((e, i) => { const x = K.slice(i).filter((y) => y.f - e.f <= 60); if (x.length > g.length) g = x; }); const f0 = g[0].f, n0 = idx(l).filter((i) => al(i, f0 - 1)).length, c1 = r.cast[w][0], mine = r.cast[w].findIndex((c) => c && c.by === T && f0 >= c.f - 12), ph = (left = n0 - g.length, !c1) || f0 < c1.f - 12 ? '버스트를 쓰기도 전에 ' : ''; add(f0, 100, ph + who(w) + N(T) + '의 ' + (mine >= 0 ? (mine + 1) + '버스트' : '공격') + '에 ' + who(l) + LJ(g.map((e) => e.to), '이', '가') + ' 쓰러져 ' + n0 + '명 → ' + (n0 - g.length) + '명', g); }
+    if (a.top) { T = a.top[0]; const K = a.top[1]; K.forEach((e, i) => { const x = K.slice(i).filter((y) => y.f - e.f <= 60); if (x.length > g.length) g = x; }); const f0 = g[0].f, n0 = idx(l).filter((i) => al(i, f0 - 1)).length, c1 = r.cast[w][0], mine = r.cast[w].findIndex((c, k) => c && c.by === T && f0 >= c.f - 12 && f0 <= c.f + (k > 1 ? 600 : 90)), ph = (left = n0 - g.length, !c1) || f0 < c1.f - 12 ? '버스트를 쓰기도 전에 ' : ''; add(f0, 100, ph + who(w) + N(T) + '의 ' + (mine >= 0 ? (mine + 1) + '버스트' : '공격') + '에 ' + who(l) + LJ(g.map((e) => e.to), '이', '가') + ' 쓰러져 ' + n0 + '명 → ' + (n0 - g.length) + '명', g); }
     const g0 = g.length ? g[0].f : 1e9, hit = new Set(g.map((e) => e.to));
     [l].forEach((s) => { /* ② 버스트가 끊긴 때: 게이지 → 1 → 2 → 3단계 사이가 정상(24~32f)보다 길거나 다음 단계를 못 씀 */
       for (let k = 0; k < 3; k++) {
@@ -2028,7 +2041,7 @@
     if (t.closest('[data-anvx]')) { AN.me = AN.foe = null; renderLog(); return true; }
     if (t.closest('[data-anstop]')) { if (AN.sh) AN.sh.stop(); else AN.stop = true; return true; }
     const x = t.closest('[data-andel]'); if (x) { /* 보고 있는 전투만 지움. 다음 전투가 그 자리에 보임 */
-      const i = AN.L.findIndex((r) => r.no === +x.dataset.andel); if (i < 0) return true; AN.L.splice(i, 1); if (AN.i > i || AN.i >= AN.L.length) AN.i = Math.max(0, AN.i - 1);
+      const i = AN.L.findIndex((r) => r.no === +x.dataset.andel); if (i < 0) return true; AN.L.splice(i, 1); AN.lg = null; if (AN.i > i || AN.i >= AN.L.length) AN.i = Math.max(0, AN.i - 1);
       if (AN.lv && AN.lv.id === 'r' + x.dataset.andel) { AN.lv = null; AN.live = ''; } renderLog(); if (AN.sh) anLvDraw(); return true;
     }
     const s = t.closest('[data-ani]'); if (s) { AN.i = +s.dataset.ani; renderLog(); return true; }
