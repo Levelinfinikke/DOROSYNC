@@ -888,7 +888,7 @@
     if (WATCH.pip && !WATCH.pip.closed) { try { WATCH.pip.focus(); } catch (e) { /* 무시 */ } return; }
     const md = st.ltab === 'r' ? 'r' : 's'; /* 창 크기는 누른 직후에만 바꿀 수 있어 처음부터 딱 맞게 엶. 지난번에 알맞은 크기로 닫았으면 그 자리·크기를 그대로 씀(Chrome이 기억함) */
     let w, fit = ''; try { fit = localStorage.getItem(PIPK) || ''; } catch (e) { /* 저장 불가 */ }
-    try { w = await P.requestWindow({ width: 360, height: PIPH[md], preferInitialWindowPlacement: fit !== md }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
+    try { w = await P.requestWindow({ width: 360, height: PIPH[md], preferInitialWindowPlacement: fit !== md, disallowReturnToOpener: true }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
     WATCH.pip = w; const d = w.document;
     d.title = 'DOROSYNC 인식';
     pipHead(d, '');
@@ -898,7 +898,7 @@
     d.addEventListener('input', pipFind);
     d.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && !e.isComposing) { const v = e.target.value.trim(), id = v && tokOf(v), p1 = v && d.querySelector('#f .p'); if (id && id[0] !== '?') pipSet(e.target.dataset.at, id); else if (p1) pipFix(p1); else e.target.select(); } return; } if (isC(e)) { e.preventDefault(); watchNow(); } });
     ['focus', 'blur'].forEach((n) => w.addEventListener(n, pipPaint));
-    w.addEventListener('pagehide', () => { if (WATCH.pip === w) WATCH.pip = null; });
+    w.addEventListener('pagehide', () => { if (WATCH.pip !== w) return; WATCH.pip = null; if (WATCH.on || WATCH.stream) watchStop(); }); /* X로 닫으면 화면 공유도 끝냄 */
     WATCH.askK = null; pipPaint(); live();
   }
   /* 상태 창에서 헷갈린 칸 고치기: 마지막 칸까지 고르면 바로 기록 */
@@ -1988,10 +1988,10 @@
     anLvDraw();
   }
   async function anPipOpen() {
-    const P = window.documentPictureInPicture; if (!P) return; let w; try { w = await P.requestWindow({ width: 360, height: 550, preferInitialWindowPlacement: true }); } catch (e) { return; }
+    const P = window.documentPictureInPicture; if (!P) return; let w; try { w = await P.requestWindow({ width: 360, height: 550, preferInitialWindowPlacement: true, disallowReturnToOpener: true }); } catch (e) { return; }
     AN.pip = w; AN.lk = ''; const d = w.document; d.title = 'DOROSYNC 분석'; pipHead(d, AN_PIP);
     d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="v"></div><div id="b"><button type="button">끝내기</button></div>'; d.querySelector('button').addEventListener('click', () => { if (AN.sh) AN.sh.stop('user'); });
-    w.addEventListener('pagehide', () => { if (AN.pip === w) AN.pip = null; }); anLvDraw();
+    w.addEventListener('pagehide', () => { if (AN.pip !== w) return; AN.pip = null; if (AN.sh) AN.sh.stop('user'); }); anLvDraw();
   }
   const AN_PIP = AN_LV + 'body{height:100vh}#v{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}.lr{padding:4px;border-radius:10px;background:#1d2129}.lr .p{--cw:44px}.lr>small,.ll small{color:#9aa5b8}.ll .p{--cw:22px}.ll .p em{display:none}.wt{margin:auto;color:#9aa5b8}.an-ic{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#8c2b39}.an-ic.t1{background:#1d6f82}.an-ic img{width:22px;height:22px}';
   const anPipClose = () => { const w = AN.pip; AN.pip = null; if (w && !w.closed) { try { w.close(); } catch (e) { /* 무시 */ } } };
