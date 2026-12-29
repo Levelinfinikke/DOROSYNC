@@ -280,8 +280,8 @@
   window.addEventListener('dorocfg', () => { if (cfgSync() && built) renderLog(); });
 
   const st = {};
-  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'vs', 'ex', 'ltab', 'hv', 'tg'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
-  { const fx = (t) => (byId[t] || (/^\d+$/.test(t || '') ? (byCode[t] || [])[0] || { id: null } : { id: t })).id; /* 애장품 없는 버전 → 애장품 버전, 니슬렁 번호로 잘못 저장된 칸도 바로잡음 */ if (Array.isArray(st.lqs)) st.lqs = st.lqs.map((d) => (Array.isArray(d) ? d.map(fx).map((t, i, L) => (t && L.indexOf(t) < i ? null : t)) : d)); if (Array.isArray(st.ex)) st.ex = [...new Set(st.ex.map(fx))].filter(Boolean); }
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'vs', 'ex', 'exn', 'ltab', 'hv', 'tg'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
+  { const fx = (t) => (byId[t] || (/^\d+$/.test(t || '') ? (byCode[t] || [])[0] || { id: null } : { id: t })).id; /* 애장품 없는 버전 → 애장품 버전, 니슬렁 번호로 잘못 저장된 칸도 바로잡음 */ if (Array.isArray(st.lqs)) st.lqs = st.lqs.map((d) => (Array.isArray(d) ? d.map(fx).map((t, i, L) => (t && L.indexOf(t) < i ? null : t)) : d)); ['ex', 'exn'].forEach((k) => { if (Array.isArray(st[k])) st[k] = [...new Set(st[k].map(fx))].filter(Boolean); }); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ } };
 
   const img = (n) => { const c = n && (n.bl || nkPic[n.id]); return c ? (window.doroBLImg ? window.doroBLImg(c) : 'portraits/' + c + '.webp') : ''; };
@@ -334,7 +334,7 @@
       if (e.target === m || e.target.closest('[data-close]')) { m.hidden = true; return; }
       const p = e.target.closest('[data-ph]'); if (p) { pk.ph = p.dataset.ph; drawPick(); return; }
       const c = e.target.closest('.ar-pc'); if (!c) return; /* 안쪽 니슬렁 카드에도 data-id(니슬렁 번호)가 있어 바깥 버튼으로 찾음 */
-      if (pk.side === 'ex') { const id = c.dataset.id, k = st.ex.findIndex((x) => canon(x) === canon(id)), on = k < 0; if (on) st.ex.push(id); else st.ex.splice(k, 1); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); exTitle(); save(); renderLog(); return; }
+      if (pk.side === 'ex') { const id = c.dataset.id, k = canon(id), on = !exSet().has(k); ['ex', 'exn'].forEach((n) => { st[n] = st[n].filter((x) => canon(x) !== k); }); if (on !== exAuto().has(k)) (on ? st.ex : st.exn).push(id); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); exTitle(); save(); renderLog(); return; }
       const arr = arrOf(pk.side), d = arr.indexOf(c.dataset.id); if (d >= 0) arr[d] = null;
       if (pk.side[0] === 'q' && !st.vs) st.lqs.forEach((a) => a.forEach((x, i) => { if (x && canon(x) === canon(c.dataset.id)) a[i] = null; })); /* 다른 덱에 있던 니케는 옮겨 옴 */
       arr[pk.i] = c.dataset.id; save(); m.hidden = true; if (pk.side[0] === 'q') { saLearn(+pk.side[1], pk.i, c.dataset.id); logQueryTouched(); } if (pk.side[0] === 'b') blPicked(pk.side, pk.i); if (pk.side[0] === 'n') anPicked(+pk.side[1], pk.i); reSide(pk.side);
@@ -344,8 +344,8 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.hidden = true; });
     return m;
   }
-  function openPick(side, i) { pk.side = side; pk.i = i; const m = pickBox(); m.querySelector('#ar-pt').textContent = side[0] === 'q' ? '검색 덱 ' + (+side[1] + 1) + ' P' + (i + 1) : side[0] === 'b' ? '전투 기록 ' + (side.slice(-1) === 'L' ? '왼쪽' : '오른쪽') + ' P' + (i + 1) : side === 'ex' ? LSIDE.ex : side[0] === 'n' ? '니케 바꾸기' : (LSIDE[side] || '') + ' P' + (i + 1); m.querySelector('#ar-pq').value = ''; m.classList.toggle('ex', side === 'ex'); pk.top = side === 'ex' ? new Set(st.ex.map(canon)) : null; if (pk.top) exTitle(); m.hidden = false; drawPick(); m.querySelector('#ar-pg').scrollTop = 0; if (!pk.top || !PHONE) m.querySelector('#ar-pq').focus(); }
-  const exTitle = () => { pickBox().querySelector('#ar-pt').textContent = LSIDE.ex + (st.ex.length ? ' ' + st.ex.length + '명' : ''); };
+  function openPick(side, i) { pk.side = side; pk.i = i; const m = pickBox(); m.querySelector('#ar-pt').textContent = side[0] === 'q' ? '검색 덱 ' + (+side[1] + 1) + ' P' + (i + 1) : side[0] === 'b' ? '전투 기록 ' + (side.slice(-1) === 'L' ? '왼쪽' : '오른쪽') + ' P' + (i + 1) : side === 'ex' ? LSIDE.ex : side[0] === 'n' ? '니케 바꾸기' : (LSIDE[side] || '') + ' P' + (i + 1); m.querySelector('#ar-pq').value = ''; m.classList.toggle('ex', side === 'ex'); pk.top = side === 'ex' ? (exAuto().size ? new Set() : new Set(exSet())) : null; /* 미리 고른 니케가 있으면 많으므로 티어 순 그대로 */ if (pk.top) exTitle(); m.hidden = false; drawPick(); m.querySelector('#ar-pg').scrollTop = 0; if (!pk.top || !PHONE) m.querySelector('#ar-pq').focus(); }
+  const exTitle = () => { pickBox().querySelector('#ar-pt').textContent = LSIDE.ex + (exSet().size ? ' ' + exSet().size + '명' : ''); };
   /* 이름·별명·영어 이름으로 찾기. 치는 도중의 자음·모음은 무시 */
   const nkQ = (v) => v.replace(/[\sㄱ-ㅣ]+/g, '').toLowerCase();
   const nkHit = (n, q) => { if (!q) return true; const nm = n.ko.replace(/\s+/g, '').toLowerCase(), nk = NICKS[n.id] || []; /* 실전기록 별명(스화·프바…)도 찾음 */ return nm.includes(q) || nk.some((k) => k.includes(q)) || (n.en || '').toLowerCase().includes(q) || (n.s || []).some((s) => s.includes(q)); };
@@ -1239,8 +1239,15 @@
   /* ---------- 보유 니케(블라블라링크 연동) ---------- */
   let ownC = { d: null, s: null };
   function owned() { const d = window.doroBL && window.doroBL.data, L = d && d.nikkes; if (ownC.d === L) return ownC.s; ownC = { d: L, s: L && L.length >= 20 ? new Set(L.map((x) => 'c' + x.code)) : null }; return ownC.s; }
-  /* 유저가 고른 '안 키운 니케'(st.ex). 미보유와 똑같이, 들어간 덱은 추천 순위만 뒤로 보냄(빼거나 다른 니케로 바꾸지 않음) */
-  let exC = { k: null, s: new Set() }; const exSet = () => { const k = (st.ex || []).join(); if (exC.k !== k) exC = { k, s: new Set((st.ex || []).map(canon)) }; return exC.s; };
+  /* '안 키운 니케'. 연동했으면 오버로드 장비가 하나도 없거나, 애장품이 있는 니케인데 애장품을 안 낀 니케를 미리 고름(소장품 번호 20만대 = 애장품, 10만대 = 일반 소장품).
+     유저가 더 고른 것 = st.ex, 미리 고른 것에서 뺀 것 = st.exn. 미보유와 똑같이, 들어간 덱은 추천 순위만 뒤로 보냄(빼거나 다른 니케로 바꾸지 않음) */
+  let exA = { d: 0, s: new Set() };
+  function exAuto() {
+    const d = window.doroBL && window.doroBL.data, L = (d && d.nikkes) || null; if (exA.d === L && exA.n === ALL.length) return exA.s; const s = new Set(); exA = { d: L, n: ALL.length, s }; if (!owned()) return s;
+    const M = new Map(L.map((x) => [String(x.code), x])); ALL.forEach((n) => { const x = M.get(String(n.bl || nkPic[n.id])); if (x && ((x.parts && !Object.values(x.parts).some((p) => (p || []).some((v) => v > 0))) || (/treasure$/.test(n.id) && x.fav && !(x.fav.tid >= 2e5)))) s.add(canon(n.id)); });
+    return s;
+  }
+  let exC = { k: null, s: new Set() }; const exSet = () => { const A = exAuto(), k = (st.ex || []).join() + '|' + (st.exn || []).join(); if (exC.k !== k || exC.A !== A) { const o = new Set((st.exn || []).map(canon)); exC = { k, A, s: new Set([...A].filter((x) => !o.has(x)).concat((st.ex || []).map(canon))) }; } return exC.s; };
   const lacks = (deck) => { const O = owned(), X = exSet(); return O || X.size ? deck.filter((t) => { if (X.has(canon(t))) return true; if (!O) return false; const n = E.get(t), c = n && (n.bl || nkPic[n.id]); return !!c && !O.has('c' + c); }) : []; };
   /* 이미 있는 전투: 내가 기록한 것 / 다른 유저가 올렸거나 사이트에 처음부터 있는 것 */
   const DUPT = { me: '이미 기록된 전투입니다.', srv: '이미 서버에 존재하는 기록입니다.' };
@@ -1321,7 +1328,7 @@
     st.vs = !!st.vs && st.lqs.length === 2; { let S = new Set(); st.lqs = st.lqs.map((d) => { if (st.vs) S = new Set(); return d.map((x) => { if (!x) return null; const c = canon(x); if (S.has(c)) return null; S.add(c); return x; }); }); } /* 여러 덱에 같은 니케를 넣을 수 없음(vs의 두 덱은 됨) */
     if (!Array.isArray(st.lqxs)) st.lqxs = [];
     st.lqs.forEach((_, k) => { if (!Array.isArray(st.lqxs[k])) st.lqxs[k] = []; }); st.lqxs.length = st.lqs.length;
-    st.ex = Array.isArray(st.ex) ? st.ex.filter((x) => x && E.get(x)) : [];
+    ['ex', 'exn'].forEach((k) => { st[k] = Array.isArray(st[k]) ? st[k].filter((x) => x && E.get(x)) : []; });
   }
   const logQuery = (k) => { const seen = new Set(); return st.lqs[k].filter(Boolean).concat(st.lqxs[k] || []).filter((x) => !seen.has(canon(x)) && seen.add(canon(x))); };
   function logQueryTouched() { ALTQ = []; const q = $('#lg-q'); if (q && q.value.indexOf('>') < 0) { q.value = ''; q.style.height = ''; } } /* 칸을 직접 고치면 글은 지움 */
@@ -2188,7 +2195,7 @@
     $('#lg-st').textContent = blMsg || logNote || (WATCH.on ? stLine() : '');
     const reg = st.ltab === 'r', an = st.ltab === 'a', rank = st.ltab === 't' || an;
     el.querySelectorAll('#lg-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.ltab === TABS(st.ltab))); document.querySelectorAll('#subtabs [data-al]').forEach((b) => b.classList.toggle('on', b.dataset.al === TABS(st.ltab)));
-    $('#lg-q').placeholder = window.innerWidth <= 480 ? '예: 자블마비홍' : '상대 덱 (예: 자블마비홍)'; $('.lg-q').classList.toggle('new', !st.hv); $('.lg-xb b').textContent = st.ex.length || '';
+    $('#lg-q').placeholder = window.innerWidth <= 480 ? '예: 자블마비홍' : '상대 덱 (예: 자블마비홍)'; $('.lg-q').classList.toggle('new', !st.hv); $('.lg-xb b').textContent = exSet().size || '';
     /* 등록은 화면 공유와 이미지로만(손으로 만든 기록을 막음) */
     $('#lg-bar').hidden = reg || an;
     $('#lg-addp').innerHTML = an ? anPanel() : !reg ? '' : signed() || WATCH.on ? '<div class="lg-rg">' + (canWatch() ? '<button type="button" class="lg-rb" data-watch="toggle" id="lg-rw">' + I_REC + '' + I_SCREEN + '<b></b></button>' : '') + '<button type="button" class="lg-rb" data-rfile>' + I_IMG + '<b>이미지</b></button></div>' : '<button type="button" class="primary" data-arlogin>로그인하고 등록하기</button>'; rwSync(); anSt();
