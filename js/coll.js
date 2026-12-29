@@ -21,15 +21,16 @@
 
   /* ---------- 최적 계산(동적 계획법) ----------
      구간(5단계씩) 순서: R0 → R5 → R10 → (변환) SR5 → SR10 → 끝, SR0 → SR5 → …
-     보유 키트: SR 15단계 달성 확률이 가장 높은 키트(확률이 같으면 경험치를 덜 쓰는 쪽). 무한 키트: SR 15단계까지 쓰는 키트의 경험치 합(200·500·1,000)이 가장 적은 키트.
+     보유 키트: SR 15단계 달성 확률이 가장 높은 키트(확률이 같으면 아래 비용이 적은 쪽). 무한 키트: 키트 수급 비율 파랑 75 : 보라 18 : 노랑 7에 맞춰 SR 15단계까지 가장 적게 쓰는 키트.
+     max(소모/수급)을 최소로 하는 선형계획의 쌍대값이 W(1회 비용: 파랑 1 · 보라 3.144 · 노랑 7.473). R 0·SR 0 시작 모두 같은 값이고, 단계별 순서 30칸이 커뮤니티 공략(2026-05-11판)과 모두 같음
      단위: 경험치 100 = 1. 넘친 경험치(0~9)는 다음 구간으로 이어지고, 대성공은 경험치 0으로 시작 */
-  const G = [2, 5, 10], EPS = 1e-6, NEXT = { R0: 'R5', R5: 'R10', R10: 'SR5', SR0: 'SR5', SR5: 'SR10', SR10: '' };
+  const G = [2, 5, 10], W = [1, 3.144, 7.473], EPS = 2e-6, NEXT = { R0: 'R5', R5: 'R10', R10: 'SR5', SR0: 'SR5', SR5: 'SR10', SR10: '' };
   const lvOf = (g, e) => Math.floor(e / (REQ[g] / 100)), secLen = (g) => 5 * REQ[g] / 100, secG = (k) => k.replace(/\d+/, ''), secL = (k) => +k.replace(/\D+/, '');
   const over = (k, o) => (k === 'R10' ? 0 : o); /* R 15단계에서 넘친 경험치는 버려짐 */
   const FREE = {};
   function freeSec(k) { // 무한 키트: 구간 안 각 경험치의 [남은 기대 비용, 고를 키트]
     if (FREE[k]) return FREE[k]; const g = secG(k), L = secLen(g), nx = NEXT[k] ? freeSec(NEXT[k]).v : null, at = (o) => (nx ? nx[over(k, o)] : 0), v = new Array(L), a = new Array(L);
-    for (let e = L - 1; e >= 0; e--) { v[e] = Infinity; for (let i = 0; i < 3; i++) { const p = GS[g][secL(k) + lvOf(g, e)][i] / 100, c = G[i] + p * at(0) + (1 - p) * (e + G[i] >= L ? at(e + G[i] - L) : v[e + G[i]]); if (c < v[e] - 1e-9) { v[e] = c; a[e] = i; } } }
+    for (let e = L - 1; e >= 0; e--) { v[e] = Infinity; for (let i = 0; i < 3; i++) { const p = GS[g][secL(k) + lvOf(g, e)][i] / 100, c = W[i] + p * at(0) + (1 - p) * (e + G[i] >= L ? at(e + G[i] - L) : v[e + G[i]]); if (c < v[e] - 1e-9) { v[e] = c; a[e] = i; } } }
     return (FREE[k] = { v, a });
   }
   function makeSolver(root) { // root: 처음 보유 횟수(키트 10개 = 1회) [초, 중, 상]
@@ -46,9 +47,9 @@
         const V = ring[e % 11], P = GS[g][secL(k) + lvOf(g, e)], src = G.map((x) => (e + x >= L ? nxAt[over(k, e + x - L)] : ring[(e + x) % 11])), z = nxAt[0], p = P.map((x) => x / 100); let i = 0;
         for (let b = 0; b <= c[0]; b++) for (let m = 0; m <= c[1]; m++) for (let h = 0; h <= c[2]; h++, i++) {
           let x = 0, y;
-          if (b) { const j = i - st[0]; y = p[0] * z[j] + (1 - p[0]) * src[0][j] - 2 * EPS; if (y > x) x = y; }
-          if (m) { const j = i - st[1]; y = p[1] * z[j] + (1 - p[1]) * src[1][j] - 5 * EPS; if (y > x) x = y; }
-          if (h) { const j = i - 1; y = p[2] * z[j] + (1 - p[2]) * src[2][j] - 10 * EPS; if (y > x) x = y; }
+          if (b) { const j = i - st[0]; y = p[0] * z[j] + (1 - p[0]) * src[0][j] - W[0] * EPS; if (y > x) x = y; }
+          if (m) { const j = i - st[1]; y = p[1] * z[j] + (1 - p[1]) * src[1][j] - W[1] * EPS; if (y > x) x = y; }
+          if (h) { const j = i - 1; y = p[2] * z[j] + (1 - p[2]) * src[2][j] - W[2] * EPS; if (y > x) x = y; }
           V[i] = x;
         }
         if (e < 10) keep[e] = V.slice();
@@ -61,7 +62,7 @@
       const at = (o, b, m, h) => (nx ? look(nx, over(k, o), b, m, h) : 1);
       function f(e, b, m, h) {
         const id = (b * 4096 + m) * 4096 + h, r0 = M.get(id); if (r0) return r0; const r = { v: 0, k: -1, q: [null, null, null] }, P = GS[g][secL(k) + lvOf(g, e)], n = [b, m, h];
-        for (let i = 0; i < 3; i++) if (n[i]) { const a = b - (i === 0), c = m - (i === 1), d = h - (i === 2), p = P[i] / 100, q = p * at(0, a, c, d) + (1 - p) * (e + G[i] >= L ? at(e + G[i] - L, a, c, d) : f(e + G[i], a, c, d).v) - G[i] * EPS; r.q[i] = q; if (q > r.v) { r.v = q; r.k = i; } }
+        for (let i = 0; i < 3; i++) if (n[i]) { const a = b - (i === 0), c = m - (i === 1), d = h - (i === 2), p = P[i] / 100, q = p * at(0, a, c, d) + (1 - p) * (e + G[i] >= L ? at(e + G[i] - L, a, c, d) : f(e + G[i], a, c, d).v) - W[i] * EPS; r.q[i] = q; if (q > r.v) { r.v = q; r.k = i; } }
         M.set(id, r); return r;
       }
       const top = f(e0, ...left); if (top.k < 0) return near ? { p: 0, k: -1, q: top.q, seq: [] } : plan(g, lv, exp, left, true);
@@ -115,21 +116,26 @@
   const $ = (s) => root.querySelector(s), opts = (L, on) => L.map(([v, n]) => '<option value="' + v + '"' + (v === on ? ' selected' : '') + '>' + n + '</option>').join('');
   const pct = (v) => (v > 0.999 ? '100' : v < 0.001 ? '0.1 미만' : v < 0.1 ? (v * 100).toFixed(1) : String(Math.min(99, Math.round(v * 100)))) + '%';
   const range = (a, b) => (a === b ? a + '단계' : a + '–' + b + '단계');
+  const HUE = ['파랑', '보라', '노랑'];
+  const line = (L) => L.map(([k, n], i) => '<span class="co-c' + k + '">' + (i && i === L.length - 1 && n > 1 && !k ? '나머지 ' + HUE[k] : HUE[k] + ' ' + n) + '</span>').join('<u>→</u>'); /* 노랑 1 → 보라 2 → 나머지 파랑 (숫자 = 강화 횟수) */
   function guide() { // 어느 단계에서 어떤 키트를 쓰는지(대성공이 안 나올 때의 순서)
     if (!R || R.k < 0) return ''; const L = [];
-    if (S.mode === 'free') {
+    if (S.mode === 'free') { // 남은 단계마다 순서대로. 같은 순서가 이어지는 단계는 한 줄로
       let g = S.g, lv = S.lv, exp = S.exp;
-      for (;;) { freePlan(g, lv, exp).seq.forEach(([k, l]) => { const z = L[L.length - 1]; if (z && z.g === g && z.k === k) z.b = l; else if (!z || z.g !== g || z.b !== l) L.push({ g, k, a: l, b: l }); }); const n = NEXT[g + Math.floor(lv / 5) * 5]; if (!n) break; g = secG(n); lv = secL(n); exp = 0; }
-      return '<ol class="co-plan">' + L.map((x) => '<li><span>' + x.g + ' ' + range(x.a, x.b) + '</span><b><img alt="" src="' + KIT[x.k][3] + '">' + KIT[x.k][0] + '</b></li>').join('') + '</ol>';
+      for (;;) {
+        const T = []; freePlan(g, lv, exp).seq.forEach(([k, l]) => { let z = T[T.length - 1]; if (!z || z.l !== l) T.push(z = { l, r: [] }); const y = z.r[z.r.length - 1]; if (y && y[0] === k) y[1]++; else z.r.push([k, 1]); });
+        T.forEach((x) => { if (g === S.g && x.l === S.lv) return; const h = line(x.r), z = L[L.length - 1]; if (z && z.g === g && z.h === h && z.b === x.l - 1) z.b = x.l; else L.push({ g, a: x.l, b: x.l, h }); });
+        const n = NEXT[g + Math.floor(lv / 5) * 5]; if (!n) break; g = secG(n); lv = secL(n); exp = 0;
+      }
+      return !L.length ? '' : '<ol class="co-plan">' + L.map((x) => '<li><span>' + x.g + ' ' + range(x.a, x.b) + '</span><b>' + x.h + '</b></li>').join('') + '</ol>';
     }
     R.seq.forEach(([k, l]) => { if (l === S.lv) return; let z = L[L.length - 1]; if (!z || z.l !== l) L.push(z = { l, r: [] }); const y = z.r[z.r.length - 1]; if (y && y[0] === k) y[1]++; else z.r.push([k, 1]); });
     const M = []; L.forEach((x) => { const z = M[M.length - 1]; if (z && z.r.length === 1 && x.r.length === 1 && z.r[0][0] === x.r[0][0]) { z.b = x.l; z.r[0][1] += x.r[0][1]; } else M.push({ l: x.l, b: x.l, r: x.r }); }); /* 같은 키트만 쓰는 단계는 한 줄로 */
-    return !M.length ? '' : '<ol class="co-plan">' + M.map((x) => '<li><span>' + S.g + ' ' + range(x.l, x.b) + '</span><b>' + x.r.map(([k, n]) => '<i title="' + KIT[k][0] + '"><img alt="' + KIT[k][0] + '" src="' + KIT[k][3] + '">' + n * NEED + '</i>').join('') + '</b></li>').join('') + '</ol>';
+    return !M.length ? '' : '<ol class="co-plan">' + M.map((x) => '<li><span>' + S.g + ' ' + range(x.l, x.b) + '</span><b>' + (x.b > x.l ? '<span class="co-c' + x.r[0][0] + '">' + HUE[x.r[0][0]] + '만</span>' : line(x.r)) + '</b></li>').join('') + '</ol>';
   }
-  const HUE = ['파랑', '보라', '노랑'];
   function now() { // 이번 단계에서 쓸 순서: 노랑 1 → 보라 2 → 나머지 파랑 (숫자 = 강화 횟수)
     const L = []; R.seq.forEach(([k, l]) => { if (l !== S.lv) return; const z = L[L.length - 1]; if (z && z[0] === k) z[1]++; else L.push([k, 1]); });
-    return L.map(([k, n], i) => '<span class="co-c' + k + '">' + (i && i === L.length - 1 && n > 1 ? '나머지 ' + HUE[k] : HUE[k] + ' ' + n) + '</span>').join('<i>→</i>');
+    return line(L);
   }
   function head() {
     if (S.lv >= 15) return S.g === 'SR' ? ['SR 15단계', '완료'] : ['SR 5단계로 변환', 'R 15단계'];

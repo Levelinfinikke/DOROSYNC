@@ -3920,7 +3920,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   /* 필요할 때 한 번만 불러오는 스크립트(첫 화면을 빠르게): 게임·표·아레나. 실패하면 다음에 다시 시도 */
   const loadJs = (src) => (loadJs[src] = loadJs[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete loadJs[src]; sc.remove(); rej(new Error(src)); }; document.head.appendChild(sc); }));
-  const GJS = { raid: window.doroJs.raid /* 버전은 index.html */, pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a', coll: 'js/coll.js?v=20261230c' };
+  const GJS = { raid: window.doroJs.raid /* 버전은 index.html */, pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a', coll: 'js/coll.js?v=20261230d' };
   const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48', 'coll'], gcco: ['coll'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
   const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES, coll: () => window.doroColl };
   function gameJs(sec) { /* 이 화면에 필요한 스크립트가 없으면 불러온 뒤 다시 그림 */
@@ -5565,7 +5565,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
       '골마 200개 = 지금 픽업 니케 1명, 실마 200개 = 최신 애장품 니케의 돌파용 스페어 바디 1개.',
       '보유 니케 표시: BlaBla 연동 데이터의 돌파·코강 단계에 뽑은 장수를 더해 3돌 → 코강 7까지 올립니다.',
       '소장품: 1회 관리에 키트 10개. 경험치는 초심자용 200·중급자용 500·상급자용 1,000이고 단계마다 R 1,000·SR 3,000이 필요합니다(넘친 경험치는 다음 단계로 이월). 대성공이면 다음 5의 배수 단계로 바로 오르고 경험치는 0이 됩니다. 반복은 단계가 오르거나 대성공이면 멈추고 남은 회차의 키트는 쓰지 않습니다. R 15단계 → SR 5단계 변환.',
-      '소장품 추천: 보유 키트는 SR 15단계까지 갈 확률이 가장 높은 키트, 무한 키트는 SR 15단계까지 쓰는 키트의 경험치 합(200·500·1,000)이 가장 적은 키트를 고릅니다. 한 번 쓸 때마다 남은 키트와 단계로 다시 계산합니다.',
+      '소장품 추천: 보유 키트는 SR 15단계까지 갈 확률이 가장 높은 키트, 무한 키트는 키트 수급 비율(파랑 75 : 보라 18 : 노랑 7)에 맞춰 SR 15단계까지 가장 적게 쓰는 키트를 고릅니다. 한 번 쓸 때마다 남은 키트와 단계로 다시 계산합니다.',
     ];
     const grp = (t, a, b) => '<details class="rsec"><summary><h3>' + t + '</h3></summary><div><ul>' + GRL.slice(a, b).map((x) => '<li>' + x + '</li>').join('') + '</ul></div></details>';
     el.innerHTML = '<div class="card gcrs"><h2>모집 계산 규칙</h2>' + grp('재화 · 모집 확률', 0, 6) + grp('이벤트 · 픽업 확률', 6, 8) + grp('코스튬 · 골마·실마 교환 · 보유 니케', 8, 11) + grp('소장품', 11, 99) + '</div>';
