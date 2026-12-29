@@ -23,9 +23,13 @@ const DEFAULT_ORIGINS = ['https://levelinfinikke.github.io'];
 const CACHE_SEC = 300; // 같은 계정을 5분 안에 다시 요청하면 저장해 둔 결과를 돌려줌
 const AREAS = [81, 82, 83, 84, 85];
 
+/* AI 수집기: 이름으로 막음(이름을 속이는 것까지는 못 막음). 목록은 tools/site-root/robots.txt 와 같게 */
+const AI_BOT = /GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot|Claude-Web|anthropic-ai|Google-CloudVertexBot|CCBot|Bytespider|TikTokSpider|PerplexityBot|Perplexity-User|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|cohere-ai|cohere-training-data-crawler|Diffbot|ImagesiftBot|Omgilibot|omgili|webzio-extended|YouBot|Timpibot|DuckAssistBot|MistralAI-User|PetalBot|AI2Bot|Kangaroo Bot|PanguBot|DeepSeekBot|GrokBot|xAI-Bot|Scrapy|FirecrawlAgent/i;
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil((async () => { let did = false; try { did = await arenaSeason(env); } catch (e) { did = true; /* 못 읽었거나 쓰는 사이 바뀜 → 다음 실행(2분 뒤)에 이어서 */ } if (!did) try { did = await clearMonthly(env); } catch (e) { /* 위와 같음 */ } if (!did) await autoRecord(env); })()); }, /* 한 번에 부를 수 있는 요청 수가 정해져 있어 시즌 보상이나 매달 보정을 한 실행에서는 자동 기록을 쉼 */
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain' } });
+    if (AI_BOT.test(req.headers.get('User-Agent') || '')) return new Response('AI crawling is not allowed', { status: 403 });
     const origin = req.headers.get('Origin') || '';
     const allow = (env.ALLOW_ORIGINS ? env.ALLOW_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_ORIGINS);
     const prev = /^https:\/\/[0-9a-f-]+\.frame\.claudeusercontent\.com$/.test(origin) && env.ALLOW_PREVIEW === '1'; /* 미리보기에서 로그인·연동까지 시험할 때만 ALLOW_PREVIEW=1 */
@@ -66,7 +70,7 @@ async function route(req, env, ctx, { out, cors, okOrigin }) {
       if (!rlHit('raid:' + ipOf(req), 60000, 60)) return out(429, { ok: false, error: 'too_many' });
       return raid(req, env, out);
     }
-    if (url.pathname === '/arena') { if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return arena(req, env, out); }
+    if (url.pathname === '/arena') { if (!okOrigin) return out(403, { ok: false, error: 'origin' }); if (!rlHit('arena:' + ipOf(req), 60000, 120)) return out(429, { ok: false, error: 'too_many' }); return arena(req, env, out); }
     if (url.pathname === '/clear') { if (req.method !== 'POST') return out(405, { ok: false, error: 'method' }); if (!okOrigin) return out(403, { ok: false, error: 'origin' }); if (!rlHit('clear:' + ipOf(req), 60000, 10)) return out(429, { ok: false, error: 'too_many' }); return clearLog(req, env, out); }
     if (url.pathname === '/feedback') { if (req.method !== 'POST') return out(405, { ok: false, error: 'method' }); if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return feedback(req, env, out); }
     if (url.pathname === '/config') { if (req.method !== 'GET') return out(405, { ok: false, error: 'method' }); return siteConfig(env, out); }

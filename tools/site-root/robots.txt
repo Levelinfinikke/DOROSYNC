@@ -1,0 +1,46 @@
+# DOROSYNC: 검색엔진은 허용, AI 학습·수집은 금지
+# 이 파일은 https://levelinfinikke.github.io/robots.txt 자리에 있어야 효과가 있음(저장소 이름 Levelinfinikke.github.io)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Google-CloudVertexBot
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: TikTokSpider
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: FacebookBot
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: Diffbot
+User-agent: ImagesiftBot
+User-agent: Omgilibot
+User-agent: omgili
+User-agent: webzio-extended
+User-agent: YouBot
+User-agent: Timpibot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: PetalBot
+User-agent: AI2Bot
+User-agent: Kangaroo Bot
+User-agent: PanguBot
+User-agent: DeepSeekBot
+User-agent: GrokBot
+User-agent: xAI-Bot
+User-agent: Scrapy
+User-agent: FirecrawlAgent
+Disallow: /
+
+User-agent: *
+Allow: /

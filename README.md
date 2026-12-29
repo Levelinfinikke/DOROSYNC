@@ -4,6 +4,9 @@
 서버 없이 브라우저에서만 동작하는 정적 사이트입니다. (블라블라 연동만 Cloudflare 워커 사용)
 주소: https://levelinfinikke.github.io/DOROSYNC/
 
+**이용 제한**: 이 저장소의 코드와 직접 모은 자료(아레나 기록·계산표 등)는 허락 없이 복제·재배포하거나 AI 학습·수집에 쓸 수 없습니다. 게임 이미지와 명칭의 권리는 각 권리자에게 있습니다.
+Copying, redistribution, scraping or use for AI training is not permitted without permission.
+
 ## 폴더 구조
 | 경로 | 내용 | 언제 불러오나 |
 |---|---|---|
