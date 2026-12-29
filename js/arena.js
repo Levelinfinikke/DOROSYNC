@@ -1719,17 +1719,17 @@
   }
   const dkTgHtml = (o, long) => { const L = dkTags(o); return !L.length ? '' : long ? '<span class="lg-tgl">' + L.map(([k, W]) => '<span>' + tgChip([k]) + '<small>' + W.map(([id, D]) => '<b>' + esc(nameOf(id)) + '</b> ' + D.map(esc).join(' / ')).join('<br>') + '</small></span>').join('') + '</span>' : '<span class="lg-tgs">' + L.map(([k, W]) => tgChip([k, W.map(([id]) => nameOf(id)).join(', ')], 1)).join('') + '</span>'; };
   /* ---------- 한줄평 ----------
-     니케 = js/arena-notes.js(직접 씀). 덱 = 가장 든든한 '버티는 방법' 하나 + 3버스트를 쓰는 니케의 '끝내는 방법'. 크게 버티는 방법이 없고 2RL 안에 켜는 덱은 '먼저 켜고' */
+     니케 = js/arena-notes.js(직접 씀). 덱 = 가장 든든한 '버티는 방법' 하나 + 3버스트를 쓰는 니케의 '끝내는 방법'. 크게 버티는 방법이 없고 2RL 안에 켜는 덱은 '버스트를 먼저 켜고' */
   const NT = new Map((window.DORO_ARENA_NOTES || '').trim().split('\n').filter(Boolean).map((l) => { const x = l.split('|'), m = /^(\d)(\*?)(.+?)(@.)?(\^?)$/.exec(x[3] || ''); return [canon(x[0][0] === 'c' ? x[0] : 'c' + x[0]), { t: x[1], r: x[2], m: m && { v: +m[1], b: !!m[2], t: m[3], c: m[4] && m[4][1], p: !!m[5] }, f: x[4] }]; }));
   const ntOf = (id) => NT.get(canon(id)) || null, FAST = RLN[2][0];
-  const finOf = (id) => { const n = ntOf(id); return !n ? '' : n.f || (/N/.test(n.r) ? '한 번에 쓸어버린다' : /P/.test(n.r) ? '한 명씩 확실하게 쓰러뜨린다' : /X/.test(n.r) ? '적을 멈춰 세우고 몰아친다' : /D/.test(n.r) ? '꾸준한 화력으로 밀어붙인다' : '오래 버텨 이긴다'); };
+  const finOf = (id) => { const n = ntOf(id), t = !n ? '' : n.f || (/N/.test(n.r) ? '일섬으로 마무리합니다' : /P/.test(n.r) ? '저격으로 마무리합니다' : /D/.test(n.r) ? '꾸준한 공격으로 마무리합니다' : ''); return t ? nameOf(id) + '의 ' + t : n ? '장기전으로 이깁니다' : ''; };
   const ntC = new Map();
   function dkNote(deck) {
     const S = deckStats(), key = deck.join(); if (ntC.S !== S) { ntC.clear(); ntC.S = S; } if (ntC.has(key)) return ntC.get(key); let h = '';
     if (deck.length === 5 && deck.every((x) => E.get(x))) {
       const f = popular(2).find((c) => c.k !== setKey(deck)), r = burstTime(deck, f && f.deck, false), C = r ? r.cast : [], on = new Set(C.map((c) => canon(c.id))), F = C.length ? C[C.length - 1].id : null, N = deck.map((x) => E.get(x));
-      const M = deck.map((x, i) => { const n = ntOf(x), m = n && n.m; if (!m || (m.b && !on.has(canon(x))) || (F && canon(x) === canon(F)) || (m.p && i > 1)) return null; if (m.c && !(m.c === '방' ? N.some((q, j) => j !== i && q.c === 2) : N.some((q, j) => j !== i && q.e === +m.c && q.c === 1))) return null; return m; }).filter(Boolean).sort((a, b) => b.v - a.v)[0];
-      const fin = F ? finOf(F) : r ? '버스트 없이 쏘는 힘만으로 싸운다' : ''; if (fin) { const q = F && r.full <= FAST; h = (M && (M.v >= 6 || !q) ? M.t + ', ' : q ? '먼저 켜고, ' : '') + fin; }
+      const M = deck.map((x, i) => { const n = ntOf(x), m = n && n.m; if (!m || (m.b && !on.has(canon(x))) || (F && canon(x) === canon(F)) || (m.p && i > 1)) return null; const o = { v: m.v, t: nameOf(x) + '의 ' + m.t }; if (m.c && !(m.c === '방' ? N.some((q, j) => j !== i && q.c === 2) : N.some((q, j) => j !== i && q.e === +m.c && q.c === 1))) return null; return o; }).filter(Boolean).sort((a, b) => b.v - a.v)[0];
+      const fin = F ? finOf(F) : r ? '버스트 없이 일반 공격으로만 싸웁니다' : ''; if (fin) { const q = F && r.full <= FAST; h = (M && (M.v >= 6 || !q) ? M.t + ', ' : q ? '버스트를 먼저 켜고, ' : '') + fin; }
     }
     ntC.set(key, h); return h;
   }
@@ -1840,7 +1840,7 @@
     const f0 = HE.hard[0] || HE.easy[0], foe = FR.d || foe0 || (f0 ? f0.o.deck : hot && hot.deck), fk = foe && foe.length === 5 ? setKey(foe) : '';
     const list = (t, c, L) => (L.length ? '<div class="' + c + '"><h4>' + t + '</h4><span class="lg-dd">' + L.map((x) => '<button type="button" class="lg-gb' + (x.o.k === fk ? ' on' : '') + '" data-frd="' + esc(x.o.deck.join(',')) + '" aria-pressed="' + (x.o.k === fk) + '" title="버스트 비교">' + miniDeck(x.o.deck) + '<small>' + (x.w ? '<b>' + x.w + '승</b>' : '') + (x.w && x.l ? ' ' : '') + (x.l ? '<b class="r">' + x.l + '패</b>' : '') + '</small></button>').join('') + '</span></div>' : '');
     const od = OD.length > 1 ? '<div><h4>자주 쓰는 배치</h4><span class="lg-dd">' + OD.map((q) => '<span class="lg-gb st">' + miniDeck(q.deck) + '<small>' + pct([q.w, q.n]) + ' · ' + q.n + '판</small></span>').join('') + '</span></div>' : '';
-    return '<div class="lg-dx"><div class="w">' + nkLines(o.deck) + '</div>' + (!inS && HE.hard.length + HE.easy.length ? '<div class="w lg-he">' + list('상대하기 어려운 덱', 'h', HE.hard) + list('상대하기 쉬운 덱', 'e', HE.easy) + '</div>' : '')
+    return '<div class="lg-dx">' + (inS || st.tg ? '<div class="w">' + nkLines(o.deck) + '</div>' : '') + (!inS && HE.hard.length + HE.easy.length ? '<div class="w lg-he">' + list('상대하기 어려운 덱', 'h', HE.hard) + list('상대하기 쉬운 덱', 'e', HE.easy) + '</div>' : '')
       + btHtml(OD.length ? OD[0].deck : o.deck, foe, !inS && RK.s === 'd', od) + cmHtml('d_' + o.k.split(',').join('_')) + '</div>';
   }
   /* 지금 고른 보기(덱/니케, 공격/방어, 정렬)대로 줄 세운 목록 */
@@ -1861,7 +1861,7 @@
         const o = y.o, t = T(y), op = RK.x === y.k, cn = y.k[0] === '?' ? 0 : cmN(cmId(y.k)); let ct = '';
         if (nk) ct = mates(y.k, true).filter((m) => m.x[0] / m.x[1] < 0.5).slice(0, 3).map((m) => mini(m.id)).join('');
         else { const b = [...o.lo.entries()].map(([k, n]) => [S.dk.get(k), n]).filter((z) => z[0]).sort((a, b2) => b2[1] - a[1] || adj([b2[0].w, b2[0].n]) - adj([a[0].w, a[0].n]))[0]; ct = b ? b[0].deck.map(mini).join('') : ''; }
-        return '<div class="lg-td' + (op ? ' op' : '') + '" role="row" tabindex="0" ' + 'data-rk="x:' + (op ? '' : esc(y.k)) + '" aria-expanded="' + op + '"><span class="no">' + (i + 1) + mv(y.k, i) + (cn ? '<small title="코멘트 ' + cn + '개">' + I_CMT + cn + '</small>' : '') + '</span><span class="nm">' + (nk ? pkCard(o.id) + '<span class="lg-nn"><b>' + esc(nameOf(o.id)) + '</b>' + ntLine(ntOf(o.id) && ntOf(o.id).t) + (st.tg ? '' : tgHtml(o.id)) + '</span>' : '<span class="dk5">' + o.deck.map((x) => pkCard(x)).join('') + '</span><span class="lg-dtg">' + ntLine(dkNote(o.deck)) + (st.tg ? '' : dkTgHtml(o)) + '</span>') + '</span><span class="ct2"><b class="lg-tn t' + t + '">' + t + '</b></span><span class="cw ' + (y.t >= 0.55 ? 'g' : y.t < 0.45 ? 'r' : '') + '">' + (y.w * 100).toFixed(y.n >= 100 ? 1 : 0) + '%</span><span class="cp">' + (y.p * 100).toFixed(1) + '%</span><span class="cn">' + y.n + '</span>' + (nk ? '' : '<span class="cf">' + (y.f ? y.f + 'f' : '-') + '</span>') + '<span class="cx">' + (ct || '<small>-</small>') + '</span>' + (st.tg ? '<span class="lg-tgw">' + (nk ? tgHtml(o.id, 1) : dkTgHtml(o, 1)) + '</span>' : '') + '</div>' + (op ? (nk ? nkDetail(o, y.k) : dkDetail(o)) : '');
+        return '<div class="lg-td' + (op ? ' op' : '') + '" role="row" tabindex="0" ' + 'data-rk="x:' + (op ? '' : esc(y.k)) + '" aria-expanded="' + op + '"><span class="no">' + (i + 1) + mv(y.k, i) + (cn ? '<small title="코멘트 ' + cn + '개">' + I_CMT + cn + '</small>' : '') + '</span><span class="nm">' + (nk ? pkCard(o.id) + '<span class="lg-nn"><b>' + esc(nameOf(o.id)) + '</b>' + (st.tg ? ntLine(ntOf(o.id) && ntOf(o.id).t) : tgHtml(o.id)) + '</span>' : '<span class="dk5">' + o.deck.map((x) => pkCard(x)).join('') + '</span><span class="lg-dtg">' + (st.tg ? ntLine(dkNote(o.deck)) : dkTgHtml(o)) + '</span>') + '</span><span class="ct2"><b class="lg-tn t' + t + '">' + t + '</b></span><span class="cw ' + (y.t >= 0.55 ? 'g' : y.t < 0.45 ? 'r' : '') + '">' + (y.w * 100).toFixed(y.n >= 100 ? 1 : 0) + '%</span><span class="cp">' + (y.p * 100).toFixed(1) + '%</span><span class="cn">' + y.n + '</span>' + (nk ? '' : '<span class="cf">' + (y.f ? y.f + 'f' : '-') + '</span>') + '<span class="cx">' + (ct || '<small>-</small>') + '</span>' + (st.tg ? '<span class="lg-tgw">' + (nk ? tgHtml(o.id, 1) : dkTgHtml(o, 1)) + '</span>' : '') + '</div>' + (op ? (nk ? nkDetail(o, y.k) : dkDetail(o)) : '');
       }).join('') + '</div>' + (L.length > cap ? '<button type="button" class="lg-lk" data-more="rk" data-n="' + L.length + '">' + (L.length - cap) + (nk ? '명' : '덱') + ' 더 보기</button>' : '');
     return h;
   }
