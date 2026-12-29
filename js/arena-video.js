@@ -234,18 +234,18 @@
     if (Math.abs(run(Math.round(y0 / q - 31.5 * s), -1) - 86) < 4) C[0].top = true; if (Math.abs(run(Math.round(l.y / q + 31.5 * s), 1) - 45) < 4) l.end = true; return { S, x: x0 * q, C };
   }
   function logCard(src, L, c) { /* 가로 카드 → 전투 화면의 세로 카드와 같은 모양(57×165)으로 옮겨 같은 방법으로 읽음 */
-    const g = G4 = G4 || cv2(), m = G5 = G5 || cv2(), S = L.S, Y = c.y - 31.5 * S; g.canvas.width = 117; g.canvas.height = 32; g.drawImage(src, L.x + 68 * S, Y, 234 * S, 63 * S, 0, 0, 117, 32); const d = g.getImageData(0, 0, 117, 32).data; let n = 0; for (let y = 6; y < 26; y++) for (let x = 53; x < 64; x++) { const p = (y * 117 + x) * 4; if (Math.min(d[p], d[p + 1], d[p + 2]) > 190) n++; }
-    const z = new Float32Array(39 * 16 * 3); for (let k = 0; k < 3; k++) { const o = new Float32Array(117 * 32); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + k]; z.set(rs(o, 117, 0, 0, 117, 32, 39, 16), k * 624); }
+    const g = G4 = G4 || cv2(), m = G5 = G5 || cv2(), S = L.S, Y = c.y - 31.5 * S; g.canvas.width = 117; g.canvas.height = 32; g.drawImage(src, L.x + 68 * S, Y, 234 * S, 63 * S, 0, 0, 117, 32); const d = g.getImageData(0, 0, 117, 32).data; let n = 0; for (let y = 6; y < 26; y++) for (let x = 53; x < 64; x++) { const p = (y * 117 + x) * 4; if (Math.min(d[p], d[p + 1], d[p + 2]) > 130) n++; } /* 가운데 아이콘의 흰 점: 얼굴 둘인 카드는 56 이상, 하나인 카드는 0 */
     m.canvas.width = 57; m.canvas.height = 165; m.fillStyle = c.c === 1 ? '#2a7ba0' : '#8c2b2b'; m.fillRect(0, 0, 57, 165); const D = (x, w, dx, dy, dw) => m.drawImage(src, L.x + x * S, c.y - w / 2 * S, w * S, w * S, dx, dy, dw, dw);
-    if (n >= 12) { D(68, 52, 3, 3, 51); D(163, 44, 7, 57, 44); D(250, 52, 3, 111, 51); } else { D(115, 52, 3, 32, 51); D(209, 44, 7, 89, 44); }
-    const e = m.getImageData(0, 0, 57, 165).data, im = new Uint8Array(57 * 165 * 3); for (let i = 0, j = 0; i < e.length; i += 4) { im[j++] = e[i]; im[j++] = e[i + 1]; im[j++] = e[i + 2]; } return { c: c.c, z: tp(z, 0, 0).z, im: [im], n: 1, top: c.top, end: c.end };
+    if (n >= 25) { D(68, 52, 3, 3, 51); D(163, 44, 7, 57, 44); D(250, 52, 3, 111, 51); } else { D(115, 52, 3, 32, 51); D(209, 44, 7, 89, 44); }
+    const e = m.getImageData(0, 0, 57, 165).data, im = new Uint8Array(57 * 165 * 3); for (let i = 0, j = 0; i < e.length; i += 4) { im[j++] = e[i]; im[j++] = e[i + 1]; im[j++] = e[i + 2]; } const G = gray(im), z = (n >= 25 ? [[5, 47], [57, 44], [113, 47]] : [[34, 47], [89, 44]]).map(([y, h]) => tp(rs(G, 57, h === 44 ? 7 : 5, y, h, h, 16, 16), 16, 16).z); return { c: c.c, z, im: [im], n: 1, top: c.top, end: c.end };
   }
   /* 스크롤하는 동안 본 카드들을 겹치는 카드로 이어 붙임. S = 이어진 토막들(끊기면 새 토막) */
   function logs() {
     let S = [];
-    const fit = (A, b, d, lo) => { let s = 0, n = 0; for (let i = 0; i < b.length; i++) { const a = A[i + d]; if (!a || !b[i]) continue; if (a.c !== b[i].c) return null; const v = dot(a.z, b[i].z); if (v < lo) return null; s += v; n++; } return n ? [s / n, n] : null; };
-    const join = (A, b) => { let r = null; for (let d = 1 - b.length; d < A.length; d++) { const f = fit(A, b, d, 0.75); if (f && (!r || f[1] * (f[0] - 0.7) > r.q)) r = { d, n: f[1], q: f[1] * (f[0] - 0.7) }; } return r && (r.n > 1 || r.q > 0.22) ? r : null; };
-    const put = (A, b, d) => { while (d < 0) { A.unshift(null); d++; } b.forEach((x, i) => { if (!x) return; const a = A[i + d]; if (!a) { while (A.length < i + d) A.push(null); A[i + d] = x; } else { a.z = x.z; a.n += x.n; a.top = a.top || x.top; a.end = a.end || x.end; if (a.im.length < 6) { a.im = a.im.concat(x.im).slice(0, 6); a.m = null; } } }); };
+    const near = (a, b) => { if (a.c !== b.c || a.z.length !== b.z.length) return -1; let m = 1; a.z.forEach((z, i) => { m = Math.min(m, dot(z, b.z[i])); }); return m; }; /* 얼굴 둘·아이콘을 따로 비교해 가장 안 닮은 곳으로 */
+    const fit = (A, b, d, lo) => { let s = 0, n = 0, no = 0; for (let i = 0; i < b.length; i++) { const a = A[i + d]; if (!a || !b[i]) continue; if (a.c !== b[i].c) return null; const v = near(a, b[i]); if (v < lo) no++; s += Math.max(0, v); n++; } if (no > n / 4) return null; /* 넷 중 하나는 흐려도 됨 */ return n ? [s / n, n] : null; };
+    const join = (A, b) => { let r = null, one = 0; for (let d = 1 - b.length; d < A.length; d++) { const f = fit(A, b, d, 0.7); if (!f) continue; if (f[1] === 1) one++; const q = f[1] * (f[0] - 0.5); if (!r || q > r.q) r = { d, n: f[1], q }; } return r && (r.n > 1 || one === 1) ? r : null; }; /* 한 장만 겹치면 자리가 하나뿐일 때만. 같은 카드는 0.82 이상, 다른 카드는 0.58 이하 */
+    const put = (A, b, d) => { while (d < 0) { A.unshift(null); d++; } b.forEach((x, i) => { if (!x) return; const a = A[i + d]; if (!a) { while (A.length < i + d) A.push(null); A[i + d] = x; } else { a.z = x.z; a.n += x.n; a.top = a.top || x.top; a.end = a.end || x.end; if (a.n <= 12) { a.im = a.im.concat(x.im).slice(-4); a.m = null; } /* 창이 열리며 흐리게 보이던 처음 그림은 새 그림으로 밀어냄 */ } }); };
     return {
       get n() { return S.reduce((a, L) => a + L.filter(Boolean).length, 0); }, get S() { return S; }, clear() { S = []; },
       push(src) { /* 창이 안 보이면 null, 보이면 새로 본 카드 수(로그의 처음·끝을 새로 알았을 때도 1) */
@@ -265,10 +265,15 @@
     });
     q = N ? q / N : 0; const f = F.length ? med(F) : 0; return { q, f, ok: N > 2 && (q >= 0.6 || (q >= 0.3 && f >= 0.78)), A }; /* 같은 전투면 얼굴이 0.88~0.92, 다른 전투면 0.7 아래(영상 8개로 잼) */
   }
+  /* 전투 불능 카드의 얼굴은 어둡고 글자가 덮여 헷갈리므로, 같은 창에서 또렷이 본 얼굴과 글자 없는 위아래만 비교. 같은 니케 0.91 이상, 다른 니케 0.53 이하 */
+  const cell = (e, to) => { const y = to ? 111 : /[123]/.test(e.k) ? 32 : 3, m = e.im, t = new Float32Array(2601); for (let a = 0; a < 51; a++) for (let x = 0; x < 51; x++) { const p = ((a + y) * 57 + x + 3) * 3; t[a * 51 + x] = 0.299 * m[p] + 0.587 * m[p + 1] + 0.114 * m[p + 2]; } return t; };
+  const band = (a, b, y0, y1, dx, dy) => { let n = 0, sa = 0, sb = 0, aa = 0, bb = 0, ab = 0; for (let y = y0; y < y1; y++) for (let x = 5; x < 46; x++) { const p = a[y * 51 + x], q = b[(y + dy) * 51 + x + dx]; n++; sa += p; sb += q; aa += p * p; bb += q * q; ab += p * q; } return (ab - sa * sb / n) / Math.sqrt((aa - sa * sa / n) * (bb - sb * sb / n) + 1e-9); };
+  function logFaces(E) { const lib = {}, add = (i, t) => { const L = lib[i] = lib[i] || []; if (L.length < 4) L.push(t); }, sure = (v, lo) => { const t = v.slice().sort((a, b) => b - a); return t[0] > lo && t[0] - t[1] > 0.1; }; E.forEach((e) => { if (!e.im) return; if (sure(e.v, 0.7)) add(e.by, cell(e, 0)); if (e.tg && e.k !== 'kill' && sure(e.tg, 0.8)) add(e.to, cell(e, 1)); }); return lib; }
+  function killFace(e, lib) { if (e.k !== 'kill' || !e.tg || !e.im) return; const k = cell(e, 1), b = e.ft * 5; e.tg = e.tg.map((v, i) => { const L = lib[b + i]; if (!L) return v; let m = -1; L.forEach((t) => { for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) m = Math.max(m, (band(k, t, 4, 21, x, y) + band(k, t, 32, 46, x, y)) / 2); }); return m > 0.75 ? 1 + m : m < 0.6 ? v - 1 : v; }); e.to = b + e.tg.indexOf(Math.max(...e.tg)); }
   /* 전투 r의 기록을 창에서 읽은 순서로 바꿈. 창에는 초 단위 때만 나오므로 프레임은 전투 중에 잰 것을 이어받고, 전투 중에 놓친 카드는 앞뒤 카드 사이로 둠 */
   function relog(r, S) {
-    let all = false; for (let k = 0; k < S.length; k++) {
-      const { A } = logFit(r, [S[k]]); if (!A.length) continue; const { E, P } = A[0], O = r.ev, j0 = E[0].top ? 0 : P[0][1], j1 = E[E.length - 1].end ? O.length - 1 : P[P.length - 1][1]; if (!j0 && j1 === O.length - 1 && !E.some((e) => e.gap)) all = true;
+    const lib = logFaces(logFit(r, S).A.flatMap((a) => a.E)); let all = false; for (let k = 0; k < S.length; k++) {
+      const { A } = logFit(r, [S[k]]); if (!A.length) continue; const { E, P } = A[0], O = r.ev; E.forEach((e) => killFace(e, lib)); const j0 = E[0].top ? 0 : P[0][1], j1 = E[E.length - 1].end ? O.length - 1 : P[P.length - 1][1]; if (!j0 && j1 === O.length - 1 && !E.some((e) => e.gap)) all = true;
       P.forEach(([i, j]) => { const n = E[i], o = O[j]; Object.assign(n, { g: o.g, f: o.f, at: o.at, exact: o.exact, ok: 1, src: j }); if (n.tg) { const t = n.tg.slice().sort((a, b) => b - a); if (o.to != null && n.ft === o.ft && (t[0] < 0.5 || t[0] - n.tg[o.to % 5] < 0.04)) n.to = o.to; } if (n.fs - n.v[o.by % 5] < 0.04) n.by = o.by; });
       E.forEach((n, i) => { if (n.ok) return; let a = i, b = i; while (a >= 0 && !E[a].ok) a--; while (b < E.length && !E[b].ok) b++; const x = E[a], y = E[b], u = x && y ? (i - a) / (b - a) : 0; n.ip = 1; n.g = x ? x.g + (y ? (y.g - x.g) * u : 0) : y.g; n.at = x ? x.at + (y ? (y.at - x.at) * u : 0) : y.at; });
       const M = []; E.forEach((n, i) => { if (n.gap && i) { let a = i - 1, b = i; while (a >= 0 && E[a].src === undefined) a--; while (b < E.length && E[b].src === undefined) b++; if (a >= 0 && b < E.length) M.push(...O.slice(E[a].src + 1, E[b].src).slice(0, n.gap)); } M.push(n); }); /* 너무 빨리 내려서 못 읽은 자리에는 전투 중에 읽은 카드를 그대로 둠 */
@@ -338,5 +343,5 @@
   }
   /* 로그 아이콘 그림(게임 화면에서 오린 것): 어두운 바탕은 투명하게 */
   function icon(k) { const v = dec(TPL.ic[k]), c = document.createElement('canvas'); c.width = 39; c.height = 38; const g = c.getContext('2d'), d = g.createImageData(39, 38), lo = k === 'rev' ? 75 : 62; for (let i = 0; i < v.length; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = Math.max(0, Math.min(255, (v[i] - lo) * 1.5)); } g.putImageData(d, 0, 0); return c.toDataURL(); }
-  window.doroBattle = { file, share, names, icon, logs, logFit, relog, _t: { reader, finish, locate, crop, logFind, logCard } };
+  window.doroBattle = { file, share, names, icon, logs, logFit, relog, _t: { reader, finish, locate, crop, logFind, logCard, dot } };
 })();
