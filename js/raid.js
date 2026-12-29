@@ -379,7 +379,7 @@
 .rd-rk.t1{border-left:8px solid #f5c21b}.rd-rk.t2{border-left:8px solid #c3ccd6}.rd-rk.t3{border-left:8px solid #e9a05b}
 .rd-rk.me{box-shadow:0 0 0 2px #1667d9}
 .rk-n{font-family:"Arial Black",Arial,sans-serif;font-size:21px;color:#6d7783;text-align:center;line-height:1}.rk-n small{font-size:9px;vertical-align:top}.t1 .rk-n{color:#d9a400}.t2 .rk-n{color:#8793a0}.t3 .rk-n{color:#c9772b}
-.rk-pf{position:relative;width:44px;height:44px;border-radius:50%;background:#cfd6de;margin:4px}.rk-pf>img:first-child{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 15%;display:block}.rk-pf .ff{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);pointer-events:none}
+.rk-pf{position:relative;width:44px;height:44px;border-radius:50%;background:#cfd6de;margin:4px}.rk-pf>img:first-child{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 22%;display:block}.rk-pf .ff{position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);pointer-events:none}
 .rk-nm{font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk-sc{font-family:"Arial Black",Arial,sans-serif;font-size:16px;background:#e3e7ec;border-radius:9px;padding:5px 10px;white-space:nowrap}
 .rk-dk{width:38px;height:38px;border-radius:10px;border:0;background:#e3e7ec;box-shadow:0 2px 0 #b9c2cc;cursor:pointer;font-size:16px}

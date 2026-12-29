@@ -3915,7 +3915,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   /* 필요할 때 한 번만 불러오는 스크립트(첫 화면을 빠르게): 게임·표·아레나. 실패하면 다음에 다시 시도 */
   const loadJs = (src) => (loadJs[src] = loadJs[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete loadJs[src]; sc.remove(); rej(new Error(src)); }; document.head.appendChild(sc); }));
-  const GJS = { raid: 'js/raid.js?v=20261230a', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
+  const GJS = { raid: 'js/raid.js?v=20261230b', pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
   const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
   const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES };
   function gameJs(sec) { /* 이 화면에 필요한 스크립트가 없으면 불러온 뒤 다시 그림 */
@@ -3926,7 +3926,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const ARJ = ['js/arena-data.js?v=20261229v', 'js/arena.js?v=20261230g'];
+  const ARJ = ['js/arena-data.js?v=20261229v', 'js/arena.js?v=20261230h'];
   /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
   window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
