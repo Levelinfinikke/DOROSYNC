@@ -216,6 +216,7 @@ def main():
             if old: old[1:] = (old[1:] + [tx])[:3]
             else: t.append([k, tx])
         t = [x for x in t if not (x[0] == 'slash' and n['ko'] not in SLASH or x[0] == 'snipe' and n['ko'] in NOSNIPE)]
+        if base == 'c018': t = [[x.replace('(전투 중 5번)', '(20초에 한 번)') for x in y] for y in t]  # 네온 : 비전 아이: 무적 뒤 20초 동안 다시 안 걸려 실제로는 한 번
         t.sort(key=lambda x: ORDER.index(x[0]))
         if t: n['tg'] = t
         else: miss.append(n['ko'] + '(태그 없음)')
