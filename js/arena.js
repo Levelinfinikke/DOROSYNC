@@ -1285,7 +1285,7 @@
   const canon = (tok) => { let c = canonC.get(tok); if (c === undefined) { c = canon0(tok); canonC.set(tok, c); } return c; };
   const canon0 = (tok) => { if (tok[0] === '?') { const t = tokOf(tok.slice(1)); if (t[0] === '?') return tok; tok = t; } /* 글자로 저장된 이름도 나중에 별명이 생기면 같은 니케로 */ const n = E.get(tok); return n ? (n.bl ? 'c' + n.bl : n.id) : tok; };
   const inDeck = (deck, x) => deck.some((t) => canon(t) === canon(x));
-  /* 챔피언 아레나 기록(js/arena-cup.js, NIKKE Synergy). 덱 검색·vs·기록 수에 모두 쓰고, 티어 탭에는 시즌 42부터만 씀. 니케 성능 점수에만 안 씀: 섞으면 우리 기록을 맞히는 비율이 70% → 68%로 떨어지고, 대결 기록으로 쓰면 확률 오차가 0.590 → 0.575로 줄어듦(2026-12-29, 633판).
+  /* 챔피언 아레나 기록(js/arena-cup.js). 덱 검색·vs·기록 수에 모두 쓰고, 티어 탭에는 시즌 42부터만 씀. 니케 성능 점수에만 안 씀: 섞으면 우리 기록을 맞히는 비율이 70% → 68%로 떨어지고, 대결 기록으로 쓰면 확률 오차가 0.590 → 0.575로 줄어듦(2026-12-29, 633판).
      n = 되풀이된 판 수, cs = 마지막 시즌 */
   const CUPW = 0.7; let cupC = null, cupU = false; /* cupU = 지금 화면에 이 기록을 썼음(출처 표시) */
   function cup() {
