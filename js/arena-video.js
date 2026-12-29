@@ -330,16 +330,18 @@
 
   /* ---------- 화면 공유 ---------- */
   async function share(opt) {
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 60 } }, audio: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude' }), tr = stream.getVideoTracks()[0]; let on = true, rd = null, wk = null, keep = null, vid = null, tk = null;
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 60 } }, audio: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude' }), tr = stream.getVideoTracks()[0]; try {
+    let on = true, rd = null, wk = null, keep = null, vid = null, tk = null;
     const R = reader((b) => { let r = null; try { r = finish(b); } catch (e) { /* 이 전투만 건너뜀 */ } if (r) opt.onBattle(r); }), stop = (why) => { if (!on) return; on = false; R.end(); if (rd) rd.cancel().catch(() => {}); if (wk) wk.terminate(); if (tk) tk.terminate(); if (keep) keep.close(); keep = null; stream.getTracks().forEach((t) => t.stop()); opt.onStop(why); };
     let idle = 0, was = null; const one = (src, t) => { if (!R.on && t - idle < 0.09) return; idle = t; try { R.push(src, t, true); } catch (e) { /* 창 크기가 바뀌는 순간 */ } if (R.on !== was || R.on) { was = R.on; opt.onState(R); } }; /* 전투 밖에서는 초당 10번쯤만 봄 */
     tr.addEventListener('ended', () => stop('end'));
-    if (typeof MediaStreamTrackProcessor !== 'undefined') { rd = new MediaStreamTrackProcessor({ track: tr, maxBufferSize: 8 }).readable.getReader(); (async () => { for (;;) { const { value, done } = await rd.read(); if (done || !on) { if (value) value.close(); break; } try { one(value, value.timestamp / 1e6); } finally { if (keep) keep.close(); keep = null; if (R.on || !on) value.close(); else keep = value; } } })().catch(() => {}); } /* 탭이 게임에 가려져도 계속 옴 */
+    if (typeof MediaStreamTrackProcessor !== 'undefined') { rd = new MediaStreamTrackProcessor({ track: tr, maxBufferSize: 8 }).readable.getReader(); (async () => { for (;;) { const { value, done } = await rd.read(); if (done || !on) { if (value) value.close(); break; } try { one(value, value.timestamp / 1e6); } finally { if (keep) keep.close(); keep = null; if (R.on || !on) value.close(); else keep = value; } } })().catch(() => {}).then(() => stop('end')); } /* 탭이 게임에 가려져도 계속 옴 */
     else { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; v.play().catch(() => {}); vid = v; wk = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},25)'], { type: 'text/javascript' }))); wk.onmessage = () => { if (on && v.videoWidth) one(v, performance.now() / 1000); }; }
     if (opt.onIdle) { let tn = 0, lgw = false; tk = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},233)'], { type: 'text/javascript' }))); tk.onmessage = () => { const src = keep || (vid && vid.videoWidth ? vid : null); if (!on || R.on || !src) return; tn++; if ((lgw || tn % 3 === 0) && opt.onLog) lgw = opt.onLog(src); if (!lgw && tn % 3 === 0) opt.onIdle(src); }; } /* 전투 밖: 마지막 화면을 넘겨 줌(멈춘 화면은 새 장면이 안 옴) */
     /* 화면이 멈춰 새 장면이 안 오면 전투가 끝난 것으로 봄 */
     let lp = 0, la = 0; const iv = setInterval(() => { if (!on) { clearInterval(iv); return; } if (R.on) { if (R.at === la) { if (++lp >= 4) { R.end(); opt.onState(R); lp = 0; } } else lp = 0; la = R.at; } }, 1000);
     return { stop, get on() { return on; } };
+    } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } /* 시작하다 오류가 나도 공유가 남지 않게 */
   }
   /* 로그 아이콘 그림(게임 화면에서 오린 것): 어두운 바탕은 투명하게 */
   function icon(k) { const v = dec(TPL.ic[k]), c = document.createElement('canvas'); c.width = 39; c.height = 38; const g = c.getContext('2d'), d = g.createImageData(39, 38), lo = k === 'rev' ? 75 : 62; for (let i = 0; i < v.length; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = Math.max(0, Math.min(255, (v[i] - lo) * 1.5)); } g.putImageData(d, 0, 0); return c.toDataURL(); }

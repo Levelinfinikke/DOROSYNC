@@ -319,7 +319,7 @@
     if (logClick(t)) return;
     const x = t.closest('[data-x]'); if (x) { const s = x.dataset.x; arrOf(s.slice(0, -1))[+s.slice(-1)] = null; save(); reSide(s.slice(0, -1)); return; }
     const sl = t.closest('[data-slot]'); if (sl && sl.dataset.slot) { const s = sl.dataset.slot; openPick(s.slice(0, -1), +s.slice(-1)); return; }
-    const wt = t.closest('[data-watch]'); if (wt) { if (wt.dataset.watch === 'now') watchNow(); else if (WATCH.on) watchStop(); else watchStart(); }
+    const wt = t.closest('[data-watch]'); if (wt) { if (wt.dataset.watch === 'now') watchNow(); else if (WATCH.on || WATCH.stream) watchStop(); else watchStart(); }
   }
 
   /* ---------- 니케 고르기 ---------- */
@@ -837,11 +837,12 @@
   async function watchStart() {
     const md = navigator.mediaDevices;
     if (!md || !md.getDisplayMedia) { watchLog('이 브라우저는 화면 공유를 지원하지 않습니다. 스크린샷이나 화면 녹화를 넣어 주세요.'); return; }
-    if (WATCH.ask) return; WATCH.ask = true; await pipFirst(() => pipOpen(true), pipClose);
+    if (WATCH.ask || WATCH.stream || AN.ask) return; WATCH.ask = true; if (AN.sh) AN.sh.stop(); await pipFirst(() => pipOpen(true), pipClose); /* 화면 공유는 한 번에 하나만 */
     let stream; try { stream = await md.getDisplayMedia({ video: { frameRate: 5 }, audio: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude' }); } catch (e) { pipClose(); watchLog(shareErr(e)); return; } finally { WATCH.ask = false; }
     try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* 알림 권한은 선택 */ }
-    const tr = stream.getVideoTracks()[0]; if (!tr) return;
-    WATCH.stream = stream; WATCH.cap = typeof ImageCapture !== 'undefined' ? new ImageCapture(tr) : null;
+    const tr = stream.getVideoTracks()[0]; if (!tr) { stream.getTracks().forEach((t) => t.stop()); pipClose(); return; }
+    WATCH.stream = stream; try {
+    WATCH.cap = typeof ImageCapture !== 'undefined' ? new ImageCapture(tr) : null;
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; if (PHONE) { v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.appendChild(v); } v.play().catch(() => {}); WATCH.video = v; /* iOS는 화면에 붙어 있는 영상만 재생 */
     if (typeof MediaStreamTrackProcessor !== 'undefined') { /* 마지막 프레임 하나만 들고 있음(이전 것은 바로 닫음) */
       try {
@@ -849,13 +850,14 @@
         (async () => { for (;;) { const { value, done } = await rd.read(); if (done) break; if (WATCH.reader !== rd) { value.close(); break; } const old = WATCH.frame; WATCH.frame = value; if (old) old.close(); } })().catch(() => {});
       } catch (e) { WATCH.reader = null; }
     }
-    tr.addEventListener('ended', () => watchStop('화면 공유가 끝나 인식을 멈췄습니다.'));
-    loadPorts(); await nameFont(); lnWarm(); /* 초상화는 비슷한 이름을 가릴 때만 쓰므로 기다리지 않음 */
+    tr.addEventListener('ended', () => { if (WATCH.stream === stream) watchStop('화면 공유가 끝나 인식을 멈췄습니다.'); });
+    loadPorts(); await nameFont(); lnWarm(); if (WATCH.stream !== stream) return; /* 준비하는 사이에 멈춤 */ /* 초상화는 비슷한 이름을 가릴 때만 쓰므로 기다리지 않음 */
     if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(true);
     WATCH.on = true; WATCH.prev = WATCH.seen = WATCH.cur = WATCH.view = null; WATCH.why = ''; WATCH.noT = 0; WATCH.stT = Date.now(); WATCH.changed = true; WATCH.lastRes = '';
     try { WATCH.worker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},' + TICK + ')'], { type: 'text/javascript' }))); WATCH.worker.onmessage = watchTick; }
     catch (e) { WATCH.worker = { terminate: clearInterval.bind(null, setInterval(watchTick, TICK)) }; }
     watchLog('인식을 시작했습니다' + (tr.label ? ': ' + tr.label.slice(0, 40) : '') + '. 이 탭은 닫지 말고 뒤로 두면 됩니다.');
+    } catch (e) { if (WATCH.stream === stream) watchStop(shareErr(e)); } /* 시작하다 오류가 나도 공유가 남지 않게 */
   }
   /* ---------- 상태 창: Chrome·Edge 문서 PIP(항상 위에 떠 있는 작은 창) ----------
      게임 위에서 인식 결과를 바로 보게 함. 창 안의 버튼·C 키로 지금 화면 읽기 */
@@ -1724,12 +1726,12 @@
   const NT = new Map((window.DORO_ARENA_NOTES || '').trim().split('\n').filter(Boolean).map((l) => { const x = l.split('|'), m = /^(\d)(\*?)(.+?)(@.)?(\^?)$/.exec(x[3] || ''); return [canon(x[0][0] === 'c' ? x[0] : 'c' + x[0]), { t: x[1], r: x[2], m: m && { v: +m[1], b: !!m[2], t: m[3], c: m[4] && m[4][1], p: !!m[5] }, f: x[4] }]; }));
   const ntOf = (id) => NT.get(canon(id)) || null, FAST = RLN[2][0];
   const finOf = (id) => { const n = ntOf(id), t = !n ? '' : n.f || (/N/.test(n.r) ? '일섬으로 마무리합니다' : /P/.test(n.r) ? '저격으로 마무리합니다' : /D/.test(n.r) ? '꾸준한 공격으로 마무리합니다' : ''); return t ? nameOf(id) + '의 ' + t : n ? '장기전으로 이깁니다' : ''; };
-  const ntC = new Map(), undTo = (deck) => deck.find((x) => { const n = E.get(x); return n && (n.b === 3 || n.b === 0); }) || null; /* 블랑의 불굴을 받는 니케: 가장 왼쪽 3버스트 */
+  const ntC = new Map();
   function dkNote(deck) {
     const S = deckStats(), key = deck.join(); if (ntC.S !== S) { ntC.clear(); ntC.S = S; } if (ntC.has(key)) return ntC.get(key); let h = '';
     if (deck.length === 5 && deck.every((x) => E.get(x))) {
       const f = popular(2).find((c) => c.k !== setKey(deck)), r = burstTime(deck, f && f.deck, false), C = r ? r.cast : [], on = new Set(C.map((c) => canon(c.id))), F = C.length ? C[C.length - 1].id : null, N = deck.map((x) => E.get(x));
-      const M = deck.map((x, i) => { const n = ntOf(x), m = n && n.m; if (!m || (m.b && !on.has(canon(x))) || (F && canon(x) === canon(F)) || (m.p && i > 1)) return null; const u = /\{3\}/.test(m.t) && undTo(deck), o = { v: m.v, u, t: nameOf(x) + '의 ' + m.t.replace('{3}', u ? nameOf(u) + jo(nameOf(u), '을', '를') : '아군 한 명을') }; if (m.c && !(m.c === '방' ? N.some((q, j) => j !== i && q.c === 2) : N.some((q, j) => j !== i && q.e === +m.c && q.c === 1))) return null; return o; }).filter(Boolean).sort((a, b) => b.v - a.v)[0];
+      const M = deck.map((x, i) => { const n = ntOf(x), m = n && n.m; if (!m || (m.b && !on.has(canon(x))) || (F && canon(x) === canon(F)) || (m.p && i > 1)) return null; const u = /\{3\}/.test(m.t) && F, o = { v: m.v, u, t: nameOf(x) + '의 ' + m.t.replace('{3}', u ? nameOf(u) + jo(nameOf(u), '을', '를') : '아군 한 명을') }; if (m.c && !(m.c === '방' ? N.some((q, j) => j !== i && q.c === 2) : N.some((q, j) => j !== i && q.e === +m.c && q.c === 1))) return null; return o; }).filter(Boolean).sort((a, b) => b.v - a.v)[0];
       let fin = F ? finOf(F) : r ? '버스트 없이 일반 공격으로만 싸웁니다' : ''; if (fin) { if (M && M.u && F && canon(M.u) === canon(F)) fin = fin.replace(nameOf(F) + '의 ', ''); /* 같은 니케 이름을 두 번 적지 않음 */ const q = F && r.full <= FAST; h = (M && (M.v >= 6 || !q) ? M.t + ', ' : q ? '버스트를 먼저 켜고, ' : '') + fin; }
     }
     ntC.set(key, h); return h;
@@ -1768,11 +1770,11 @@
       if (q.k) { const m = meet(q), d = get('slash') || get('snipe'), H = []; ic = q.k === 'N' ? 'slash' : q.k === 'P' ? 'snipe' : null;
         let h = q.k === 'N' ? ' 상대 전체를 한꺼번에 공격합니다' : q.k === 'P' ? (/화력형/.test(d) ? ' 상대 화력형 2명을 저격합니다' : /공격력 높은/.test(d) ? ' 공격력이 가장 높은 상대를 저격합니다' : ' 상대 한 명을 크게 공격합니다') : get('stun') ? '' : ' 10초 동안 화력을 쏟아붓습니다';
         if (get('stun') && /적 전체/.test(get('stun'))) { const z = K.find((y) => y.late === q); h = ' 상대 전체를 ' + sec(get('stun'), 1) + '초 기절시킵니다' + (z ? '. ' + nm(o, z.x) + '의 ' + z.n + '버스트가 늦어집니다' : ''); ic = 'stun'; }
-        if (ic !== 'stun') { if (m.all) H.push(nm(o, m.all.x) + '의 무적에 막힙니다'); else { if (m.once) H.push(nj(o, m.once.x, '이', '가') + ' 불굴로 한 번 버텨 줍니다'); else { if (m.soft) H.push(nj(o, m.soft.x, '이', '가') + (m.soft.k === 'share' ? ' 대미지를 나눠' : ' 받는 대미지를 줄여') + ' 줍니다'); if (m.self.length && q.k !== 'P') H.push(js(o, m.self.map((w) => w.x), '은', '는') + ' ' + AK[m.self[0].k] + jr(AK[m.self[0].k]) + ' 버팁니다'); if (m.one) { const u = undTo(D[o]); H.push(nj(o, m.one.x, '이', '가') + ' ' + (u ? nj(o, u, '을', '를') : '한 명을') + ' 불굴로 살립니다'); }; if (m.cls) H.push(nj(o, m.cls.x, '이', '가') + ' 방어형을 살려 냅니다'); } if (!H.length && q.k !== 'D') { H.push(q.k === 'N' ? '막을 스킬이 없어 여럿이 쓰러질 수 있습니다' : '막을 스킬이 없어 그대로 쓰러질 수 있습니다'); if (q.k === 'N') dn[o] = Math.min(dn[o], q.f); } } }
+        if (ic !== 'stun') { if (m.all) H.push(nm(o, m.all.x) + '의 무적에 막힙니다'); else { if (m.once) H.push(nj(o, m.once.x, '이', '가') + ' 불굴로 한 번 버텨 줍니다'); else { if (m.soft) H.push(nj(o, m.soft.x, '이', '가') + (m.soft.k === 'share' ? ' 대미지를 나눠' : ' 받는 대미지를 줄여') + ' 줍니다'); if (m.self.length && q.k !== 'P') H.push(js(o, m.self.map((w) => w.x), '은', '는') + ' ' + AK[m.self[0].k] + jr(AK[m.self[0].k]) + ' 버팁니다'); if (m.one) { const u = (K.find((z) => z.s === o && z.n === 3) || {}).x; H.push(nj(o, m.one.x, '이', '가') + ' ' + (u ? nj(o, u, '을', '를') : '한 명을') + ' 불굴로 살립니다'); }; if (m.cls) H.push(nj(o, m.cls.x, '이', '가') + ' 방어형을 살려 냅니다'); } if (!H.length && q.k !== 'D') { H.push(q.k === 'N' ? '막을 스킬이 없어 여럿이 쓰러질 수 있습니다' : '막을 스킬이 없어 그대로 쓰러질 수 있습니다'); if (q.k === 'N') dn[o] = Math.min(dn[o], q.f); } } }
         P.push(me + h); if (H.length) P.push(H.length < 2 ? H[0] : H[0].replace(/줍니다$/, '주고').replace(/팁니다$/, '티고').replace(/듭니다$/, '들고').replace(/냅니다$/, '내고').replace(/립니다$/, '리고') + ', ' + H[1]); }
       else { const inv = get('inv'), un = get('undy'), st0 = get('stun'), sh = get('share'), dr = get('dr'), ta = get('taunt'), hp = get('hp'), he = get('heal'), rv = get('rev'), big = (d, v) => /아군 전체/.test(d) && +(/([\d.]+)%/.exec(d) || [])[1] >= v, pc = (d) => Math.round(+(/([\d.]+)%/.exec(d) || [])[1]);
         if (/아군 전체/.test(inv)) { ic = 'inv'; const e = q.f + sec(inv, 3) * 60; P.push(me + ' 아군 전체를 ' + sec(inv, 3) + '초 동안 무적으로 만듭니다'); if (nx) P.push(nx.f + 20 < q.f ? foe() + '보다 늦습니다' : nx.f + 20 <= e ? foe() + '를 막아 냅니다' : foe() + '보다 먼저 끝납니다'); }
-        else if (/1기/.test(un)) { ic = 'undy'; const u = undTo(D[q.s]); P.push(me + ' ' + (u ? nm(q.s, u) : '아군 한 명') + '에게 ' + sec(un, 10) + '초 동안 불굴을 부여합니다'); }
+        else if (/1기/.test(un)) { ic = 'undy'; const u = t3 && t3.x; P.push(me + ' ' + (u ? nm(q.s, u) : '아군 한 명') + '에게 ' + sec(un, 10) + '초 동안 불굴을 부여합니다'); }
         else if (sh) { ic = 'share'; P.push(/전체/.test(sh) ? nm(q.s, q.x) + ' 덕분에 모두가 대미지를 나눠 맞습니다' : me + ' 공격력 높은 아군 2명의 대미지를 나눕니다'); if (nx && nx.f + 20 >= q.f) P.push(foe() + ' 피해가 줄어듭니다'); }
         else if (big(dr, 15)) { ic = 'dr'; P.push(me + (ta ? ' 시선을 끌고,' : '') + ' 모두가 받는 대미지를 ' + pc(dr) + '% 줄입니다'); if (nx && nx.f + 20 >= q.f) P.push(foe() + ' 피해가 줄어듭니다'); }
         else if (st0) { ic = 'stun'; const z = K.find((y) => y.s === o && y.f > q.f && y.f <= q.f + 70); P.push(me + ' 상대 ' + (/전체/.test(st0) ? '전체를 ' : '2명을 ') + sec(st0, 1) + '초 기절시킵니다'); const L8 = K.find((y) => y.late === q) || z; if (L8) P.push(nm(o, L8.x) + '의 ' + L8.n + '버스트가 늦어질 수 있습니다'); }
@@ -1994,7 +1996,7 @@
   const AN_PIP = AN_LV + 'body{height:100vh}#v{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}.lr{padding:4px;border-radius:10px;background:#1d2129}.lr .p{--cw:44px}.lr>small,.ll small{color:#9aa5b8}.ll .p{--cw:22px}.ll .p em{display:none}.wt{margin:auto;color:#9aa5b8}.an-ic{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#8c2b39}.an-ic.t1{background:#1d6f82}.an-ic img{width:22px;height:22px}';
   const anPipClose = () => { const w = AN.pip; AN.pip = null; if (w && !w.closed) { try { w.close(); } catch (e) { /* 무시 */ } } };
   async function anShare() {
-    if (AN.job || AN.ask) return; AN.ask = true; if (WATCH.on) watchStop(); AN.msg = ''; AN.live = ''; AN.lv = null;
+    if (AN.job || AN.ask || AN.sh || WATCH.ask) return; AN.ask = true; if (WATCH.on || WATCH.stream) watchStop(); AN.msg = ''; AN.live = ''; AN.lv = null;
     try {
       await Promise.all([avLoad(), pipFirst(anPipOpen, anPipClose)]); AN.live = ''; AN.lv = null; AN.lk = ''; let was = 0, lt = 0;
       AN.sh = await window.doroBattle.share({
