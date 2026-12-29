@@ -2276,7 +2276,7 @@
       const dfS = () => df3() + sec(I_SHLD + (defSet(5).my ? '내 니케로 ' : '') + '방덱 5덱 추천', defSet(5), (c) => ['', dfL(c)], ' df'); dfsH = dfS;
       h = sec(I_FIRE + '지금 핫한 덱', popular(), (c) => ['', c.n + '판 · 승률 ' + pct([c.w, c.n])]) + sec(I_SHLD + '방덱 순위', defTop(), dfN) + (defOk() ? dfS() : '<div id="lg-dfs"></div>');
     }
-    if ((cupU || rank || (!reg && !anyQ)) && !an && cup().length) h += '<p class="lg-src">챔피언 아레나 기록 출처 <a href="https://nikke-synergy.com/arena-database_ko" target="_blank" rel="noopener">NIKKE Synergy</a> · ' + window.DORO_ARENA_CUP.at.replace(/-/g, '.') + ' 기준</p>';
+    if ((cupU || rank || (!reg && !anyQ)) && !an && cup().length) h += '<p class="lg-src">챔피언 아레나 기록 · ' + window.DORO_ARENA_CUP.at.replace(/-/g, '.') + ' 기준</p>';
     const NC = reg || rank ? 0 : st.vs ? 1 : Math.min(3, QS.filter((Q) => Q.length).length); /* PC: 상대 3명까지 나란히 */
     const cf = document.activeElement, cq = cf && cf.closest && cf.closest('.lg-cmf') && cf.tagName === 'INPUT' ? [cf.closest('.lg-cmt').dataset.cm, cf.selectionStart, cf.selectionEnd] : null;
     $('#lg-res').innerHTML = h; const dq = $('#lg-dfs'); if (dq) setTimeout(() => { if (!dq.isConnected) return; vsModel(); setTimeout(() => { if (dq.isConnected) dq.outerHTML = dfsH(); }, 20); }, 60); /* 방덱 추천은 계산이 오래 걸려서 화면을 먼저 보여 준 뒤 채움 */
