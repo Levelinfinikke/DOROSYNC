@@ -509,7 +509,7 @@ section.simsec{position:relative}
     for (const q of p.drop) {
       const f = Math.max(0, Math.min(1, (H + 10 - q.y) / 40)); if (f <= 0) continue;
       const c = Math.cos(q.a) * d, sn = Math.sin(q.a) * d; cx.setTransform(c, sn, -sn, c, (X + q.x) * d, (A + q.y) * d);
-      if (q.k === 'mod') { if (!ready) continue; cx.globalAlpha = .5 * f; const sc = q.sc; cx.drawImage(crystal, -5 * sc, -7.5 * sc, 10 * sc, 15 * sc); }
+      if (q.k === 'mod') { if (!ready) continue; cx.globalAlpha = .9 * f; const sc = q.sc; cx.drawImage(crystal, -5 * sc, -7.5 * sc, 10 * sc, 15 * sc); }
       else if (q.k === 'hex') { cx.globalAlpha = .42 * f; cx.strokeStyle = '#fff'; cx.lineWidth = .8; cx.lineJoin = 'round'; cx.stroke(HEXP); }
       else { const S = q.s; cx.globalAlpha = .38 * f; cx.strokeStyle = '#fff'; cx.lineWidth = 1.2; cx.strokeRect(-S / 2 + .6, -S / 2 + .6, S - 1.2, S - 1.2);
         if (q.lv) { cx.fillStyle = '#fff'; cx.globalAlpha = .3 * f; for (let k = 1; k <= q.lv; k++) { const ins = 1.6 + (k - 1) * NST, w = S - 2 * ins; if (w < 1.5) break; cx.fillRect(-S / 2 + ins, -S / 2 + ins, w, w); } } }
@@ -615,7 +615,7 @@ section.simsec{position:relative}
       for (const o of p.items) {
         if (!!o.in !== inside || o.y < -A - 12) continue;
         place(o); const f = fade(o);
-        if (isMod) { if (!ready) continue; cx.globalAlpha = .5 * f; const sc = o.sc; cx.drawImage(crystal, -5 * sc, -7.5 * sc, 10 * sc, 15 * sc); }
+        if (isMod) { if (!ready) continue; cx.globalAlpha = .9 * f; const sc = o.sc; cx.drawImage(crystal, -5 * sc, -7.5 * sc, 10 * sc, 15 * sc); }
         else {
           const ins = o.x >= 0 && o.x <= W && o.y >= 0 && o.y <= H; cx.globalAlpha = .4 * f;
           if (!ins) { cx.strokeStyle = 'rgba(30,40,70,.45)'; cx.lineWidth = 1.8; cx.stroke(HEXP); }

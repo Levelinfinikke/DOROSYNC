@@ -146,7 +146,7 @@
     '#tab-arena .lg-pop h3{margin:0 0 6px;font-size:13px;font-weight:400;color:var(--muted)}',
     /* 기록 추가 · 인식 결과: 공격 덱 → 방어 덱 */
     '#tab-arena #lg-addp{margin:10px 4px 0;text-align:center}',
-    '#tab-arena #lg-bar[hidden]{display:none}#tab-arena .lg-rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:460px;margin:0 auto}#tab-arena .lg-rb{display:grid;justify-items:center;gap:8px;padding:22px 10px;border:1px solid var(--line);border-radius:14px!important;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);font:inherit;font-size:15px;cursor:pointer;box-shadow:none}#tab-arena .lg-rb svg{width:30px;height:30px}#tab-arena .lg-rb:hover{border-color:var(--accent)}#tab-arena .lg-rb.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}#tab-arena .lg-rb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+    '#tab-arena #lg-bar[hidden]{display:none}#tab-arena .lg-rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:460px;margin:0 auto}#tab-arena .lg-rb{display:grid;justify-items:center;gap:8px;padding:22px 10px;border:1px solid var(--line);border-radius:14px!important;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);font:inherit;font-size:15px;cursor:pointer;box-shadow:none}#tab-arena .lg-rb svg{width:30px;height:30px}#tab-arena .lg-rb:hover{border-color:var(--accent)}#tab-arena .lg-rb:has(em){position:relative;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}#tab-arena .lg-rb em{position:absolute;left:-2px;top:-2px;padding:4px 11px 5px;border-radius:14px 0 12px 0;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;line-height:1.2;font-style:normal}#tab-arena .lg-rb.on em{display:none}#tab-arena .lg-rb.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}#tab-arena .lg-rb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
     '#tab-arena .lg-bl .lg-bg{display:grid;grid-template-columns:auto auto auto;justify-content:start;align-items:center;gap:8px}',
     '@media(max-width:780px){#tab-arena .lg-bl .lg-bg{grid-template-columns:auto}#tab-arena .lg-bl .lg-bg>.lg-ar{transform:rotate(90deg);justify-self:start;margin-left:150px}}',
     '#tab-arena .lg-bl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}',
@@ -1113,7 +1113,7 @@
   let UPV = 'a', UPB = 'a';
   const UPT = [['챌린저 1~10', 'ch', 10], ['다이아 1', 'di', 15], ['다이아 2', 'di', 20], ['다이아 3', 'di', 30], ['다이아 4', 'di', 40], ['다이아 5', 'di', 50], ['플래티넘 1', 'pl', 70], ['플래티넘 2', 'pl', 90], ['플래티넘 3', 'pl', 120], ['골드 1', 'go', 160], ['골드 2', 'go', 200], ['골드 3', 'go', 250], ['실버 1', 'si', 350], ['실버 2', 'si', 450], ['실버 3', 'si', 600], ['브론즈 1', 'br', 800], ['브론즈 2', 'br', 1000], ['비기너', 'be', Infinity]];
   const upTier = (rk) => (rk <= 10 ? ['챌린저 ' + rk, 'ch', 10] : UPT.find((t) => rk <= t[2])), rkI = (k) => '<img alt="" src="assets/img/rk-' + k + '.webp?v=1">';
-  const upAv = (u) => { const P = window.doroPf; return '<span class="ur-av">' + (P ? '<img alt="" loading="lazy" src="' + esc(P.img(u.pf)) + '" onerror="this.remove()">' : '') + (P && u.fr ? '<img class="f" alt="" loading="lazy" src="' + esc(P.fr(u.fr)) + '" onerror="this.remove()">' : '') + '</span>'; };
+  const upAv = (u) => { const P = window.doroPf; return '<span class="ur-av">' + (P ? '<img alt="" loading="lazy" ' + window.doroPt(P.img(u.pf), 55, 1) + '>' : '') + (P && u.fr ? '<img class="f" alt="" loading="lazy" src="' + esc(P.fr(u.fr)) + '" onerror="this.remove()">' : '') + '</span>'; };
   function upData() { /* 유저마다 등록 수(n)·이번 시즌(w)·마지막 등록(t)·순위(rk, 같은 수면 같은 등수)·시즌 순위(wr)·티어(ti) */
     const ss = arsOf(Date.now()), s0 = arsStart(ss), s1 = arsEnd(ss), C = SHUS.map((u, i) => ({ u, i, n: 0, w: 0, t: 0 })); SHARED.forEach((r) => { const x = C[r.u]; if (!x) return; x.n++; if (r.t >= s0 && r.t < s1) x.w++; x.t = Math.max(x.t, r.t || 0); });
     const rank = (L, k, o) => L.forEach((x, i) => { x[o] = i && L[i - 1][k] === x[k] ? L[i - 1][o] : i + 1; }), A = C.filter((x) => x.n).sort((a, b) => b.n - a.n), B = A.filter((x) => x.w).sort((a, b) => b.w - a.w || b.n - a.n);
@@ -1186,7 +1186,7 @@
   function cmList(id) {
     const c = CM.get(id), P = window.doroPf; if (!c || (!c.L && !c.e)) return '<p class="lg-cmn">불러오는 중…</p>'; if (!c.L) return '<p class="lg-cmn">코멘트를 불러오지 못했습니다 <button type="button" class="lg-lk" data-cmre="' + id + '">다시 시도</button></p>';
     if (!c.L.length) return '<p class="lg-cmn">첫 코멘트를 남겨 보세요</p>'; const n = MORE['c' + id] || 10;
-    return '<ul>' + c.L.slice(0, n).map((x) => '<li><i>' + (P ? '<img alt="" loading="lazy" src="' + esc(P.img(x.pf)) + '" onerror="this.remove()">' : '') + (P && x.fr ? '<img class="f" alt="" loading="lazy" src="' + esc(P.fr(x.fr)) + '" onerror="this.remove()">' : '') + '</i><div><b>' + esc(x.n) + '</b><small>' + ago(x.t) + '</small><p>' + esc(x.x) + '</p></div>' + (x.mine || isAdm() ? '<button type="button" class="lg-tb" data-cmdel="' + esc(x.id) + '" title="코멘트 지우기" aria-label="코멘트 지우기">' + I_TRASH + '</button>' : '') + '</li>').join('') + '</ul>'
+    return '<ul>' + c.L.slice(0, n).map((x) => '<li><i>' + (P ? '<img alt="" loading="lazy" ' + window.doroPt(P.img(x.pf), 28, 1) + '>' : '') + (P && x.fr ? '<img class="f" alt="" loading="lazy" src="' + esc(P.fr(x.fr)) + '" onerror="this.remove()">' : '') + '</i><div><b>' + esc(x.n) + '</b><small>' + ago(x.t) + '</small><p>' + esc(x.x) + '</p></div>' + (x.mine || isAdm() ? '<button type="button" class="lg-tb" data-cmdel="' + esc(x.id) + '" title="코멘트 지우기" aria-label="코멘트 지우기">' + I_TRASH + '</button>' : '') + '</li>').join('') + '</ul>'
       + (c.L.length > n ? '<button type="button" class="lg-lk" data-cmmore="' + id + '">' + (c.L.length - n) + '개 더 보기</button>' : '');
   }
   const cmHtml = (id) => { cmLoad(id); return '<div class="w lg-cmt" data-cm="' + id + '"><h4>코멘트 <b class="lg-cmc">' + (cmN(id) || '') + '</b></h4>' + (me() ? '<div class="lg-cmf"><input type="text" maxlength="' + CMX + '" placeholder="사용 팁이나 의견을 남겨 주세요" aria-label="코멘트" autocomplete="off" enterkeyhint="send" value="' + esc(CMD[id] || '') + '"><button type="button" class="primary" data-cmadd' + ((CMD[id] || '').trim() ? '' : ' disabled') + '>등록</button></div>' : '<button type="button" class="ghost sm" data-arlogin>로그인하고 코멘트 쓰기</button>') + '<div class="lg-cml">' + cmList(id) + '</div></div>'; };
@@ -1261,8 +1261,6 @@
   }
   /* 니케 한 기: 어디서나 니슬렁 탭 카드(포커레이드 카드) 모양. 니슬렁에 없는 니케(SR·R 등)도 아레나 자료로 같은 카드를 만듦 */
   const COR = { 1: '엘리시온', 2: '미실리스', 3: '테트라', 4: '필그림', 5: '어브노멀' }, ELK = { 1: '작', 2: '풍', 3: '철', 4: '전', 5: '수' };
-  /* 작은 카드는 144px 그림(portraits/s/)을 씀. 없으면 원본으로 바꿔 다시 받음 */
-  const smallPt = (h) => h.replace(/portraits\/(\d+)\.webp([^"]*)" onerror="this\.remove\(\)"/g, 'portraits/s/$1.webp$2" onerror="this.onerror=function(){this.remove()};this.src=\'portraits/$1.webp\'"');
   let dexMap = null;
   function pkRaw(n, label) {
     if (!n || !window.doroRaid || !window.doroRaidData) return '';
@@ -1270,7 +1268,7 @@
     if (!dexMap) { const m = {}; try { (window.doroRaidData().list || []).forEach((x) => { if (x.code) m[String(x.code)] = x; m['n:' + nn(x.n)] = x; }); } catch (e) { /* 아직 준비 전 */ } if (Object.keys(m).length) dexMap = m; else return ''; }
     /* 코드로 찾고, 없으면 이름으로(게임 이름이 다른 니케: 리틀 머메이드 = 세이렌) */
     const x = (n.bl && dexMap[String(n.bl)]) || dexMap['n:' + nn(n.ko)] || dexMap['n:' + nn({ '리틀 머메이드': '세이렌' }[n.ko])] || { n: n.ko, c: COR[n.m] || '?', e: ELK[n.e] || '?', w: n.w || '?', b: n.b || 'A', code: n.bl || n.id, img: img(n) };
-    try { return smallPt(window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n }))); } catch (e) { return ''; }
+    try { return window.doroRaid.card(Object.assign({}, x, { cnt: 0, t: '', n: label || x.n })); } catch (e) { return ''; }
   }
   /* 못 읽은 칸: 같은 카드 틀에 화면에서 오린 그림 */
   const askCard = (pt) => '<div class="pk"><div class="pk-in">' + (pt ? '<img class="pk-pt" alt="" src="' + pt + '">' : '') + '</div></div>';
@@ -1765,7 +1763,7 @@
     $('#lg-q').placeholder = window.innerWidth <= 480 ? '예: 자블마비홍' : '상대 덱 (예: 자블마비홍)'; $('.lg-q').classList.toggle('new', !st.hv); $('.lg-xb b').textContent = st.ex.length || '';
     /* 등록은 화면 공유와 이미지로만(손으로 만든 기록을 막음) */
     $('#lg-bar').hidden = reg;
-    $('#lg-addp').innerHTML = !reg ? '' : signed() || WATCH.on ? '<div class="lg-rg">' + (canWatch() ? '<button type="button" class="lg-rb" data-watch="toggle" id="lg-rw">' + I_SCREEN + '<b></b></button>' : '') + '<button type="button" class="lg-rb" data-rfile>' + I_IMG + '<b>이미지</b></button></div>' : '<button type="button" class="primary" data-arlogin>로그인하고 등록하기</button>'; rwSync();
+    $('#lg-addp').innerHTML = !reg ? '' : signed() || WATCH.on ? '<div class="lg-rg">' + (canWatch() ? '<button type="button" class="lg-rb" data-watch="toggle" id="lg-rw"><em>추천</em>' + I_SCREEN + '<b></b></button>' : '') + '<button type="button" class="lg-rb" data-rfile>' + I_IMG + '<b>이미지</b></button></div>' : '<button type="button" class="primary" data-arlogin>로그인하고 등록하기</button>'; rwSync();
     $('#lg-blq').innerHTML = reg ? blHtml() : '';
     let h = '';
     const QS = st.lqs.map((_, k) => logQuery(k)), anyQ = QS.some((Q) => Q.length);

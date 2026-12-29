@@ -462,7 +462,7 @@
     const d = data(), ec = (d.elCol && d.elCol[x.e] && d.elCol[x.e][1]) || '#888', cnt = x.cnt || 0, g = Math.min(3, Math.max(0, cnt - 1)), core = Math.max(0, Math.min(7, cnt - 4));
     const tv = TS[x.t] || 0, sp = boss ? supOf(boss.e) : '', inR = boss ? (RNG[boss.r].includes(x.w) ? ' hl' : x.w === 'RL' ? ' hl2' : '') : '';
     return '<div class="pk' + (cnt >= 11 ? ' poly' : cnt >= 4 ? ' foil' : '') + '" data-id="' + esc(x.id || x.code || x.n) + '" style="--ec:' + ec + '"><div class="pk-in">' +
-      (x.img ? '<img class="pk-pt" alt="" loading="lazy" src="' + esc(x.img) + '" onerror="this.remove()">' : '') + '<div class="pk-fx"></div>' +
+      (x.img ? '<img class="pk-pt" alt="" loading="lazy" ' + window.doroPt(x.img, 48, 1) + '>' : '') + '<div class="pk-fx"></div>' +
       '<div class="pk-gl"></div>' +
       '<div class="pk-ic">' + (x.e === '?' ? '<span class="pk-eq" title="코드 미정">?</span>' : d.elIco && d.elIco[x.e] ? '<img class="pk-el' + (sp && x.e === sp ? ' hl' : '') + '" alt="' + (ELN[x.e] || '') + '" title="' + (ELN[x.e] || '') + '" src="' + d.elIco[x.e] + '">' : '') +
       '<span class="pk-hw' + inR + '" title="' + (x.w === '?' ? '총기 미정' : esc(x.w)) + '"><span class="pk-hx">' + (x.w === '?' ? '<span class="pk-qt">?</span>' : '<img alt="' + esc(x.w) + '" src="assets/img/wp-' + esc(x.w) + '.png">') + '</span></span>' +
@@ -769,7 +769,7 @@
     $('.rd-main').style.setProperty('--sk', '7px'); shake(); sfx.fin(res.newBest); let ci = 0; const ct = setInterval(() => sfx.count(ci++), 70); await countTo($('.rd-fs b'), 0, score, Math.min(1400, 500 + score)); clearInterval(ct);
     busy = false; ui();
   }
-  const pfHtml = (r) => { const d = data(); return '<div class="rk-pf">' + (d.pfImg ? '<img alt="" src="' + esc(d.pfImg(r.pf || '3001')) + '" onerror="this.style.visibility=\'hidden\'">' : '<img alt="" style="visibility:hidden">') + (r.fr && d.frImg ? '<img class="ff" alt="" src="' + esc(d.frImg(r.fr)) + '">' : '') + '</div>'; };
+  const pfHtml = (r) => { const d = data(); return '<div class="rk-pf">' + (d.pfImg ? '<img alt="" ' + window.doroPt(d.pfImg(r.pf || '3001'), 44) + '>' : '<img alt="" style="visibility:hidden">') + (r.fr && d.frImg ? '<img class="ff" alt="" src="' + esc(d.frImg(r.fr)) + '">' : '') + '</div>'; };
   const rkRow = (r, total, bottom) => { const t = r.rank <= 3 ? ' t' + r.rank : '', pct = total ? r.rank / total * 100 : 0;
     const no = bottom ? (r.rank <= 100 ? r.rank + '위' : pct.toFixed(pct < 10 ? 2 : 1) + '%') : r.rank + (r.rank <= 3 ? '<small>' + ['ST', 'ND', 'RD'][r.rank - 1] + '</small>' : '');
     return '<div class="rd-rk' + t + (r.me && !bottom ? ' me' : '') + '"><div class="rk-n">' + no + '</div>' + pfHtml(r) + '<div class="rk-nm">' + esc(r.nick) + (r.ai ? ' <small style="font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;background:#3d8bff;color:#fff;vertical-align:middle">AI</small>' : '') + '</div><div class="rk-sc">' + fmt(r.sc) + '억</div><button type="button" class="rk-dk" data-r="dk" title="덱 보기" aria-label="덱 보기">☰</button>' +
