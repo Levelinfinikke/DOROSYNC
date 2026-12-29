@@ -1247,16 +1247,18 @@
   /* ---------- 보유 니케(블라블라링크 연동) ---------- */
   let ownC = { d: null, s: null };
   function owned() { const d = window.doroBL && window.doroBL.data, L = d && d.nikkes; if (ownC.d === L) return ownC.s; ownC = { d: L, s: L && L.length >= 20 ? new Set(L.map((x) => 'c' + x.code)) : null }; return ownC.s; }
-  /* '안 키운 니케'. 연동했으면 오버로드 장비가 하나도 없거나, 애장품이 있는 니케인데 애장품을 안 낀 니케를 미리 고름(소장품 번호 20만대 = 애장품, 10만대 = 일반 소장품).
+  /* '안 키운 니케'. 연동했으면 오버로드 장비가 하나도 없는 니케를 미리 고름. 애장품이 있는 니케는 애장품으로만 봄: 1단계라도 있으면 키운 것(소장품 번호 20만대 = 애장품, 10만대 = 일반 소장품).
      유저가 더 고른 것 = st.ex, 미리 고른 것에서 뺀 것 = st.exn. 미보유와 똑같이, 들어간 덱은 추천 순위만 뒤로 보냄(빼거나 다른 니케로 바꾸지 않음) */
   let exA = { d: 0, s: new Set() };
   function exAuto() {
     const d = window.doroBL && window.doroBL.data, L = (d && d.nikkes) || null; if (exA.d === L && exA.n === ALL.length) return exA.s; const s = new Set(); exA = { d: L, n: ALL.length, s }; if (!owned()) return s;
-    const M = new Map(L.map((x) => [String(x.code), x])); ALL.forEach((n) => { const x = M.get(String(n.bl || nkPic[n.id])); if (x && ((x.parts && !Object.values(x.parts).some((p) => (p || []).some((v) => v > 0))) || (/treasure$/.test(n.id) && x.fav && !(x.fav.tid >= 2e5)))) s.add(canon(n.id)); });
+    const M = new Map(L.map((x) => [String(x.code), x])); ALL.forEach((n) => { const x = M.get(String(n.bl || nkPic[n.id])); if (x && (/treasure$/.test(n.id) && x.fav ? !(x.fav.tid >= 2e5) : x.parts && !Object.values(x.parts).some((p) => (p || []).some((v) => v > 0)))) s.add(canon(n.id)); });
     return s;
   }
   let exC = { k: null, s: new Set() }; const exSet = () => { const A = exAuto(), k = (st.ex || []).join() + '|' + (st.exn || []).join(); if (exC.k !== k || exC.A !== A) { const o = new Set((st.exn || []).map(canon)); exC = { k, A, s: new Set([...A].filter((x) => !o.has(x)).concat((st.ex || []).map(canon))) }; } return exC.s; };
-  const lacks = (deck) => { const O = owned(), X = exSet(); return O || X.size ? deck.filter((t) => { if (X.has(canon(t))) return true; if (!O) return false; const n = E.get(t), c = n && (n.bl || nkPic[n.id]); return !!c && !O.has('c' + c); }) : []; };
+  /* 아군이 쓰러지면 버스트 게이지를 얻는 니케(로산나)가 있으면 P1은 일부러 안 키운 니케를 넣는 자리이므로 안 키웠어도 셈하지 않음 */
+  const bait = (deck) => deck.length === 5 && deck.some((t, i) => i && tgOf((E.get(t) || {}).id || '').some((y) => y[0] === 'gauge' && y.slice(1).some((x) => /^아군이 쓰러지면/.test(x))));
+  const lacks = (deck) => { const O = owned(), X = exSet(); return O || X.size ? deck.filter((t, i) => { if (X.has(canon(t)) && (i || !bait(deck))) return true; if (!O) return false; const n = E.get(t), c = n && (n.bl || nkPic[n.id]); return !!c && !O.has('c' + c); }) : []; };
   /* 이미 있는 전투: 내가 기록한 것 / 다른 유저가 올렸거나 사이트에 처음부터 있는 것 */
   const DUPT = { me: '이미 기록된 전투입니다.', srv: '이미 서버에 존재하는 기록입니다.' };
   const isMine = (w, l) => { const k = recKeyOf({ w, l }); return logGet().recs.some((r) => !r.s && recKeyOf(r) === k); };

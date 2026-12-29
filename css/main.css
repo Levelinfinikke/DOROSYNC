@@ -1256,6 +1256,7 @@ button:not(.tr-clr):not(.tabs button):not(.tr-f):not(.pk-t):not(.pk-r){border-ra
 #tab-dex .nk-ft{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted)}
 #tab-me .nk-ft b,
 #tab-dex .nk-ft b{color:#8b5cf6;font-size:12px}
+#tab-me .nk-ft,#tab-dex .nk-ft{flex-wrap:wrap}.nk-ft>*{white-space:nowrap}
 
 /* ---- pk-css ---- */
 
