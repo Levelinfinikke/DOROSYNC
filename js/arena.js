@@ -12,6 +12,7 @@
   const CH = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const cho = (t) => t.replace(/[가-힣]/g, (c) => CH[Math.floor((c.charCodeAt(0) - 44032) / 588)]);
 
+  const AN_LV = '.lr{display:grid;grid-template-columns:34px repeat(5,auto);justify-content:center;align-items:center;gap:4px}.lr>small{text-align:center;font-size:12px;line-height:1.35}.wy{margin:0;font-weight:700;text-align:center;word-break:keep-all}.ll{display:grid;gap:4px;align-content:start}.ll>div{display:flex;align-items:center;gap:8px;min-width:0}.ll>div>b{flex:none;width:44px;font-variant-numeric:tabular-nums}.ll small{margin-left:auto;white-space:nowrap;font-size:12px}.ll .to{display:flex;align-items:center;gap:3px}.ll .to>em{font-style:normal;font-weight:700;margin-left:3px}';
   const CSS = [
     /* 공통 */
     '#tab-arena .ar{max-width:1720px;margin:0 auto}',
@@ -235,9 +236,9 @@
     '@media(prefers-reduced-motion:reduce){.av-ph,.av-sx{animation-duration:.01s!important}.av :not(.av-ph,.av-pg,.av-sx),.av *::after{animation-duration:.01s!important;animation-delay:0s!important}.av-gm{animation:none!important}}',
     '#tab-arena label.lg-rb{box-sizing:border-box}#tab-arena .an-tip{margin:10px 0 0;text-align:center;font-size:13px;color:var(--muted)}#tab-arena .an-tip:empty{display:none}#tab-arena .an-job{display:flex;align-items:center;justify-content:center;gap:12px;padding:22px 0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}#tab-arena .an-vs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:0 0 16px;--cw:44px}#tab-arena .an-vs .ar-pk{--cw:inherit}#tab-arena .an-vs>b{color:var(--muted)}',
     '#tab-arena .an-sg{justify-content:center;margin:0 0 14px}#tab-arena .an-bx{display:grid;gap:12px;margin:0 0 24px}#tab-arena .an-why{margin:0;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--bad) 12%,transparent);font-size:17px;font-weight:700;line-height:1.5;text-align:center;word-break:keep-all}#tab-arena .an-why b{color:var(--bad)}#tab-arena .an-dk{display:grid;grid-template-columns:58px 1fr 104px;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px}#tab-arena .an-dk.w{border-left-color:var(--ok)}#tab-arena .an-hd{display:grid;gap:2px;font-size:14px}#tab-arena .an-hd b{color:var(--bad)}#tab-arena .an-dk.w .an-hd b{color:var(--ok)}#tab-arena .an-dk small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}',
-    '#tab-arena .an-ns{display:flex;justify-content:center;gap:10px;--cw:60px}#tab-arena .an-ns button{display:grid;justify-items:center;gap:1px;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer;min-width:0}#tab-arena .an-ns .ar-pk{--cw:inherit}#tab-arena .an-ns .ar-pk em{max-width:var(--cw)}#tab-arena .an-ns .dead+small{color:var(--bad)}#tab-arena .an-fb{display:grid;justify-items:center;text-align:center;line-height:1.35}#tab-arena .an-fb b{font-size:21px;font-variant-numeric:tabular-nums}#tab-arena .an-fb em{font-style:normal}#tab-arena .an-fb em.q{color:var(--warn-ink);font-weight:700}#tab-arena .an-nt{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}#tab-arena .an-nt b{white-space:nowrap}#tab-arena .an-nt .g{color:var(--ok)}#tab-arena .an-nt .r{color:var(--bad)}#tab-arena .an-go{display:flex;justify-content:flex-end;padding:12px 16px 0}',
-    '#tab-arena .an-fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 10px}#tab-arena .an-fl>div{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 10px 5px 8px;border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:9px}#tab-arena .an-fl>div.w{border-left-color:var(--ok)}#tab-arena .an-fl>div.key{border-color:var(--bad);border-left-color:var(--ok);background:color-mix(in srgb,var(--bad) 12%,transparent)}#tab-arena .an-fl>div>b{flex:none;width:44px;font-size:14px;font-variant-numeric:tabular-nums}#tab-arena .an-fl .ar-pk.mn{--cw:32px}#tab-arena .an-fl .ar-pk.mn em{display:none}#tab-arena .an-fl .to{display:flex;gap:3px;min-width:0}#tab-arena .an-fl small{flex:none;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}#tab-arena .an-hd small{white-space:nowrap}#tab-arena .an-key{display:grid;gap:8px;margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;list-style:none}#tab-arena .an-key li{display:grid;grid-template-columns:22px 48px 1fr;align-items:baseline;gap:8px;font-size:15px;line-height:1.5;word-break:keep-all}#tab-arena .an-key li>b{font-variant-numeric:tabular-nums}#tab-arena .an-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;font-style:normal;line-height:1}#tab-arena .an-fl small .an-n{margin-left:6px}#tab-arena .an-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#8c2b39}#tab-arena .an-ic.t1{background:#1d6f82}#tab-arena .an-ic img{width:26px;height:26px}',
-    '@media(max-width:600px){#tab-arena .an-dk{grid-template-columns:auto 1fr;gap:8px;padding:10px}#tab-arena .an-hd{display:flex;align-items:baseline;gap:6px}#tab-arena .an-fb{display:flex;justify-content:flex-end;align-items:baseline;gap:6px}#tab-arena .an-fb b{font-size:16px}#tab-arena .an-fb .ch{display:none}#tab-arena .an-ns{grid-row:2;grid-column:1/-1;gap:6px;--cw:min(56px,calc((100vw - 86px)/5))}#tab-arena .an-why{font-size:15.5px}#tab-arena .an-fl{grid-template-columns:1fr}#tab-arena .an-fl .ar-pk.mn{--cw:27px}#tab-arena .an-vs{--cw:min(44px,calc((100vw - 60px)/5))}}',
+    '#tab-arena .an-ns{display:flex;justify-content:center;gap:10px;--cw:60px}#tab-arena .an-ns button{display:grid;justify-items:center;gap:1px;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer;min-width:0}#tab-arena .an-ns .ar-pk{--cw:inherit}#tab-arena .an-ns .ar-pk em{max-width:var(--cw)}#tab-arena .an-ns .dead+small{color:var(--bad)}#tab-arena .an-fb{display:grid;justify-items:center;text-align:center;line-height:1.35}#tab-arena .an-fb b{font-size:21px;font-variant-numeric:tabular-nums}#tab-arena .an-fb em{font-style:normal}#tab-arena .an-fb em.q{color:var(--warn-ink);font-weight:700}#tab-arena .an-nt{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}#tab-arena .an-nt b{white-space:nowrap}#tab-arena .an-nt .g{color:var(--ok)}#tab-arena .an-nt .r{color:var(--bad)}#tab-arena .an-go{padding:4px 10px;border:1px solid var(--accent);border-radius:99px;background:none;color:var(--accent);font-size:12.5px;font-weight:700;white-space:nowrap}#tab-arena .an-go:hover{background:var(--accent);color:var(--accent-ink)}',
+    '#tab-arena .an-fl{columns:250px;column-gap:10px}#tab-arena .an-fl>div{break-inside:avoid;margin-bottom:6px;display:flex;align-items:center;gap:8px;min-width:0;padding:5px 10px 5px 8px;border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:9px}#tab-arena .an-fl>div.w{border-left-color:var(--ok)}#tab-arena .an-fl>div.key{border-color:var(--bad);border-left-color:var(--ok);background:color-mix(in srgb,var(--bad) 12%,transparent)}#tab-arena .an-fl>div>b{flex:none;width:44px;font-size:14px;font-variant-numeric:tabular-nums}#tab-arena .an-fl .ar-pk.mn{--cw:32px}#tab-arena .an-fl .ar-pk.mn em{display:none}#tab-arena .an-fl .to{display:flex;align-items:center;gap:3px;min-width:0}#tab-arena .an-fl .to>em{margin-left:3px;font-size:13px;font-weight:700;font-style:normal;color:var(--muted)}#tab-arena .an-fl small{flex:none;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}#tab-arena .an-hd small{white-space:nowrap}#tab-arena .an-lv{display:grid;gap:10px;max-width:420px;margin:0 auto 16px;padding:12px;border:1px solid var(--line);border-radius:12px}#tab-arena .an-lv:empty{display:none}#tab-arena .an-lv .lr .ar-pk.mn{--cw:52px}#tab-arena .an-lv .ll .ar-pk.mn{--cw:26px}#tab-arena .an-lv .ll .ar-pk.mn em{display:none}#tab-arena .an-lv small{color:var(--muted)}' + AN_LV.replace(/(^|\})(\.)/g, '$1#tab-arena .an-lv $2') + '#tab-arena .an-key{display:grid;gap:8px;margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;list-style:none}#tab-arena .an-key li{display:grid;grid-template-columns:22px 48px 1fr;align-items:baseline;gap:8px;font-size:15px;line-height:1.5;word-break:keep-all}#tab-arena .an-key li>b{font-variant-numeric:tabular-nums}#tab-arena .an-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;font-style:normal;line-height:1}#tab-arena .an-fl small .an-n{margin-left:6px}#tab-arena .an-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#8c2b39}#tab-arena .an-ic.t1{background:#1d6f82}#tab-arena .an-ic img{width:26px;height:26px}',
+    '@media(max-width:600px){#tab-arena .an-dk{grid-template-columns:auto 1fr;gap:8px;padding:10px}#tab-arena .an-hd{display:flex;align-items:baseline;gap:6px}#tab-arena .an-fb{display:flex;justify-content:flex-end;align-items:baseline;gap:6px}#tab-arena .an-fb b{font-size:16px}#tab-arena .an-fb .ch{display:none}#tab-arena .an-ns{grid-row:2;grid-column:1/-1;gap:6px;--cw:min(56px,calc((100vw - 86px)/5))}#tab-arena .an-why{font-size:15.5px}#tab-arena .an-fl{columns:1}#tab-arena .an-fl .ar-pk.mn{--cw:27px}#tab-arena .an-vs{--cw:min(44px,calc((100vw - 60px)/5))}}',
   ].join('');
   const A = window.DORO_ARENA_DATA, byId = {};
   /* 애장품이 있는 니케는 항상 애장품 버전 한 명으로 봄: 이름의 ' +'를 떼고, 애장품 없는 버전의 id도 같은 니케로 읽음 */
@@ -868,6 +869,11 @@
     try { localStorage.setItem(PIPK, ok ? (st.ltab === 'r' ? 'r' : 's') : ''); } catch (e) { /* 저장 불가 */ }
   }
   function pipClose() { const w = WATCH.pip; WATCH.pip = null; if (w && !w.closed) { try { w.close(); } catch (e) { /* 무시 */ } } }
+  function pipHead(d, css) {
+    const st0 = d.createElement('style'); pkRaw(ALL[0]); /* 카드 모양(.pk) 스타일은 사이트 것을 그대로 옮김 */
+    let pc = ''; for (const x of document.styleSheets) { try { for (const r of x.cssRules) if (/(^|[\s,])\.pk[\s.{:-]|keyframes pk/.test(r.cssText.slice(0, 120)) && !/^[.#](rd|hv|pp|ar)/.test(r.cssText)) pc += r.cssText; } catch (e) { /* 다른 사이트 스타일 */ } }
+    const bs = d.createElement('base'); bs.href = document.baseURI; d.head.appendChild(bs); st0.textContent = pc + PIP_CSS + css; d.head.appendChild(st0);
+  }
   async function pipOpen(quiet) {
     const P = window.documentPictureInPicture;
     if (!P) return;
@@ -877,9 +883,7 @@
     try { w = await P.requestWindow({ width: 360, height: PIPH[md], preferInitialWindowPlacement: fit !== md }); } catch (e) { if (!quiet) watchLog('상태 창을 열지 못했습니다: ' + (e && e.message || e)); return; }
     WATCH.pip = w; const d = w.document;
     d.title = 'DOROSYNC 인식';
-    const st0 = d.createElement('style'); pkRaw(ALL[0]); /* 카드 모양(.pk) 스타일은 사이트 것을 그대로 옮김 */
-    let pc = ''; for (const x of document.styleSheets) { try { for (const r of x.cssRules) if (/(^|[\s,])\.pk[\s.{:-]|keyframes pk/.test(r.cssText.slice(0, 120)) && !/^[.#](rd|hv|pp|ar)/.test(r.cssText)) pc += r.cssText; } catch (e) { /* 다른 사이트 스타일 */ } }
-    const bs = d.createElement('base'); bs.href = document.baseURI; d.head.appendChild(bs); st0.textContent = pc + PIP_CSS; d.head.appendChild(st0);
+    pipHead(d, '');
     d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="d"></div><div id="f"></div><div id="b"><button type="button" data-p="now" title="이 창을 한 번 누르면 C 키로도 읽습니다">지금 읽기 (C)</button><button type="button" data-p="stop">끝내기</button></div>';
     d.body.addEventListener('click', (e) => { const fx = e.target.closest('[data-bl-sug],[data-bl-win],[data-sask]'); if (fx) { pipFix(fx); return; } const sl = e.target.closest('[data-sel]'); if (sl) { WATCH.sel = sl.dataset.sel; pipLive(liveBoard()); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
     d.addEventListener('click', () => pipFit()); w.addEventListener('resize', () => pipFit());
@@ -1474,8 +1478,8 @@
   /* 이기는 덱을 누르면 티어 탭의 덱 상세를 그 아래에 폄(한 번에 하나). SX = 펼친 카드. */
   let SX = '';
   const recHtml = (x, no, top, Q) => { const h = evHtml(x.c, Q), nk = setKey(Q) + '|' + setKey(x.c.deck), dk = deckStats().dk, ob = x.deck.length === 5 && dk.get(setKey(x.deck)) || dk.get(setKey(x.c.deck)), sid = (typeof no === 'string' ? 'p' : 'r') + nk, op = !!ob && SX === sid; /* evHtml이 NEARX를 채운 뒤에 펼침 */
-    return '<div class="lg-cw"><div class="lg-cd' + (top ? ' top' : '') + (op ? ' sxo' : '') + '"' + (ob ? ' data-sx="' + esc(sid) + '"' : '') + '><b class="lg-no">' + no + '</b>' + (ob ? '<button type="button" class="lg-sx" data-sxb aria-expanded="' + op + '" aria-label="덱 자세히" title="덱 자세히">' + I_OPEN + '</button>' : '') + recDeck(x) + '<div class="lg-in"><div class="lg-evs">' + h + '</div>' + (x.nt ? '<p class="an-nt">' + x.nt + '</p>' : '') + '</div>'
-      + noHtml(x.no) + (NOPEN.has(nk) ? nearHtml(nk) : '') + '</div></div>' + (op ? '<div class="lg-sxd">' + (st.ltab === 's' ? '<div class="an-go"><button type="button" class="lg-rgb" data-goan="' + esc(x.deck.join(',') + '|' + Q.join(',')) + '">전투 분석</button></div>' : '') + dkDetail(ob, Q.length === 5 ? Q : null, true) + '</div>' : ''); };
+    return '<div class="lg-cw"><div class="lg-cd' + (top ? ' top' : '') + (op ? ' sxo' : '') + '"' + (ob ? ' data-sx="' + esc(sid) + '"' : '') + '><b class="lg-no">' + no + '</b>' + (ob ? '<button type="button" class="lg-sx" data-sxb aria-expanded="' + op + '" aria-label="덱 자세히" title="덱 자세히">' + I_OPEN + '</button>' : '') + recDeck(x) + '<div class="lg-in"><div class="lg-evs">' + h + '</div>' + (x.nt ? '<p class="an-nt">' + x.nt + '</p>' : '') + (st.ltab === 's' && x.deck.length === 5 ? '<button type="button" class="an-go" data-goan="' + esc(x.deck.join(',') + '|' + Q.join(',')) + '">영상 판독</button>' : '') + '</div>'
+      + noHtml(x.no) + (NOPEN.has(nk) ? nearHtml(nk) : '') + '</div></div>' + (op ? '<div class="lg-sxd">' + dkDetail(ob, Q.length === 5 ? Q : null, true) + '</div>' : ''); };
   /* 덱 k와 싸운 전투 목록(뚫은 덱 · 막힌 덱) */
   const DT = {}, capOf = (n) => (n === 1 && window.innerWidth > 600 ? 20 : 8);
   function battlesHtml(k, T) {
@@ -1765,8 +1769,8 @@
   /* 얼굴 10개 → 니케. 칸마다 닮은 순서에, 버스트 단계·검색에서 고른 덱·기록에 있는 덱을 더해 가장 그럴듯한 5명 */
   async function anName(r) {
     await loadPorts(); const P = new Map(ports.map((p) => [p.c, p.S])), mem = lmGet().bt || {}, M = []; Object.keys(mem).forEach((c) => mem[c].forEach((v) => M.push({ c, v: unb64(v) })));
-    const C = window.doroBattle.names(r.face, r.wpn, { ports, wpOf: (c) => (((byCode[c] || [])[0] || E.get(c.replace('id:', '')) || {}).w || ''), grid, pGrid, corr, ELS, byPort: (c) => P.get(c), mem: M }), S = deckStats(), codeOf = (id) => { const n = E.get(id); return n ? (n.bl ? String(n.bl) : 'id:' + n.id) : ''; };
-    const kn = []; r.g = C.map((c) => c.g.v); r.ids = [0, 1].map((s) => {
+    const C = r.live && r.C || window.doroBattle.names(r.face, r.wpn, { ports, wpOf: (c) => (((byCode[c] || [])[0] || E.get(c.replace('id:', '')) || {}).w || ''), grid, pGrid, corr, ELS, byPort: (c) => P.get(c), mem: M }), S = deckStats(), codeOf = (id) => { const n = E.get(id); return n ? (n.bl ? String(n.bl) : 'id:' + n.id) : ''; };
+    if (r.live) r.C = C; const kn = []; r.g = C.map((c) => c.g.v); r.ids = [0, 1].map((s) => {
       const B = {}; r.cast[s].forEach((c, k) => { if (c) B[c.by - s * 5] = k + 1; });
       const sc = [0, 1, 2, 3, 4].map((i) => { const m = new Map(); C[s * 5 + i].L.forEach((x) => { const n = (byCode[x.c] || [])[0] || E.get(x.c.replace('id:', '')); if (n) m.set(canon(n.id), [x.s - (B[i] && n.b && n.b !== B[i] ? 0.15 : 0) + (x.s < 0.7 ? 0.015 * Math.max(0, 8 - rkOf(n)) : 0), n.id]); /* 스킨이라 초상화와 다른 칸은 PvP 티어가 높은 쪽으로 */ }); return m; });
       const own = []; { const T = []; sc.forEach((m, i) => m.forEach((v) => T.push([v[0], i, v[1]]))); T.sort((a, b) => b[0] - a[0]).forEach(([v, i, id]) => { if (!own[i] && !own.some((o) => o && canon(o[1]) === canon(id))) own[i] = [v, id]; }); }
@@ -1775,7 +1779,13 @@
       S.dk.forEach((o) => tryD(o.deck, 0.12)); [AN.me, AN.foe].forEach((d) => { if (d) tryD(d, 0.5); }); kn[s] = bst.known; return bst.d;
     });
     /* 확실하지 않은 칸(점수가 낮거나 고른 니케가 그 칸에서 1등이 아님)은 점선 → 눌러서 고침 */
+    anBy(r);
     r.low = r.ids.map((d, s) => d.map((id, i) => { const L = C[s * 5 + i].L, v = L.find((x) => x.c === codeOf(id)); return !id || !v || (!kn[s] && v.s < 0.7); }));
+  }
+  /* 얼굴이 흐릿해 헷갈린 카드: 버스트는 그 단계의 니케, 불굴·무적·부활은 그 스킬이 있는 니케만 쓸 수 있음(얼굴이 뚜렷이 맞은 카드는 그대로) */
+  function anBy(r) {
+    (r.ev || []).forEach((e) => { if (!e.v) return; if (e.by0 === undefined) e.by0 = e.by; else e.by = e.by0; const o = e.by % 5, ok = r.ids[e.t].map((id) => { const n = id && E.get(id); return !n || (/[123]/.test(e.k) ? !n.b || n.b === +e.k : e.k === 'hit' || e.k === 'kill' || tgOf(id).some((x) => x[0] === e.k)); }); if (ok[o] || !ok.some(Boolean) || e.v[o] > 0.85) return; let b = -1; ok.forEach((x, i) => { if (x && (b < 0 || e.v[i] > e.v[b])) b = i; }); if (e.v[b] > e.v[o] - 0.35) e.by = e.t * 5 + b; });
+    if (r.cast) r.cast.forEach((L, s) => L.forEach((x, k) => { const e = x && r.ev.find((q) => q.t === s && q.k === String(k + 1)); if (e) x.by = e.by; }));
   }
   async function anAdd(r) { try { await anName(r); } catch (e) { r.ids = [E5(), E5()]; r.low = [[], []]; } r.no = AN.L.length ? AN.L[AN.L.length - 1].no + 1 : 1; AN.L.push(r); if (AN.L.length > 10) AN.L.shift(); AN.i = AN.L.length - 1; if (st.ltab === 'a') renderLog(); }
   async function anFile(f) {
@@ -1783,9 +1793,42 @@
     try { await avLoad(); loadPorts(); const L = await window.doroBattle.file(f, { prog: (p) => { AN.pr = p; anSt(); }, stop: () => AN.stop, onBattle: (r) => { n++; q = q.then(() => anAdd(r)); } }); bad = !L; await q; } catch (e) { bad = !n; }
     AN.job = ''; AN.msg = bad ? '이 영상은 열 수 없습니다' : n || AN.stop ? '' : '영상에서 전투 화면을 찾지 못했습니다'; if (n > 1) AN.i = Math.min(n0, AN.L.length - n); renderLog();
   }
+  /* ---------- 화면 공유 중 실시간 표시: 지금 읽은 덱과 로그. 탭 안과 떠 있는 작은 창에 같은 내용 ---------- */
+  function anLvHtml(pip) {
+    const v = AN.lv; if (!v) return pip ? '<p class="wt">아레나 전투를 시작해 주세요</p>' : ''; const C = (i, c) => { const id = v.ids[i > 4 ? 1 : 0][i % 5]; return pip ? (id ? pipCard(id, c) : '<span class="p' + c + '">' + askCard((v.pic = v.pic || {})[i] || (v.pic[i] = anPic(v, i))) + '<em>?</em></span>') : anCard(v, i, 'mn' + c); };
+    const G = []; v.ev.forEach((e) => { const g = G.find((x) => x.by === e.by && x.k === e.k && Math.abs(x.f - e.f) <= 8); if (g) { if (e.to != null) g.to.push(e.to); } else G.push({ by: e.by, k: e.k, f: e.f, t: e.t, to: e.to != null ? [e.to] : [] }); });
+    return [0, 1].map((s) => '<div class="lr"><small>' + (s ? '상대' : '내 덱') + '<br>' + (s === v.att ? '공격' : '방어') + '</small>' + [0, 1, 2, 3, 4].map((i) => C(s * 5 + i, v.dead[s * 5 + i] !== null ? ' dead' : '')).join('') + '</div>').join('') + (v.why ? '<p class="wy">' + v.why + '</p>' : '')
+      + '<div class="ll">' + G.slice(-6).reverse().map((g) => { const to = anTo(v, g, 0, C); return '<div><b>' + g.f + 'f</b>' + C(g.by, '') + anIcon(g.k, g.t === v.att ? 1 : 0) + to[0] + '<small>' + to[1] + '</small></div>'; }).join('') + '</div>';
+  }
+  function anLvDraw() {
+    const t = AN.live || '전투를 기다리는 중', e = $('#an-lv'), w = AN.pip, k = AN.lv ? [AN.lv.id, AN.lv.ev.length, AN.lv.ids, AN.lv.why, AN.lv.ev.map((x) => x.by + ',' + x.to)].join() : ''; anSt();
+    const n = w && !w.closed && w.document.getElementById('n'); if (n && n.textContent !== t) n.textContent = t;
+    if (k === AN.lk) return; AN.lk = k; if (e) e.innerHTML = anLvHtml(false); if (n) { w.document.getElementById('v').innerHTML = anLvHtml(true); w.document.getElementById('c').textContent = AN.lv ? '기록 ' + AN.lv.ev.length + '개' : ''; }
+  }
+  function anLive(v) {
+    if (!AN.lv || AN.lv.id !== v.id) { const o = AN.lv = Object.assign(v, { live: 1, ids: [E5(), E5()], low: [[], []], cast: [[null, null, null], [null, null, null]] }); anName(o).then(() => { AN.lk = ''; if (AN.lv === o) anLvDraw(); }).catch(() => {}); }
+    else { const o = Object.assign(AN.lv, { ev: v.ev, att: v.att, dead: v.dead }), B = v.ev.filter((e) => /[123]/.test(e.k)); if (o.C && B.length !== o.nb) { o.nb = B.length; o.cast = [0, 1].map((s) => ['1', '2', '3'].map((k) => { const e = B.find((x) => x.t === s && x.k === k); return e ? { by: e.by0 === undefined ? e.by : e.by0 } : null; })); anName(o).then(anLvDraw).catch(() => {}); } else anBy(o); } /* 버스트를 쓸 때마다 단계에 맞춰 이름을 다시 봄 */
+    anLvDraw();
+  }
+  async function anPipOpen() {
+    const P = window.documentPictureInPicture; if (!P) return; let w; try { w = await P.requestWindow({ width: 360, height: 550, preferInitialWindowPlacement: true }); } catch (e) { return; }
+    AN.pip = w; AN.lk = ''; const d = w.document; d.title = 'DOROSYNC 분석'; pipHead(d, AN_PIP);
+    d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="v"></div><div id="b"><button type="button">끝내기</button></div>'; d.querySelector('button').addEventListener('click', () => { if (AN.sh) AN.sh.stop('user'); });
+    w.addEventListener('pagehide', () => { if (AN.pip === w) AN.pip = null; }); anLvDraw();
+  }
+  const AN_PIP = AN_LV + 'body{height:100vh}#v{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}.lr{padding:4px;border-radius:10px;background:#1d2129}.lr .p{--cw:44px}.lr>small,.ll small{color:#9aa5b8}.ll .p{--cw:22px}.ll .p em{display:none}.wt{margin:auto;color:#9aa5b8}.an-ic{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#8c2b39}.an-ic.t1{background:#1d6f82}.an-ic img{width:22px;height:22px}';
+  const anPipClose = () => { const w = AN.pip; AN.pip = null; if (w && !w.closed) { try { w.close(); } catch (e) { /* 무시 */ } } };
   async function anShare() {
-    if (AN.job) return; if (WATCH.on) watchStop(); const pre = window.doroBattle ? null : avLoad(); AN.msg = '';
-    try { if (pre) await pre; AN.live = ''; let was = 0; AN.sh = await window.doroBattle.share({ onState: (R) => { const s = R.on ? '전투 읽는 중 ' + Math.floor(R.at) + '초' : ''; if (s !== was) { was = AN.live = s; anSt(); } }, onBattle: (r) => { anAdd(r); }, onStop: () => { AN.job = ''; AN.sh = null; if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(false); renderLog(); } }); AN.job = 'share'; loadPorts(); if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(true); } catch (e) { AN.job = ''; }
+    if (AN.job) return; if (WATCH.on) watchStop(); const pre = window.doroBattle ? null : avLoad(); AN.msg = ''; let pp = null;
+    try {
+      if (pre) await pre; AN.live = ''; AN.lv = null; AN.lk = ''; let was = 0, lt = 0;
+      const sh = window.doroBattle.share({
+        onState: (R) => { const s = R.on ? '전투 읽는 중 ' + Math.floor(R.at) + '초' : ''; if (s !== was) { was = AN.live = s; anLvDraw(); } const now = performance.now(); if (R.on && now - lt > 180) { lt = now; const v = R.look(); if (v) anLive(v); } },
+        onBattle: (r) => { anAdd(r).then(() => { AN.lv = Object.assign({}, r, { id: 'r' + r.no, why: anWhy(r, anSum(r)) }); AN.live = '전투 ' + r.no + ' 분석 완료'; anLvDraw(); }); },
+        onStop: () => { AN.job = ''; AN.sh = null; AN.lv = null; anPipClose(); if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(false); renderLog(); },
+      });
+      pp = anPipOpen(); AN.sh = await sh; AN.job = 'share'; loadPorts(); if (window.doroAccount && window.doroAccount.hold) window.doroAccount.hold(true);
+    } catch (e) { AN.job = ''; if (pp) pp.then(anPipClose); }
     renderLog();
   }
   const AK = { 1: '1버스트', 2: '2버스트', 3: '풀버스트', hit: '강한 공격', kill: '전투 불능', inv: '무적', undy: '불굴', rev: '부활', stun: '기절', purge: '버프 해제' }, lastF = (r) => (r && r.cast.length ? r.cast[r.cast.length - 1].f : null);
@@ -1795,9 +1838,19 @@
     const K = r.ev.filter((e) => e.k === 'kill' && e.ft === l), by = new Map(); K.forEach((e) => { const a = by.get(e.by) || []; a.push(e); by.set(e.by, a); }); const cl = (L) => Math.max(...L.map((e, i) => L.slice(i).filter((y) => y.f - e.f <= 60).length)), top = [...by.entries()].sort((a, b) => cl(b[1]) - cl(a[1]) || b[1].length - a[1].length || a[1][0].f - b[1][0].f)[0] || null;
     return { w, l, fb, calc, lowN, K, top, meas: !r.slow, d: !r.slow && fb[0] !== null && fb[1] !== null ? fb[l] - fb[w] : null, pre: K.filter((e) => fb[l] === null || e.f < fb[l]).length };
   }
+  /* 불굴·무적이 이어지는 시간(초): 스킬 글에서 읽음 */
+  const skSec = (id, k) => { const x = id && tgOf(id).find((y) => y[0] === k), m = x && /(?:무적|불굴) ([\d.]+)초/.exec(x.slice(1).join(' ')); return m ? +m[1] : 0; };
+  /* 진 덱의 마지막 니케가 불굴(무적)이 끝나는 때 쓰러졌고, 이긴 덱의 불굴은 그때 아직 남아 있었는지 */
+  function anEnd(r, a) {
+    if (r.win < 0) return null; const S = (s) => r.ev.filter((e) => e.t === s && (e.k === 'undy' || e.k === 'inv') && e.to != null).map((e) => { const z = skSec(r.ids[s][e.by % 5], e.k); return { e, z, end: e.f + z * 60 }; }).filter((x) => x.z >= 3);
+    const last = [0, 1, 2, 3, 4].map((i) => a.l * 5 + i).reduce((x, i) => ((r.dead[i] === null ? 1e9 : r.dead[i]) > (r.dead[x] === null ? 1e9 : r.dead[x]) ? i : x), a.l * 5), d = r.dead[last]; if (d === null) return null;
+    const m = S(a.l).filter((x) => x.e.to === last && d >= x.end - 25 && d <= x.end + 60).pop(); if (!m) return null;
+    const o = S(a.w).filter((x) => (r.dead[x.e.to] === null || r.dead[x.e.to] > d) && x.e.f < d && x.end >= m.end + 10).sort((x, y) => y.end - x.end)[0]; return o ? { m, o, d, gap: o.e.f - m.e.f, i: last } : null;
+  }
   function anWhy(r, a) {
     const su = a.l ? '상대는 ' : '아군은 ', nm = (i) => esc(r.ids[i > 4 ? 1 : 0][i % 5] ? nameOf(r.ids[i > 4 ? 1 : 0][i % 5]) : 'P' + (i % 5 + 1)), T = a.top && a.top[1], sp = T ? T[T.length - 1].f - T[0].f : 0, hit = T ? '<b>' + nm(a.top[0]) + '</b>에게 ' + T.length + '명이 ' + (T.length > 1 ? sp < 3 ? '한꺼번에 ' : sp + 'f 사이에 ' : '') + '쓰러졌습니다' : '';
     if (r.win < 0 || !r.ev.length) return '전투 기록을 읽지 못했습니다';
+    const en = anEnd(r, a); if (en) { const k = jo(AK[en.m.e.k], '이', '가'); return su + (en.gap >= 10 ? (a.d !== null && a.d < 0 ? '버스트를' : AK[en.m.e.k] + jo(AK[en.m.e.k], '을', '를')) + ' <b>' + en.gap + 'f 먼저</b> 켜서, ' : '') + '<b>' + nm(en.i) + '</b>의 ' + AK[en.m.e.k] + k + ' 상대보다 먼저 끝나 졌습니다'.replace('상대', a.l ? '아군' : '상대'); }
     if (a.fb[a.l] === null && a.K.length) return su + '풀버스트를 켜기 전에 ' + hit;
     if (a.d > 0 && a.pre) return su + '풀버스트가 <b>' + a.d + 'f 늦어</b>, 켜기도 전에 ' + a.pre + '명이 쓰러졌습니다';
     if (a.d >= 3) return su + '풀버스트가 <b>' + a.d + 'f 늦었고</b>, ' + (hit || '화력에서 밀렸습니다');
@@ -1826,7 +1879,7 @@
       if (r.dead[A] !== null && !r.cast[l][2] && !hit.has(A)) add(r.dead[A], 84, who(l) + '주력인 ' + NJ(A, '이', '가') + ' 풀버스트를 켜기 전에 쓰러졌습니다', r.ev.filter((e) => e.k === 'kill' && e.to === A));
     }
     if (T >= 0) { /* ④ 상대 주력이 산 이유: 보호 스킬 · 앞자리(P1)가 오래 맞아 줌 */
-      const secs = (e) => { const x = tgOf(nk(e.by).id || '').find((y) => y[0] === e.k), m = x && /(?:무적|불굴) ([\d.]+)초/.exec(x.slice(1).join(' ')); return m ? +m[1] : 0; }, pr = r.ev.filter((e) => e.t === w && (e.k === 'inv' || e.k === 'undy') && e.to === T && e.f < g0).pop();
+      const secs = (e) => skSec(nk(e.by).id, e.k), pr = r.ev.filter((e) => e.t === w && (e.k === 'inv' || e.k === 'undy') && e.to === T && e.f < g0).pop();
       if (pr && al(T, g0 + 60)) { const z = secs(pr), en = pr.f + z * 60, hb = z ? r.ev.filter((e) => e.t === l && (e.to === T || e.k === '3') && e.f >= pr.f && e.f <= en) : [], tm = z ? ' ' + z + '초(' + pr.f + '~' + Math.round(en) + 'f)' : ''; add(pr.f, hb.length ? 78 : 58, who(w) + (pr.by === T ? NJ(T, '이', '가') : N(pr.by) + '의 스킬로 ' + NJ(T, '이', '가')) + ' ' + AK[pr.k] + tm + (hb.length ? ' 상태라 ' + who(l) + N(hb[hb.length - 1].by) + (hb[hb.length - 1].k === '3' ? '의 풀버스트 시작을' : '의 공격을') + ' 버텼습니다' : '이 됐습니다'), [pr]); }
       const P1 = w * 5, fd = r.dead[P1]; if (T % 5 >= 2 && al(T, g0 + 60) && (fd === null || fd > g0 + 30)) add(fd === null ? Math.round(endF) : fd, 72, who(w) + N(P1) + '(P1)' + jo('일', '이', '가') + ' ' + (fd === null ? '끝까지' : fd + 'f까지') + ' 버티는 동안 ' + N(T) + '(P' + (T % 5 + 1) + ')' + jo('이삼사오'[T % 5 - 1], '이', '가') + ' 안전했습니다', r.ev.filter((e) => e.k === 'kill' && e.to === P1));
     }
@@ -1846,6 +1899,7 @@
         idx(w).forEach((i) => { const n = nk(i), c = r.cast[w].find((x) => x && x.by === i); if (c && c.f <= f1) ((n.fx && n.fx.acts) || []).forEach((q) => (q.eff || []).forEach((e) => { if (HL.indexOf(e.k) >= 0 && c.f + (e.s || 1) * 60 >= f0 && (q.to === 'ally' || (q.to === 'self' && al(i, f1))) && bs.indexOf(i) < 0) bs.push(i); })); if (al(i, f0) && (n.pas || []).some((q) => (q.to === 'ally' || q.to === 'self') && (q.eff || []).some((e) => HL.indexOf(e.k) >= 0))) ps.push(i); });
         const hs = (bs.length ? bs : ps).slice(0, 2); add(Math.round(f1), 60 + Math.min(25, b.d * 100), (w ? '상대가 ' : '아군이 ') + (hs.length ? hs.map(N).join('·') + '의 회복(추정)으로 ' : '') + '체력을 ' + Math.round(b.lo * 100) + '% → ' + Math.round(b.v * 100) + '%로 되찾았습니다'); }
     }
+    { const en = anEnd(r, a); if (en) { const q = AK[en.m.e.k], q2 = AK[en.o.e.k]; add(en.d, 110, who(l) + N(en.i) + '의 ' + q + jo(q, '이', '가') + ' 끝나 쓰러졌습니다 (' + en.m.e.f + '~' + Math.round(en.m.end) + 'f). ' + who(w) + N(en.o.e.to) + '의 ' + q2 + jo(q2, '은', '는') + ' ' + Math.round(en.o.end) + 'f까지 남아 있었습니다', [en.m.e, en.o.e].concat(r.ev.filter((e) => e.k === 'kill' && e.to === en.i))); } } /* ⑨ 불굴·무적이 먼저 끝남 */
     return out.sort((x, y) => y.v - x.v).slice(0, 4).sort((x, y) => x.f - y.f);
   }
   /* 이긴 덱을 잡는 덱. 상대 풀버스트는 영상에서 잰 때로 보고, ① 그보다 먼저 켜는 덱 ② 버티는 스킬(무적·불굴·부활·보호막·도발…)이 있는 덱 ③ 나머지 순. 같은 묶음에서는 검색 탭과 같은 순서 */
@@ -1853,7 +1907,7 @@
   function anRecs(r, a) {
     const Q = r.ids[a.w], bad = setKey(r.ids[a.l].filter(Boolean)), foe = a.meas && a.fb[a.w] !== null ? a.fb[a.w] : a.calc[a.w], S = deckStats(); let L = recsFor(Q, true).filter((x) => setKey(x.deck) !== bad), rec = L.length > 0;
     if (!rec) { const k = setKey(Q); L = [...S.dk.values()].filter((o) => o.k !== k && o.k !== bad && o.n >= 3 && o.w > o.n - o.w).sort((x, y) => adj([y.w, y.n]) - adj([x.w, x.n])).slice(0, 40).map((o) => ({ deck: o.deck, c: { deck: o.deck, w: [0, 0, 0], l: [0, 0, 0], W: 0, L: 0, near: new Map() }, no: lacks(o.deck), p: 0, rt: '승률 ' + pct([o.w, o.n]) + ' · ' + o.n + '판' })); }
-    L.forEach((x, i) => { const f = lastF(burstTime(x.deck, Q, a.l !== r.att)), o = S.dk.get(setKey(x.deck)); x.i = i; x.d = f !== null && foe !== null ? f - foe : null; x.gr = x.d !== null && x.d < 0 ? 0 : o && dkTags(o).some((t) => HOLD.has(t[0])) ? 1 : 2; x.nt = (x.rt ? x.rt + '<br>' : '') + (x.d === null ? '' : x.d ? (a.w ? '상대' : '내 덱') + '보다<br><b class="' + (x.d < 0 ? 'g' : 'r') + '">' + Math.abs(x.d) + 'f ' + (x.d < 0 ? '빠름' : '느림') + '</b>' : (a.w ? '상대' : '내 덱') + (a.w ? '와' : '과') + ' 같은 때 버스트'); });
+    const en = anEnd(r, a); L.forEach((x, i) => { const f = lastF(burstTime(x.deck, Q, a.l !== r.att)), o = S.dk.get(setKey(x.deck)); x.i = i; x.d = f !== null && foe !== null ? f - foe : null; x.gr = en ? 0 : x.d !== null && x.d < 0 ? 0 : o && dkTags(o).some((t) => HOLD.has(t[0])) ? 1 : 2; x.nt = (x.rt ? x.rt + '<br>' : '') + (x.d === null ? '' : x.d ? (a.w ? '상대' : '내 덱') + '보다<br><b class="' + (x.d < 0 ? 'g' : 'r') + '">' + Math.abs(x.d) + 'f ' + (x.d < 0 ? '빠름' : '느림') + '</b>' : (a.w ? '상대' : '내 덱') + (a.w ? '와' : '과') + ' 같은 때 버스트'); });
     return { rec, L: L.sort((x, y) => x.no.length - y.no.length || x.gr - y.gr || x.i - y.i).slice(0, 3) };
   }
   const anIc = {}; function anIcon(k, t) { if (!anIc[k]) anIc[k] = window.doroBattle.icon(k); return '<i class="an-ic t' + t + '"><img alt="" src="' + anIc[k] + '"></i>'; }
@@ -1864,15 +1918,21 @@
     return '<div class="an-dk ' + (s === a.w ? 'w' : 'l') + '"><div class="an-hd"><b>' + (s === a.w ? '이긴 덱' : '진 덱') + '</b><small>' + (s ? '상대' : '내 덱') + ' · ' + (s === r.att ? '공격' : '방어') + '</small></div><div class="an-ns">' + [0, 1, 2, 3, 4].map((i) => { const k = s * 5 + i, x = r.dead[k]; return '<button type="button" data-anfix="' + k + '" title="다른 니케로 바꾸기">' + anCard(r, k, (x !== null ? 'dead' : '') + (r.low[s] && r.low[s][i] ? ' ask' : '')) + '<small>' + (x !== null ? x + 'f' : '생존') + '</small></button>'; }).join('') + '</div>'
       + '<div class="an-fb"><small>풀버스트</small><b>' + (f === null ? '못 켬' : a.meas ? f + 'f' : '-') + '</b>' + (f !== null && !a.meas ? '<small>컷신 켜짐</small>' : '') + (c !== null && f !== null && a.meas ? '<small>계산 ' + c + 'f' + (Math.abs(df) >= 3 ? ' <em class="' + (df < 0 ? 'q' : '') + '">' + Math.abs(df) + 'f ' + (df < 0 ? '빠름' : '느림') + '</em>' : '') + '</small>' : '') + (r.fl[s] !== null && a.meas ? '<small class="ch">충전 ' + r.fl[s] + 'f</small>' : '') + '</div></div>';
   }
+  /* 받은 니케: 모두면 '전체', 넷부터(번호가 붙은 줄은 셋부터)는 둘만 보이고 나머지는 +n */
+  function anTo(r, g, hot, C) {
+    const T = [...new Set(g.to)], N = T.length; if (!N || (N === 1 && T[0] === g.by)) return ['', AK[g.k]]; const s = T[0] > 4 ? 5 : 0, lv = [0, 1, 2, 3, 4].filter((i) => { const d = r.dead[s + i]; return d === null || d >= g.f - 8; }).length;
+    if (N > 3 && N >= lv) return ['', '전체 ' + AK[g.k]]; const m = N > 3 || (N === 3 && hot) ? 2 : N;
+    return ['<span class="to">' + T.slice(0, m).map((i) => C(i, g.k === 'kill' ? ' dead' : '')).join('') + (N > m ? '<em>+' + (N - m) + '</em>' : '') + '</span>', (N > 1 && g.k !== 'purge') || hot > 1 || (hot && g.k === 'kill') ? '' : AK[g.k]];
+  }
   function anFlow(r, a, K) { /* 전투 순서: 같은 니케가 거의 동시에 한 같은 일은 한 줄로. 결정적 순간에 나온 줄에는 그 번호를 붙임 */
     const who = (s, k) => { const L = [0, 1, 2, 3, 4].map((i) => s * 5 + i).filter((i) => { const id = r.ids[s][i % 5]; return id && tgOf(id).some((x) => x[0] === k); }); return L.length === 1 ? L[0] : null; }, CT = r.halt > 1 || r.dim > 1, X = r.stun.filter((q) => q.e - q.f >= 20).map((q) => ({ q, f: q.f, k: 'stun', t: q.i > 4 ? 0 : 1, by: who(q.i > 4 ? 0 : 1, 'stun'), tos: [q.i] })).concat(r.purge.filter((q) => !CT && who(1 - q.s, 'purge') !== null).map((q) => ({ q, f: q.f, k: 'purge', t: 1 - q.s, by: who(1 - q.s, 'purge'), tos: q.to })));
     const G = []; r.ev.forEach((e) => { const g = G.find((x) => x.by === e.by && x.k === e.k && Math.abs(x.f - e.f) <= 8); if (g) { if (e.to != null) g.to.push(e.to); g.e.push(e); } else G.push({ by: e.by, k: e.k, f: e.f, to: e.to != null ? [e.to] : [], t: e.t, e: [e] }); }); X.forEach((x) => G.push({ by: x.by, k: x.k, f: x.f, to: x.tos.slice(), t: x.t, e: [x.q] })); G.sort((x, y) => x.f - y.f);
     const key = (g) => K.map((k, i) => (g.e.some((e) => k.ev.indexOf(e) >= 0) ? i + 1 : 0)).filter(Boolean);
-    return '<div class="an-fl">' + G.map((g) => { const n = key(g); return '<div class="' + (g.t === a.w ? 'w' : 'l') + (n.length ? ' key' : '') + '"><b>' + g.f + 'f</b>' + (g.by === null ? '' : anCard(r, g.by, 'mn')) + (g.k === 'stun' || g.k === 'purge' ? '' : anIcon(g.k, g.t === r.att ? 1 : 0)) + (g.to.length && !(g.to.length === 1 && g.to[0] === g.by) ? '<span class="to">' + g.to.map((i) => anCard(r, i, 'mn' + (g.k === 'kill' ? ' dead' : ''))).join('') + '</span>' : '') + '<small>' + ((g.to.length > 1 && g.k !== 'purge') || (n.length && g.k === 'kill') ? '' : AK[g.k]) + n.map((x) => '<i class="an-n">' + x + '</i>').join('') + '</small></div>'; }).join('') + '</div>';
+    return '<div class="an-fl">' + G.map((g) => { const n = key(g), to = anTo(r, g, n.length, (i, c) => anCard(r, i, 'mn' + c)); return '<div class="' + (g.t === a.w ? 'w' : 'l') + (n.length ? ' key' : '') + '"><b>' + g.f + 'f</b>' + (g.by === null ? '' : anCard(r, g.by, 'mn')) + (g.k === 'stun' || g.k === 'purge' ? '' : anIcon(g.k, g.t === r.att ? 1 : 0)) + to[0] + '<small>' + to[1] + n.map((x) => '<i class="an-n">' + x + '</i>').join('') + '</small></div>'; }).join('') + '</div>';
   }
   function anPanel() {
     const h = AN.me && AN.foe ? '<div class="an-vs"><span class="lg-tm">' + miniDeck(AN.me) + '</span><b>VS</b><span class="lg-tm">' + miniDeck(AN.foe) + '</span></div>' : '';
-    return h + (AN.job ? '<div class="an-job"><span id="an-st"></span><button type="button" class="ghost sm" data-anstop>중지</button></div>' : '<div class="lg-rg">' + (canWatch() ? '<button type="button" class="lg-rb" data-anshare>' + I_SCREEN + '<b>화면 공유</b></button>' : '') + '<label class="lg-rb">' + I_VID + '<b>영상</b><input type="file" id="an-file" accept="video/*" hidden></label></div><p class="an-tip" id="an-st"></p>') + '<p class="an-tip">게임 설정에서 스킬 컷신을 끄면 더 정확합니다</p>';
+    return h + (AN.job ? '<div class="an-job"><span id="an-st"></span><button type="button" class="ghost sm" data-anstop>중지</button></div>' + (AN.job === 'share' ? '<div id="an-lv" class="an-lv">' + anLvHtml(false) + '</div>' : '') : '<div class="lg-rg">' + (canWatch() ? '<button type="button" class="lg-rb" data-anshare>' + I_SCREEN + '<b>화면 공유</b></button>' : '') + '<label class="lg-rb">' + I_VID + '<b>영상</b><input type="file" id="an-file" accept="video/*" hidden></label></div><p class="an-tip" id="an-st"></p>') + '<p class="an-tip">게임 설정에서 스킬 컷신을 끄면 더 정확합니다</p>';
   }
   function anHtml() {
     const r = AN.L[AN.i]; if (!r) return ''; const a = anSum(r), K = r.win < 0 ? [] : anKey(r, a), full = r.ids[a.w].every(Boolean), R = full ? anRecs(r, a) : null, Q = r.ids[a.w];
@@ -1882,7 +1942,7 @@
       + '<div class="lg-sec"><div class="lg-hh"><h2>전투 순서</h2></div>' + anFlow(r, a, K) + '</div>';
   }
   function anPicked(s, i) { /* 직접 고친 칸은 얼굴 모습을 기억해 다음에 바로 알아봄 */
-    const r = AN.L[AN.i]; if (!r) return; if (r.low[s]) r.low[s][i] = false; const n = E.get(r.ids[s][i]), g = r.g && r.g[s * 5 + i]; if (!n || !g) return;
+    const r = AN.L[AN.i]; if (!r) return; if (r.low[s]) r.low[s][i] = false; anBy(r); const n = E.get(r.ids[s][i]), g = r.g && r.g[s * 5 + i]; if (!n || !g) return;
     const m = lmGet(), k = n.bl ? String(n.bl) : 'id:' + n.id; m.bt = m.bt || {}; (m.bt[k] = (m.bt[k] || []).slice(-2)).push(b64(g)); lmSave(m);
   }
   function anClick(t) {

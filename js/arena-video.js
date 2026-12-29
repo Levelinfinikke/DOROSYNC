@@ -87,7 +87,7 @@
   function reader(onEnd, L) {
     let B = null, cnt = 0, kk = 0;
     const R = {
-      get on() { return !!B; }, get at() { return B ? B.last - B.t0 : 0; }, get n() { return B ? B.E.length : 0; }, 
+      get on() { return !!B; }, get at() { return B ? B.last - B.t0 : 0; }, get n() { return B ? B.E.length : 0; }, look() { return B ? look(B) : null; },
       push(src, t, deep) {
         const [W, H] = dim(src); if (!W) return; if (L && (L.W !== W || L.H !== H)) { if (L.W) L = null; else { L.W = W; L.H = H; } }
         let F = L && crop(src, L), v = F ? vsAt(F, 1)[0] : 0;
@@ -138,8 +138,8 @@
   const gray = (c) => { const o = new Float32Array(c.length / 3); for (let i = 0; i < o.length; i++) o[i] = 0.299 * c[i * 3] + 0.587 * c[i * 3 + 1] + 0.114 * c[i * 3 + 2]; return o; }, mini = (c) => { const o = new Float32Array(c.length / 3); for (let i = 0; i < o.length; i++) o[i] = Math.min(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]); return o; };
   const avg = (L) => { const o = new Float32Array(L[0].length); L.forEach((c) => { for (let i = 0; i < o.length; i++) o[i] += c[i]; }); for (let i = 0; i < o.length; i++) o[i] /= L.length; return o; };
   function perms(n, k, f) { const p = [], u = new Array(n).fill(false); const go = () => { if (p.length === k) { f(p); return; } for (let i = 0; i < n; i++) if (!u[i]) { u[i] = true; p.push(i); go(); p.pop(); u[i] = false; } }; go(); }
-  function finish(B) {
-    const sw = B.sv < 0; if (sw && !B.fx) { B.fx = 1; B.E.forEach((e) => { e.t = 1 - e.t; }); } /* 카드의 편: 빨강이 0 → 왼쪽이 0 */
+  const sc = (I, T) => Math.max(...T.map((q) => best(I, 26, 28, 0, 99, 0, 99, q)[0]));
+  function clock(B) {
     /* 영상 시간 → 전투 시간: 1초 타이머가 바뀐 때들에 맞춤. 컷신이 켜져 타이머가 멈추면 그만큼 뺌 */
     const ck = []; let off = B.t0, G = (t) => t - off, slow = false, halt = 0; /* [바뀐 때, 그때의 전투 시간] */
     for (let i = 2, g = 0, c = -1; i < B.ck.length - 1; i++) { const [t, d] = B.ck[i]; if (B.ck[i + 1][1] !== d) continue; if (c < 0) { g = 9 - d; c = d; if (g > 3 || t - B.t0 > 4) break; continue; } if (d === c) continue; const k = (c - d + 10) % 10; if (k > 5) continue; g += k; if (k === 1 && t - B.ck[i - 1][0] < 0.2) ck.push([(t + B.ck[i - 1][0]) / 2, g]); c = d; }
@@ -147,22 +147,42 @@
       const S = []; ck.forEach(([t, g]) => { const o = t - g, l = S[S.length - 1]; if (l && Math.abs(o - l.o[l.o.length - 1]) < 0.25) { l.o.push(o); l.g1 = g; } else S.push({ o: [o], g0: g, g1: g, t0: t }); }); S.forEach((x) => { x.m = med(x.o); }); off = S[0].m; halt = S.reduce((a, x, i) => a + (i ? Math.max(0, x.m - S[i - 1].m) : 0), 0); slow = halt > 1.5;
       G = (t) => { let i = 0; while (i + 1 < S.length && S[i + 1].t0 <= t) i++; const n = S[i + 1]; return Math.max(0, Math.min(t - S[i].m, n ? n.g0 : 1e9)); };
     }
+    return { off, G, slow, halt, ck };
+  }
+  function mats(B) {
     /* 얼굴 10개: 처음 장면들의 가운뎃값 */
-    const FC = B.fc.length ? B.fc : null; if (!FC) return null; const M = new Uint8Array(FC[0].length); for (let i = 0; i < M.length; i++) { const a = FC.map((c) => c[i]).sort((x, y) => x - y); M[i] = a[a.length >> 1]; }
+    const FC = B.fc; if (!FC.length) return null; if (B.mt && B.mt.n === FC.length) return B.mt; const M = new Uint8Array(FC[0].length); for (let i = 0; i < M.length; i++) { const a = FC.map((c) => c[i]).sort((x, y) => x - y); M[i] = a[a.length >> 1]; }
     const face = TX.map((x0) => { const o = new Uint8Array(49 * 58 * 3); for (let y = 0; y < 58; y++) o.set(M.subarray((y * CW + x0) * 3, (y * CW + x0 + 49) * 3), y * 49 * 3); return o; });
     const MM = mini(M), wpn = TX.map((x0) => { let b = ['', 0.8]; WP.forEach(([k, t]) => { const q = best(MM, CW, 92, x0 - 1, x0 + 5, 64, 70, t)[0]; if (q > b[1]) b = [k, q]; }); return b[0]; }); /* 무기 그림(산탄총은 견본이 없어 빈 값) */
     /* 카드 비교용: 반으로 줄인 얼굴 견본, 크기 셋 */
     const FG = face.map((c) => gray(c)), K = [0.95, 1.02, 1.09], full = FG.map((g) => K.map((k) => { const w = Math.round(18 * k), h = Math.round(16 * k); return tp(rs(g, 49, 7, 9, 36, 32, w, h), w, h); })), part = (y, h0) => FG.map((g) => K.map((k) => { const w = Math.round(21 * k), h = Math.round(h0 / 2 * k); return tp(rs(g, 49, 4, y, 42, h0, w, h), w, h); })), dTop = part(4, 20), dBot = part(30, 16);
-    const sc = (I, T) => Math.max(...T.map((q) => best(I, 26, 28, 0, 99, 0, 99, q)[0])), E = [];
+    return (B.mt = { n: FC.length, face, wpn, full, dTop, dBot });
+  }
+  function card(e, t, { full, dTop, dBot }) { /* 카드 하나: 무슨 일(k)·누가(by, 점수 v)·누구에게(to, 점수 tg) */
+      const im = e.im.length ? e.im : [e.first], mc = avg(im), g = gray(mc), y1 = rs(g, 57, 2, 29, 52, 56, 26, 28), y2 = rs(g, 57, 2, 0, 52, 56, 26, 28), own = [0, 1, 2, 3, 4].map((i) => i + t * 5), v1 = own.map((i) => sc(y1, full[i])), v2 = own.map((i) => sc(y2, full[i])), w = mini(mc), ico = (y, two) => { let b = ['', -1]; IC.forEach(({ k, t }) => { if ((k === '1' || k === '2' || k === '3') === two) return; const q = best(w, 57, 165, 6, 12, y - 3, y + 3, t)[0]; if (q > b[1]) b = [k, q]; }); return b; };
+      const a = ico(92, false), b = ico(60, true), one = a[1] + Math.max(...v1) > b[1] + Math.max(...v2), v = one ? v1 : v2, o = { t, v, at: e.at, k: one ? a[0] : b[0], q: one ? a[1] : b[1], by: own[v.indexOf(Math.max(...v))], fs: Math.max(...v), im: mc, n: e.n };
+      if (o.q < 0.45 || (!e.im.length && o.q < 0.6)) return null;
+      if (!one) { const f = o.k === 'hit' || o.k === 'kill' ? 1 - t : t, y3 = rs(g, 57, 2, 109, 52, 56, 26, 28); o.tg = [0, 1, 2, 3, 4].map((i) => (o.k === 'kill' ? (sc(y3, dTop[i + f * 5]) + sc(y3, dBot[i + f * 5])) / 2 : sc(y3, full[i + f * 5]))); o.ft = f; o.to = f * 5 + o.tg.indexOf(Math.max(...o.tg)); }
+      return o;
+  }
+  /* 한꺼번에 여러 명이 받은 불굴·무적·강한 공격: 한 사람이 쓴 것이고, 받은 니케는 모두 다름 */
+  function share5(E) {
+    const u = new Set(); E.forEach((e) => { if (u.has(e) || !e.tg || e.k === 'kill') return; const G = E.filter((x) => !u.has(x) && x.tg && x.t === e.t && x.k === e.k && Math.abs(x.at - e.at) < 0.12); G.forEach((x) => u.add(x)); if (G.length < 2 || G.length > 5) return;
+      const w = [0, 1, 2, 3, 4].map((i) => G.reduce((a, x) => a + x.v[i], 0)); if (e.k !== 'hit') G.forEach((x) => { x.by = x.t * 5 + w.indexOf(Math.max(...w)); }); else if (new Set(G.map((x) => x.by)).size > 1) return;
+      let b = -99, bp = null; perms(5, G.length, (p) => { let q = 0; p.forEach((i, j) => { q += G[j].tg[i]; }); if (q > b) { b = q; bp = p.slice(); } }); G.forEach((x, j) => { x.to = x.ft * 5 + bp[j]; }); });
+  }
+  /* 전투 중에 지금까지 읽은 것(화면 공유의 실시간 표시). 한 번에 카드 한 장만 읽어 장면을 놓치지 않음. 끝나면 finish가 모두 다시 읽음 */
+  function look(B) {
+    if (B.fc.length < 9) return null; const mt = mats(B), sw = B.sv < 0, { G } = clock(B), e0 = B.E.find((e) => !e.lv && e.n >= 6); if (e0) e0.lv = card(e0, sw ? 1 - e0.t : e0.t, mt) || {};
+    const ev = B.E.filter((e) => e.lv && e.lv.k).map((e) => Object.assign(e.lv, { f: Math.max(0, Math.round(G(e.at) * 60)) })); share5(ev); const dead = new Array(10).fill(null); ev.forEach((e) => { if (e.k === 'kill') dead[e.to] = e.f; else if (e.k === 'rev') dead[e.to] = null; });
+    return { id: B.t0, att: sw ? 0 : 1, face: mt.face, wpn: mt.wpn, ev, dead };
+  }
+  function finish(B) {
+    const sw = B.sv < 0; if (sw && !B.fx) { B.fx = 1; B.E.forEach((e) => { e.t = 1 - e.t; }); } /* 카드의 편: 빨강이 0 → 왼쪽이 0 */
+    const { off, G, slow, halt, ck } = clock(B), mt = mats(B); if (!mt) return null; const { face, wpn } = mt, E = B.E.map((e) => card(e, e.t, mt)).filter(Boolean);
+    share5(E);
     /* 버스트 단계별 시작: 카운트다운이 10초에서 줄어드므로 (읽은 때 + 읽은 값 - 10)이 그 단계가 시작된 때 */
     const st = B.tm.map((L) => { const S = L.map(([t, v]) => t + v - 10).sort((a, b) => a - b), C = []; let i = 0; while (i < S.length) { let j = i; while (j + 1 < S.length && S[j + 1] - S[j] < 0.05) j++; if (j - i >= 3) C.push({ t: med(S.slice(i, j + 1)), n: j - i + 1 }); i = j + 1; } return C.filter((c) => c.t > B.t0 + 0.5); });
-    B.E.forEach((e) => {
-      const im = e.im.length ? e.im : [e.first], mc = avg(im), g = gray(mc), y1 = rs(g, 57, 2, 29, 52, 56, 26, 28), y2 = rs(g, 57, 2, 0, 52, 56, 26, 28), own = [0, 1, 2, 3, 4].map((i) => i + e.t * 5), v1 = own.map((i) => sc(y1, full[i])), v2 = own.map((i) => sc(y2, full[i])), w = mini(mc), ico = (y, two) => { let b = ['', -1]; IC.forEach(({ k, t }) => { if ((k === '1' || k === '2' || k === '3') === two) return; const q = best(w, 57, 165, 6, 12, y - 3, y + 3, t)[0]; if (q > b[1]) b = [k, q]; }); return b; };
-      const a = ico(92, false), b = ico(60, true), one = a[1] + Math.max(...v1) > b[1] + Math.max(...v2), v = one ? v1 : v2, o = { t: e.t, at: e.at, k: one ? a[0] : b[0], q: one ? a[1] : b[1], by: own[v.indexOf(Math.max(...v))], fs: Math.max(...v), im: mc, n: e.n };
-      if (o.q < 0.45 || (!e.im.length && o.q < 0.6)) return;
-      if (!one) { const f = o.k === 'hit' || o.k === 'kill' ? 1 - e.t : e.t, y3 = rs(g, 57, 2, 109, 52, 56, 26, 28); o.tg = [0, 1, 2, 3, 4].map((i) => (o.k === 'kill' ? (sc(y3, dTop[i + f * 5]) + sc(y3, dBot[i + f * 5])) / 2 : sc(y3, full[i + f * 5]))); o.ft = f; o.to = f * 5 + o.tg.indexOf(Math.max(...o.tg)); }
-      E.push(o);
-    });
     /* 쓰러진 때: 탄약 표시가 꺼진 뒤 계속 꺼져 있으면 */
     const dead = TX.map((_, i) => { const A = B.lit.map(([, m]) => (m >> i) & 1), n = A.length; let on = 0; const suf = new Array(n + 1).fill(0); for (let k = n - 1; k >= 0; k--) suf[k] = on += A[k]; for (let k = 5; k < n - 5; k++) if (!A[k] && !A[k + 1] && suf[k] <= (n - k) * 0.28) return B.lit[k][0]; return null; });
     /* 처치 카드: 한 니케는 한 번만 쓰러짐. 얼굴이 닮은 정도 + 쓰러진 때가 가까운 정도로 짝을 지음(부활이 있으면 얼굴만) */
