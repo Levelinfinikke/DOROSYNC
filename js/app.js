@@ -3926,7 +3926,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const ARJ = ['js/arena-data.js?v=20261229v', 'js/arena.js?v=20261230e'];
+  const ARJ = ['js/arena-data.js?v=20261229v', 'js/arena.js?v=20261230f'];
   /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
   window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
@@ -4636,7 +4636,9 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         it('기록의 비중', '검색한 덱과 같은 덱 1, 니케 1명이 다른 덱 0.3, 2명이 다른 덱 0.1. 여기에 그 덱이 공격한 판이면 1, 공격·방어를 모르면 0.7, 방어한 판이면 0.4를 곱합니다. 이긴 판과 진 판 모두 같습니다.'),
         it('예상 승률', '(이긴 비중 + 1) ÷ (전체 비중 + 2). 기록이 적을수록 50%에 가깝습니다.'),
         it('순서', '검색한 바로 그 덱을 더 많이 이긴 덱이 먼저, 그다음은 예상 승률 순입니다. 없는 니케나 안 키운 니케가 든 덱은 뒤로 보냅니다.'),
-        it('여러 덱', '덱끼리 니케가 겹치지 않게 고릅니다. 이길 수 있는 덱 수가 많은 조합, 없는 니케가 적은 조합, 예상 승률의 곱이 높은 조합 순으로 고릅니다. 3덱은 2승, 5덱은 3승만 노리는 조합도 찾습니다.'),
+        it('여러 덱', '덱끼리 니케가 겹치지 않게 고릅니다. 이길 수 있는 덱 수가 많은 조합, 없는 니케가 적은 조합, 이길 가능성의 곱이 높은 조합 순으로 고릅니다. 이길 가능성은 두 덱의 성능 점수 차이로 본 확률을 3판으로 치고, 여기에 실제 기록을 더해서 구합니다.'),
+        it('2승전략 · 3승전략', '3덱 중 2덱(5덱 중 3덱)만 이기도록, 강한 니케를 싸울 덱에 몰아넣습니다. 다 이기는 전략은 모든 덱이 고르게 이기도록 나눕니다.'),
+        it('니케 성능 점수', 'PvP 티어에서 시작해, 모든 기록의 승패가 가장 잘 맞도록 니케마다 점수를 매깁니다. 상대 덱의 강함도 함께 계산하므로 여러 덱을 고르게 키운 기록이 섞여도 됩니다.'),
       ])
       + sec('방덱', [
         it('방덱 순위', '방어 기록이 2판 이상인 덱을 (막은 판 + 1) ÷ (전체 판 + 3) 순으로 정렬합니다.'),

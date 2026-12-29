@@ -24,7 +24,7 @@ const CACHE_SEC = 300; // 같은 계정을 5분 안에 다시 요청하면 저�
 const AREAS = [81, 82, 83, 84, 85];
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil((async () => { let did = false; try { did = await clearMonthly(env); } catch (e) { /* 못 읽으면 다음 실행(2분 뒤)에 다시 */ } if (!did) await autoRecord(env); })()); }, /* 한 번에 부를 수 있는 요청 수가 정해져 있어 매달 보정을 한 실행에서는 자동 기록을 쉼 */
+  async scheduled(event, env, ctx) { ctx.waitUntil((async () => { let did = false; try { did = await arenaSeason(env); } catch (e) { did = true; /* 못 읽었거나 쓰는 사이 바뀜 → 다음 실행(2분 뒤)에 이어서 */ } if (!did) try { did = await clearMonthly(env); } catch (e) { /* 위와 같음 */ } if (!did) await autoRecord(env); })()); }, /* 한 번에 부를 수 있는 요청 수가 정해져 있어 시즌 보상이나 매달 보정을 한 실행에서는 자동 기록을 쉼 */
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const allow = (env.ALLOW_ORIGINS ? env.ALLOW_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_ORIGINS);
@@ -941,6 +941,38 @@ async function feedback(req, env, out) {
  * POST /arena {cmt:대상, x:'글', prof:{…}} 로그인한 유저의 코멘트(200자, 대상마다 최근 200개) · {cdel:대상, id} 자기 코멘트 삭제(관리자는 모두)
  * arenacmt/<대상>: 코멘트 j(JSON [{id,uid,t,x,n,pf,fr}]) · 코멘트 수는 arenavotes/_sum.cn{대상:수}에 두어 GET /arena와 함께 줌
  * 유저의 쓰기는 ban 필드를 건드리지 않고(updateMask), 읽은 뒤 문서가 바뀌었으면 다시 읽어 씀(updateTime 조건) */
+/* ---------- 등록 시즌(14일마다 수요일 05:00, 게임의 스페셜 아레나와 같은 때) ----------
+ * 시즌에 등록한 기록 수로 순위를 매겨, 끝나면 싱크칩을 자동 지급(cron 05:00~05:59). 첫 시즌만 2026-12-29 05:00 ~ 2027-01-13 05:00.
+ * 화면(js/arena.js)의 순위와 같은 규칙: 같은 전투는 먼저 올린 유저 것, 숨긴 기록·차단된 유저 제외, 같은 수면 같은 등수.
+ * users/<uid>.arS = { k 시즌, rk 등수, n 등록 수, d 받은 싱크칩 } (받았다는 표시이자 화면 알림) · meta/arseason = { k 지급을 끝낸 시즌, at, u 인원, d 합계 } */
+const ARS_0 = Date.UTC(2026, 11, 28, 20), ARS_1 = Date.UTC(2027, 0, 12, 20), ARS_L = 14 * 86400000;
+const arsOf = (t) => (t < ARS_1 ? 1 : 2 + Math.floor((t - ARS_1) / ARS_L)), arsEnd = (k) => ARS_1 + (k - 1) * ARS_L, arsStart = (k) => (k < 2 ? ARS_0 : arsEnd(k - 1));
+const ARS_PAY = [[3, 30000], [6, 27000], [10, 24000], [30, 20000], [60, 16000], [90, 12000], [120, 8000], [Infinity, 3000]], arsPay = (rk) => ARS_PAY.find((x) => rk <= x[0])[1];
+const arRecs = (j) => { try { const a = JSON.parse(j || '[]'); return Array.isArray(a) ? a.filter((r) => r && Array.isArray(r.w) && Array.isArray(r.l)) : []; } catch (e) { return []; } }, arKey = (r) => r.w.join(',') + '>' + r.l.join(',');
+/* 유저 문서들 → 시즌 k 순위 [{ uid, n, rk }] */
+function arsRank(L, hide, k) {
+  const HS = new Set(hide), best = new Map(), c = new Map(), a = arsStart(k), b = arsEnd(k);
+  L.forEach((u) => { if (u.ban) return; arRecs(u.j).forEach((r) => { const q = arKey(r), t = r.t || 0, o = best.get(q); if (!HS.has(q) && (!o || t < o.t)) best.set(q, { t, u }); }); });
+  best.forEach(({ t, u }) => { if (u.nk && t >= a && t < b) c.set(u.uid, (c.get(u.uid) || 0) + 1); });
+  const A = [...c].map(([uid, n]) => ({ uid, n })).sort((x, y) => y.n - x.n); A.forEach((x, i) => { x.rk = i && A[i - 1].n === x.n ? A[i - 1].rk : i + 1; }); return A;
+}
+async function arenaSeason(env) {
+  if (!env.FIREBASE_SA) return false; const now = Date.now(), k = arsOf(now) - 1; if (k < 1) return false;
+  const H = Object.assign({ 'Content-Type': 'application/json' }, await saHead(env)), flat = (d) => { const o = {}; Object.entries(d.fields || {}).forEach(([x, v]) => { o[x] = dec(v); }); o.uid = d.name.split('/').pop(); return o; };
+  const mr = await fetch(FS + '/meta/arseason', { headers: H }); if (!mr.ok && mr.status !== 404) throw new Error('read'); if (mr.ok && +flat(await mr.json()).k >= k) return false;
+  const L = []; let pt = ''; for (let i = 0; i < 20; i++) { const r = await fetch(FS + '/arena?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), { headers: H }); if (!r.ok) throw new Error('read'); const x = await r.json(); (x.documents || []).forEach((d) => L.push(flat(d))); pt = x.nextPageToken; if (!pt) break; }
+  const sr = await fetch(FS + '/arenavotes/_sum', { headers: H }); if (!sr.ok && sr.status !== 404) throw new Error('read'); let hide = []; if (sr.ok) { try { hide = JSON.parse(flat(await sr.json()).hide || '[]'); } catch (e) { throw new Error('read'); } }
+  const A = arsRank(L, Array.isArray(hide) ? hide : [], k); let paid = 0, sum = 0;
+  for (let i = 0; i < A.length; i += 100) { /* 100명씩: 칩과 '받음' 표시를 한 번에 씀 → 중간에 멈춰도 두 번 주지 않음 */
+    const G = A.slice(i, i + 100), br = await fetch(FS + ':batchGet', { method: 'POST', headers: H, body: JSON.stringify({ documents: G.map((x) => FS_DOC('users/' + x.uid)), mask: { fieldPaths: ['chipsV', 'chips', 'chipDay', 'arS'] } }) }); if (!br.ok) throw new Error('read');
+    const D = new Map(); (await br.json()).forEach((x) => { if (x.found) D.set(x.found.name.split('/').pop(), x.found); }); const writes = [];
+    G.forEach((x) => { const d = D.get(x.uid); if (!d) return; const f = flat(d), pay = arsPay(x.rk); if (f.arS && +f.arS.k >= k) { paid++; sum += +f.arS.d || 0; return; } paid++; sum += pay;
+      const old = f.chips || {}, cv = f.chipsV || { d: Math.max(0, Math.floor(+old.d || 0)), r: Math.max(0, Math.floor(+old.r || 0)) };
+      writes.push({ update: { name: d.name, fields: { chipsV: fsv({ d: (cv.d || 0) + pay, r: cv.r || 0 }), chipDay: fsv(dayUse(f, 'as', 0, 0, pay, 0)), arS: fsv({ k, rk: x.rk, n: x.n, d: pay }) } }, updateMask: { fieldPaths: ['chipsV', 'chipDay', 'arS'] }, currentDocument: { updateTime: d.updateTime } }); });
+    if (writes.length) { const w = await fetch(FS_COMMIT, { method: 'POST', headers: H, body: JSON.stringify({ writes }) }); if (!w.ok) throw new Error('write'); }
+  }
+  const w = await fetch(FS + '/meta/arseason', { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { k: fsv(k), at: fsv(now), u: fsv(paid), d: fsv(sum) } }) }); if (!w.ok) throw new Error('write'); return true;
+}
 const ARENA_TTL = 120000, ARENA_FULL = 43200000, ARENA_BACK = 120000; /* 목록 캐시 2분 · 전체 다시 읽기 12시간 · 겹쳐 읽는 시간(커밋이 늦은 것 대비) */
 let ARENA_ST = null; /* { t 읽은 때, full 전체를 읽은 때, L 유저 문서들 } */
 let ARENA_MEM = null;
@@ -1055,12 +1087,13 @@ async function arena(req, env, out) {
     for (let t = 0; t < 3; t++) { /* 읽고 → 고치고 → 그 사이 안 바뀌었을 때만 씀 */
       const cur = await one(H, uid), f = (cur && cur.f) || {};
       if (f.ban) return out(403, { ok: false, error: 'ban' });
-      let recs = parse(f.j); const have = new Set(recs.map(keyOf)); let added = 0, removed = 0;
-      if (body.wipe) { removed = recs.length; recs = []; }
-      if (Array.isArray(body.add)) body.add.slice(0, 100).forEach((r) => { if (!r || !okDeck(r.w) || !okDeck(r.l)) return; const x = { w: r.w, l: r.l, a: r.a === 'w' || r.a === 'l' ? r.a : '', t: now }, k = keyOf(x); if (have.has(k) || hid.has(k) || recs.length >= 5000) return; have.add(k); recs.push(x); added++; });
-      if (Array.isArray(body.del)) { const D = new Set(body.del.filter((x) => typeof x === 'string').slice(0, 200)), n0 = recs.length; recs = recs.filter((r) => !D.has(keyOf(r))); removed += n0 - recs.length; }
+      let recs = parse(f.j); const have = new Set(recs.map(keyOf)), gone = new Map(arr(f.dl)); let added = 0, removed = 0; /* dl = 지운 기록의 처음 등록 시각. 지웠다 다시 올려도 새 등록으로 세지 않음 */
+      const bury = (r) => { const q = keyOf(r); gone.delete(q); gone.set(q, r.t || 0); };
+      if (body.wipe) { removed = recs.length; recs.forEach(bury); recs = []; }
+      if (Array.isArray(body.add)) body.add.slice(0, 100).forEach((r) => { if (!r || !okDeck(r.w) || !okDeck(r.l)) return; const x = { w: r.w, l: r.l, a: r.a === 'w' || r.a === 'l' ? r.a : '', t: now }, k = keyOf(x); if (have.has(k) || hid.has(k) || recs.length >= 5000) return; if (gone.has(k)) x.t = gone.get(k) || now; have.add(k); recs.push(x); added++; });
+      if (Array.isArray(body.del)) { const D = new Set(body.del.filter((x) => typeof x === 'string').slice(0, 200)), n0 = recs.length; recs = recs.filter((r) => { if (!D.has(keyOf(r))) return true; bury(r); return false; }); removed += n0 - recs.length; }
       if (!added && !removed) return out(200, { ok: true, added: 0, removed: 0, n: recs.length });
-      const st = await commit(H, uid, Object.assign({ j: JSON.stringify(recs), n: recs.length, nick: String(body.nick || f.nick || '').slice(0, 24), at: now }, PR), ['j', 'n', 'nick', 'at'].concat(Object.keys(PR)), cur ? { updateTime: cur.updateTime } : { exists: false });
+      const DL = removed ? { dl: JSON.stringify([...gone].slice(-1500)) } : {}, st = await commit(H, uid, Object.assign({ j: JSON.stringify(recs), n: recs.length, nick: String(body.nick || f.nick || '').slice(0, 24), at: now }, PR, DL), ['j', 'n', 'nick', 'at'].concat(Object.keys(PR), Object.keys(DL)), cur ? { updateTime: cur.updateTime } : { exists: false });
       if (st === 200) return out(200, { ok: true, added, removed, n: recs.length }); /* 다른 유저에게는 2분 캐시가 지난 뒤 보임 */
       if (st !== 400 && st !== 409) return out(502, { ok: false, error: 'save' });
     }

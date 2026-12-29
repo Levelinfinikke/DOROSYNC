@@ -286,10 +286,10 @@
   }
   const val = (u, k) => (k === 'nick' ? u.nick : k === 'chips' ? (u.chips ? u.chips.d : -1) : k === 'r' ? (u.chips ? u.chips.r : -1) : k === 'today' ? ((f) => (f ? f.gd + f.gr * 300 : -1))(flow(u)) : k === 'used' ? ((f) => (f ? f.ud + f.ur * 300 : -1))(flow(u)) : k === 'gn' ? (u.nsl ? +u.nsl.n || 0 : -1) : k === 'gs' ? (u.nsl ? +u.nsl.ssr || 0 : -1) : k === 'pk' ? (u.nsl ? +u.nsl.packs || 0 : -1) : k === 'dx' ? (u.dex || 0) : k === 'ac' ? (u.ach || 0) : k === 'rk' ? (u.nsl && u.nsl.rk > 0 ? -u.nsl.rk : -1e9) : k === 'auto' ? (u.auto && u.auto.on ? (u.auto.last ? 2 : 1) : 0) : k === 'created' ? Date.parse(u.created) || 0 : k === 'updated' ? (+u.updated || Date.parse(u.updated) || 0) : 0);
   /* 오늘 칩 흐름: 받은 곳(가챠 머신·제작소·손님 칩 옮김·게임 당첨·업적)과 쓴 곳(게임별) */
-  const UN = { pk: '카드팩', tb: '도로록', pl: '도로드롭', g4: '2048', rd: '포커레이드', ac: '업적' };
+  const UN = { pk: '카드팩', tb: '도로록', pl: '도로드롭', g4: '2048', rd: '포커레이드', ac: '업적', as: '아레나 시즌' };
   const dayOf = (u) => { const t = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); return u.day && u.day.d === t ? u.day : null; };
   const flow = (u) => { const d = dayOf(u); if (!d) return null; const U2 = d.u || {}, got = [['가챠 머신', +d.n || 0, +d.r || 0], ['싱크칩 제작소', +d.i || 0, 0], ['손님 칩 옮김', +d.g || 0, +d.gr || 0]], use = [];
-    Object.keys(U2).forEach((k) => { const o = U2[k] || {}; if (o.wd || o.wr) got.push([(UN[k] || k) + (k === 'ac' ? ' 보상' : ' 당첨'), +o.wd || 0, +o.wr || 0]); if (o.d || o.r) use.push([UN[k] || k, +o.d || 0, +o.r || 0]); });
+    Object.keys(U2).forEach((k) => { const o = U2[k] || {}; if (o.wd || o.wr) got.push([(UN[k] || k) + (k === 'ac' || k === 'as' ? ' 보상' : ' 당첨'), +o.wd || 0, +o.wr || 0]); if (o.d || o.r) use.push([UN[k] || k, +o.d || 0, +o.r || 0]); });
     const sum = (L, i) => L.reduce((a, x) => a + x[i], 0), G = got.filter((x) => x[1] || x[2]).sort((a, b) => b[1] + b[2] * 300 - a[1] - a[2] * 300), S2 = use.sort((a, b) => b[1] + b[2] * 300 - a[1] - a[2] * 300);
     return { gd: sum(G, 1), gr: sum(G, 2), ud: sum(S2, 1), ur: sum(S2, 2), G, S: S2 }; };
   const flowTd = (L, d, r, empty) => { if (!L || (!d && !r)) return '<td class="l" style="opacity:.5">' + (empty || '-') + '</td>';
