@@ -3933,7 +3933,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   const ARJ = [window.doroJs.ard, window.doroJs.ar];
   /* 파일들을 한꺼번에 받기 시작하고 차례로 실행 */
-  window.doroArenaLoad = () => { if (!window.doroArena) window.doroArPre(); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(window.doroJs.an).catch(() => {})).then(() => loadJs(ARJ[1])); };
+  window.doroArenaLoad = () => { if (!window.doroArena) window.doroArPre(); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(window.doroJs.an).catch(() => {})).then(() => loadJs(window.doroJs.ac).catch(() => {})).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
@@ -4637,7 +4637,8 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         it('결과', '전투 흐름이 아니라 시뮬레이션 결과의 승률을 따릅니다.'),
       ])
       + sec('기록', [
-        '유저들이 등록한 실제 전투 기록으로만 계산합니다. 양쪽 덱의 니케와 순서가 모두 같은 전투는 한 번만 셉니다.',
+        '유저들이 등록한 실제 전투 기록으로 계산합니다. 양쪽 덱의 니케와 순서가 모두 같은 전투는 한 번만 셉니다.',
+        it('챔피언 아레나 기록', '덱 검색과 vs에는 <a href="https://nikke-synergy.com/arena-database_ko" target="_blank" rel="noopener">NIKKE Synergy</a>가 모은 챔피언 아레나 승패 기록도 운영자의 허락을 받아 함께 씁니다(2026년 12월 1일 기준, 시즌 25~44). 한 판을 0.7판으로 셉니다. 티어·승률·방덱 추천·등록된 기록 수에는 넣지 않습니다.'),
         '니케 5명이 같으면 순서가 달라도 같은 덱으로 봅니다. 애장품이 있는 니케는 항상 애장품 버전입니다.',
         '공격과 방어를 알 수 없는 기록은 전체 승률에만 넣고, 공격·방어 승률과 방덱 순위에서는 뺍니다.',
       ])
