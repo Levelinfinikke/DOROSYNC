@@ -32,7 +32,7 @@
 <script>/* 주소의 탭을 첫 화면부터 표시: 무거운 스크립트가 끝나기 전 '모집' 탭이 잠깐 보이는 현상 방지 */
 (function(){try{var h=(location.hash||'').slice(1);if(!h||/^dorobl=/.test(h))return;if(h==='gc'||h==='gccs'||h==='gcco')h='gcm';var t=h==='olrules'?'ol':h;if(!/^[a-z]+$/.test(t))return;var st=document.createElement('style');st.id='pre-tab';st.textContent='html .tab.on{display:none!important}#tab-'+t+'{display:block!important}';document.head.appendChild(st)}catch(e){}})();
 /* 나중에 부르는 스크립트의 버전(app.js 가 이 값을 씀). 아레나 주소로 들어오면 app.js 를 기다리지 않고 지금부터 받음 */
-window.doroJs={raid:'js/raid.js?v=20261230j',ard:'js/arena-data.js?v=20261231d',an:'js/arena-notes.js?v=20261231f',ar:'js/arena.js?v=20261231h',av:'js/arena-video.js?v=20261231f'};
+window.doroJs={raid:'js/raid.js?v=20261230j',ard:'js/arena-data.js?v=20261231d',an:'js/arena-notes.js?v=20261231f',ar:'js/arena.js?v=20261231i',av:'js/arena-video.js?v=20261231f'};
 window.doroArPre=function(rel){var J=window.doroJs;[J.raid,J.ard,J.an,J.ar].forEach(function(u){if(document.querySelector('link[href="'+u+'"],script[src="'+u+'"]'))return;var l=document.createElement('link');l.rel=rel||'preload';l.as='script';l.href=u;document.head.appendChild(l)})};
 if(location.hash==='#arena')window.doroArPre();else addEventListener('load',function(){var c=navigator.connection;if(!(c&&c.saveData))setTimeout(window.doroArPre,1500,'prefetch')}); /* 다른 탭으로 들어오면 첫 화면이 다 뜬 뒤 한가할 때 받아 둠(데이터 절약 모드면 안 받음) */
 </script>
@@ -490,7 +490,7 @@ if(location.hash==='#arena')window.doroArPre();else addEventListener('load',func
 <div id="img-ov" class="ov" hidden><div class="ov-in"><p class="muted" id="img-msg"></p><img id="img-out" alt="계산기 캡처"><div><button class="ghost sm" id="img-close" type="button">닫기</button></div></div></div>
 
 
-<script src="js/app.js?v=20261231h"></script>
+<script src="js/app.js?v=20261231i"></script>
 <script data-goatcounter="https://levelinfinikke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 <script>
