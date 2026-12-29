@@ -3011,6 +3011,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
       doroBL.data = { area: d.area, me: d.me, clear: d.clear, nikkes: d.nikkes || [], at: Date.now() };
       try { localStorage.setItem(BLK, JSON.stringify(doroBL.data)); } catch (err) { /* 저장 불가 */ }
       histAdd(doroBL.data);
+      try { window.dispatchEvent(new Event('dorobl')); } catch (err) { /* 무시 */ }
       try { doroBL.win.close(); } catch (err) { /* 무시 */ }
       blStep('', true);
       blSay('지휘관, 니케들이 도착했습니다! (' + doroBL.data.nikkes.length + '명)', 'ok');
@@ -3295,6 +3296,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const prev = doroBL.data; doroBL.data = { area: d.area, me: d.me, clear: d.clear, nikkes: d.nikkes || [], at: Date.now(), src: d.src || '' }; try { clrEst(prev, doroBL.data); } catch (err) { /* 추정 실패는 무시 */ }
     try { localStorage.setItem(BLK, JSON.stringify(doroBL.data)); } catch (err) { /* 저장 불가 */ }
     histAdd(doroBL.data);
+    try { window.dispatchEvent(new Event('dorobl')); } catch (err) { /* 무시 */ }
     blNick(); blLinked(); blApplyUser(); blNudge(); clrSend(); renderMe(); try { dexRefresh(); } catch (err) { /* 초기화 전 */ }
     try { const w = $('#ol-frame').contentWindow; if (w && w.__blLoad) w.__blLoad(doroBL.data); } catch (err) { /* 오버로드 탭 미로드 */ }
   }

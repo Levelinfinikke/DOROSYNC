@@ -199,11 +199,12 @@
     '#ar-pick[hidden]{display:none}',
     '.ar-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);max-height:92vh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:14px}',
     '#ar-pick .ar-in{min-height:40px;border:1px solid var(--input-line);background:var(--input);color:inherit;border-radius:8px;padding:6px 10px;font:inherit;font-size:16px;width:100%}',
-    '.ar-pg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 8px;align-content:start;padding:2px}',
+    '.ar-pg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 8px;align-content:start;align-items:start;padding:2px}',
     '#ar-pick .ar-pc{display:block;width:100%;height:auto;container-type:inline-size;border:0;background:none;cursor:pointer;padding:0;margin:0;color:inherit;font:inherit;text-align:center}',
     '#ar-pick .ar-pc .pk{--cw:100cqw;cursor:inherit;touch-action:auto;transform:none}#ar-pick .ar-pc .pk-nm{display:none}',
     '#ar-pick .ar-pc>span{display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.25;word-break:keep-all}',
-    '#ar-pick.ex .ar-pc.on{position:relative}#ar-pick.ex .ar-pc.on .pk{filter:grayscale(1) brightness(.45)}#ar-pick.ex .ar-pc.on>span{color:var(--muted)}#ar-pick.ex .ar-pc.on::after{content:"안 키움";position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:9;padding:3px 9px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;white-space:nowrap}',
+    '#ar-pick.ex .ar-pc{position:relative}#ar-pick.ex .ar-pc.on .pk{filter:grayscale(1) brightness(.5)}#ar-pick.ex .ar-pc.on>span{color:var(--muted)}#ar-pick.ex .ar-pc::after{content:"";position:absolute;right:5px;top:5px;z-index:9;width:26px;height:26px;border-radius:8px;border:2px solid #fff;background:rgba(0,0,0,.55);box-shadow:0 1px 4px rgba(0,0,0,.6);box-sizing:border-box}#ar-pick.ex .ar-pc.on::after{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23111%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 13l4.500 4.500L19 7.500%27/%3E%3C/svg%3E") center/18px no-repeat}',
+    '#ar-pxt{display:flex}#ar-pxt[hidden]{display:none}#ar-pxt button{flex:1;min-height:44px;font-weight:700}#ar-pgd{display:none;justify-items:center;gap:18px;padding:26px 10px 20px;text-align:center}#ar-pgd p{margin:0;font-size:17px;font-weight:700;line-height:1.5;word-break:keep-all}#ar-pgd div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#ar-pgd button{min-height:44px;padding:0 22px}#ar-pick.gd #ar-pgd{display:grid}#ar-pick.gd :is(.ar-pf,.ar-pg){display:none!important}#ar-pick.gd .ar-box{width:min(440px,100%);height:auto!important;grid-template-rows:auto auto}',
     '#ar-pick .ar-pc:is(:hover,:focus-visible) .pk{outline:2px solid var(--accent);outline-offset:1px;border-radius:8px}',
     '@media(max-width:600px){.ar-pg{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}#ar-pick .ar-pc>span{font-size:11px}#ar-pick .ar-box{padding:12px 10px;height:92vh;height:92dvh}#ar-pick .ar-seg button{padding:7px 14px}}',
     /* 사용법(영상형): 장면이 저절로 넘어감 */
@@ -280,7 +281,7 @@
   window.addEventListener('dorocfg', () => { if (cfgSync() && built) renderLog(); });
 
   const st = {};
-  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'vs', 'ex', 'exn', 'ltab', 'hv', 'tg'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'vs', 'ex', 'exn', 'exh', 'ltab', 'hv', 'tg'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
   { const fx = (t) => (byId[t] || (/^\d+$/.test(t || '') ? (byCode[t] || [])[0] || { id: null } : { id: t })).id; /* 애장품 없는 버전 → 애장품 버전, 니슬렁 번호로 잘못 저장된 칸도 바로잡음 */ if (Array.isArray(st.lqs)) st.lqs = st.lqs.map((d) => (Array.isArray(d) ? d.map(fx).map((t, i, L) => (t && L.indexOf(t) < i ? null : t)) : d)); ['ex', 'exn'].forEach((k) => { if (Array.isArray(st[k])) st[k] = [...new Set(st[k].map(fx))].filter(Boolean); }); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ } };
 
@@ -328,10 +329,14 @@
     let m = document.getElementById('ar-pick'); if (m) return m;
     m = document.createElement('div'); m.id = 'ar-pick'; m.hidden = true;
     m.innerHTML = '<div class="ar-box" role="dialog" aria-modal="true" aria-labelledby="ar-pt"><div class="ar-row ar-sp"><h2 class="inline" id="ar-pt">니케 선택</h2><button class="ghost sm" type="button" data-close>닫기</button></div>'
-      + '<div style="display:grid;gap:8px"><input class="ar-in" id="ar-pq" type="search" placeholder="이름 (예: 노아)"><div class="ar-seg" id="ar-pph"></div></div><div class="ar-pg" id="ar-pg"></div></div>';
+      + '<div id="ar-pgd"><p>연동하면 안 키운 니케를<br>자동으로 골라 드립니다</p><div><button type="button" class="primary" data-exlink>연동하기</button><button type="button" class="ghost" data-exself>직접 고르기</button></div></div>'
+      + '<div class="ar-pf" style="display:grid;gap:8px"><div class="ar-seg" id="ar-pxt" hidden><button type="button" data-xt="a">미리 고른 니케</button><button type="button" data-xt="">모든 니케</button></div><input class="ar-in" id="ar-pq" type="search" placeholder="이름 (예: 노아)"><div class="ar-seg" id="ar-pph"></div></div><div class="ar-pg" id="ar-pg"></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click', (e) => {
       if (e.target === m || e.target.closest('[data-close]')) { m.hidden = true; return; }
+      if (e.target.closest('[data-exlink]')) { m.hidden = true; exWait = true; if (window.doroBLOpen) window.doroBLOpen(); return; }
+      if (e.target.closest('[data-exself]')) { st.exh = 1; save(); m.classList.remove('gd'); return; }
+      const xt = e.target.closest('[data-xt]'); if (xt) { pk.xt = xt.dataset.xt; m.querySelector('#ar-pq').value = ''; pk.ph = 'all'; drawPick(); m.querySelector('#ar-pg').scrollTop = 0; return; }
       const p = e.target.closest('[data-ph]'); if (p) { pk.ph = p.dataset.ph; drawPick(); return; }
       const c = e.target.closest('.ar-pc'); if (!c) return; /* 안쪽 니슬렁 카드에도 data-id(니슬렁 번호)가 있어 바깥 버튼으로 찾음 */
       if (pk.side === 'ex') { const id = c.dataset.id, k = canon(id), on = !exSet().has(k); ['ex', 'exn'].forEach((n) => { st[n] = st[n].filter((x) => canon(x) !== k); }); if (on !== exAuto().has(k)) (on ? st.ex : st.exn).push(id); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); exTitle(); save(); renderLog(); return; }
@@ -344,7 +349,9 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.hidden = true; });
     return m;
   }
-  function openPick(side, i) { pk.side = side; pk.i = i; const m = pickBox(); m.querySelector('#ar-pt').textContent = side[0] === 'q' ? '검색 덱 ' + (+side[1] + 1) + ' P' + (i + 1) : side[0] === 'b' ? '전투 기록 ' + (side.slice(-1) === 'L' ? '왼쪽' : '오른쪽') + ' P' + (i + 1) : side === 'ex' ? LSIDE.ex : side[0] === 'n' ? '니케 바꾸기' : (LSIDE[side] || '') + ' P' + (i + 1); m.querySelector('#ar-pq').value = ''; m.classList.toggle('ex', side === 'ex'); pk.top = side === 'ex' ? (exAuto().size ? new Set() : new Set(exSet())) : null; /* 미리 고른 니케가 있으면 많으므로 티어 순 그대로 */ if (pk.top) exTitle(); m.hidden = false; drawPick(); m.querySelector('#ar-pg').scrollTop = 0; if (!pk.top || !PHONE) m.querySelector('#ar-pq').focus(); }
+  /* 안 키운 니케: 연동 전에는 처음 한 번 연동 안내, 연동했으면 '미리 고른 니케'부터 보여 줌 */
+  let exWait = false; window.addEventListener('dorobl', () => { if (built) renderLog(); const t = document.getElementById('tab-arena'); if (exWait && t && t.offsetParent) setTimeout(() => openPick('ex', 0), 1300); exWait = false; });
+  function openPick(side, i) { pk.side = side; pk.i = i; const m = pickBox(); m.querySelector('#ar-pt').textContent = side[0] === 'q' ? '검색 덱 ' + (+side[1] + 1) + ' P' + (i + 1) : side[0] === 'b' ? '전투 기록 ' + (side.slice(-1) === 'L' ? '왼쪽' : '오른쪽') + ' P' + (i + 1) : side === 'ex' ? LSIDE.ex : side[0] === 'n' ? '니케 바꾸기' : (LSIDE[side] || '') + ' P' + (i + 1); m.querySelector('#ar-pq').value = ''; m.classList.toggle('ex', side === 'ex'); pk.top = side === 'ex' ? (exAuto().size ? new Set() : new Set(exSet())) : null; /* 미리 고른 니케가 있으면 많으므로 티어 순 그대로 */ pk.xt = pk.top && exAuto().size ? 'a' : ''; if (pk.top) pk.ph = 'all'; m.querySelector('#ar-pxt').hidden = !pk.xt; const gd = !!pk.top && !owned() && !st.exh; m.classList.toggle('gd', gd); if (pk.top) exTitle(); m.hidden = false; drawPick(); m.querySelector('#ar-pg').scrollTop = 0; if (gd) m.querySelector('[data-exlink]').focus(); else if (!pk.top || !PHONE) m.querySelector('#ar-pq').focus(); }
   const exTitle = () => { pickBox().querySelector('#ar-pt').textContent = LSIDE.ex + (exSet().size ? ' ' + exSet().size + '명' : ''); };
   /* 이름·별명·영어 이름으로 찾기. 치는 도중의 자음·모음은 무시 */
   const nkQ = (v) => v.replace(/[\sㄱ-ㅣ]+/g, '').toLowerCase();
@@ -352,7 +359,8 @@
   function drawPick() {
     const m = pickBox(), q = nkQ(m.querySelector('#ar-pq').value);
     m.querySelector('#ar-pph').innerHTML = [['all', '전체'], ['1', 'Ⅰ'], ['2', 'Ⅱ'], ['3', 'Ⅲ']].map(([v, l]) => '<button type="button" data-ph="' + v + '" class="' + (pk.ph === v ? 'on' : '') + '">' + l + '</button>').join('');
-    const list = ALL.filter((n) => (pk.ph === 'all' || n.b === +pk.ph || n.b === 0) && nkHit(n, q)).sort((a, b) => (pk.top ? pk.top.has(canon(b.id)) - pk.top.has(canon(a.id)) : 0) || rkOf(a) - rkOf(b) || a.ko.localeCompare(b.ko, 'ko'));
+    m.querySelectorAll('[data-xt]').forEach((b) => { b.classList.toggle('on', b.dataset.xt === pk.xt); b.setAttribute('aria-pressed', b.dataset.xt === pk.xt); });
+    const list = ALL.filter((n) => (!pk.top || !pk.xt || exAuto().has(canon(n.id))) && (pk.ph === 'all' || n.b === +pk.ph || n.b === 0) && nkHit(n, q)).sort((a, b) => (pk.top ? pk.top.has(canon(b.id)) - pk.top.has(canon(a.id)) : 0) || rkOf(a) - rkOf(b) || a.ko.localeCompare(b.ko, 'ko'));
     m.querySelector('#ar-pg').innerHTML = list.map((n) => '<button type="button" class="ar-pc' + (pk.top && exSet().has(canon(n.id)) ? ' on' : '') + '"' + (pk.top ? ' aria-pressed="' + exSet().has(canon(n.id)) + '"' : '') + ' data-id="' + esc(n.id) + '" title="' + esc(n.ko) + '">' + (pkRaw(n) || '') + '<span>' + esc(n.ko) + '</span></button>').join('') || '<p class="muted">찾는 니케가 없습니다.</p>';
   }
 
