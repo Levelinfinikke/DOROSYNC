@@ -15,6 +15,7 @@ Copying, redistribution, scraping or use for AI training is not permitted withou
 | `js/app.js` | 싱크로·보스·쥬얼·전초기지·티어표 등 본체 + 레벨표·보스표 데이터 | 처음 |
 | `js/gm-assets.js` | 가챠 에셋 목록(이미지 경로·티어 기본값) | 처음(작음) |
 | `js/gacha.js` | 가챠 머신 엔진 | 가챠 탭을 처음 열 때 |
+| `js/coll.js` | 소장품 강화 시뮬레이터 | 니슬렁 탭을 처음 열 때 |
 | `js/worker.js` | 최적 패키지 조합 탐색(백그라운드) | 계산 버튼 누를 때 |
 | `ol.html` | 오버로드 계산기(iframe으로 표시) | 오버로드 탭 |
 | `assets/img/` | 아이콘·배경·엠블럼 이미지 | 화면에 보일 때 |

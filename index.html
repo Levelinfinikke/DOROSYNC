@@ -30,7 +30,7 @@
 <meta name="description" content="승리의 여신: 니케 도구 모음. 싱크로 레벨업 시간·과금 계산, 아레나 상대 덱의 카운터 덱 검색, 모듈·쥬얼 계산, 가챠·포커레이드 등 니슬렁 미니게임">
 <script>/* 화면 모드: 고른 적 없으면 다크(첫 화면부터 깜빡임 없이) */(function(){var t='dark';try{var v=localStorage.getItem('dorosync-theme');if(v==='light'||v==='dark')t=v}catch(e){}document.documentElement.setAttribute('data-theme',t)})();</script>
 <script>/* 주소의 탭을 첫 화면부터 표시: 무거운 스크립트가 끝나기 전 '모집' 탭이 잠깐 보이는 현상 방지 */
-(function(){try{var h=(location.hash||'').slice(1);if(!h||/^dorobl=/.test(h))return;if(h==='gc'||h==='gccs'||h==='gcco')h='gcm';var t=h==='olrules'?'ol':h;if(!/^[a-z]+$/.test(t))return;var st=document.createElement('style');st.id='pre-tab';st.textContent='html .tab.on{display:none!important}#tab-'+t+'{display:block!important}';document.head.appendChild(st)}catch(e){}})();
+(function(){try{var h=(location.hash||'').slice(1);if(!h||/^dorobl=/.test(h))return;if(h==='gc'||h==='gccs')h='gcm';var t=h==='olrules'?'ol':h;if(!/^[a-z]+$/.test(t))return;var st=document.createElement('style');st.id='pre-tab';st.textContent='html .tab.on{display:none!important}#tab-'+t+'{display:block!important}';document.head.appendChild(st)}catch(e){}})();
 /* 나중에 부르는 스크립트의 버전(app.js 가 이 값을 씀). 아레나 주소로 들어오면 app.js 를 기다리지 않고 지금부터 받음 */
 window.doroJs={raid:'js/raid.js?v=20261230j',ard:'js/arena-data.js?v=20261231d',an:'js/arena-notes.js?v=20261231f',ac:'js/arena-cup.js?v=20261231t',ar:'js/arena.js?v=20261231t',av:'js/arena-video.js?v=20261231f'};
 window.doroArPre=function(rel){var J=window.doroJs;[J.raid,J.ard,J.an,J.ac,J.ar].forEach(function(u){if(document.querySelector('link[href="'+u+'"],script[src="'+u+'"]'))return;var l=document.createElement('link');l.rel=rel||'preload';l.as='script';l.href=u;document.head.appendChild(l)})};
@@ -39,7 +39,7 @@ if(location.hash==='#arena')window.doroArPre();else addEventListener('load',func
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Jua&family=Aldrich&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Jua&family=Aldrich&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/main.css?v=20261231p">
+<link rel="stylesheet" href="css/main.css?v=20261231u">
 
 
 
@@ -70,7 +70,7 @@ if(location.hash==='#arena')window.doroArPre();else addEventListener('load',func
     <button role="tab" data-tab="me"><i class="tic" style="--m:url(../assets/img/17e06c5ec949.png)"></i>전초기지</button>
     <button role="tab" data-tab="admin" id="adm-tab" hidden>관리</button>
   </nav>
-<script>(function(){try{var h=(location.hash||'').slice(1);if(!document.getElementById('pre-tab'))return;if(h==='gc'||h==='gccs'||h==='gcco')h='gcm';var G={daily:'main',pkg:'main',inc:'main',rules:'main',data:'main',olrules:'main',jwrules:'main',gcrules:'main',arrules:'main',gcm:'game',gctier:'game',gcdata:'game',raid:'game',dex:'game',pack:'game',plinko:'game',tabs:'game',g48:'game'},g=G[h]||h,b=document.querySelectorAll('#tabs button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-tab')===g)}catch(e){}})();</script>
+<script>(function(){try{var h=(location.hash||'').slice(1);if(!document.getElementById('pre-tab'))return;if(h==='gc'||h==='gccs')h='gcm';var G={daily:'main',pkg:'main',inc:'main',rules:'main',data:'main',olrules:'main',jwrules:'main',gcrules:'main',arrules:'main',gcm:'game',gcco:'game',gctier:'game',gcdata:'game',raid:'game',dex:'game',pack:'game',plinko:'game',tabs:'game',g48:'game'},g=G[h]||h,b=document.querySelectorAll('#tabs button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-tab')===g)}catch(e){}})();</script>
 
 </header>
 <div class="subzone"><div class="subbar">
@@ -490,7 +490,7 @@ if(location.hash==='#arena')window.doroArPre();else addEventListener('load',func
 <div id="img-ov" class="ov" hidden><div class="ov-in"><p class="muted" id="img-msg"></p><img id="img-out" alt="계산기 캡처"><div><button class="ghost sm" id="img-close" type="button">닫기</button></div></div></div>
 
 
-<script src="js/app.js?v=20261231t"></script>
+<script src="js/app.js?v=20261231u"></script>
 <script data-goatcounter="https://levelinfinikke.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 <script>

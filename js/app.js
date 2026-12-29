@@ -3876,7 +3876,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
 
   /* ---------- 탭 ---------- */
   /* 상위 탭: 싱크로 · 보스 · 모듈 · 쥬얼 · 니슬렁 · 전초기지. 하위 탭은 싱크로에만 있음(데이터와 모든 계산 규칙을 여기로 모음) */
-  const GRP = { main: 'main', daily: 'main', pkg: 'main', inc: 'main', data: 'main', rules: 'main', olrules: 'main', jwrules: 'main', gcrules: 'main', arrules: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game', gcm: 'game', gcmg: 'game', gctier: 'game', dex: 'game', pack: 'game', plinko: 'game', tabs: 'game', g48: 'game', raid: 'game', admin: 'admin', arena: 'arena' }; let lastGrp = { admin: 'admin', arena: 'arena',  main: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game' };
+  const GRP = { main: 'main', daily: 'main', pkg: 'main', inc: 'main', data: 'main', rules: 'main', olrules: 'main', jwrules: 'main', gcrules: 'main', arrules: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game', gcm: 'game', gcmg: 'game', gcco: 'game', gctier: 'game', dex: 'game', pack: 'game', plinko: 'game', tabs: 'game', g48: 'game', raid: 'game', admin: 'admin', arena: 'arena' }; let lastGrp = { admin: 'admin', arena: 'arena',  main: 'main', boss: 'boss', ol: 'ol', jw: 'jw', me: 'me', game: 'game' };
   const RULES = { rules: '싱크로', olrules: '모듈', jwrules: '쥬얼', gcrules: '가챠', arrules: '아레나' }; /* 계산 규칙 탭 안의 작은 탭 */
   const OLV = { ol: 'calc', olrules: 'rules' };
   let curGrp = 'main', curTab = 'main';
@@ -3920,15 +3920,15 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   (() => { const top = document.querySelector('.top'); if (!top) return; const f = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); f(); addEventListener('resize', f); if (window.ResizeObserver) new ResizeObserver(f).observe(top); })();
   /* 필요할 때 한 번만 불러오는 스크립트(첫 화면을 빠르게): 게임·표·아레나. 실패하면 다음에 다시 시도 */
   const loadJs = (src) => (loadJs[src] = loadJs[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete loadJs[src]; sc.remove(); rej(new Error(src)); }; document.head.appendChild(sc); }));
-  const GJS = { raid: window.doroJs.raid /* 버전은 index.html */, pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a' };
-  const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
-  const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES };
+  const GJS = { raid: window.doroJs.raid /* 버전은 index.html */, pack: 'js/pack.js?v=20261212a', plinko: 'js/plinko.js?v=20261212a', tabs: 'js/tabs.js?v=20261212a', g48: 'js/g2048.js?v=20261212a', tables: 'js/tables.js?v=20261212a', coll: 'js/coll.js?v=20261230a' };
+  const GNEED = { game: ['raid', 'pack', 'plinko', 'tabs', 'g48', 'coll'], gcco: ['coll'], raid: ['raid'], dex: ['raid'], gcm: ['raid', 'pack'], me: ['raid'], pack: ['raid', 'pack'], plinko: ['raid', 'plinko'], tabs: ['raid', 'tabs'], g48: ['raid', 'g48'], data: ['tables'], boss: ['tables'] }; /* 카드 그림·계정 저장은 raid.js 것을 함께 씀 */
+  const gjsHas = { raid: () => window.doroRaid, pack: () => window.doroPack, plinko: () => window.doroPlinko, tabs: () => window.doroTabs, g48: () => window.doro2048, tables: () => self.TABLES, coll: () => window.doroColl };
   function gameJs(sec) { /* 이 화면에 필요한 스크립트가 없으면 불러온 뒤 다시 그림 */
     const L = (GNEED[sec] || []).filter((k) => !gjsHas[k]()); if (!L.length) return;
     const el = document.getElementById('tab-' + sec); if (el && !el.innerHTML.trim()) el.innerHTML = '<p class="muted gjs-w" style="padding:24px;text-align:center">불러오는 중…</p>';
     Promise.all(L.map((k) => loadJs(GJS[k]))).then(() => { if (curTab !== sec) return; if (sec === 'game') renderLobby(); else if (sec === 'dex') renderDex(); else gameMount(sec); }).catch(() => { if (curTab === sec && el && (sec === 'game' || !el.querySelector('.gjs-w'))) return; if (curTab === sec && el) el.innerHTML = '<p class="muted" style="padding:24px;text-align:center">게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; });
   }
-  function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
+  function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid', gcco: 'doroColl' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   const ARJ = [window.doroJs.ard, window.doroJs.ar];
@@ -3938,7 +3938,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
     if (name === 'admin' && !(window.doroAdmin && window.doroAdmin.ok())) name = 'main';
-    if (name === 'gc' || name === 'gccs' || name === 'gcco' || name === 'gcdata' || name === 'gcm') name = 'gcmg'; // 가챠 탭은 없어짐: 가챠 머신은 니슬렁에서
+    if (name === 'gc' || name === 'gccs' || name === 'gcdata' || name === 'gcm') name = 'gcmg'; // 가챠 탭은 없어짐: 가챠 머신은 니슬렁에서
     if (name === 'raid' || name === 'dex' || name === 'pack' || name === 'plinko' || name === 'tabs' || name === 'g48') { let ok = false; try { ok = dexOk(); } catch (e) { /* 초기화 전 */ } if (!ok) name = 'game'; } const sec = name === 'gcmg' ? 'gcm' : name; if (sec === 'gcm' && curTab !== 'gcm') gmMount.wantFs = true; /* 모바일: 가챠 머신에 들어오면 바로 전체화면 */ curTab = sec; /* gcmg: 니슬렁 탭에서 여는 가챠 머신(같은 화면) */
     const grp = GRP[name] || name;
     if (lastGrp[grp]) lastGrp[grp] = name;
@@ -3968,7 +3968,6 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     if (name === 'gc') renderGc();
     if (name === 'gcrules') renderGcRules();
     if (name === 'gccs') renderCs();
-    if (name === 'gcco') renderCo();
     if (name === 'gcdata') renderGcData();
     if (name === 'gctier') renderTier();
     if (OLV[name]) { initOL(); olView = OLV[name]; olApply(); olSetView(); }
@@ -4372,10 +4371,16 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     }
     function digit(g) { let best = null; for (const [c, a, v] of DG) { let d = 0; for (let i = 0; i < v.length; i++) d -= v[i] * g.g[i]; d = d / v.length + Math.abs(a - g.a); if (!best || d < best[0]) best = [d, c]; } return best[1]; }
     const BKEY = /mold$|perf$|^purple$|^goldm$/;
+    /* 단위 글자(131 K · 120 M) 앞에는 숫자 사이보다 넓은 빈칸이 있음(앞 숫자 너비의 1.06배 이상, 숫자끼리는 0.9배 이하). M은 두 조각으로 갈라지기도 해서 너비로, 왼쪽 조각만 잡히면 오른쪽 위가 빈 모양으로 K와 구분 */
+    function unitOf(gs) {
+      const q = gs.filter((g, i) => i || digit(g) !== 'x'), wd = (a, b) => b.x1 - a.x0;
+      for (let i = q.length - 1; i > 0 && i >= q.length - 2; i--) { const gap = q[i].x0 - q[i - 1].x1, ref = Math.max(...q.slice(0, i).map((g) => wd(g, g))); if (gap >= 0.28 && gap >= 0.97 * ref) { const w = wd(q[i], q[q.length - 1]); let tr = 0; for (let y = 0; y < 4; y++) for (let x = 6; x < TW; x++) tr += q[i].v[y * TW + x]; return [(w > 1.35 * ref && w > 0.45) || tr < 3 ? 'M' : 'K', gs.length - q.length + i]; } }
+      return null;
+    }
     function readCell(band, key) {
       const gs = BKEY.test(key) ? bSlots(strip(band)) : glyphs(band).filter((q) => !q.x);
-      let s = gs.map(digit).join(''); const xi = s.lastIndexOf('x'); if (xi >= 0) s = s.slice(xi + 1);
-      const m = /^(\d+)(K?)$/.exec(s); return m ? { v: +m[1] * (m[2] ? 1000 : 1), raw: s } : { v: null, raw: s };
+      const u = BKEY.test(key) ? '' : unitOf(gs); let s = (u ? gs.slice(0, u[1]) : gs).map(digit).join('') + (u ? u[0] : ''); const xi = s.lastIndexOf('x'); if (xi >= 0) s = s.slice(xi + 1);
+      const m = /^(\d+)([KM]?)$/.exec(s); return m ? { v: +m[1] * ({ K: 1e3, M: 1e6 }[m[2]] || 1), raw: s } : { v: null, raw: s };
     }
     async function cellsOf(file) {
       const url = URL.createObjectURL(file);
@@ -4401,11 +4406,12 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     return { scan };
   })();
   /* 인식 결과 확인 창 */
-  const INV_ITEMS = [['gold', '골마'], ['silver', '실마'], ['mod', '모듈'], ['sk1', '스킬 1'], ['sk2', '스킬 2'], ['sk3', '스킬 3'], ['bu1', '버스트 1'], ['bu2', '버스트 2'], ['bu3', '버스트 3'], ['kit1', '관리키트 1'], ['kit2', '관리키트 2'], ['kit3', '관리키트 3'], ['lock', '락키'], ['selc', '코드매뉴얼 선택상자'], ['grow1', '그로우 세트 1h'], ['sup1', '중앙정부 보급 물자1'], ['mdhb', '모듈 더블 하이 부스트'], ['t9', 'T9장비 기업 선택 상자'], ['d30', '30DAY 성장 보급 상자']];
+  const INV_ITEMS = [['gold', '골마'], ['silver', '실마'], ['mod', '모듈'], ['sk1', '스킬 1'], ['sk2', '스킬 2'], ['sk3', '스킬 3'], ['bu1', '버스트 1'], ['bu2', '버스트 2'], ['bu3', '버스트 3'], ['kit1', '초심자용 관리 키트'], ['kit2', '중급자용 관리 키트'], ['kit3', '상급자용 관리 키트'], ['lock', '락키'], ['selc', '코드매뉴얼 선택상자'], ['grow1', '그로우 세트 1h'], ['sup1', '중앙정부 보급 물자1'], ['mdhb', '모듈 더블 하이 부스트'], ['t9', 'T9장비 기업 선택 상자'], ['d30', '30DAY 성장 보급 상자']];
   const INV_RES = ['코어더스트', '배틀데이터', '크레딧'], INV_BOXH = [24, 12, 8, 4, 2, 1];
   const INV_IMG = { grow1: PK_IMG.grow, sup1: PK_IMG.sup, d30: 'assets/img/d30-box2.webp', selc: 'assets/img/selc-box3.webp' };
   const invIco = (k) => (k === 'gold' || k === 'silver' ? jrIcon(k) : PK_IMG[k] || INV_IMG[k]);
   const invGet = (k) => (k === 'gold' || k === 'silver' ? +(jwS().have[k] || 0) : +((st.inv || {})[k] || 0));
+  window.doroInvGet = invGet; /* js/coll.js에서 씀 */
   function invSet(k, v) { if (k === 'gold' || k === 'silver') jwS().have[k] = v; else { if (!st.inv || typeof st.inv !== 'object') st.inv = {}; st.inv[k] = v; } }
   function invCard() {
     { const fb = $('#me-inv-body'), fo = $('#me-inv-fold'); if (fb) fb.hidden = !!st.invFold; if (fo) { fo.innerHTML = st.invFold ? '<svg class="icb-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' : '<svg class="icb-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'; fo.title = st.invFold ? '펼치기' : '접기'; fo.setAttribute('aria-label', fo.title); } }
@@ -4442,7 +4448,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const g2 = [];
     for (let r = 0; r < 3; r++) {
       INV_BOXH.forEach((h) => { const f = found['box' + r + '@' + h]; if (f) g2.push(row('box' + r + '@' + h, PK_IMG[['hcd', 'hbd', 'hcr'][r]], INV_RES[r] + ' ' + h + 'h 상자', f)); });
-      const f = found['l' + r]; if (f) g2.push(row('l' + r, PK_IMG[['cd', 'bd', 'cr'][r]], INV_RES[r] + ' 낱개', f, /K$/.test(f.raw) ? ' K 단위라 천 단위 아래는 0' : ''));
+      const f = found['l' + r]; if (f) g2.push(row('l' + r, PK_IMG[['cd', 'bd', 'cr'][r]], INV_RES[r] + ' 낱개', f, /K$/.test(f.raw) ? ' K 단위라 천 단위 아래는 0' : /M$/.test(f.raw) ? ' M 단위라 백만 단위 아래는 0' : ''));
     }
     const g3 = INV_ITEMS.filter(([k]) => found[k]).map(([k, n]) => row(k, invIco(k), n, found[k]));
     const sec = (t, sub, rows) => (rows.length ? '<h4 class="invh">' + t + '<span class="muted sm">' + sub + '</span></h4><div class="invl">' + rows.join('') + '</div>' : '');
@@ -4818,9 +4824,10 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function renderLobby() {
     const root = $('#tab-game'); if (!root) return; const adm = dexOk(), o = chipRaw();
     const G = [['gcmg', '가챠 머신', '캡슐을 뽑고 싱크칩을 모으세요', 'lb-gc', 1], ['raid', '포커레이드', '모은 카드로 족보를 만들어 보스를 잡으세요', 'lb-rd', adm], ['pack', '카드팩', '팩을 뜯어 니케 카드를 돌파하세요', 'lb-pk', adm], ['dex', '내 카드', '모은 카드와 수집 보상', 'lb-dx', adm],
-      ['plinko', '도로드롭', '칩을 떨어트려 DORO칩을 노리세요', 'lb-pl', adm], ['tabs', '도로록', '티켓을 뽑아 도로록 뜯으세요', 'lb-pt', adm], ['g48', '2048', '명함을 합쳐 풀코강을 만드세요', 'lb-48', adm], ['gctier', '티어표', '솔로레이드 · PvP 니케 티어', 'lb-tr', 1]].filter((g) => g[4] || !g[0]);
+      ['plinko', '도로드롭', '칩을 떨어트려 DORO칩을 노리세요', 'lb-pl', adm], ['tabs', '도로록', '티켓을 뽑아 도로록 뜯으세요', 'lb-pt', adm], ['g48', '2048', '명함을 합쳐 풀코강을 만드세요', 'lb-48', adm], ['gcco', '소장품 강화', '관리키트로 대성공을 노리세요', 'lb-co', 1], ['gctier', '티어표', '솔로레이드 · PvP 니케 티어', 'lb-tr', 1]].filter((g) => g[4] || !g[0]);
     /* 입구 그림 = 실제 게임 화면의 요소(카드·팩·보스) */
     const art = {}, rd = window.doroRaid && window.doroRaidData ? window.doroRaidData() : null, L = rd && rd.list ? rd.list.slice().sort((a, b) => (b.t === 'SSS') - (a.t === 'SSS')) : [];
+    if (window.doroColl) art.gcco = window.doroColl.art();
     try { if (L.length >= 5 && adm) { const cd = (x, cnt) => window.doroRaid.card(Object.assign({}, x, { cnt }));
         art.raid = '<span class="lb-sc"><span class="lb-hud"><i class="c">42</i>×<i class="m">7</i></span><span class="lb-row">' + [0, 1, 2, 3, 4].map((k) => cd(L[k], [4, 11, 7, 4, 1][k])).join('') + '</span></span>';
         art.dex = '<span class="lb-fan">' + [5, 6, 7].map((k, q) => cd(L[k % L.length], [1, 11, 4][q])).join('') + '</span>';
@@ -5478,54 +5485,6 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     el.innerHTML = '<p>사용 티켓 ' + CSL.used + (ct ? ' / 보유 ' + ct : '') + ' · 다음 회차 비용 ' + (CSL.got.length < 10 ? CS_COST[CSL.got.length] : '-') + '</p><ol class="csgot">' + CSL.got.map((i, k) => '<li' + (i === 0 ? ' class="skin"' : '') + '>' + (k + 1) + '회차: ' + CS_ITEMS[i][0] + '</li>').join('') + '</ol>';
   }
 
-  /* ---- 소장품 ---- */
-  const CO_KIT = [['초급', 200], ['중급', 500], ['상급', 1000]];
-  const CO_REQ = { R: 1000, SR: 3000 };
-  /* 대성공 확률(%) [레벨][초급, 중급, 상급], null = 사용 불가 */
-  const CO_GS = {
-    R: [[17.6, 55, null], [20.8, 65, null], [24, 75, null], [27.2, 85, null], [40, 100, null], [16, 50, null], [19.2, 60, null], [22.4, 70, 100], [27.2, 85, null], [40, 100, null], [14.4, 45, null], [17.6, 55, null], [22.4, 70, null], [27.2, 85, null], [40, 100, null]],
-    SR: [[3.6, 11, 25], [5.9, 19.8, 40], [7.8, 28.7, 55], [11.3, 41.3, 75], [15, 55, 100], [2.2, 8, 20], [3.3, 12, 30], [4.9, 18, 45], [7.6, 28, 70], [12.5, 50, 100], [1.2, 5.4, 15], [2.2, 9.9, 27.5], [3.1, 14.4, 40], [4.7, 21.6, 60], [10, 45, 100]],
-  };
-  function coUse(s, k) { // s = {g, lv, exp}, 키트 k 사용. 사용 불가면 false
-    const p = CO_GS[s.g][s.lv] && CO_GS[s.g][s.lv][k]; if (p == null || s.lv >= 15) return false;
-    if (Math.random() * 100 < p) { s.lv = Math.min(15, (Math.floor(s.lv / 5) + 1) * 5); s.exp = 0; s.gs = (s.gs || 0) + 1; return 'gs'; }
-    s.exp += CO_KIT[k][1]; while (s.lv < 15 && s.exp >= CO_REQ[s.g]) { s.exp -= CO_REQ[s.g]; s.lv++; }
-    if (s.lv >= 15) s.exp = 0; return true;
-  }
-  function coPolicyKit(s, pol) { // 정책별 키트 고르기: 고른 키트를 못 쓰면 아래 등급으로
-    for (let k = pol; k >= 0; k--) if (CO_GS[s.g][s.lv] && CO_GS[s.g][s.lv][k] != null) return k; return 0;
-  }
-  function coSim(route, pol, T) { // 평균 키트 사용량
-    const use = [0, 0, 0]; T = T || 20000;
-    for (let t = 0; t < T; t++) {
-      const s = route === 'sr0' ? { g: 'SR', lv: 0, exp: 0 } : route === 'sr5' ? { g: 'SR', lv: 5, exp: 0 } : { g: 'R', lv: 0, exp: 0 };
-      const end = route === 'r15' ? ['R', 15] : ['SR', 15];
-      let guard = 0;
-      while (!(s.g === end[0] && s.lv >= end[1]) && guard++ < 10000) {
-        if (s.g === 'R' && s.lv >= 15) { s.g = 'SR'; s.lv = 5; s.exp = 0; continue; } // R15 → SR5 변환
-        const k = coPolicyKit(s, pol); coUse(s, k); use[k]++;
-      }
-    }
-    return use.map((u) => u / T);
-  }
-  let COS = null, COL = [];
-  function renderCo() {
-    const el = $('#tab-gcco'); if (!el) return;
-    const R = [['r15', 'R0 → R15'], ['r', 'R0 → R15 → SR5 → SR15'], ['sr5', 'SR5 → SR15'], ['sr0', 'SR0 → SR15']], P = [[0, '초급 위주'], [1, '중급 위주'], [2, '상급 위주']];
-    let h = '<div class="card"><h2>소장품 강화</h2><p class="muted">관리키트 경험치 초급 200 · 중급 500 · 상급 1,000. 요구 경험치 R 1,000 · SR 3,000. 대성공이면 바로 다음 5의 배수 레벨로 오릅니다. R15는 SR5로 바꿀 수 있습니다.</p>';
-    h += '<h3>평균 키트 사용량 <span class="muted sm">(2만 회 시뮬레이션 · 고른 키트를 못 쓰는 레벨은 아래 등급 사용)</span></h3><div class="tscroll"><table class="tbl compact"><thead><tr><th class="l">구간</th><th class="l">방식</th><th>초급</th><th>중급</th><th>상급</th><th>경험치 환산</th></tr></thead><tbody>';
-    R.forEach(([rk, rn]) => P.forEach(([pk, pn], i) => { const u = coSim(rk, pk, 6000), xp = u[0] * 200 + u[1] * 500 + u[2] * 1000; h += '<tr><td class="l">' + (i ? '' : rn) + '</td><td class="l">' + pn + '</td><td>' + u[0].toFixed(1) + '</td><td>' + u[1].toFixed(1) + '</td><td>' + u[2].toFixed(1) + '</td><td>' + fmt(Math.round(xp)) + '</td></tr>'; }));
-    h += '</tbody></table></div><p class="muted sm">경험치 환산 = 키트 개수 × 경험치. 같은 구간에서 숫자가 작을수록 키트를 아낀 것입니다.</p></div>';
-    const inv = (k) => +((st.inv || {})[k] || 0);
-    h += '<div class="card"><h2>직접 강화해보기</h2><p class="muted">보유 키트(전초기지 인벤토리): 초급 ' + fmt(inv('kit1')) + ' · 중급 ' + fmt(inv('kit2')) + ' · 상급 ' + fmt(inv('kit3')) + '</p><div class="gcbtns"><button type="button" data-co="r0">R0부터</button><button type="button" data-co="sr0">SR0부터</button><button type="button" data-co="k0">초급 사용</button><button type="button" data-co="k1">중급 사용</button><button type="button" data-co="k2">상급 사용</button><button type="button" data-co="cv">R15 → SR5 변환</button></div><div id="co-live"></div></div>';
-    el.innerHTML = h; coDraw();
-  }
-  function coDraw() {
-    const el = $('#co-live'); if (!el) return; if (!COS) { COS = { g: 'R', lv: 0, exp: 0, u: [0, 0, 0] }; COL = []; }
-    const s = COS, gs = CO_GS[s.g][s.lv] || [];
-    el.innerHTML = '<p class="gcbig"><b>' + s.g + ' ' + s.lv + '</b> · 경험치 ' + fmt(s.exp) + ' / ' + fmt(CO_REQ[s.g]) + '</p><p>이 레벨 대성공: ' + CO_KIT.map((k, i) => k[0] + ' ' + (gs[i] == null ? '불가' : gs[i] + '%')).join(' · ') + '</p><p class="muted">사용: 초급 ' + s.u[0] + ' · 중급 ' + s.u[1] + ' · 상급 ' + s.u[2] + '</p><ol class="csgot">' + COL.slice(-12).map((x) => '<li' + (/대성공/.test(x) ? ' class="skin"' : '') + '>' + x + '</li>').join('') + '</ol>';
-  }
-
   /* ---- 데이터 (기업 · 출시 스케줄) ---- */
   const gcBase = (n) => n.split(' : ')[0].split(' (')[0];
   let GC_EMB = null;
@@ -5579,7 +5538,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   });
   document.addEventListener('click', (e) => {
     if (!e.target.closest) return;
-    const b = e.target.closest('[data-gc]'), m = e.target.closest('[data-gcm]'), cs = e.target.closest('[data-cs]'), co = e.target.closest('[data-co]');
+    const b = e.target.closest('[data-gc]'), m = e.target.closest('[data-gcm]'), cs = e.target.closest('[data-cs]');
     if (b) {
       const a = b.dataset.gc; if (!GCW) gcReset();
       if (a === 'pick1') gcPull(isWish() ? 'wish' : 'pick', 1); else if (a === 'pick10') gcPull(isWish() ? 'wish' : 'pick', 10); else if (a === 'norm10') gcPull('norm', 10); else if (a === 'love10') gcPull('love', 10);
@@ -5589,12 +5548,6 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
       const a = cs.dataset.cs;
       if (a === 'reset') csReset(); else if (a === 'spin') csSpin(); else if (a === 'skin') { if (!CSL || CSL.got.indexOf(0) >= 0) csReset(); while (CSL.got.indexOf(0) < 0 && csSpin() !== false); }
       csDraw();
-    } else if (co) {
-      const a = co.dataset.co; if (!COS) coDraw();
-      if (a === 'r0' || a === 'sr0') { COS = { g: a === 'r0' ? 'R' : 'SR', lv: 0, exp: 0, u: [0, 0, 0] }; COL = []; }
-      else if (a === 'cv') { if (COS.g === 'R' && COS.lv >= 15) { COS.g = 'SR'; COS.lv = 5; COS.exp = 0; COL.push('R15 → SR5 변환'); } else toast('R15에서만 바꿀 수 있어요'); }
-      else { const k = +a.slice(1), before = COS.g + COS.lv, r = coUse(COS, k); if (r === false) toast(COS.lv >= 15 ? '이미 15레벨이에요' : '이 레벨에서는 ' + CO_KIT[k][0] + ' 키트를 쓸 수 없어요'); else { COS.u[k]++; COL.push(CO_KIT[k][0] + ': ' + (r === 'gs' ? '대성공! ' + before + ' → ' + COS.g + COS.lv : '+' + CO_KIT[k][1] + ' (' + COS.g + COS.lv + ')')); } }
-      coDraw();
     }
   });
   function renderGcRules() {
@@ -5611,7 +5564,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
       '코스튬 뽑기: 회차 비용 0·1·1·2·4·4·6·6·6·6(누적 36). 기본 확률 스킨 0.05 · 특뽑10 0.4 · 일뽑10 0.55 · 상급키트 1 · 모듈 1.55 · 코더80h 1.75 · 일뽑5 16 · 중급키트10 16 · 스킬상자1 31.35 · 버스트상자 31.35(%). 나온 상품은 빠지고 남은 상품이 비율대로 확률을 나눠 받습니다. 스킨은 5회차부터.',
       '골마 200개 = 지금 픽업 니케 1명, 실마 200개 = 최신 애장품 니케의 돌파용 스페어 바디 1개.',
       '보유 니케 표시: BlaBla 연동 데이터의 돌파·코강 단계에 뽑은 장수를 더해 3돌 → 코강 7까지 올립니다.',
-      '소장품: 키트 경험치 200·500·1,000, 요구 경험치 R 1,000·SR 3,000. 대성공이면 다음 5의 배수 레벨로 바로 오르고 경험치는 0이 됩니다(넘친 경험치는 다음 레벨로 이월). R15 → SR5 변환.',
+      '소장품: 1회 관리에 키트 10개. 경험치는 초심자용 200·중급자용 500·상급자용 1,000이고 단계마다 R 1,000·SR 3,000이 필요합니다(넘친 경험치는 다음 단계로 이월). 대성공이면 다음 5의 배수 단계로 바로 오르고 경험치는 0이 됩니다. 반복은 단계가 오르거나 대성공이면 멈추고 남은 회차의 키트는 쓰지 않습니다. R 15단계 → SR 5단계 변환.',
     ];
     const grp = (t, a, b) => '<details class="rsec"><summary><h3>' + t + '</h3></summary><div><ul>' + GRL.slice(a, b).map((x) => '<li>' + x + '</li>').join('') + '</ul></div></details>';
     el.innerHTML = '<div class="card gcrs"><h2>모집 계산 규칙</h2>' + grp('재화 · 모집 확률', 0, 6) + grp('이벤트 · 픽업 확률', 6, 8) + grp('코스튬 · 골마·실마 교환 · 보유 니케', 8, 11) + grp('소장품', 11, 99) + '</div>';
