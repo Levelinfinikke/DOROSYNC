@@ -3926,7 +3926,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function gameMount(name) { const M = { pack: 'doroPack', plinko: 'doroPlinko', tabs: 'doroTabs', g48: 'doro2048', raid: 'doroRaid' }[name]; if (!M || !window[M]) return; const el = $('#tab-' + name), w = el && el.querySelector('.gjs-w'); if (w) w.remove(); window[M].mount(el); }
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const ARJ = ['js/arena-data.js?v=20261229v', 'js/arena.js?v=20261229v'];
+  const ARJ = ['js/arena-data.js?v=20261229v', 'js/arena.js?v=20261230b'];
   /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
   window.doroArenaLoad = () => { if (!window.doroArena) [GJS.raid].concat(ARJ).forEach((u) => { if (loadJs[u] || document.querySelector('link[href="' + u + '"]')) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); }); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
@@ -4653,7 +4653,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
       + sec('버스트 타이밍', [
         '1초를 60프레임으로 나눠, 니케마다 쏘는 시점과 한 발의 버스트 충전량을 모두 더해 게이지가 가득 차는 프레임을 구합니다.',
         '런처와 일부 니케는 총알이 날아가는 시간도 넣습니다. 이 시간은 자리와 공격·방어에 따라 다릅니다.',
-        it('버스트가 켜지는 시점', '게이지가 찬 뒤 공격은 24프레임, 방어는 26프레임 뒤에 1버스트, 이후 단계마다 32프레임 뒤입니다. 단계마다 앞자리 니케가 먼저 씁니다.'),
+        it('버스트가 켜지는 시점', '게이지가 찬 뒤 공격은 24프레임, 방어는 26프레임 뒤에 1버스트, 이후 단계마다 32프레임 뒤입니다. 단계마다 왼쪽 니케가 먼저 쓰고, 레드 후드는 1·2·3버스트를 모두 쓸 수 있습니다.'),
         it('자칼 · 홍련', '맞아서 채우는 게이지도 넣기 때문에 상대 덱에 따라 시점이 달라집니다.'),
         it('RL', '런처를 몇 번 쏠 때 게이지가 차는지로 나타낸 빠르기입니다. 2RL이 3RL보다 빠릅니다.'),
         '검색 탭에서는 검색한 덱이 방어, 이기는 덱이 공격입니다. 티어 탭에서는 고른 공격·방어를 따릅니다.',

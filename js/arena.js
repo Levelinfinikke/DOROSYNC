@@ -1537,10 +1537,11 @@
       });
     }
     let sum = 0, full = 0; ev.sort((a, b) => a[0] - b[0]).some(([f, c]) => (sum = Math.round((sum + c) * 1e4) / 1e4) >= 99.9995 && (full = f)); if (!full) return null;
-    /* 쓰는 순서: 단계마다 앞자리 니케, 빈 단계는 레드 후드. 티아·아니스 : 스타는 1버스트를 한 번 더 켤 수 있음. 1버스트가 없으면 라피 : 레드 후드가 대신 */
-    const B = N.map((n) => n.b), no1 = !B.some((b) => b === 1), at = (b, ...not) => { const f = (t) => B.findIndex((x, i) => not.indexOf(i) < 0 && t(x, i)), i = f((x, k) => x === b && !(b === 3 && no1 && deck[k] === 'c016' && B.filter((y) => y === 3).length > 1)); return i >= 0 ? i : f((x, k) => x === 0 || (b === 1 && no1 && deck[k] === 'c016')); };
-    const a = at(1); const b2 = at(2, a); let ch = [a, b2, at(3, a, b2)]; if (ch.indexOf(-1) >= 0) ch = []; /* 1·2·3버스트가 다 없으면 충전만 */
-    if (ch.length && (deck[a] === 'c451' || deck[a] === 'c017')) { const a2 = at(1, a, ch[1], ch[2]); if (a2 >= 0) ch = [a, a2, ch[1], ch[2]]; else if (deck[a] === 'c451') ch = []; }
+    /* 쓰는 순서: 단계마다 쓸 수 있는 니케 중 가장 왼쪽. 레드 후드는 1·2·3버스트 모두 가능(한 번만). 티아·아니스 : 스타는 1버스트를 한 번 더 켤 수 있음. 1버스트가 없으면 라피 : 레드 후드가 대신 */
+    const B = N.map((n) => n.b), no1 = !B.some((b) => b === 1), rrh = (k) => no1 && deck[k] === 'c016' && B.filter((y) => y === 3).length > 1,
+      at = (b, ...not) => B.findIndex((x, i) => not.indexOf(i) < 0 && (x === 0 || (rrh(i) ? b === 1 : x === b)));
+    const a = at(1), two = deck[a] === 'c451' || deck[a] === 'c017', a2 = two ? at(1, a) : -1, b2 = at(2, a, a2);
+    let ch = a2 >= 0 ? [a, a2, b2, at(3, a, a2, b2)] : [a, b2, at(3, a, b2)]; if (ch.indexOf(-1) >= 0 || (deck[a] === 'c451' && a2 < 0)) ch = []; /* 1·2·3버스트가 이어지지 않으면 충전만 */
     return { full, rows, all: [...new Set(ev.map((e) => e[0]))].filter((f) => f <= full), rl: (RLN.find((r) => full <= r[0]) || ['', ''])[1], cast: ch.map((i, j) => ({ id: deck[i], b: ch.length === 4 ? [1, 1, 2, 3][j] : j + 1, f: full + (df ? 26 : 24) + 32 * j })) };
   }
 
