@@ -3930,8 +3930,8 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* sw.js: 받아 둔 그림·스크립트를 바로 씀(다시 올 때 빠름) + 안드로이드 앱의 스크린샷 '공유' 받기 */
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   const ARJ = [window.doroJs.ard, window.doroJs.ar];
-  /* 세 파일을 한꺼번에 받기 시작하고 차례로 실행 */
-  window.doroArenaLoad = () => { if (!window.doroArena) window.doroArPre(); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(ARJ[1])); };
+  /* 파일들을 한꺼번에 받기 시작하고 차례로 실행 */
+  window.doroArenaLoad = () => { if (!window.doroArena) window.doroArPre(); return loadJs(GJS.raid).then(() => loadJs(ARJ[0])).then(() => loadJs(window.doroJs.an).catch(() => {})).then(() => loadJs(ARJ[1])); };
   function showTab(name) {
     const y0 = window.scrollY;
     if (showTab.welWait && GRP[name] === 'main') { const w = showTab.welWait; showTab.welWait = null; setTimeout(w, 300); }
@@ -4618,7 +4618,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     h += sec('니케 역대 주년 일정 (참고용)', li(JW_ANN.map((q) => q[0] + ': ' + q[1]).concat(AS.full.concat(AS.half).filter((q) => q[2] && jwMs(q[1]) < today + 800 * JW_DAY).sort((p, q) => jwMs(p[1]) - jwMs(q[1])).map((q) => '<span class="muted">' + q[0] + ': ' + q[1] + ' (예상)</span>'))));
     return h + '</div>';
   }
-  /* 계산 규칙 > 아레나: js/arena.js 가 실제로 쓰는 계산(counters·planFor·defTop·defSet·grade·burstTime·dkTags). 거기를 고치면 여기도 고침 */
+  /* 계산 규칙 > 아레나: js/arena.js 가 실제로 쓰는 계산(counters·planFor·defTop·defSet·grade·burstTime·dkTags·dkNote·vsPlan). 거기를 고치면 여기도 고침 */
   function arRulesHtml() {
     const li = (a) => '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>', it = (n, b) => '<b>' + n + '</b>: ' + b;
     const sec = (t, a, open) => '<details class="rsec"' + (open ? ' open' : '') + '><summary><h3>' + t + '</h3></summary><div>' + li(a) + '</div></details>';
@@ -4628,6 +4628,12 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         it('아레나 종류', '루키 아레나·스페셜 아레나·챔피언 아레나를 구분하지 않고 모든 기록을 합쳐서 계산합니다.'),
         it('큐브·차속작', '버스트 타이밍 계산에 넣지 않습니다. 큐브나 차지 속도 오버로드가 있으면 실제 버스트가 더 빨라질 수 있습니다.'),
       ], true)
+      + sec('한줄평과 예상 전투 흐름', [
+        it('니케 한줄평', '스킬을 읽고 직접 쓴 글입니다. 스킬 자료가 없는 니케는 비워 둡니다.'),
+        it('덱 한줄평', '덱에서 가장 든든한 버티는 방법 하나와, 3버스트를 쓰는 니케가 끝내는 방법을 이어 붙입니다.'),
+        it('예상 전투 흐름', '첫 버스트가 끝날 때까지를 버스트 타이밍과 스킬로 추정합니다. 전투력, 무기 공격, 누가 먼저 쓰러지는지는 계산하지 않아 실제와 다를 수 있습니다.'),
+        it('결과', '전투 흐름이 아니라 시뮬레이션 결과의 승률을 따릅니다.'),
+      ])
       + sec('기록', [
         '유저들이 등록한 실제 전투 기록으로만 계산합니다. 양쪽 덱의 니케와 순서가 모두 같은 전투는 한 번만 셉니다.',
         '니케 5명이 같으면 순서가 달라도 같은 덱으로 봅니다. 애장품이 있는 니케는 항상 애장품 버전입니다.',
