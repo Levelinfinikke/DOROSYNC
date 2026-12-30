@@ -23,6 +23,7 @@ Copying, redistribution, scraping or use for AI training is not permitted withou
 | `dorosync-blablalink.user.js` | (구) 블라블라 연동 유저스크립트 | 다운로드용 |
 | `js/arena.js` · `js/arena-data.js` | 아레나 실전기록(관리자 전용, 개발 중): PvP 대전 기록 검색·추가, 게임 화면·전투 기록 창 인식 | 아레나 탭을 처음 열 때 |
 | `tools/arena/` | 아레나 데이터(`js/arena-data.js`) 생성 도구 | 수동 실행 |
+| `tools/arena/cup_burst.js` | 챔피언 아레나 기록의 버스트 시간 차를 미리 계산해 `js/arena-cup.js`에 넣음(기록·아레나 데이터·버스트 계산을 바꾸면 다시 실행) | `node tools/arena/cup_burst.js` |
 
 ## 배포 (GitHub Pages)
 - Settings → Pages → Source `Deploy from a branch`, Branch `main` / `/ (root)`.
