@@ -1326,12 +1326,14 @@
   function deckStats() { const R = logAll(); return dsC.O === R && dsC.al === alSig ? dsC : (dsC = Object.assign(statsOf(R.concat(cupX())), { O: R })); } /* R = 챔피언 아레나 기록까지 전부, O = 우리 기록만(니케 성능 점수·vs·방덱 3덱 추천에 씀) */
   const CUPT = 42, tierStats = () => { const S = deckStats(); return S.ts || (S.ts = statsOf(S.O.concat(cupX().filter((r) => r.cs >= CUPT)))); }; /* 티어 탭: 우리 기록 + 시즌 42 이후(더 옛날 것까지 세면 요즘 안 쓰는 덱이 1위가 됨. 2026-12-29 사용자 결정) */
   const nAll = () => logAll().length + cupX().length; /* 모인 기록 수 */
+  /* '지금 핫한 덱'에서만: 챔피언 아레나 기록은 한 시즌 지날 때마다 비중을 7%씩 낮춤(시즌 44가 1이면 42는 0.86, 37은 0.6, 25는 0.25). 네로처럼 요즘 안 쓰는 니케의 덱이 덜 나오게(2026-12-31 사용자 결정) */
+  let csM = 0; const csW = (r) => { if (!r.cs) return 1; if (!csM) csM = Math.max(...cup().map((x) => x.cs)); return Math.pow(0.93, csM - r.cs); };
   function statsOf(R) {
     const dk = new Map(), nk = new Map(), co = new Map(), wk = Date.now() - 7 * 864e5; let n7 = 0;
     R.forEach((r) => { const rec = (r.t || 0) > wk && !r.s; if (rec) n7++; [[r.w, 1], [r.l, 0]].forEach(([d, win]) => {
       const cs = d.map(canon), atk = r.a === 'w' || r.a === 'l' ? (r.a === 'w') === !!win : null, hit = (o) => { o.n++; o.w += win; if (atk !== null) { const x = atk ? o.a : o.d; x[0] += win; x[1]++; } };
       cs.forEach((c, i) => { let o = nk.get(c); if (!o) nk.set(c, o = { id: d[i], n: 0, w: 0, a: [0, 0], d: [0, 0], p: [0, 1, 2, 3, 4].map(() => [0, 0]) }); hit(o); if (d.length === 5) { o.p[i][0] += win; o.p[i][1]++; } for (let j = i + 1; j < cs.length; j++) { const k = c < cs[j] ? c + '|' + cs[j] : cs[j] + '|' + c; const q = co.get(k); if (q) { q[0] += win; q[1]++; } else co.set(k, [win, 1]); } });
-      if (d.length !== 5) return; const k = cs.slice().sort().join(','); let o = dk.get(k); if (!o) dk.set(k, o = { k, n: 0, w: 0, a: [0, 0], d: [0, 0], t: 0, r: 0, h: 0, od: new Map(), lo: new Map() }); if (!win && r.w.length === 5) { const lk = setKey(r.w); o.lo.set(lk, (o.lo.get(lk) || 0) + 1); } hit(o); o.t = Math.max(o.t, r.t || 0); if (rec) o.r++; if (!r.cs || r.cs >= CUPT) o.h++;
+      if (d.length !== 5) return; const k = cs.slice().sort().join(','); let o = dk.get(k); if (!o) dk.set(k, o = { k, n: 0, w: 0, a: [0, 0], d: [0, 0], t: 0, r: 0, h: 0, hz: 0, dz: 0, od: new Map(), lo: new Map() }); if (!win && r.w.length === 5) { const lk = setKey(r.w); o.lo.set(lk, (o.lo.get(lk) || 0) + 1); } hit(o); o.t = Math.max(o.t, r.t || 0); if (rec) o.r++; if (!r.cs || r.cs >= CUPT) { o.h++; o.hz += csW(r); } if (atk === false) o.dz += csW(r);
       const ok = cs.join(','), q = o.od.get(ok) || { deck: d, w: 0, n: 0 }; q.w += win; q.n++; o.od.set(ok, q); }); });
     dk.forEach((o) => { o.deck = [...o.od.values()].sort((a, b) => b.w - a.w || b.n - a.n)[0].deck; });
     return { R, al: alSig, dk, nk, co, n7, N: R.length, na: R.filter((r) => r.a === 'w' || r.a === 'l').length };
@@ -1898,10 +1900,11 @@
   let FG = { k: '', L: null }; /* 직접 고른 싸울 상대(덱 번호, 고른 순서). 검색한 덱이 바뀌면 버림 */
   const majority = (n) => Math.floor(n / 2) + 1; /* 3덱 중 2 · 5덱 중 3 */
   let ALTR = () => '', ALTO = false; /* '상대별 다른 후보' 펼침 */
-  const popular = (n) => [...deckStats().dk.values()].filter((c) => c.n >= 3).sort((a, b) => (b.h + 2 * b.r) - (a.h + 2 * a.r) || b.w - a.w).slice(0, n || 6); /* 지금 핫한 덱: 많이 나온 덱, 최근 7일 기록은 3배로 침 */
+  const popular = (n) => [...deckStats().dk.values()].filter((c) => c.n >= 3).sort((a, b) => (b.hz + 2 * b.r) - (a.hz + 2 * a.r) || b.w - a.w).slice(0, n || 6); /* 지금 핫한 덱: 많이 나온 덱, 최근 7일 기록은 3배로 침, 옛 시즌은 조금 낮춤(csW) */
   /* 방덱 순위: 공격·방어를 아는 기록에서 방어 쪽 덱이 막은 비율. 판 수가 적은 덱이 100%로 맨 위에 오지 않게 (막음+1)/(판+3)으로 줄 세움, 2판 이상 */
-  const ps = (t, x, n) => '<span>' + t + '</span><b class="' + (x[0] / x[1] >= 0.55 ? 'g' : x[0] / x[1] < 0.45 ? 'r' : '') + '">' + pct(x) + '</b><span>' + n + '</span>', dfL = (c) => ps('막을 확률', [dsF(dvS().n).v(c), 1], c.d[1] ? c.d[0] + '승 ' + (c.d[1] - c.d[0]) + '패' : ''); /* 덱 카드의 승률 줄 */
-  const defTop = () => { const v = dsF(dvS().n).v; return [...deckStats().dk.values()].filter((c) => c.d[1] >= 2 && c.d[0]).sort((a, b) => v(b) - v(a) || b.d[1] - a.d[1]).slice(0, 6); };
+  const ps = (t, x, n) => '<span>' + t + '</span><b class="' + (x[0] / x[1] >= 0.55 ? 'g' : x[0] / x[1] < 0.45 ? 'r' : '') + '">' + pct(x) + '</b><span>' + n + '</span>', dfL = (c) => ps('막을 확률', [Math.min(0.95, dsF(dvS().n).v(c)), 1], c.d[1] ? c.d[0] + '승 ' + (c.d[1] - c.d[0]) + '패' : ''); /* 덱 카드의 승률 줄 */
+  /* 시즌 비중으로 센 방어 기록이 2판 이상인 덱만, 막을 확률 순. 옛날 기록만 있는 덱은 최대 10%p 낮춰 줄 세움(화면의 확률은 그대로) */
+  const defTop = () => { const v = dsF(dvS().n).v, s = (c) => v(c) - 0.1 * (1 - c.dz / c.d[1]); return [...deckStats().dk.values()].filter((c) => c.dz >= 1.999 && c.d[0]).sort((a, b) => s(b) - s(a) || b.dz - a.dz).slice(0, 6); };
   /* 3덱·5덱 추천: 방어 기록이 있는 덱 중 니케가 하나도 겹치지 않는 n덱. 막을 가능성의 합이 가장 큰 묶음을 고름. 3덱은 defVal, 5덱은 막은 비율 */
   let DS = {}, DSk = null;
   /* 챔피언 아레나로 보이는 기록: 한 사람이 5분 안에 이어 올린 4~5판에서 공격 쪽끼리도 방어 쪽끼리도 니케가 안 겹침(스페셜 아레나는 3판까지) */
