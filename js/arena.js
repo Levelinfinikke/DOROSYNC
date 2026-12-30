@@ -56,7 +56,7 @@
     ':is(#tab-arena,#ar-help,#ar-pick) .pk .pk-co{display:none}', /* 아레나 카드에는 이름·기업 표시 없음 */
     ':is(#tab-arena,#ar-help) .ar-pkf{display:block;width:var(--cw);aspect-ratio:9/16;position:relative;border-radius:6px;overflow:hidden;background:var(--input);border-top:3px solid var(--ec,#888)}',
     ':is(#tab-arena,#ar-help) .ar-pkf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}',
-    '#tab-arena .ar-pk:is(.df,.ask) :is(.pk,.ar-pkf){outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}',
+    '#tab-arena .ar-pk:is(.df,.ask) :is(.pk,.ar-pkf){outline:2px solid var(--accent);outline-offset:0;border-radius:5px}#tab-arena .ar-pk.df .pk-bt{background:linear-gradient(transparent,#ffa81f 42%)}#tab-arena .ar-pk.df .pk-nm{color:#1a1204;text-shadow:none}#tab-arena .ar-pk.sa :is(.pk,.ar-pkf){filter:grayscale(.75) brightness(.55)}',
     '#tab-arena .ar-pk.ask :is(.pk,.ar-pkf){outline:2px dashed var(--warn-ink)}',
     '#tab-arena .ar-pk.dead :is(.pk,.ar-pkf){filter:grayscale(1) brightness(.55)}',
     '#tab-arena .ar-pk.no :is(.pk,.ar-pkf){filter:grayscale(1);opacity:.45}',
@@ -163,7 +163,7 @@
     '#tab-arena .lg-askr>img{height:26px;border-radius:4px}','#tab-arena .lg-askr .lg-cell .ar-pk{--cw:46px}',
     '#tab-arena .lg-askr button.ghost{padding:2px 8px;font-size:12px}',
     /* 덱 고르기 · 티어 */
-    '#tab-arena .lg-gs{display:flex;gap:8px;align-items:center;margin:0 0 16px;overflow-x:auto;padding:3px;scrollbar-width:none}@media(min-width:761px){#tab-arena .lg-gs{flex-wrap:wrap;justify-content:center;overflow:visible}}#tab-arena .lg-gs>small{flex:none;color:var(--muted);font-size:12.5px}#tab-arena button.lg-gx{display:inline-grid;place-items:center;width:28px;height:28px;min-height:0;margin:-6px 0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);vertical-align:middle;cursor:pointer}#tab-arena .lg-gx svg{width:14px;height:14px}#tab-arena button.lg-gx:hover,#tab-arena .lg-vs button:hover{color:var(--ink)}#tab-arena .lg-vs button{display:inline-flex;align-items:center;gap:5px;min-height:0;padding:6px 8px;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}#tab-arena .lg-vs svg{width:17px;height:17px}@media(max-width:760px){#tab-arena .lg-vs svg{transform:rotate(90deg)}#tab-arena #lg-decks.vs>.lg-vs{margin:-6px 0}}#tab-arena .lg-gb{--cw:36px;flex:none;display:flex;gap:3px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px!important;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}#tab-arena .lg-gb:hover{border-color:var(--accent)}#tab-arena .lg-gb .ar-pk{--cw:inherit}#tab-arena .lg-gb .ar-pk.nw :is(.pk,.ar-pkf){outline:1.5px solid var(--accent);border-radius:4px}#tab-arena .lg-gb>small{margin-left:4px;color:var(--muted);font-size:11.5px;white-space:nowrap}',
+    '#tab-arena .lg-gs{display:flex;gap:8px;align-items:center;margin:0 0 16px;overflow-x:auto;padding:3px;scrollbar-width:none}@media(min-width:761px){#tab-arena .lg-gs{flex-wrap:wrap;justify-content:center;overflow:visible}}#tab-arena .lg-gs>small{flex:none;color:var(--muted);font-size:12.5px}#tab-arena button.lg-gx{display:inline-grid;place-items:center;width:28px;height:28px;min-height:0;margin:-6px 0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);vertical-align:middle;cursor:pointer}#tab-arena .lg-gx svg{width:14px;height:14px}#tab-arena button.lg-gx:hover,#tab-arena .lg-vs button:hover{color:var(--ink)}#tab-arena .lg-vs button{display:inline-flex;align-items:center;gap:5px;min-height:0;padding:6px 8px;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}#tab-arena .lg-vs svg{width:17px;height:17px}@media(max-width:760px){#tab-arena .lg-vs svg{transform:rotate(90deg)}#tab-arena #lg-decks.vs>.lg-vs{margin:-6px 0}}#tab-arena .lg-gb{--cw:36px;flex:none;display:flex;gap:3px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px!important;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}#tab-arena .lg-gb:hover{border-color:var(--accent)}#tab-arena .lg-gb .ar-pk{--cw:inherit}#tab-arena .lg-gb>small{margin-left:4px;color:var(--muted);font-size:11.5px;white-space:nowrap}',
     '#tab-arena .lg-fb{margin:18px 0 8px;font-size:15px}#tab-arena .lg-fb small{margin-left:6px;font-weight:400;font-size:12.5px;color:var(--muted)}',
     '#tab-arena .lg-rkh{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin:0 0 16px}#tab-arena .lg-tn{display:grid;place-items:center;border-radius:8px!important;width:26px;height:26px;font-size:14px;color:#14181f;background:#8d97a8}#tab-arena .lg-tn.tOP{background:linear-gradient(135deg,#ff5f6d,#ff9a3d);color:#2a0a05;font-size:12.5px;letter-spacing:-.3px}#tab-arena .lg-tn.t1{background:#ffc24d}#tab-arena .lg-tn.t2{background:#86d993}#tab-arena .lg-tn.t3{background:#79bdf5}#tab-arena .lg-tn.t4{background:#b3a6d9}#tab-arena .lg-hh h2 svg{width:21px;height:21px;margin-right:7px;vertical-align:-3px}#tab-arena .lg-hh h2 .i-fire{width:25px;height:25px;margin-right:6px;vertical-align:-4px}#tab-arena .lg-pp.sm{--cw:40px;padding:9px 6px 7px;gap:5px;border-radius:12px}',
     '#tab-arena .lg-tb2{--g:34px minmax(0,1fr) 54px 70px 66px 50px 76px 190px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#tab-arena .lg-tb2.nk{--g:34px minmax(0,1fr) 54px 74px 70px 60px 150px}#tab-arena :is(.lg-th,.lg-td){display:grid;grid-template-columns:var(--g);gap:8px;align-items:center;padding:7px 12px;text-align:center;font-variant-numeric:tabular-nums}#tab-arena .lg-th{background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:12.5px;color:var(--muted)}#tab-arena .lg-th button{border:0;background:none;box-shadow:none;color:inherit;font:inherit;padding:5px 2px;cursor:pointer;white-space:nowrap}#tab-arena .lg-th button.on{color:var(--accent-text);font-weight:700}#tab-arena .lg-th button.on::after{content:" ▾"}',
@@ -1292,6 +1292,8 @@
     const n = tok && tok[0] !== '?' ? E.get(tok) : null, nm = nameOf(tok), raw = pkRaw(n);
     return '<span class="ar-pk ' + (cls || '') + '"' + (n ? ' data-nk="' + esc(n.id) + '" title="" aria-label="' + esc(n.ko) + '"' : ' title="' + esc(nm) + '"') + '>' + (cardIn(raw || '', tok) || '<span class="ar-pkf" style="--ec:' + (n ? ELC[n.e] || '#888' : '#888') + '">' + (n && img(n) ? '<img alt="" loading="lazy" src="' + esc(img(n)) + '" onerror="this.remove()">' : '') + '<span class="pk-bt">' + nmIn(tok) + '</span></span>') + '</span>';
   }
+  /* 검색한 덱 Q와 견줌: 없던 니케는 이름 칸까지 주황색(df), 같은 니케는 어둡게(sa) */
+  const dfDeck = (d, Q) => { const D = d.map((x) => !(Q.length && inDeck(Q, x))), any = D.some(Boolean); return d.map((x, i) => pkCard(x, D[i] ? 'df' : any ? 'sa' : '')).join(''); };
   const teamHtml = (toks, cls, Q) => '<span class="lg-tm ' + cls + '" role="button" tabindex="0" data-lq-set="' + esc(toks.join(',')) + '" title="이 덱으로 검색">' + toks.map((t) => pkCard(t, Q && !inDeck(Q, t) ? 'df' : '')).join('') + '</span>';
   /* 한 판: 공격 덱 → 방어 덱(공격 쪽을 모르면 · 로). 이긴 쪽이 초록. Q: 검색한 덱(없던 니케는 주황 테두리) */
   function battleHtml(r, Q, meIsW, extra) {
@@ -1486,7 +1488,7 @@
     const k = setKey(Q) + '|' + setKey(c.deck); NEARX.set(k, { c, Q, w, l });
     return '<button type="button" class="lg-nb" data-near="' + esc(k) + '" aria-expanded="' + NOPEN.has(k) + '" title="비슷한 덱 상대 기록">' + h + I_CHEV + '</button>';
   };
-  const nearHtml = (k) => { const x = NEARX.get(k); if (!x) return ''; return '<div class="lg-nr"><h4>비슷한 덱 상대 ' + x.w + '승 ' + x.l + '패</h4>' + [...x.c.near.values()].sort((a, b) => (b.w > 0) - (a.w > 0) || a.j - b.j || b.w - a.w || a.l - b.l).slice(0, 30).map((o) => '<div><span class="lg-nd">' + o.deck.map((t) => pkCard(t, inDeck(x.Q, t) ? '' : 'df')).join('') + '</span><span class="lg-ev">' + (o.w ? '<b>' + o.w + '승</b> ' : '') + (o.l ? o.l + '패' : '') + '</span></div>').join('') + '</div>'; };
+  const nearHtml = (k) => { const x = NEARX.get(k); if (!x) return ''; return '<div class="lg-nr"><h4>비슷한 덱 상대 ' + x.w + '승 ' + x.l + '패</h4>' + [...x.c.near.values()].sort((a, b) => (b.w > 0) - (a.w > 0) || a.j - b.j || b.w - a.w || a.l - b.l).slice(0, 30).map((o) => '<div><span class="lg-nd">' + dfDeck(o.deck, x.Q) + '</span><span class="lg-ev">' + (o.w ? '<b>' + o.w + '승</b> ' : '') + (o.l ? o.l + '패' : '') + '</span></div>').join('') + '</div>'; };
   let statC = { n: -1 };
   function nikStats() { /* 니케별 승·패, 덱 목록(대체 니케 고를 때) */
     const R = logAll(); if (statC.n === R.length) return statC;
@@ -2003,7 +2005,7 @@
     return h;
   }
   /* 덜 넣은 덱·여러 뜻으로 읽히는 글 → 기록에 있는 덱 중에서 고르기 */
-  const miniDeck = (d, Q) => d.map((x) => pkCard(x, Q && Q.length && inDeck(Q, x) ? '' : Q ? 'nw' : '')).join('');
+  const miniDeck = (d, Q) => (Q ? dfDeck(d, Q) : d.map((x) => pkCard(x)).join(''));
   const NOGS = new Set(); /* '다른 덱인가요?'를 x로 지운 덱 */
   function guessHtml(k, Q, cap) {
     if (NOGS.has(setKey(Q))) return '';
