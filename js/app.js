@@ -3975,7 +3975,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('popstate', (e) => {
     const h = (location.hash || '').slice(1) || 'main'; if (/^dorobl=/.test(h) || !(GRP[h] || document.getElementById('tab-' + h))) return;
-    ['ar-pick', 'ar-help'].forEach((id) => { const m = document.getElementById(id); if (m) m.hidden = true; });
+    ['ar-pick', 'ar-sv', 'ar-help'].forEach((id) => { const m = document.getElementById(id); if (m) m.hidden = true; });
     const on = showTab.nav, y = (e.state && +e.state.y) || 0; showTab.nav = false; try { showTab(h); } finally { showTab.nav = on; } window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 60);
   });
   setTimeout(() => { showTab.nav = true; }, 0); /* 첫 화면이 정해진 뒤부터 */

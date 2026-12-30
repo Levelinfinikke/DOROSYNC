@@ -47,17 +47,17 @@
     '#tab-arena .lg-lk:hover,#tab-arena .lg-lk.on{color:var(--accent-text)}',
     '#tab-arena [data-more]{display:block;margin-top:6px}',
     /* 니케 카드(결과·추천): 니슬렁 카드 + 아래 이름 */
-    ':is(#tab-arena,#ar-help,#ar-pick,#lg-fx) .ar-pk{display:inline-grid;justify-items:center;gap:2px;--cw:46px;vertical-align:top}',
+    ':is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) .ar-pk{display:inline-grid;justify-items:center;gap:2px;--cw:46px;vertical-align:top}',
     /* 이름은 초상화 아래 검은 그라데이션 안에(별명, 최대 4글자). 카드 글자 크기 = 카드 폭/8.4 */
-    ':is(#tab-arena,#ar-help,#ar-pick,#lg-fx) :is(.ar-pk,.ar-s) .pk-bt{padding:2em 0 .5em;text-align:center;background:linear-gradient(transparent,rgba(8,10,12,.82) 48%,rgba(8,10,12,.95))}:is(#tab-arena,#ar-help,#ar-pick,#lg-fx) :is(.ar-pk,.ar-s) .pk-nm{font-size:min(2.5em,14px);line-height:1.2;letter-spacing:-.05em;overflow:visible;text-overflow:clip;color:#fff;text-shadow:0 1px 2px #000}:is(#tab-arena,#ar-help,#ar-pick,#lg-fx) :is(.ar-pk,.ar-s) .pk-nm.l4{font-size:min(2em,13px)}:is(#tab-arena,#ar-help,#ar-pick,#lg-fx) :is(.ar-pkf,.ar-s:not(.pks)) .pk-bt{position:absolute;left:0;right:0;bottom:0;font:900 calc(var(--cw,var(--sl,56px))/8.4) "Pretendard","Malgun Gothic",sans-serif}:is(#tab-arena,#ar-help,#ar-pick,#lg-fx) :is(.ar-pkf,.ar-s:not(.pks)) .pk-nm{display:block;font-weight:900;white-space:nowrap}',
-    ':is(#tab-arena,#ar-help,#ar-pick,#lg-fx) .ar-pk .pk{cursor:inherit;touch-action:auto;transform:none}',
-    ':is(#tab-arena,#ar-help,#ar-pick,#lg-fx) .pk .pk-co{display:none}', /* 아레나 카드에는 이름·기업 표시 없음 */
-    ':is(#tab-arena,#ar-help,#ar-pick,#lg-fx) .ar-pkf{display:block;width:var(--cw);aspect-ratio:9/16;position:relative;border-radius:6px;overflow:hidden;background:var(--input);border-top:3px solid var(--ec,#888)}',
-    ':is(#tab-arena,#ar-help,#ar-pick,#lg-fx) .ar-pkf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}',
+    ':is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) :is(.ar-pk,.ar-s) .pk-bt{padding:2em 0 .5em;text-align:center;background:linear-gradient(transparent,rgba(8,10,12,.82) 48%,rgba(8,10,12,.95))}:is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) :is(.ar-pk,.ar-s) .pk-nm{font-size:min(2.5em,14px);line-height:1.2;letter-spacing:-.05em;overflow:visible;text-overflow:clip;color:#fff;text-shadow:0 1px 2px #000}:is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) :is(.ar-pk,.ar-s) .pk-nm.l4{font-size:min(2em,13px)}:is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) :is(.ar-pkf,.ar-s:not(.pks)) .pk-bt{position:absolute;left:0;right:0;bottom:0;font:900 calc(var(--cw,var(--sl,56px))/8.4) "Pretendard","Malgun Gothic",sans-serif}:is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) :is(.ar-pkf,.ar-s:not(.pks)) .pk-nm{display:block;font-weight:900;white-space:nowrap}',
+    ':is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) .ar-pk .pk{cursor:inherit;touch-action:auto;transform:none}',
+    ':is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) .pk .pk-co{display:none}', /* 아레나 카드에는 이름·기업 표시 없음 */
+    ':is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) .ar-pkf{display:block;width:var(--cw);aspect-ratio:9/16;position:relative;border-radius:6px;overflow:hidden;background:var(--input);border-top:3px solid var(--ec,#888)}',
+    ':is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) .ar-pkf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}',
     '#tab-arena .ar-pk:is(.df,.ask) :is(.pk,.ar-pkf){outline:2px solid var(--accent);outline-offset:0;border-radius:5px}#tab-arena .ar-pk.df .pk-bt{background:linear-gradient(transparent,#ffa81f 42%)}#tab-arena .ar-pk.df .pk-nm{color:#1a1204;text-shadow:none}#tab-arena .ar-pk.sa :is(.pk,.ar-pkf){filter:grayscale(.75) brightness(.55)}',
     '#tab-arena .ar-pk.ask :is(.pk,.ar-pkf){outline:2px dashed var(--warn-ink)}',
     '#tab-arena .ar-pk.dead :is(.pk,.ar-pkf){filter:grayscale(1) brightness(.55)}',
-    ':is(#tab-arena,#ar-help,#ar-pick,#lg-fx) .ar-pk.no :is(.pk,.ar-pkf){filter:grayscale(1);opacity:.45}',
+    ':is(#tab-arena,#ar-help,#ar-pick,#ar-sv,#lg-fx) .ar-pk.no :is(.pk,.ar-pkf){filter:grayscale(1);opacity:.45}',
     '#tab-arena .lg-none button{margin-left:10px}',
     /* 슬롯(고르는 칸) */
     '#tab-arena .ar-slots{display:flex;gap:5px}',
@@ -201,6 +201,12 @@
     '#ar-pick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}',
     '#ar-pick[hidden]{display:none}',
     '.ar-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);max-height:92vh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:14px}',
+    /* 검색창 예시: 처음에는 안 보이고, 검색창을 누르고 아직 아무것도 안 쳤을 때만(2026-12-30 사용자: 최대한 깔끔하게). 목록은 떠 있는 창이라 아래 내용이 밀리지 않음 */
+    '#tab-arena #lg-q::placeholder{opacity:0;transition:opacity .16s}#tab-arena #lg-q:focus::placeholder{opacity:1}#tab-arena #lg-sg.hint{position:absolute;z-index:30;box-sizing:border-box;flex-wrap:wrap;overflow:visible;margin:8px 0 0;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 14px 34px rgba(0,0,0,.32);animation:lg-hi .18s ease-out}@keyframes lg-hi{from{opacity:0;transform:translateY(-6px)}}@media(max-width:760px){#tab-arena #lg-sg.hint button{min-height:38px}}@media(prefers-reduced-motion:reduce){#tab-arena #lg-sg.hint{animation:none}}',
+    '#ar-sv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}#ar-sv[hidden]{display:none}#ar-sv:not([hidden]){animation:ar-bk .2s ease-out}#ar-sv .ar-box{width:min(720px,100%);grid-template-rows:auto minmax(0,1fr);animation:ar-in .28s cubic-bezier(.22,1,.36,1)}@media(prefers-reduced-motion:reduce){#ar-sv,#ar-sv .ar-box{animation:none!important}}body:has(#ar-sv:not([hidden])) #lg-sn{z-index:61;bottom:0}',
+    '#ar-sv .hd{display:flex;align-items:center;justify-content:space-between}#ar-sv h2{margin:0;font-size:18px}#ar-sv .bd{overflow:auto;display:grid;gap:10px;align-content:start;padding:2px}#ar-sv h3{margin:8px 0 -2px;font-size:14px;color:var(--muted)}#ar-sv h3:first-child{margin-top:0}#ar-sv .no{margin:0;padding:22px 0;text-align:center;color:var(--muted)}',
+    '#ar-sv .it{border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;min-width:0}#ar-sv .it.nw{animation:sv-nw 1.2s ease-out}@keyframes sv-nw{0%,40%{border-color:var(--accent);background:var(--accent-soft)}}#ar-sv .tp{display:flex;align-items:center;gap:8px;min-height:40px}#ar-sv .tp>b{flex:none;font-size:12px;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--k) 18%,transparent);color:var(--k)}#ar-sv .m{--k:var(--ok)}#ar-sv .q{--k:var(--accent-text)}#ar-sv .tp>:is(span,input){flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;color:inherit}#ar-sv .tp>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ar-sv .tp>input{min-height:38px;margin:0;padding:0 8px;border:1px solid transparent!important;border-radius:8px!important;background:none!important;box-shadow:none!important;text-align:left!important;text-overflow:ellipsis}#ar-sv .tp>input::placeholder{color:inherit;opacity:1}#ar-sv .tp>input:hover{border-color:var(--line)!important}#ar-sv .tp>input:focus{border-color:var(--accent)!important;background:var(--input)!important;outline:0}#ar-sv .tp>input:focus::placeholder{opacity:.45}#ar-sv .tp>button{flex:none;min-height:38px;margin:0}#ar-sv .tp>.x{width:38px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted)}#ar-sv .tp>.x:hover{color:var(--ink);background:var(--input)}#ar-sv .tp>.x svg{width:16px;height:16px}',
+    '#ar-sv .ds{--cw:min(38px,calc((100vw - 96px)/11));display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--cw)*5 + 12px),1fr));gap:8px 10px;width:100%;height:auto;margin:4px 0 0;padding:6px;border:0;border-radius:10px!important;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}#ar-sv button.ds{cursor:pointer}#ar-sv button.ds:is(:hover,:focus-visible){background:var(--accent-soft)}#ar-sv .ds>span{display:flex;gap:3px;justify-content:center}#ar-sv .ds .ar-pk{--cw:inherit}#ar-sv .ds .pk-nm{display:none}#ar-sv .ds u{width:var(--cw);aspect-ratio:9/16;border:1px dashed var(--line);border-radius:5px;box-sizing:border-box}',
     '#ar-pick .ar-in{min-height:40px;border:1px solid var(--input-line);background:var(--input);color:inherit;border-radius:8px;padding:6px 10px;font:inherit;font-size:16px;width:100%}',
     '.ar-pg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:9px 8px;align-content:start;align-items:start;padding:2px}',
     '#ar-pick .ar-pg h3{grid-column:1/-1;margin:4px 0 -2px;font-size:14px;color:var(--muted)}#ar-pick .ar-pg h3:first-child{margin-top:0;color:var(--accent-text)}#ar-pick .ar-pc{display:block;width:100%;height:auto;border:0;background:none;cursor:pointer;padding:0;margin:0;color:inherit;font:inherit;text-align:center}',
@@ -1549,16 +1555,17 @@
     let SW = null; el.addEventListener('touchstart', (e) => { const b = e.touches.length === 1 && e.target.closest && e.target.closest('[data-swp]'); SW = b ? [b.dataset.swp, e.touches[0].clientX, e.touches[0].clientY, Date.now()] : null; }, { passive: true });
     el.addEventListener('touchend', (e) => { const s = SW, p = e.changedTouches[0]; SW = null; if (!s || !p) return; const x = p.clientX - s[1], y = p.clientY - s[2]; if (Math.abs(x) < 56 || Math.abs(y) > Math.abs(x) * 0.5 || Date.now() - s[3] > 700) return; const b = document.querySelector('#lg-d' + s[0] + ' :is([data-dfp],[data-dvi]):' + (x < 0 ? 'last' : 'first') + '-of-type'); if (b) b.click(); }, { passive: true });
     q.addEventListener('change', () => rcAdd(q.value));
-    q.addEventListener('focus', () => { if (SGF) return; SGF = true; kwPills(); });
+    const sgf = () => { const a = document.activeElement, on = a === q || (SGF && !!a && !!a.closest('#lg-sg')); if (on === SGF) return; SGF = on; if (!q.value.trim()) kwPills(); };
+    q.addEventListener('focus', sgf); q.addEventListener('blur', () => setTimeout(sgf)); $('#lg-sg').addEventListener('focusout', () => setTimeout(sgf)); $('#lg-sg').addEventListener('mousedown', (e) => e.preventDefault()); /* 목록을 누르는 동안 사라지지 않게 */
     q.addEventListener('keydown', (e) => {
       const L = [...document.querySelectorAll('#lg-sg [data-kwq]')], go = (i) => { SGI = i; L.forEach((b, k) => b.classList.toggle('on', k === i)); if (L[i]) L[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length && !e.isComposing && q.value.indexOf('\n') < 0) { e.preventDefault(); go(e.key === 'ArrowDown' ? (SGI + 1) % L.length : SGI <= 0 ? L.length - 1 : SGI - 1); return; }
-      if (e.key === 'Escape' && SGI >= 0) { go(-1); return; }
+      if (e.key === 'Escape' && SGI >= 0) { go(-1); return; } if (e.key === 'Escape' && !q.value.trim()) { q.blur(); return; }
       if (e.key !== 'Enter' || e.shiftKey) return; e.preventDefault(); if (e.isComposing) return; if (L[SGI]) { L[SGI].click(); return; } clearTimeout(logT); if (st.ltab === 'd') { if (dvOn() && DV.s.a !== DV.s.b) { q.value = ''; q.style.height = ''; logNote = ''; } dvGo(); } else renderLog(); /* 방어 탭: 엔터 = 넣기 끝 */
     });
     el.addEventListener('input', (e) => { if (e.target.id === 'lg-tfq') { rkFind(e.target.value); return; } });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'lg-tfq') { if (e.isComposing) return; e.preventDefault(); const L = e.target.value.trim() ? rkFind(e.target.value).filter((b) => !b.classList.contains('on') && !b.disabled) : []; if (L.length) { rkTag(L[0].dataset.rkt); const q = $('#lg-tfq'); if (q) q.focus({ preventScroll: true }); } return; } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-slot][role=button],[data-dm][role=button],[data-lq-set],[data-kwd],[data-dvg],[data-trs],.lg-td,.lg-skip')) { e.preventDefault(); e.target.click(); } });
-    document.addEventListener('keydown', (e) => { const t = document.getElementById('tab-arena'), a = document.activeElement; if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || !t || !t.classList.contains('on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; const pkm = document.getElementById('ar-pick'); if (pkm && !pkm.hidden) return; e.preventDefault(); q.focus(); });
+    document.addEventListener('keydown', (e) => { const t = document.getElementById('tab-arena'), a = document.activeElement; if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || !t || !t.classList.contains('on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; if (['ar-pick', 'ar-sv'].some((k) => { const m = document.getElementById(k); return m && !m.hidden; })) return; e.preventDefault(); q.focus(); });
     el.addEventListener('change', (e) => { if (e.target.id === 'an-file') { const f = (e.target.files || [])[0]; e.target.value = ''; anFile(f); return; } if (e.target.id === 'lg-file') { const L = [...(e.target.files || [])]; e.target.value = ''; if (L.length) logFiles(L); } });
     $('#lg-res').addEventListener('toggle', (e) => { const al = e.target; if (al.matches && al.matches('[data-alt]')) { const on = al.open; if (on !== ALTO) { ALTO = on; al.querySelector('.lg-alt').innerHTML = on ? ALTR() : ''; } return; } const d = e.target.closest && e.target.closest('[data-dt]'); if (!d) return; const k = +d.dataset.dt; DT[k] = d.open; const b = d.querySelector('.lg-db'); if (d.open && b && !b.innerHTML) b.innerHTML = battlesHtml(k, logSearch(logQuery(k))); }, true); /* 전투 목록은 펼칠 때만 그림 */
     if (!canWatch()) $('#lg-wb').hidden = true;
@@ -1861,11 +1868,53 @@
     a.classList.add('dmo'); e.hidden = false; const P = a.querySelectorAll('.ar-pk'), r0 = (P[0] || a).getBoundingClientRect(), r1 = (P[P.length - 1] || a).getBoundingClientRect(), w = e.offsetWidth, h = e.offsetHeight, tr = $('#lg-tr'), q = tr && !tr.hidden && !tr.classList.contains('off') ? tr.getBoundingClientRect().top : innerHeight - (PHONE ? 60 : 0), up = r1.bottom + 8 + h > q && r0.top - h - 8 > 8;
     e.classList.toggle('up', up); e.style.left = Math.round(Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, (r0.left + r1.right) / 2 - w / 2))) + 'px'; e.style.top = Math.round(up ? r0.top - h - 8 : r1.bottom + 8) + 'px'; e.querySelector('button').focus({ preventScroll: true });
   }
+  /* ---------- 덱 저장 ----------
+     ⋯ 메뉴 > 덱 저장. 지금 넣어 둔 내 방덱(k = m)·상대 덱(k = q, vs면 v = 1)을 이름과 함께 저장하고, 누르면 그대로 다시 넣음(되돌리기 가능).
+     { k, v, d: [[니케 5칸]…], nm: 직접 지은 이름, t } · 최근 저장이 위. dorosync- 로 시작하는 키라 로그인하면 계정에도 저장됨(js/account.js) */
+  const SVK = 'dorosync-arena-decks-v1', SVMAX = 50; let SVE = '';
+  const svOk = (o) => o && (o.k === 'm' || o.k === 'q') && Array.isArray(o.d) && o.d.length && o.d.length <= 5 && o.d.every((a) => Array.isArray(a) && a.length === 5) && (o.k === 'q' || WDN[o.d.length]);
+  const svGet = () => { try { const L = JSON.parse(localStorage.getItem(SVK)); return Array.isArray(L) ? L.filter(svOk) : []; } catch (e) { return []; } };
+  const svSet = (L) => { try { localStorage.setItem(SVK, JSON.stringify(L)); SVE = ''; return true; } catch (e) { SVE = '저장 공간이 부족해 저장하지 못했습니다'; return false; } };
+  const svSig = (o) => JSON.stringify([o.k, o.v ? 1 : 0, o.d]), svAny = (D) => D.some((a) => a.some(Boolean)), svCp = (D) => D.map((a) => [0, 1, 2, 3, 4].map((i) => a[i] || null));
+  const svNow = () => { const m = { k: 'm', d: svCp(dvMine()) }, q = { k: 'q', v: st.vs ? 1 : 0, d: svCp(st.vs ? st.lqs : st.lqs.filter((a) => a.some(Boolean))) }; return (st.ltab === 'd' ? [m, q] : [q, m]).filter((o) => svAny(o.d)); };
+  const svTx = (o) => { /* 이름을 짓지 않았을 때: 아레나 종류와 덱 유형, 유형이 없으면 니케 이름 */
+    const T0 = o.d.filter((a) => a.some(Boolean)).map((a) => (typeOf(a.filter(Boolean)) || {}).t || a.filter(Boolean).slice(0, 2).map(nameOf).join(' ')), T = o.v ? T0 : [...new Set(T0)], h = o.v ? T.join(' vs ') : T.slice(0, 2).join(', ') + (T.length > 2 ? ' 외 ' + (T.length - 2) : ''); return o.k === 'm' ? WDN[o.d.length][1] + ' · ' + h : h; };
+  const svTag = (o) => '<b class="' + o.k + '">' + (o.k === 'm' ? '내 방덱' : o.v ? 'VS' : '상대 덱') + '</b>', svDs = (o) => o.d.map((a) => '<span>' + a.map((x) => (x && E.get(x) ? pkCard(x) : '<u></u>')).join('') + '</span>').join('');
+  function svDraw(nw) {
+    const m = document.getElementById('ar-sv'), L = svGet(), S = new Set(L.map(svSig)), N = svNow(), b = m.querySelector('.bd'), y = b.scrollTop, full = L.length >= SVMAX;
+    b.innerHTML = (N.length ? '<h3>지금 넣은 덱</h3>' + N.map((o) => { const has = S.has(svSig(o)); return '<div class="it"><div class="tp">' + svTag(o) + '<span>' + esc(svTx(o)) + '</span><button type="button" class="primary" data-sva="' + o.k + '"' + (has || full ? ' disabled' : '') + '>' + (has ? '저장됨' : '저장') + '</button></div><div class="ds">' + svDs(o) + '</div></div>'; }).join('') : '')
+      + (SVE || full ? '<p class="no" role="status">' + (SVE || SVMAX + '개까지 저장할 수 있습니다') + '</p>' : '')
+      + (L.length ? '<h3>저장한 덱</h3>' + L.map((o, i) => { const t = svTx(o), n = esc(o.nm || t); return '<div class="it' + (nw && !i ? ' nw' : '') + '"><div class="tp">' + svTag(o) + '<input type="text" maxlength="30" data-svn="' + i + '" value="' + esc(o.nm || '') + '" placeholder="' + esc(t) + '" aria-label="덱 이름" title="이름 바꾸기" autocomplete="off"><button type="button" class="x" data-svd="' + i + '" title="지우기" aria-label="' + n + ' 지우기">' + I_X + '</button></div><button type="button" class="ds" data-svl="' + i + '" title="불러오기" aria-label="' + n + ' 불러오기">' + svDs(o) + '</button></div>'; }).join('') : '<p class="no">저장한 덱이 없습니다</p>');
+    b.scrollTop = nw ? 0 : y;
+  }
+  const svShut = () => { const m = document.getElementById('ar-sv'); if (!m || m.hidden) return; m.hidden = true; const e = document.querySelector('#tab-arena [data-mo]'); if (e) e.focus({ preventScroll: true }); };
+  function svLoad(o) {
+    const D = svCp(o.d).map((a) => a.map((x) => (x && E.get(x) ? x : null))), q = $('#lg-q'); clearTimeout(logT); SVE = '';
+    if (o.k === 'm') { dvUndo('방덱을 바꿨습니다'); const d = dvS(), n = D.length; d.n = n; d.m[n] = D; d.p[n] = Array(n).fill(0); TR.pend = null; TR.msg = ''; TR.hot = -1; if (st.ltab === 'd') q.value = ''; DV.i = 0; mode('d'); }
+    else { qUndo('상대 덱을 바꿨습니다'); q.value = ''; setDecks([], !!o.v); st.lqs = D; st.lqxs = D.map(() => []); st.lqd = true; BK.length = 0; mode('s'); }
+    q.style.height = ''; save(); svShut(); window.scrollTo(0, 0);
+  }
+  function svOpen() {
+    let m = document.getElementById('ar-sv'); if (!m) {
+      m = document.createElement('div'); m.id = 'ar-sv'; m.hidden = true; m.innerHTML = '<div class="ar-box" role="dialog" aria-modal="true" aria-labelledby="ar-svt"><div class="hd"><h2 id="ar-svt">덱 저장</h2><button class="ghost sm" type="button" data-close>닫기</button></div><div class="bd"></div></div>'; document.body.appendChild(m);
+      const nm = (e) => { const L = svGet(), o = L[+e.dataset.svn], v = e.value.trim(); if (!o || (o.nm || '') === v) return; if (v) o.nm = v; else delete o.nm; if (!svSet(L)) svDraw(); };
+      m.addEventListener('change', (e) => { if (e.target.dataset.svn) nm(e.target); });
+      m.addEventListener('keydown', (e) => { if (e.target.dataset.svn && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); } });
+      m.addEventListener('click', (e) => {
+        const t = e.target; if (t === m || t.closest('[data-close]')) { svShut(); return; }
+        const a = t.closest('[data-sva]'); if (a) { const o = svNow().find((x) => x.k === a.dataset.sva); if (o) { o.t = Date.now(); const ok = svSet([o].concat(svGet())); svDraw(ok); } m.querySelector('[data-close]').focus({ preventScroll: true }); return; }
+        const l = t.closest('[data-svl]'); if (l) { const o = svGet()[+l.dataset.svl]; if (o) svLoad(o); return; }
+        const x = t.closest('[data-svd]'); if (x) { const L = svGet(), i = +x.dataset.svd, o = L.splice(i, 1)[0]; svSet(L); svDraw(); if (o) snack('저장한 덱을 지웠습니다', () => { const K = svGet(); K.splice(Math.min(i, K.length), 0, o); svSet(K); if (!m.hidden) svDraw(); }); m.querySelector('[data-close]').focus({ preventScroll: true }); }
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { e.stopPropagation(); svShut(); } });
+    }
+    SVE = ''; m.hidden = false; svDraw(); m.querySelector('.bd').scrollTop = 0; m.querySelector('[data-close]').focus({ preventScroll: true });
+  }
   /* 자주 쓰지 않는 사용법·안 키운 니케는 ⋯ 메뉴 안에(2026-12-30 사용자: 항상 보일 필요 없음). 사용법을 안 본 사람에게는 점이 보임 */
   function moOpen(a) {
     let e = $('#lg-dm'); if (!e) { e = document.createElement('div'); e.id = 'lg-dm'; e.setAttribute('role', 'menu'); document.getElementById('tab-arena').appendChild(e); }
-    dmHide(); tmHide(); DM.a = a; const r = a.getBoundingClientRect(); DM.y = r.top; const x = exSet().size;
-    e.innerHTML = '<button type="button" role="menuitem" data-arhelp><i class="hq" style="font-style:normal">?</i><span>사용법</span></button><button type="button" role="menuitem" data-exopen>' + IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/><path d="M4 4l16 16"/>') + '<span>안 키운 니케</span>' + (x ? '<small>' + x + '명</small>' : '') + '</button>';
+    dmHide(); tmHide(); DM.a = a; const r = a.getBoundingClientRect(); DM.y = r.top; const x = exSet().size, svN = svGet().length;
+    e.innerHTML = '<button type="button" role="menuitem" data-arhelp><i class="hq" style="font-style:normal">?</i><span>사용법</span></button><button type="button" role="menuitem" data-exopen>' + IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/><path d="M4 4l16 16"/>') + '<span>안 키운 니케</span>' + (x ? '<small>' + x + '명</small>' : '') + '</button><button type="button" role="menuitem" data-svopen>' + IC('<path d="M6.500 3.500h11a1 1 0 0 1 1 1V20.500l-6.500-4.500-6.500 4.500V4.500a1 1 0 0 1 1-1z"/>') + '<span>덱 저장</span>' + (svN ? '<small>' + svN + '개</small>' : '') + '</button>';
     a.classList.add('dmo'); e.hidden = false; e.classList.remove('up'); e.style.left = Math.round(Math.max(8, Math.min(r.right, document.documentElement.clientWidth - 8) - e.offsetWidth)) + 'px'; e.style.top = Math.round(r.bottom + 6) + 'px'; e.querySelector('button').focus({ preventScroll: true });
   }
   function dmClick(t) {
@@ -2536,7 +2585,7 @@
   /* ---------- 통합 검색 ----------
      검색창의 글을 니케(n)·유형(t)·태그(g)·코드와 무기 등(a)·정렬(o)·카운터(c)로 나눠 읽음. 같은 뜻의 낱말 = js/arena-notes.js 의 kw.
      덱 하나로 읽히는 글(자블마비홍, 니케 3명 이상, 유형 이름만)은 예전처럼 그 덱의 카운터를, 나머지는 관련 니케·유형·태그와 덱 목록을 보여 줌 */
-  let KWD = false, KWV = null, SGF = false, SGI = -1; /* SGF = 검색창을 누른 적 있음, SGI = 화살표로 고른 예상 검색어 */
+  let KWD = false, KWV = null, SGF = false, SGI = -1; /* SGF = 검색창을 누르고 있음, SGI = 화살표로 고른 예상 검색어 */
   function kwVoc() {
     if (KWV && KWV.al === alSig) return KWV; const V = new Map(), N = new Map(), put = (M, w, x) => { const k = nkN(w); if (k && !M.has(k)) M.set(k, x); };
     Object.keys(TAGS).forEach((id) => put(V, TAGS[id][0], { k: 'g', id })); TYPES.forEach((t) => put(V, tyKey(t.t), { k: 't', id: t.id })); tipL('kw').forEach(([k, id, L]) => L.split(' ').forEach((w) => (k === 'n' ? put(N, w, { k, id: (byKo[id] || {}).id }) : put(V, w, { k, id, al: 1 }))));
@@ -2670,6 +2719,7 @@
   function kwPills() {
     const e = $('#lg-sg'); if (!e) return; const q = $('#lg-q'), L = st.ltab === 'r' || st.ltab === 'a' ? [] : kwSug(), bk = bkTop(); SGI = -1;
     e.innerHTML = (bk ? '<button type="button" class="bk" data-bk>' + IC('<path d="M15 5l-7 7 7 7"/>') + esc(bk.nm) + '</button>' : '') + L.map((t) => { const rc = !q.value.trim() && rcAll().indexOf(t) >= 0, b = '<button type="button" data-kwq="' + esc(t) + '">' + (rc ? IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>') : I_SEARCH) + esc(t) + '</button>'; return rc ? '<span class="rc">' + b + '<button type="button" class="x" data-rcx="' + esc(t) + '" title="검색기록 지우기" aria-label="' + esc(t) + ' 검색기록 지우기">' + I_X + '</button></span>' : b; }).join(''); e.hidden = !e.innerHTML;
+    const hint = !bk && !q.value.trim() && L.length > 0; e.classList.toggle('hint', hint); e.style.width = hint ? $('#lg-bar').offsetWidth + 'px' : '';
     if (window.innerWidth > 760) { const B = [...e.children], y = B[0] && B[0].offsetTop; B.forEach((b) => { if (b.offsetTop > y + 4) b.remove(); }); } /* PC: 한 줄에 들어가는 만큼만 */
   }
   function kwSet(t) { const q = $('#lg-q'); q.value = t; delete MORE.kw; q.dispatchEvent(new Event('input', { bubbles: true })); clearTimeout(logT); if (st.ltab === 'd') dvGo(); else renderLog(); }
@@ -3174,6 +3224,7 @@
     const ft = t.closest('[data-fight]'); if (ft) { const k = +ft.dataset.fight, L = (FG.go || []).slice(), i = L.indexOf(k); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else { while (L.length >= FG.mj) L.shift(); L.push(k); } FG.L = L; renderLog(); return true; } /* 다 찼으면 먼저 고른 상대(자동일 때는 이길 가능성이 낮은 상대)부터 빠짐 */
     const nd = t.closest('[data-need]'); if (nd) { st.need = nd.dataset.need; FG.L = null; save(); renderLog(); return true; }
     const mo = t.closest('[data-more]'); if (mo) { const k = mo.dataset.more; MORE[k] = Math.min(+mo.dataset.n, +mo.dataset.c + 10); renderLog(); return true; }
+    if (t.closest('[data-svopen]')) { dmHide(); svOpen(); return true; }
     if (t.closest('[data-exopen]')) { dmHide(); openPick('ex', 0); return true; }
     return false;
   }
