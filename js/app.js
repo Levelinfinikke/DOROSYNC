@@ -3894,8 +3894,8 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     sub.style.paddingLeft = Math.round(x) + 'px';
   }
   { let w0 = window.innerWidth; addEventListener('resize', () => { if (window.innerWidth !== w0) { w0 = window.innerWidth; subUp(''); } subAlign(curGrp); }); } /* 주소창이 접히고 펴질 때(높이만 바뀜)는 닫지 않음 */
-  /* 휴대폰: 하단 메뉴의 싱크로·아레나를 누르면 그 탭 바로 위에 하위 탭이 세로로 뜸. 같은 탭을 다시 누르거나 바깥을 누르거나 화면을 밀면 닫힘 */
-  const MOB = matchMedia('(max-width:760px)'), SUBG = { main: 1, arena: 1 }; let subOn = '', subY = 0;
+  /* 휴대폰: 하단 메뉴의 싱크로를 누르면 그 탭 바로 위에 하위 탭이 세로로 뜸. 같은 탭을 다시 누르거나 바깥을 누르거나 화면을 밀면 닫힘 */
+  const MOB = matchMedia('(max-width:760px)'), SUBG = { main: 1 } /* 아레나는 화면 안에 탭이 있어 바로 들어감 */; let subOn = '', subY = 0;
   function subUp(grp) {
     subOn = MOB.matches && SUBG[grp] ? grp : ''; document.body.classList.toggle('subup', !!subOn);
     $$('#tabs button').forEach((b) => { if (SUBG[b.dataset.tab]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', String(b.dataset.tab === subOn)); } });
@@ -3974,6 +3974,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   document.addEventListener('click', (e) => { if (e.target.closest('.lb-rt')) { lbRk.t = 0; lbRk.j = null; lbRank(); return; } if (e.target.closest('.lb-rk')) return; /* 로비의 실시간 랭킹을 눌러서는 입장하지 않음 */ const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); showTab(g.dataset.go); window.scrollTo(0, 0); } });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('popstate', (e) => {
+    if (/^#arena-/.test(location.hash)) { window.doroShare = location.hash.slice(7); history.replaceState(null, '', '#arena'); showTab('arena'); window.doroArenaLoad().then(() => window.doroArena.share()).catch(() => {}); return; } /* 열려 있는 화면에 덱 링크를 붙여 넣음 */
     const h = (location.hash || '').slice(1) || 'main'; if (/^dorobl=/.test(h) || !(GRP[h] || document.getElementById('tab-' + h))) return;
     ['ar-pick', 'ar-sv', 'ar-help', 'fb-m'].forEach((id) => { const m = document.getElementById(id); if (m) m.hidden = true; });
     const on = showTab.nav, y = (e.state && +e.state.y) || 0; showTab.nav = false; try { showTab(h); } finally { showTab.nav = on; } window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 60);
@@ -5719,7 +5720,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   // 연동 창이 닫히면 1단계 표시를 새로 고침
   { const bm = $('#bl-modal'); if (bm) new MutationObserver(() => { const d = $('#wel'); if (d && !d.hidden && bm.hidden) { if (welStep === 0 && doroBL.data && !welLinked0) { welDir = 1; welStep = 1; } welRender(); } }).observe(bm, { attributes: true, attributeFilter: ['hidden'] }); }
   { let seen = false; try { seen = !!localStorage.getItem(WEL_KEY); } catch (e) { seen = true; } const go = () => welOpen(typeof doroBL !== 'undefined' && doroBL && doroBL.data ? 1 : 0); /* 니슬렁 주소(#game 등)로 처음 들어온 사람에게는 바로 띄우지 않고, 싱크로 탭을 눌렀을 때 띄움 */
-    if (!seen) { if (GRP[(location.hash || '').slice(1)] === 'game') showTab.welWait = go; else setTimeout(go, 400); } }
+    if (!seen && !window.doroShare) { if (GRP[(location.hash || '').slice(1)] === 'game') showTab.welWait = go; else setTimeout(go, 400); } }
   function jwChanged(sync) { save(); if (sync) { buildUser(); buildInc(); onChange(); } renderJwOut(); }
   document.addEventListener('change', (e) => {
     const t = e.target; if (!t.closest || !(t.closest('#tab-jw') || t.closest('#wel'))) return;
