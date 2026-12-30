@@ -1378,8 +1378,8 @@
   const CUPW = 0.7; let cupC = null, cupU = false; /* cupU = 지금 화면에 이 기록을 썼음(출처 표시) */
   function cup() {
     if (cupC) return cupC; const C = window.DORO_ARENA_CUP; if (!C) return (cupC = []);
-    const D = C.d.split(' ').map((x) => x.match(/.{4}/g).map((c) => (pickVariant(c) || {}).id)); const B0 = (C.b || '').split(' '), B = B0.length === C.r.split(' ').length ? B0.map((x) => (x === '-' ? null : +x)) : null; /* 미리 계산한 3버스트 시간 차(tools/arena/cup_burst.js) */ const M0 = (C.e || '').split(' '), MX = M0.length === C.r.split(' ').length ? M0 : null; /* 미리 계산한 점수(cup_mix.js) */
-    return (cupC = C.r.split(' ').map((x, i) => { const m = /^(\d+)\.(\d+)([wl])(\d*)\.(\d+)$/.exec(x); return { w: D[+m[1]], l: D[+m[2]], a: m[3], n: +m[4] || 1, cs: +m[5], t: 0, bd: B ? B[i] : undefined, mx: MX ? +MX[i] / 100 : undefined }; }).filter((r) => r.w.every(Boolean) && r.l.every(Boolean)));
+    const D = C.d.split(' ').map((x) => x.match(/.{4}/g).map((c) => (pickVariant(c) || {}).id)); const B0 = (C.b || '').split(' '), B = B0.length === C.r.split(' ').length ? B0.map((x) => (x === '-' ? null : +x)) : null; /* 미리 계산한 3버스트 시간 차(tools/arena/cup_burst.js) */
+    return (cupC = C.r.split(' ').map((x, i) => { const m = /^(\d+)\.(\d+)([wl])(\d*)\.(\d+)$/.exec(x); return { w: D[+m[1]], l: D[+m[2]], a: m[3], n: +m[4] || 1, cs: +m[5], t: 0, bd: B ? B[i] : undefined, i }; }).filter((r) => r.w.every(Boolean) && r.l.every(Boolean)));
   }
   let cupE = null; const cupX = () => cupE || (cupE = [].concat(...cup().map((r) => Array(r.n).fill(r)))); /* 한 판에 하나씩 */
   const nOf = (V) => V.reduce((a, x) => a + (x.r.n || 1), 0); /* 판 수 */
@@ -1708,17 +1708,11 @@
   /* 이 덱의 유형을 가장 잘 이긴 유형 한 줄(8판 이상) */
   function tyBest(Q) { const b = typeOf(Q); if (!b) return ''; const L = TYPES.filter((a) => a !== b).map((a) => [a, typeRec(a, b)]).filter(([, x]) => x[1] >= 8 && adj(x) >= 0.55).sort((p, q) => adj(q[1]) - adj(p[1]))[0]; return L ? '<p class="lg-ty">' + tyLine(L[0], b, L[1]) + '</p>' : ''; }
   /* ---------- 'A vs B' 붙여 보기 ----------
-     니케·덱 유형·유형끼리의 상성 + 3버스트가 켜지는 때의 차이로 본 확률에, 두 덱(비슷한 덱 포함)이 실제로 싸운 기록을 더함. 챔피언 아레나 기록도 배움(한 판을 0.7판으로).
-     3버스트 차이가 24프레임 이하이면 승률이 같아서(49%) 0으로 보고, 84프레임부터는 더 커지지 않음.
-     가려 둔 짝으로 시험(2026-12-30, 3084판): 이긴 쪽을 맞힌 비율 66.3% → 69.3%, 확률 오차 0.604 → 0.567. 80% 이상으로 나온 판은 87~95% 맞음 */
+     아래 vsModel 이 비슷한 대진의 기록에서 배운 확률. 두 덱(비슷한 덱 포함)이 실제로 싸운 기록도 그 안에서 함께 셈.
+     전투 흐름의 gap 은 3버스트 차이가 24프레임 이하이면 0으로 보고, 84프레임부터는 더 커지지 않음.
+시험(2026-12-30, 3193판, tools/arena/cup_gp.js): 무작위로 가린 판 71.0% → 73.1%, 다음 시즌 맞히기 69.5% → 70.5%(확률 오차 0.568 → 0.555). 80% 이상으로 나온 판은 83~95% 맞음. 같은 두 덱이 다시 싸우면 65%만 같은 결과라 한계는 약 78% */
   const VSN = ['공격', '방어']; let vsC = {};
-  /* 미리 배워 둔 점수(js/arena-cup.js 의 x, 만드는 법: tools/arena/cup_mix.js): 니케끼리의 상성(v), 같은 덱의 짝(c), 자리(q), 전투 흐름(x: 막을 스킬이 없는 일섬, 기절로 늦은 버스트 등),
-     뼈대끼리의 상성(d), 뼈대와 상대 니케의 상성(h), 기능끼리의 상성(t: 저격과 도발 등). 뼈대 = 자블 홍련처럼 자주 함께 쓰이는 3명(k). 승패는 보지 않고 편성만으로 찾음.
-     시험(2026-12-30, 3105판): 무작위로 가린 판 71.1%(확률 오차 0.552 → 0.547), 옛 시즌으로 배워 다음 시즌 맞히기 68.3% → 69.5%(0.570 → 0.568) */
-  let mxW = null; function mix() {
-    if (mxW) return mxW; const M = { v: new Map(), c: new Map(), q: new Map(), x: new Map(), d: new Map(), h: new Map(), t: new Map() }; ((window.DORO_ARENA_CUP || {}).x || '').split(' ').forEach((y) => { const i = y.lastIndexOf('='); if (i > 0) M[y[0]].set(y.slice(2, i), +y.slice(i + 1) / 100); }); return (mxW = M);
-  }
-  /* 전투 흐름을 숫자로: 앞 덱에 유리하면 +. 이름은 cup_mix.js 가 배울 때와 같아야 함 */
+  /* 전투 흐름을 숫자로: 앞 덱에 유리하면 +. 이름은 cup_gp.js 가 배울 때와 같아야 함 */
   function mixF(V) {
     const f = {}, ad = (k, g) => { f[k] = (f[k] || 0) + g; }; if (!V) return f; const n3 = [0, 1].map((s) => V.K.find((z) => z.s === s && z.n === 3 && z.k) || null), last = [0, 1].map((s) => V.K.reduce((a, z) => (z.s === s ? Math.max(a, z.f) : a), 0));
     if (last[0] && last[1]) ad('gap', bGap(last[1] - last[0]));
@@ -1735,31 +1729,79 @@
   const MXT = ['stun', 'inv', 'undy', 'dr', 'share', 'taunt', 'rev', 'hp', 'heal'];
   /* 공격 q를 상대가 어떻게 버티는지(h)와, 상대 3버스트보다 먼저인지(b) */
   const vsSee = (V, q) => { const m = V.meet(q), z = V.K.find((y) => y.s !== q.s && y.n === 3); return { m, z, h: m.all ? 'all' : m.once ? 'once' : m.one ? 'one' : m.cls ? 'cls' : m.soft ? 'soft' : m.self.length ? 'self' : 'none', b: !z || q.f + 20 < z.f }; };
-  const mixK = (D) => { const c = D.map(canon), L = c.map((x, i) => 'q:' + x + (i + 1)); c.forEach((x, i) => c.forEach((y, j) => { if (j > i) L.push('c:' + (x < y ? x + '+' + y : y + '+' + x)); })); return L; };
-  const mxD = new Map(), mxS = (D) => { const k = D.join(); let z = mxD.get(k); if (z === undefined) { const M = mix(); z = mixK(D).reduce((a, y) => a + (M[y[0]].get(y.slice(2)) || 0), 0); if (mxD.size > 20000) mxD.clear(); mxD.set(k, z); } return z; };
-  /* 덱의 뼈대(위에서부터 처음 맞는 것, 없으면 z)와 가진 기능 */
-  let mxC = null; const mxK = new Map(), mxI = (D) => { const k = D.join(); let o = mxK.get(k); if (o) return o; if (!mxC) mxC = ((window.DORO_ARENA_CUP || {}).k || '').split(' ').filter(Boolean).map((y) => cd(y.split('+').join(' '))); const c = D.map(canon), i = mxC.findIndex((t) => t.every((x) => c.indexOf(x) >= 0)), T = new Set(); D.forEach((x) => ((E.get(x) || {}).tg || []).forEach((t) => { if (t[0] !== 'gauge') T.add(t[0]); })); if (mxK.size > 20000) mxK.clear(); mxK.set(k, o = { i: i < 0 ? 'z' : 'k' + i, T: [...T] }); return o; };
-  /* 기능끼리의 상성은 자주 세므로 표로 만들어 둠 */
-  let mxT = null; const mxTT = (a, b) => { if (!mxT) { mxT = new Map(); mix().t.forEach((v, k) => { const [i, j] = k.split('>'); mxT.set(i + j, v); mxT.set(j + i, -v); }); } let z = 0; for (const i of a) for (const j of b) if (i !== j) z += mxT.get(i + j) || 0; return z; };
-  /* A = 공격, B = 방어일 때 A가 유리한 만큼 */
-  function mixS(A, B) {
-    const M = mix(); if (!M.v.size) return 0; let z = mxS(A) - mxS(B); const b = B.map(canon); A.forEach((x) => { const c = canon(x); b.forEach((e) => { if (c < e) z += M.v.get(c + '>' + e) || 0; else if (e < c) z -= M.v.get(e + '>' + c) || 0; }); }); { const p = mxI(A), q = mxI(B); if (p.i !== q.i) z += p.i < q.i ? M.d.get(p.i + '|' + q.i) || 0 : -(M.d.get(q.i + '|' + p.i) || 0); b.forEach((c) => { z += M.h.get(p.i + '>' + c) || 0; }); A.forEach((x) => { z -= M.h.get(q.i + '>' + canon(x)) || 0; }); z += mxTT(p.T, q.T); } const f = mixF(vsPlan(A, B)); for (const k in f) z += f[k] * (M.x.get(k) || 0); return z;
-  }
   /* 버스트를 쓰는 차례와 때만 필요할 때: 한 번 센 것은 다시 세지 않음. 자칼·홍련이 없으면 상대가 달라도 같음 */
   const btM = new Map(), btK = (D, foe, df) => { const k = D.join() + (df ? '/d' : '/a') + (foe && D.some((x) => { const n = E.get(x); return n && /^c(111|222)/.test(n.id); }) ? foe.join() : ''); let o = btM.get(k); if (o === undefined) { const x = burstTime(D, foe, df); if (btM.size > 20000) btM.clear(); btM.set(k, o = x && { full: x.full, cast: x.cast }); } return o; };
   const btEnd = (D, foe, df) => { const x = btK(D, foe, df); return !x ? null : x.cast.length ? x.cast[x.cast.length - 1].f : x.full + 88; };
   const NEARF = 9; /* 화면 글: 9f 차이까지만 '비슷한 때'(2026-12-30 사용자 결정). 아래 SAME은 이길 확률 계산용이라 따로 둠 */
   const SAME = 24, bGap = (d) => Math.sign(d) * Math.min(1, Math.max(0, Math.abs(d) - SAME) / 60);
-  function vsModel() {
-    const S = deckStats(); if (vsC.S === S && vsC.t === tierC) return vsC.f; const ix = new Map(), kind = [0, 1], F = [], G = [], O = [], M = new Map(), jk = (d) => d.some((x) => { const n = E.get(x); return n && /^c(111|222)/.test(n.id); });
-    const ti = (t) => { const r = rkOf(E.get(t)); return (4 - (r > 8 ? 5 : r)) / 4; }, id = (k, mk) => { let i = ix.get(k); if (i === undefined && mk) { ix.set(k, i = kind.length); kind.push(6); } return i; };
-    const be = (D, foe, df) => { const k = D.join() + df + (jk(D) ? foe.join() : ''); let f = M.get(k); if (f === undefined) M.set(k, f = btEnd(D, foe, df)); return f; };
-    const vec = (A, B, da, db, mk, bd) => { const v = new Map(), ad = (k, g) => { const i = id(k, mk); if (i !== undefined) v.set(i, (v.get(i) || 0) + g); }; let t = 0; [[A, 1], [B, -1]].forEach(([D, g]) => D.forEach((x) => { t += g * ti(x); ad(canon(x), g); }));
-      const p = (typeOf(A) || { id: 'etc' }).id, q = (typeOf(B) || { id: 'etc' }).id; if (p !== q) { ad('t:' + p, 1); ad('t:' + q, -1); if (p < q) ad('m:' + p + '|' + q, 1); else ad('m:' + q + '|' + p, -1); }
-      if (bd === undefined) { const a = be(A, B, da), b = be(B, A, db); bd = a === null || b === null ? null : b - a; } v.set(0, t); v.set(1, bd === null ? 0 : bGap(bd)); return [...v].filter((x) => x[1]); };
-    S.O.slice(-3000).concat(cup()).forEach((r) => { if (r.w.length === 5 && r.l.length === 5) { F.push(vec(r.w, r.l, r.a === 'l', r.a === 'w', 1, r.bd)); G.push((r.n || 1) * (r.cs ? CUPW : 1)); O.push(r.mx !== undefined ? r.mx : r.a === 'l' || (!r.a && setKey(r.l) < setKey(r.w)) ? -mixS(r.l, r.w) : mixS(r.w, r.l)); } });
-    const w = logit(F, kind.length, (i) => (i === 0 ? 0.02 : kind[i]), G, O); vsC = { S, t: tierC, f: (A, B) => 1 / (1 + Math.exp(-vec(A, B, false, true).reduce((z, [i, x]) => z + w[i] * x, mixS(A, B)))) }; return vsC.f;
+  /* ---------- 승부 예측 모델(가우시안 과정) ----------
+     '비슷한 대진은 비슷하게 끝난다'를 그대로 계산함. 두 대진이 닮은 정도(gpKer) = 같은 니케 수(q)·같은 자리(P)·같은 기능(G)·같은 덱 유형(y)·같은 뼈대(k)·버스트 차이·전투 흐름(mixF)을 정해 둔 비중(GPH)으로 더한 것.
+     기록 하나하나가 닮은 만큼 말을 보태고, 얼마나 보탤지(al)는 서로 겹치는 말을 빼고 정함(gpSolve). 챔피언 기록의 al 은 js/arena-cup.js 의 a 에 미리 계산해 두고(tools/arena/cup_gp.js), 우리 기록의 al 은 새 기록이 들어올 때마다 여기서 계산함.
+     우리 기록은 두 사람이 싸운 것이라 육성 차이가 섞여 있음 → 절반 무게(다른 사람들의 판을 가장 잘 맞힘). 새로 나온 니케 = 기록에 처음 나온 지 5시즌 이내(편성만 봄). */
+  const gpH = () => { const o = {}; ((window.DORO_ARENA_CUP || {}).h || '').split(' ').forEach((x) => { const [k, v] = x.split('='); if (k) o[k] = +v; }); return o; };
+  let gpI = null; const gpIx = () => {
+    if (gpI) return gpI; const c = new Map(), first = new Map(), tag = new Map(), C = cup(); Object.values(byId).forEach((n) => (n.tg || []).forEach((t) => { if (!tag.has(t[0])) tag.set(t[0], tag.size); })); let lo = 999, now = 0;
+    C.forEach((r) => { lo = Math.min(lo, r.cs); now = Math.max(now, r.cs); r.w.concat(r.l).forEach((x) => { const k = canon(x); if (!(first.get(k) <= r.cs)) first.set(k, r.cs); }); }); Object.keys(byId).forEach((id) => { const k = canon(id); if (!c.has(k)) c.set(k, c.size); });
+    const sk = ((window.DORO_ARENA_CUP || {}).k || '').split(' ').filter(Boolean).map((y) => cd(y.split('+').join(' '))), ty = new Map(TYPES.map((t, i) => [t.id, i])); return (gpI = { c, first, own: new Set(), tag, lo, now, sk, ty, N: c.size + 1, Y: TYPES.length, X: tag.size, S: sk.length });
+  };
+  const gpDk = new Map();
+  function gpDeck(D) { /* 덱의 특징. c 니케 번호, p 자리까지 */
+    const key = D.join(); let o = gpDk.get(key); if (o) return o; const I = gpIx(), k = D.map(canon), G = new Float64Array(I.X), t = typeOf(D); let T = 0, g = 0; D.forEach((x) => { const n = E.get(x), r = rkOf(n); T += (4 - (r > 8 ? 5 : r)) / 4; ((n || {}).tg || []).forEach((y) => { G[I.tag.get(y[0])] = 1; }); });
+    G.forEach((v) => { g += v; }); if (g) for (let i = 0; i < G.length; i++) G[i] /= Math.sqrt(g); const c = k.map((x) => { const i = I.c.get(x); return i === undefined ? I.N - 1 : i; }); o = { D, k, c, p: c.map((x, i) => x * 5 + i), G, T, y: t ? I.ty.get(t.id) : -1, s: I.sk.findIndex((z) => z.every((x) => k.indexOf(x) >= 0)), id: c.join() }; if (gpDk.size > 6000) gpDk.clear(); gpDk.set(key, o); return o;
   }
+  const gpNew = (o, s) => { const I = gpIx(); let n = 0; o.k.forEach((x) => { const f = I.first.has(x) ? I.first.get(x) : I.own.has(x) ? I.now : 0; if (f > I.lo && s - f <= 5) n++; }); return n; };
+  /* 대진 하나: w 가 l 보다 유리한 쪽으로 셈. da·db = 그 덱이 방어 쪽인지 */
+  function gpRow(w, l, da, db, bd, cs, F, flip) {
+    const A = gpDeck(w), B = gpDeck(l), I = gpIx(); if (bd === undefined) { const a = btEnd(w, l, da), b = btEnd(l, w, db); bd = a === null || b === null ? null : b - a; }
+    if (F === undefined) { F = mixF(flip ? vsPlan(l, w) : vsPlan(w, l)); if (flip) for (const k in F) F[k] = -F[k]; } return { A, B, T: A.T - B.T, b: bd ? Math.tanh(bd / 40) : 0, n: gpNew(A, cs || I.now) - gpNew(B, cs || I.now), F, cs };
+  }
+  const gpOf = (r) => { r.w.concat(r.l).forEach((x) => gpIx().own.add(canon(x))); const f = r.a === 'l' || (!r.a && setKey(r.l) < setKey(r.w)); return gpRow(r.w, r.l, r.a === 'l', r.a === 'w', r.bd, r.cs, undefined, f); };
+  const gpXw = (H, k) => (k.slice(0, 3) === 'sk-' ? H.sk : H.x), gpM = (Y, a, b) => (a < 0 ? Y : a) * (Y + 1) + (b < 0 ? Y : b);
+  /* 두 대진이 닮은 정도 */
+  function gpKer(H, i, j) {
+    const ov = (a, b) => { let n = 0; for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) if (a.c[x] === b.c[y]) { n++; break; } return n / 5; }, po = (a, b) => { let n = 0; for (let x = 0; x < 5; x++) if (a.p[x] === b.p[x]) n++; return n / 5; }, ga = (a, b) => { let z = 0; for (let x = 0; x < a.G.length; x++) z += a.G[x] * b.G[x]; return z; };
+    const t = (a, b) => { const q = ov(a, b), P = po(a, b), G = ga(a, b), Y = a.y >= 0 && a.y === b.y ? 1 : 0, S = a.s >= 0 && a.s === b.s ? 1 : 0, q2 = q * q; return { q, q2, P, G, Y, w: H.p12 * q2 + H.p13 * q2 * q2 * q + H.ga * G + H.yq * Y + H.sq * S, s: H.quad * q2 + H.pos * P + H.posq * P * P }; };
+    const a = t(i.A, j.A), b = t(i.B, j.B), c = t(i.A, j.B), d = t(i.B, j.A), pr = (x, y) => x.q * y.w + x.w * y.q + H.p22 * x.q2 * y.q2 + H.gp * x.G * y.G + H.yg * (x.Y * y.G + x.G * y.Y) + H.pp * x.P * y.P;
+    let z = a.s + b.s - c.s - d.s + pr(a, b) - pr(c, d) + i.b * j.b * (H.bt + H.yb * (a.Y + b.Y + c.Y + d.Y)) + H.T * i.T * j.T + H.n5 * i.n * j.n;
+    if (i.A.y !== i.B.y && j.A.y !== j.B.y) { if (i.A.y === j.A.y && i.B.y === j.B.y) z += H.m; else if (i.A.y === j.B.y && i.B.y === j.A.y) z -= H.m; } for (const k in i.F) { const y = j.F[k]; if (y) z += gpXw(H, k) * i.F[k] * y; } return z;
+  }
+  /* al 구하기: al = 무게 × (1 − 이길 확률)이 되도록 뉴턴법 + 켤레 기울기로 맞춤. K 는 다 채운 표, f0 = 다른 기록이 이미 말한 만큼 */
+  function gpSolve(K, g, f0) {
+    const n = g.length, F = () => new Float64Array(n), b0 = f0 || F(), mul = (v, o) => { for (let i = 0, r = 0; i < n; i++, r += n) { let z = 0; for (let j = 0; j < n; j++) z += K[r + j] * v[j]; o[i] = z; } return o; }, dot = (a, b) => { let z = 0; for (let i = 0; i < n; i++) z += a[i] * b[i]; return z; };
+    let al = F(), Ka = F(); const val = (a, k) => { let z = -0.5 * dot(a, k); for (let i = 0; i < n; i++) { const f = b0[i] + k[i]; z -= g[i] * (f > 0 ? Math.log1p(Math.exp(-f)) : Math.log1p(Math.exp(f)) - f); } return z; }; let ob = val(al, Ka);
+    for (let it = 0; it < 25; it++) {
+      const w = F(), r = F(), x = F(), q = F(), t = F(); let e = 0; for (let i = 0; i < n; i++) { const p = 1 / (1 + Math.exp(-(b0[i] + Ka[i]))), z = g[i] * (1 - p) - al[i]; e = Math.max(e, Math.abs(z)); w[i] = Math.sqrt(g[i] * p * (1 - p) + 1e-9); r[i] = z / w[i]; } if (e < 1e-5) break;
+      const d = Float64Array.from(r); let rr = dot(r, r); const r0 = rr; for (let c = 0; c < 300 && rr > r0 * 1e-10; c++) { for (let i = 0; i < n; i++) t[i] = w[i] * d[i]; mul(t, q); for (let i = 0; i < n; i++) q[i] = d[i] + w[i] * q[i]; const a = rr / dot(d, q); for (let i = 0; i < n; i++) { x[i] += a * d[i]; r[i] -= a * q[i]; } const n2 = dot(r, r), y = n2 / rr; rr = n2; for (let i = 0; i < n; i++) d[i] = r[i] + y * d[i]; }
+      const da = x.map((v, i) => v * w[i]), Kd = mul(da, F()); let st = 1; for (;;) { const a2 = al.map((v, i) => v + st * da[i]), k2 = Ka.map((v, i) => v + st * Kd[i]), o = val(a2, k2); if (o >= ob - 1e-9 || st < 1e-3) { al = a2; Ka = k2; ob = o; break; } st /= 2; }
+    } return al;
+  }
+  const gpMat = (H, L, ex) => { const n = L.length, K = new Float32Array(n * n); for (let i = 0; i < n; i++) for (let j = i; j < n; j++) K[i * n + j] = K[j * n + i] = gpKer(H, L[i], L[j]) + (ex ? ex(L[i], L[j]) : 0); return K; };
+  /* 기록과 al 을 표로 모음 → 예측 한 번이 기록 수와 거의 상관없이 빨라짐. pre = 전투 흐름처럼 미리 더해 둔 것 */
+  function gpMake(H) {
+    const I = gpIx(), { N, X, Y, S } = I, P = N * 5, dk = new Map(), DL = [], R = [], qg = new Float64Array(N * X), qy = new Float64Array(N * Y), qs = new Float64Array(N * S), yg = new Float64Array(Y * X), gg = new Float64Array(X * X), pp = new Map(), M = new Float64Array((Y + 1) * (Y + 1)), yb = new Float64Array(Y), wx = {}; let wT = 0, wb = 0, wn = 0, ver = 0;
+    const did = (d) => { let i = dk.get(d.id); if (i === undefined) { dk.set(d.id, i = DL.length); DL.push(d); } return i; };
+    const add = (L, al, noF) => { L.forEach((r, n) => { const a = al[n]; if (!a) return; const { A, B } = r; R.push([did(A), did(B), a]); [[A, B, a], [B, A, -a]].forEach(([u, v, e]) => {
+      u.c.forEach((c) => { for (let t = 0; t < X; t++) qg[c * X + t] += e * v.G[t] / 5; if (v.y >= 0) qy[c * Y + v.y] += e / 5; if (v.s >= 0) qs[c * S + v.s] += e / 5; }); for (let t = 0; t < X; t++) { if (!u.G[t]) continue; for (let y = 0; y < X; y++) gg[t * X + y] += e * u.G[t] * v.G[y]; } if (u.y >= 0) for (let t = 0; t < X; t++) yg[u.y * X + t] += e * v.G[t];
+      u.p.forEach((x) => v.p.forEach((y) => { const k = x * P + y; pp.set(k, (pp.get(k) || 0) + e / 25); })); if (A.y !== B.y) M[gpM(Y, u.y, v.y)] += e * H.m; }); [A, B].forEach((u) => { if (u.y >= 0) yb[u.y] += a * r.b * H.yb; }); wT += a * r.T * H.T; wb += a * r.b * H.bt; wn += a * r.n * H.n5; if (!noF) for (const k in r.F) wx[k] = (wx[k] || 0) + a * r.F[k] * gpXw(H, k); }); ver++; };
+    const st = new Map(), side = (d) => { let o = st.get(d.id); if (o && o.ver === ver) return o; const n = DL.length, u = new Uint8Array(N), q2 = new Float32Array(n), V = new Float32Array(n), nl = new Float64Array(n), T = new Float64Array(N); let s = 0; d.c.forEach((c) => { u[c] = 1; }); const ps = new Float64Array(n);
+      for (let i = 0; i < n; i++) { const e = DL[i], c = e.c, q = (u[c[0]] + u[c[1]] + u[c[2]] + u[c[3]] + u[c[4]]) / 5; let p = 0; for (let x = 0; x < 5; x++) if (e.p[x] === d.p[x]) p++; p /= 5; const w = q * q; q2[i] = w; nl[i] = H.p12 * w + H.p13 * w * w * q; ps[i] = H.quad * w + H.pos * p + H.posq * p * p; }
+      for (let i = 0; i < R.length; i++) { const r = R[i], w = r[0], l = r[1], a = r[2]; s += a * (ps[w] - ps[l]); V[w] += a * q2[l]; V[l] -= a * q2[w]; const x = a * nl[l] / 5, y = a * nl[w] / 5, cw = DL[w].c, cl = DL[l].c; if (x) for (let k = 0; k < 5; k++) T[cw[k]] += x; if (y) for (let k = 0; k < 5; k++) T[cl[k]] -= y; }
+      o = { ver, s, q2, V, T }; if (st.size > 1500) st.clear(); st.set(d.id, o); return o; };
+    const half = (u, v, z) => { let a = 0; const { c } = u, G = v.G; for (let i = 0; i < 5; i++) { const k = c[i]; a += z.T[k]; let e = 0; for (let t = 0; t < X; t++) e += qg[k * X + t] * G[t]; a += H.ga * e; if (v.y >= 0) a += H.yq * qy[k * Y + v.y]; if (v.s >= 0) a += H.sq * qs[k * S + v.s]; } if (u.y >= 0) { let e = 0; for (let t = 0; t < X; t++) e += yg[u.y * X + t] * G[t]; a += H.yg * e; } return a; };
+    const score = (r) => { const { A, B } = r, x = side(A), y = side(B); let z = x.s - y.s + half(A, B, y) - half(B, A, x), e = 0; for (let i = 0; i < x.q2.length; i++) e += x.q2[i] * y.V[i]; z += H.p22 * e; e = 0; for (let t = 0; t < X; t++) if (A.G[t]) { let g = 0; for (let v = 0; v < X; v++) g += gg[t * X + v] * B.G[v]; e += A.G[t] * g; } z += H.gp * e; e = 0; A.p.forEach((a) => B.p.forEach((b) => { e += pp.get(a * P + b) || 0; })); z += H.pp * e;
+      if (A.y !== B.y) z += M[gpM(Y, A.y, B.y)]; z += r.b * (wb + (A.y >= 0 ? yb[A.y] : 0) + (B.y >= 0 ? yb[B.y] : 0)) + wT * r.T + wn * r.n; for (const k in r.F) z += (wx[k] || 0) * r.F[k]; return z; };
+    return { add, score, wx };
+  }
+  const GPN = 1200; /* 우리 기록은 최근 이만큼만 배움 */
+  function vsModel() {
+    const S = deckStats(); if (vsC.S === S && vsC.t === tierC) return vsC.f; if (vsC.t !== tierC) { gpDk.clear(); gpB = null; } const H = gpH(), C = window.DORO_ARENA_CUP || {}, memo = new Map();
+    /* 챔피언 기록은 한 번만 표로 만들고, 우리 기록은 바뀔 때마다 그 위에 더함 */
+    if (!gpB) { const L = cup(), a = (C.a || '').split(' ').map((x) => +x / 1000); gpB = { L: L.map((r) => gpRow(r.w, r.l, false, false, r.bd === undefined ? null : r.bd, r.cs, {})), a: L.map((r) => a[r.i] || 0) }; }
+    const M = gpMake(H); M.add(gpB.L, gpB.a, true); (C.x || '').split(' ').forEach((y) => { const [k, v] = y.split('='); if (v) M.wx[k] = +v / 1000; });
+    const O = S.O.filter((r) => r.w.length === 5 && r.l.length === 5).slice(0, GPN), Q = O.map((r) => { let o = gpO.get(r); if (!o) gpO.set(r, o = gpOf(r)); return o; }); if (H.w && Q.length) M.add(Q, gpSolve(gpMat(H, Q), O.map((r) => (r.n || 1) * H.w * H.own), Q.map(M.score)));
+    vsC = { S, t: tierC, M, f: (A, B) => { const k = A.join() + '>' + B.join(); let p = memo.get(k); if (p === undefined) { p = 1 / (1 + Math.exp(-M.score(gpRow(A, B, false, true)))); if (memo.size > 30000) memo.clear(); memo.set(k, p); } return p; } }; return vsC.f;
+  }
+  let gpB = null; const gpO = new WeakMap();
   /* 상대 B와 3명 이상 겹치는 기록만 미리 골라 둠(같은 상대에게 여러 덱을 대 볼 때 빠르게) */
   const ovN = (x, d) => x.reduce((n, c) => n + d.includes(c), 0), OVW = [0, 0, 0, 0.1, 0.3, 1];
   /* 덱 b 와 몇 명이 같은지 세는 함수(기록의 니케는 번호 wi·li 로 적어 둠) */
@@ -1771,13 +1813,13 @@
   function vsCalc(A, B) {
     const a = A.map(canon), o = { W: 0, L: 0, w: [0, 0], l: [0, 0] }; if (cup().length) cupU = true;
     if (setKey(A) !== setKey(B)) vsNear(B).forEach(([r, p, q]) => { const x = p && OVW[ovN(a, r.w)] * p, y = q && OVW[ovN(a, r.l)] * q; if (!x && !y) return; o.W += (x === 1 ? 0.5 : x) * r.g; o.L += (y === 1 ? 0.5 : y) * r.g; /* 같은 두 덱이 다시 싸워도 같은 결과는 69%뿐이라 절반만 셈 */ if (x > y) o.w[x === 1 ? 0 : 1] += x >= 0.09 ? r.n : 0; else if (y) o.l[y === 1 ? 0 : 1] += y >= 0.09 ? r.n : 0; });
-    o.p = Math.min(0.97, Math.max(0.03, (o.W + 3 * vsModel()(A, B)) / (o.W + o.L + 3))); return o;
+    o.p = Math.min(0.97, Math.max(0.03, vsModel()(A, B))); return o; /* 싸운 기록은 vsModel 이 이미 셌으므로 더하지 않음 */
   }
   function vsP(A, D) {
     const d = D.map(canon); let W = 0, L = 0; if (setKey(A) !== setKey(D)) { const R = vsNear(A), nn = vsU(d); R.forEach(([r, p, q]) => { const x = q && OVW[nn(r.li)] * q, y = p && OVW[nn(r.wi)] * p; if (!x && !y) return; W += (x === 1 ? 0.5 : x) * r.g; L += (y === 1 ? 0.5 : y) * r.g; }); }
-    return { W, L, p: Math.min(0.97, Math.max(0.03, (W + 3 * vsModel()(A, D)) / (W + L + 3))) };
+    return { W, L, p: Math.min(0.97, Math.max(0.03, vsModel()(A, D))) };
   }
-  /* 공격 덱의 니케 한 명을 바꿔 이길 확률이 가장 많이 오르는 것. 10%p 이상 오를 때만: 가려 둔 기록에서 한 명만 다른 두 덱 중 이긴 쪽을 맞힌 비율이 10%p 미만 60%, 10%p 이상 70%, 20%p 이상 86%(2026-12-30, 5번 시험) */
+  /* 공격 덱의 니케 한 명을 바꿔 이길 확률이 가장 많이 오르는 것. 10%p 이상 오를 때만: 가려 둔 기록에서 한 명만 다른 두 덱 중 이긴 쪽을 맞힌 비율이 10%p 미만 54%, 10~20%p 67%, 20%p 이상 76%(2026-12-30, 1,350쌍) */
   function vsSwap(A, B, p) {
     const S = deckStats(), a = A.map(canon), n0 = lacks(A).length, tg = (x) => tgOf(x).map((t) => t[0]), b0 = btEnd(A, B, false), co = (x, y) => { const q = S.co.get(x < y ? x + '|' + y : y + '|' + x); return q ? q[1] : 0; }; let best = null;
     const all = [...S.nk.entries()].filter(([c, o]) => o.n >= 8 && a.indexOf(c) < 0).map(([c, o]) => [c, o.id, E.get(o.id)]).filter((x) => x[2]);
