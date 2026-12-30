@@ -3841,11 +3841,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   function pkList() {
     const d = doroBL.data; if (!d) return [];
     const only = $('#pk-oc').checked;
-    const q = (($('#pk-q') || {}).value || '').replace(/\s+/g, '').toLowerCase();
-    const CH = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-    const cho = (t) => t.replace(/[가-힣]/g, (c) => CH[Math.floor((c.charCodeAt(0) - 44032) / 588)]);
-    const isCho = q && /^[ㄱ-ㅎ]+$/.test(q);
-    const hit = (n) => { if (!q) return true; const nm = BL_NM(n).replace(/\s+/g, '').toLowerCase(); return isCho ? cho(nm).includes(q) : nm.includes(q); };
+    const q = (($('#pk-q') || {}).value || '').trim(), hit = (n) => !q || window.doroNm(BL_NM(n), q);
     return d.nikkes.filter((n) => hit(n) && (!only || BLP.some(([p]) => (n.parts[p] || []).some((v) => v > 0)))).sort((a, b) => b.combat - a.combat);
   }
   function renderPick() {
@@ -4670,7 +4666,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         it('방덱 순위', '방어 기록이 2판 이상인 덱을 (막은 판 + 1) ÷ (전체 판 + 3) 순으로 정렬합니다.'),
         it('스레나 방덱 추천', '챔피언 아레나가 아닌 전투에서 막은 적이 있는 덱 중, 그 전투의 공격 덱들을 막을 가능성의 합이 가장 높고 니케가 겹치지 않는 3덱입니다. 막을 가능성은 니케 성능·버스트 시간·실제 방어 결과로 계산합니다. 따로 모은 방덱 10세트도 같은 방식으로 계산해, 쓸 수 있는 세트 중 점수가 높은 것부터 보여 줍니다. 이 세트는 전투 기록이 아니므로 판 수와 승률에는 넣지 않습니다.'),
         it('챔레나 방덱 추천', '니케가 하나도 겹치지 않는 5덱 묶음을, 쓸 수 없는 니케가 적은 것부터 방덱 순위 점수의 합이 높은 순으로 최대 10개까지 보여 줍니다.'),
-        it('방덱 탭', '뚫린 방덱의 니케를 조금만 바꿔서, 같은 공격덱을 과반수 막을 확률을 높입니다. 상대는 내 덱을 보고 공격덱을 고르므로, 확률은 상대가 가장 유리하게 붙였을 때로 계산합니다. 새 니케는 바꿀 니케와 버스트 단계가 같고 하는 일이 하나 이상 겹치는 니케만 쓰며, 버스트가 9f 넘게 늦어지면 뺍니다. 뚫린 덱의 니케는 막을 확률이 10%p 이상 오를 때만 바꾸고, 안 뚫린 덱은 니케를 빌려줄 때만 바꿉니다. 상대 덱을 넣지 않으면 그 덱을 이긴 기록이 많은 덱 3개로 추정합니다. 방금 진 상대에게는 같은 덱이 다시 질 확률을 더 높게 봅니다.'),
+        it('방어 탭', '뚫린 방덱의 니케를 조금만 바꿔서, 같은 공격덱을 과반수 막을 확률을 높입니다. 검색창에는 \'내 방덱 vs 상대 덱\'을 이어서 쓰거나, 내 방덱을 모두 쓰고 vs 뒤에 상대 덱을 모두 써도 됩니다. 상대는 내 덱을 보고 공격덱을 고르므로, 확률은 상대가 가장 유리하게 붙였을 때로 계산합니다. 새 니케는 바꿀 니케와 버스트 단계가 같고 하는 일이 하나 이상 겹치는 니케만 쓰며, 버스트가 9f 넘게 늦어지면 뺍니다. 뚫린 덱의 니케는 막을 확률이 10%p 이상 오를 때만 바꾸고, 안 뚫린 덱은 니케를 빌려줄 때만 바꿉니다. 상대가 못 뚫은 덱도 넣고 막음으로 두면, 니케를 바꾼 뒤 그 덱에 새로 뚫릴 확률까지 함께 계산합니다. 상대 덱을 넣지 않으면 그 덱을 이긴 기록이 많은 덱 3개로 추정합니다. 방금 진 상대에게는 같은 덱이 다시 질 확률을 더 높게 봅니다.'),
         it('내 니케로 추천', '연동했으면 가진 니케로 만들 수 있는 묶음을 먼저 찾습니다.'),
       ])
       + sec('티어와 승률', [
@@ -4687,7 +4683,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
         it('버스트가 켜지는 시점', '게이지가 찬 뒤 공격은 24프레임, 방어는 26프레임 뒤에 1버스트, 이후 단계마다 32프레임 뒤입니다. 단계마다 왼쪽 니케가 먼저 쓰고, 레드 후드는 1·2·3버스트를 모두 쓸 수 있습니다.'),
         it('자칼 · 홍련', '맞아서 채우는 게이지도 넣기 때문에 상대 덱에 따라 시점이 달라집니다.'),
         it('RL', '런처를 몇 번 쏠 때 게이지가 차는지로 나타낸 빠르기입니다. 2RL이 3RL보다 빠릅니다.'),
-        '검색 탭에서는 검색한 덱이 방어, 이기는 덱이 공격입니다. 티어 탭에서는 고른 공격·방어를 따릅니다.',
+        '공격 탭에서는 검색한 덱이 방어, 이기는 덱이 공격입니다. 티어 탭에서는 고른 공격·방어를 따릅니다.',
       ])
       + sec('덱 태그', [
         '덱의 핵심 효과를 최대 4개까지 보여 줍니다. 기절·일섬 같은 특수 효과가 먼저이고, 체력 태그는 다른 태그가 2개보다 적을 때만 넣습니다.',
@@ -5148,7 +5144,10 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* 초성 검색 */
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const choOf = (ch) => { const c = ch.charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; };
-  function trMatch(name, q) {
+  /* 자판이 한 글자로 붙인 초성(ㅀ = ㄹㅎ)은 풀어서 찾음. 띄어 쓴 이름은 낱말 앞글자로도 찾음(레드 후드 = 레후 = ㄹㅎ) */
+  const JS2 = { ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄶ: 'ㄴㅎ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ', ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅀ: 'ㄹㅎ', ㅄ: 'ㅂㅅ' };
+  const trMatch = window.doroNm = (name, q) => { q = q.replace(/[ㄳㄵㄶㄺ-ㅀㅄ]/g, (c) => JS2[c]); const w = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean); return trHit(name, q) || (w.length > 1 && q.trim().length > 1 && trHit(w.map((x) => x[0]).join(''), q)); };
+  function trHit(name, q) {
     const a = name.replace(/\s+/g, '').toLowerCase(), b = q.replace(/\s+/g, '').toLowerCase(); if (!b) return true;
     if (a.includes(b)) return true;
     for (let i = 0; i + b.length <= a.length; i++) {
