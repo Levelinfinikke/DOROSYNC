@@ -1686,7 +1686,7 @@
   function recsFor(Q, all) { /* 추천 후보 */
     const seen = new Set(), out = [];
     counters(Q).some((c) => { const k = setKey(c.deck); if (seen.has(k)) return false; seen.add(k); c.src.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const x = { deck: c.deck, c, no: lacks(c.deck) }; x.p = winQ(x, Q); out.push(x); return out.length >= 80; });
-    wideFor(Q, seen).forEach((x) => out.push(x)); const ok = Q.length === 5 && RSA && RSA.lost.size ? out.filter((x) => !rsLost(x.deck, Q)) : out; return (ok.length ? ok : out).sort((a, b) => a.no.length - b.no.length || b.p - a.p) /* 없거나 안 키운 니케가 적은 덱 → 이길 확률. '직접 이긴 덱 먼저'는 뺌: 판 단위로 가린 시험에서 위 10%의 실제 승률이 확률순 94%, 직접 먼저 80%(tools/arena/knowledge/test/direct.js) */
+    wideFor(Q, seen).forEach((x) => out.push(x)); const ok = Q.length === 5 && RSA && RSA.lost.size ? out.filter((x) => !rsLost(x.deck, Q)) : out; return smTop(ok.length ? ok : out, Q, (a, b) => a.no.length - b.no.length || b.p - a.p) /* 없거나 안 키운 니케가 적은 덱 → 이길 확률. '직접 이긴 덱 먼저'는 뺌: 판 단위로 가린 시험에서 위 10%의 실제 승률이 확률순 94%, 직접 먼저 80%(tools/arena/knowledge/test/direct.js) */
       .filter((x, i) => all || i < 12 || x.c.w[0] > x.c.l[0]);
   }
   const noHtml = (L) => { const X = exSet(), f = (t, M) => (M.length ? '<span class="lg-est">' + t + ': ' + esc(M.map(nameOf).join(', ')) + '</span>' : ''); return f('안 키움', L.filter((x) => X.has(canon(x)))) + f('미보유', L.filter((x) => !X.has(canon(x)))); };
@@ -1749,7 +1749,7 @@
   }
   /* 이 상대를 이길 가능성. 상대 5명을 다 알면 vs와 같은 계산, 모르면 두 덱의 점수 차이로 본 확률에서 시작해 이 상대(비슷한 덱 포함)와 싸운 기록만큼 옮김.
      가려 둔 판으로 시험(2026-12-30, 후보 약 900개): 계산이 높게 본 1/3의 실제 승률이 이긴 비율 순 71~75% → 86~88% */
-  const winQ = (x, Q) => { if (Q.length === 5 && x.deck.length === 5) return vsCalc(x.deck, Q).p; const f = power(); return (x.c.W + 3 / (1 + Math.exp(f(Q) - f(x.deck)))) / (x.c.W + x.c.L + 3); };
+  const winQ = (x, Q) => { if (Q.length === 5 && x.deck.length === 5) { if (cup().length) cupU = true; return clampP(vsModel()(x.deck, Q)); } const f = power(); return (x.c.W + 3 / (1 + Math.exp(f(Q) - f(x.deck)))) / (x.c.W + x.c.L + 3); };
   /* ---------- 덱 유형 ----------
      js/arena-notes.js 의 DORO_ARENA_TIPS.types. 위에서부터 먼저 맞는 유형 하나. 없으면 null */
   const TIP = window.DORO_ARENA_TIPS || {}, tipL = (k) => (TIP[k] || '').trim().split('\n').filter(Boolean).map((l) => l.split('|')), cd = (x) => (x ? x.split(' ').map((c) => (c[0] === 'c' ? c : 'c' + c)) : []);
@@ -1871,6 +1871,16 @@
     const O = RSA.L.concat(S.O.filter((r) => r.w.length === 5 && r.l.length === 5)).slice(0, GPN), Q = O.map((r) => { let o = gpO.get(r); if (!o) gpO.set(r, o = gpOf(r)); return o; }); if (H.w && Q.length) M.add(Q, gpSolve(gpMat(H, Q), O.map((r) => (r.n || 1) * H.w * H.own), Q.map(M.score)));
     vsC = { S, t: tierC, R: RSA, M, f: (A, B) => { const k = A.join() + '>' + B.join(); let p = memo.get(k); if (p === undefined) { const r = gpRow(A, B, false, true); p = 1 / (1 + Math.exp(-M.score(r) * gpSure(Math.min(M.know(r.A), M.know(r.B))))); if (memo.size > 30000) memo.clear(); memo.set(k, p); } return p; } }; return vsC.f;
   }
+  /* 전투 시뮬레이션(js/arena-sim.js)을 더한 이길 확률. m = 육성 차이를 조금씩 바꿔 3번 싸운 뒤 남은 체력 비율의 차이(-1~1).
+     c = 가장 덜 나온 니케의 판 수로 본 믿음(0~1). 기록이 많으면 기록 0.95 + 시뮬레이션 0.4, 처음 보는 니케가 끼면 0.62 + 1.1
+     시험(2026-12-31, 확률 오차): 무작위로 가린 판 0.540 → 0.537, 다음 시즌 0.555 → 0.549(적중 70.5% → 71.5%), 니케 하나를 통째로 가린 판 0.597 → 0.571(적중 68.6% → 70.9%). 기록이 많은 상대의 2승전략 실제 승률은 85~86%로 그대로 */
+  let smX, smM = new Map(), smR = 0; const smLog = (p) => Math.log(p / (1 - p)), smGet = () => (smX === undefined ? (smX = window.DORO_ARENA_SIM ? window.DORO_ARENA_SIM({ E, canon, shots, first: btK, tgOf }) : null) : smX);
+  function smOf(A, B) { const k = A.join() + '>' + B.join() + smR; let m = smM.get(k); if (m === undefined) { const S = smGet(), g = 1 + smR, o = S && S.odds(A, B, { n: 3, r: g }); m = o ? o.m : null; if (smM.size > 6000) smM.clear(); smM.set(k, m); } return m; }
+  const smHas = (A, B) => smM.has(A.join() + '>' + B.join() + smR), smC = (A, B) => { const N = deckStats().nk; let n = 1e9; A.concat(B).forEach((x) => { n = Math.min(n, (N.get(canon(x)) || { n: 0 }).n); }); return n / (n + 30); };
+  const smMix = (z, m, c) => (m === null ? z : z * (0.62 + 0.33 * c) + m * (1.1 - 0.7 * c));
+  function vsFull(A, B) { const p = vsModel()(A, B); if (A.length !== 5 || B.length !== 5 || !A.concat(B).every((x) => E.get(x))) return p; const m = smOf(A, B); if (m === null) return p; return 1 / (1 + Math.exp(-smMix(smLog(p), m, smC(A, B)))); }
+  /* 후보를 확률순으로 세울 때: 위 12개가 모두 시뮬레이션을 거칠 때까지 위에서부터 다시 계산함(많아야 28번) */
+  function smTop(L, Q, sort) { L.sort(sort); if (Q.length !== 5) return L; let n = 0; for (let i = 0; i < Math.min(12, L.length) && n < 28;) { const x = L[i]; if (x.sm === smR || x.deck.length !== 5) { i++; continue; } if (!smHas(x.deck, Q)) n++; x.sm = smR; x.p = clampP(vsFull(x.deck, Q)); L.sort(sort); i = 0; } return L; }
   let gpB = null, gpL = null; const gpO = new WeakMap();
   /* 상대 B와 3명 이상 겹치는 기록만 미리 골라 둠(같은 상대에게 여러 덱을 대 볼 때 빠르게) */
   const ovN = (x, d) => x.reduce((n, c) => n + d.includes(c), 0), OVW = [0, 0, 0, 0.1, 0.3, 1];
@@ -1883,7 +1893,7 @@
   function vsCalc(A, B) {
     const a = A.map(canon), o = { W: 0, L: 0, w: [0, 0], l: [0, 0] }; if (cup().length) cupU = true;
     if (setKey(A) !== setKey(B)) vsNear(B).forEach(([r, p, q]) => { const x = p && OVW[ovN(a, r.w)] * p, y = q && OVW[ovN(a, r.l)] * q; if (!x && !y) return; o.W += (x === 1 ? 0.5 : x) * r.g; o.L += (y === 1 ? 0.5 : y) * r.g; /* 같은 두 덱이 다시 싸워도 같은 결과는 69%뿐이라 절반만 셈 */ if (x > y) o.w[x === 1 ? 0 : 1] += x >= 0.09 ? r.n : 0; else if (y) o.l[y === 1 ? 0 : 1] += y >= 0.09 ? r.n : 0; });
-    o.p = clampP(vsModel()(A, B)); return o; /* 싸운 기록은 vsModel 이 이미 셌으므로 더하지 않음 */
+    o.p = clampP(vsFull(A, B)); return o; /* 싸운 기록은 vsModel 이 이미 셌으므로 더하지 않음 */
   }
   function vsP(A, D) {
     const d = D.map(canon); let W = 0, L = 0; if (setKey(A) !== setKey(D)) { const R = vsNear(A), nn = vsU(d); R.forEach(([r, p, q]) => { const x = q && OVW[nn(r.li)] * q, y = p && OVW[nn(r.wi)] * p; if (!x && !y) return; W += (x === 1 ? 0.5 : x) * r.g; L += (y === 1 ? 0.5 : y) * r.g; }); }
@@ -1891,11 +1901,13 @@
   }
   /* 공격 덱의 니케 한 명을 바꿔 이길 확률이 가장 많이 오르는 것. 10%p 이상 오를 때만: 가려 둔 기록에서 한 명만 다른 두 덱 중 이긴 쪽을 맞힌 비율이 10%p 미만 54%, 10~20%p 67%, 20%p 이상 76%(2026-12-30, 1,350쌍) */
   function vsSwap(A, B, p) {
-    const S = deckStats(), a = A.map(canon), n0 = lacks(A).length, tg = (x) => tgOf(x).map((t) => t[0]), b0 = btEnd(A, B, false), co = (x, y) => { const q = S.co.get(x < y ? x + '|' + y : y + '|' + x); return q ? q[1] : 0; }; let best = null;
+    const S = deckStats(), a = A.map(canon), n0 = lacks(A).length, tg = (x) => tgOf(x).map((t) => t[0]), b0 = btEnd(A, B, false), co = (x, y) => { const q = S.co.get(x < y ? x + '|' + y : y + '|' + x); return q ? q[1] : 0; }, V = vsModel(), q0 = V(A, B), C = []; let best = null;
     const all = [...S.nk.entries()].filter(([c, o]) => o.n >= 8 && a.indexOf(c) < 0).map(([c, o]) => [c, o.id, E.get(o.id)]).filter((x) => x[2]);
     A.forEach((y, i) => { const ny = E.get(y), ty = tg(y); if (!ny) return; all.forEach(([c, x, nx]) => { if (nx.b !== ny.b || !seatOk(x, i)) return; /* 기록에서 거의 서지 않는 자리에는 넣지 않음 */ if (ty.length && !tg(x).some((t) => ty.indexOf(t) >= 0)) return; /* 하는 일이 하나는 같아야 함 */
       const Z = A.slice(); Z[i] = x; if (!S.dk.has(setKey(Z)) && a.filter((m, j) => j !== i && co(c, m) >= 2).length < 3) return; if (lacks(Z).length > n0 || (b0 !== null && btEnd(Z, B, false) === null)) return;
-      const q = vsCalc(Z, B).p; if (!best || q > best.q) best = { i, x, y, q }; }); });
+      const q = V(Z, B); if (q > q0) C.push({ i, x, y, q, Z }); }); });
+    /* 많이 오르는 다섯 개만 시뮬레이션까지 거쳐 고름 */
+    C.sort((a, b) => b.q - a.q).slice(0, 5).forEach((c) => { c.q = vsCalc(c.Z, B).p; if (!best || c.q > best.q) best = c; });
     return best && Math.round(best.q * 100) - Math.round(p * 100) >= 10 ? best : null;
   }
   function vsHtml(QS) {
@@ -2744,7 +2756,7 @@
   const vfRow = (x, sd) => '<li class="' + (x.s > 1 ? '' : 'ab'[x.s]) + (x.w === 1 ? ' win' : '') + '"><b>' + (x.f === null ? (x.w === 2 ? '변수' : '승부처') : x.m ? '상성' : x.f ? x.f + 'f' : '시작') + '</b><span>' + x.t + (x.r || '') + '</span>' + (x.G.length ? '<span class="g">' + x.G.map(([i, k, hit]) => (hit ? '<i class="to">→</i><span class="hit">' + mini(i) + '</span>' : mini(i)) + (k && TAGS[k] ? '<i class="lg-tg k' + TAGS[k][1] + '"' + tmA(k) + ' aria-label="' + TAGS[k][0] + '">' + IC(TAGS[k][2]) + '</i>' : '')).join('') + '</span>' : '') + '</li>';
   /* 승부를 가를 장면만 셋까지, 나머지는 펼쳐서 */
   function flowKey(A, B, nm) {
-    const L = vsFlow(A, B, vsCalc(A, B).p * 100, nm); if (!L.length) return ''; const K = L.filter((x) => x.i > 3).sort((a, b) => b.i - a.i).slice(0, 3).sort((a, b) => a.f - b.f).concat(L.filter((x) => x.w)), all = L.map((x) => vfRow(x)).join('');
+    const L = vsFlow(A, B, vsCalc(A, B).p * 100, nm); if (!L.length) return ''; const K = L.filter((x) => x.i > 3).sort((a, b) => b.i - a.i).slice(0, 3).sort((a, b) => a.f - b.f).concat(L.filter((x) => x.end), L.filter((x) => x.w)), all = L.map((x) => vfRow(x)).join('');
     return '<div class="w lg-fk">' + (nm ? '<h4>예상 전투 흐름</h4>' : '<div class="lg-hh"><h2>예상 전투 흐름</h2></div>') + (K.length ? '<ol class="vf">' + K.map((x) => vfRow(x)).join('') + '</ol>' : '') + '<details class="lg-dt" data-vsd' + (VSO || !K.length ? ' open' : '') + '><summary>처음부터 모두 보기</summary><ol class="vf">' + all + '</ol></details></div>';
   }
   /* 승부를 가르는 스킬 변수. v = 앞세우는 정도(기록에서 그 상황일 때와 아닐 때의 승률 차이를 따름, 2026-12-30). 스킬 조건은 원문으로 확인 */
@@ -2849,14 +2861,31 @@
   }
   /* 가장 결정적인 조건 하나. 순서는 기록 3,000여 판에서 그 조건이 맞은 덱과 안 맞은 덱의 승률 차이를 따름(2026-12-30): 상대 3버스트 전에 쓰러뜨리기 68% 대 45%, 저격·일섬 막기 64% 대 46%,
      상대 공격보다 먼저 3버스트 51% 대 30%. 기절보다 먼저 쓰기는 50% 대 46%라 시간이 빠듯하거나(30f) 실제로 늦어질 때만 앞세움. 무적 피하기·내 기절은 차이가 없어서 맨 뒤 */
+  /* 그 니케의 스킬이 없을 때 시뮬레이션 결과가 얼마나 나빠지는지(0~3점). 두 덱이 모두 블랑인 승부처는 그대로 맨 앞 */
+  function smAb(V, s, c) { const S = smGet(); if (!S || !c.x) return 0; if (c.k === 'mu') return 3; const e = V.D[s].indexOf(c.x) >= 0 ? s : 1 - s, M = V.ab || (V.ab = new Map()), k = e + c.x; if (!M.has(k)) { const a = smOf(V.D[0], V.D[1]), o = a === null ? null : S.odds(V.D[0], V.D[1], { n: 3, r: 1 + smR, off: k }); M.set(k, o ? (e ? o.m - a : a - o.m) : 0); } return 3 * Math.max(0, Math.min(1, M.get(k))); }
+  /* 화면에 보일 한 판: 육성 차이를 조금씩 바꿔 본 여덟 판 중 이길 확률과 결과가 같은 첫 판. 없으면 null */
+  function smShow(A, B, p) { const S = smGet(), o = S && S.odds(A, B, { n: 8, r: 1 + smR }), w = p >= 50 ? 0 : 1; return o && o.W.find((r) => r.win === w) || null; }
   function winKey(V, s, who, p, not) { /* not = 이미 나온 조건(같은 두 니케의 이야기는 빼고, 기록으로 차이가 확인된 것만) */
     const sc = (c) => c.v ? c.v : c.b ? c.b : c.k === 'kill' ? (c.ok ? 10 : c.g <= 30 ? 8.2 : 3) : c.k === 'stun' ? (c.ok ? (c.g <= 30 ? 8.8 : 2) : c.g <= 60 ? 9 : 2) : c.k === 'guard' ? (c.ok === false ? (c.g <= 60 ? 8.5 : 4) : c.ok ? 8 : 6) : c.k === 'race' ? (c.ok ? 5 : 7) : c.k === 'last' ? 5.5 : c.k === 'pierce' ? 5.8 : c.k === 'guardD' ? 2.5 : 1;
-    const c = winC(V, s).filter((x) => !not || (sc(x) >= 7.8 && (x.k === 'mu' && not.k === 'mu' || x.k !== not.k && !(not.x && [x.x, x.y].map(canon).sort().join() === [not.x, not.y].map(canon).sort().join())))).sort((a, b) => sc(b) - sc(a))[0]; if (not && !c) return null; const z = V.K.find((y) => y.s === s && y.n === 3), sec = c && (Math.max(1, Math.round(c.g / 6)) / 10).toFixed(1);
+    const c = winC(V, s).filter((x) => !not || (sc(x) + smAb(V, s, x) >= 7.8 && (x.k === 'mu' && not.k === 'mu' || x.k !== not.k && !(not.x && [x.x, x.y].map(canon).sort().join() === [not.x, not.y].map(canon).sort().join())))).sort((a, b) => sc(b) + smAb(V, s, b) - sc(a) - smAb(V, s, a))[0]; if (not && !c) return null; const z = V.K.find((y) => y.s === s && y.n === 3), sec = c && (Math.max(1, Math.round(c.g / 6)) / 10).toFixed(1);
     /* 두 덱에 같은 니케가 있으면 누구의 니케인지 붙임 */
     if (c && !c.mm) { c.mm = 1; const w = who.split(' ')[0], P = { 상대: ['상대', '내'], 공격: ['공격', '방어'], 방어: ['방어', '공격'] }[w] || ['내', '상대'], hd = /\{(me|fo)\}/.test(c.t), fx = (y) => (y || '').replace(/\{me\}/g, P[0]).replace(/\{fo\}/g, P[1]), H = [0, 1].map((e) => c.t.split('<b class="' + 'ab'[e] + '">').slice(1).map((y) => y.split('</b>')[0]));
       if (!hd) H[0].filter((q) => H[1].indexOf(q) >= 0).filter((q, k, L) => L.indexOf(q) === k).forEach((q) => [0, 1].forEach((e) => { const g = '<b class="' + 'ab'[e] + '">' + q + '</b>'; c.t = c.t.split(g).join(P[e === s ? 0 : 1] + ' ' + g); })); c.t = fx(c.t); c.r = fx(c.r); }
     const t = c ? c.t : z ? '상대의 공격을 버티고 <b class="' + 'ab'[s] + '">' + esc(nm4(z.x)) + '</b>의 3버스트까지 이어 가면' : ''; if (!t) return null;
     return { f: null, s, w: not ? 2 : 1, c, t: t + ' ' + who + '이 이길 ' + (p < 25 ? '가능성이 생깁니다' : '수 있습니다'), r: c && c.ok !== null && (/^(kill|stun|race)$/.test(c.k) || c.k === 'guard' && /나오기 전에/.test(c.t)) ? '<small>예상으로는 ' + sec + '초 ' + (c.ok ? '빠릅니다' : '늦습니다') + '</small>' : c && c.r && !(not && not.k === 'mu' && c.k === 'mu') ? '<small>' + c.r + '</small>' : '', G: [[c ? c.x : z.x]] };
+  }
+  /* 시뮬레이션에서만 알 수 있는 장면: 비스킷의 무적, 끊긴 버스트, 부활, 쓰러지는 니케, 끝나는 때 */
+  function smRows(V, SM, SE, used, out, { nm, nj, js, side }) {
+    const main = V.main, { D } = V, L = SM.L, seen = new Set();
+    L.forEach((e) => { const s = e.s, k = e.k + s + e.x; if (e.f > SE) return;
+      if (e.k === 'inv' && e.on === 'lowhp') out.push({ f: e.f, s, i: 6, t: nj(s, e.to[0], '이', '가') + ' 체력이 절반 아래로 내려가 ' + nm(s, e.x) + '의 무적이 5초 동안 켜집니다', G: [[e.x, 'inv'], [e.to[0], null, 1]] });
+      else if (e.k === 'nob' && !seen.has(k)) { seen.add(k); if (!L.some((y) => y.k === 'cast' && y.s === s && y.n === e.n && y.f > e.f && y.f < e.f + 700)) out.push({ f: e.f, s: 1 - s, i: 9, t: nj(s, e.x, '이', '가') + ' 쓰러져 ' + e.n + '버스트를 켜지 못합니다', G: [[e.x]] }); }
+      else if (e.k === 'gauge' && !seen.has(k)) { seen.add(k); out.push({ f: e.f, s, i: 4, t: '아군이 쓰러져 ' + nj(s, e.x, '이', '가') + ' 버스트 게이지를 채웁니다', G: [[e.x, 'gauge']] }); }
+      else if (e.k === 'rev' && e.to.length) out.push({ f: e.f, s, m: 1, i: 8, t: nj(s, e.x, '이', '가') + ' ' + js(s, e.to, '을', '를') + ' 되살립니다', G: [[e.x, 'rev'], [e.to[0], null, 1]] }); });
+    /* 쓰러지는 니케: 같은 편이 40f 안에(뒤로 갈수록 넓게) 잇달아 쓰러지면 한 줄로 */
+    [0, 1].forEach((s) => { const T = L.filter((e) => e.k === 'dead' && e.s === s && !used.some((y) => y[0] === s + e.x && e.f >= y[1] && e.f <= y[1] + 40)), act = (e, a) => L.some((y) => y.s === s && y.x === e.x && (y.k === 'cast' || y.k === 'rev') && y.f >= a && y.f <= e.f); for (let i = 0; i < T.length;) { let j = i + 1; while (j < T.length && T[j].f - T[i].f <= (T[i].f < 700 ? 40 : T[i].f < 900 ? 150 : 9e3) && !act(T[j], T[i].f)) j++; const g = T.slice(i, j), X = [...new Set(g.map((e) => e.x))], by = [...new Set(g.map((e) => e.by).filter(Boolean))], m = X.some((x) => main[s] && canon(x) === canon(main[s])), u = L.find((e) => e.k === 'undy' && e.s === s && e.to.indexOf(X[0]) >= 0 && g[0].f >= e.e && g[0].f <= e.e + 90);
+      out.push({ f: g[0].f, s: 1 - s, i: m ? 8 : X.length > 1 ? 6 : 4, t: (u ? nm(s, u.x) + '의 불굴이 끝난 뒤 ' : by.length === 1 ? nm(1 - s, by[0]) + '의 공격에 ' : '') + js(s, X, '이', '가') + ' 쓰러집니다', G: X.slice(0, 2).map((x) => [x]) }); i = j; } });
+    const w = SM.win, n = SM.dead[w].filter((x) => !x).length; if (SM.dead[1 - w].every(Boolean)) out.push({ f: SE, s: w, i: 1, end: 1, t: side(w) + '이 ' + (n === 5 ? '한 명도 잃지 않고' : n + '명을 남기고') + ' 이깁니다', G: [] });
   }
   /* 장면 목록. i = 승부에 미치는 정도(3보다 크면 flowKey 에 나옴) */
   function vsFlow(A, B, p, NM) {
@@ -2867,8 +2896,11 @@
     { const d = R[0].full - R[1].full, s = d < 0 ? 0 : 1, r = R[s], sum = D[s].map((x, i) => { const n = E.get(x); return [x, shots((n && n.id || x).replace('treasure', ''), i, !!s).reduce((a, e) => a + (e[0] <= r.full ? e[1] : 0), 0)]; }).sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0]); out.push(Math.abs(d) > NEARF ? { f: r.full, s, t: js(s, sum, '이', '가') + ' 게이지를 빨리 채워 ' + side(s) + '이 <b>' + Math.abs(d) + 'f</b> 먼저 버스트를 켭니다', G: sum.map((x) => [x]) } : { f: Math.min(R[0].full, R[1].full), s: 2, t: '두 덱이 거의 같은 때에 버스트를 켭니다', G: [] }); }
     /* 두 덱 사이에서만 생기는 상성(js/arena-notes.js 의 vs). 둘까지 */
     { const C = D.map((X) => X.map(canon)), L = []; VSL.forEach((r) => [0, 1].forEach((s) => { const a = C[s], b = C[1 - s], z = r.any.find((c) => b.indexOf(c) >= 0); if (!z || !r.all.every((c) => a.indexOf(c) >= 0) || r.no.some((c) => a.indexOf(c) >= 0) || r.fno.some((c) => b.indexOf(c) >= 0)) return; const w = r.g === 'a' ? s : 1 - s, x = D[1 - s][b.indexOf(z)], q = D[s][a.indexOf(r.all[0])]; L.push({ f: 0, m: 1, i: 6, s: w, t: esc(r.t).replace('{0}', nm(1 - s, x)), G: [[q], [x]] }); })); out.push(...L.slice(0, 2)); }
+    /* 시뮬레이션 한 판: SD = 쓰러진 때, by = 그 니케의 버스트에 쓰러진 상대, used = 이미 적은 니케 */
+    const SM = smShow(A, B, p), used = [], SE = SM ? SM.f : 1e9, SD = (s, x) => (SM ? SM.dead[s][D[s].indexOf(x)] || 1e9 : 1e9), hitBy = (q) => { const c = SM.L.find((e) => e.k === 'cast' && e.s === q.s && e.x === q.x), o = 1 - q.s; return !c ? [] : D[o].filter((x) => SM.L.some((e) => e.k === 'dead' && e.s === o && e.x === x && e.by === q.x && e.f >= c.f && e.f <= c.f + 40)); };
     const dn = [1e9, 1e9]; /* 막을 것 없이 전체 공격을 맞은 때: 그 뒤의 버스트는 살아남아야 켤 수 있음 */
     K.forEach((q) => {
+      const C0 = SM && SM.L.find((e) => e.k === 'cast' && e.s === q.s && e.x === q.x), qf = C0 ? C0.f : q.f; if (SM && !C0) return; /* 켜기 전에 끝났거나 쓰러짐 */
       const o = 1 - q.s, F = K.filter((z) => z.s === o && z.k), nx = F.find((z) => z.n === 3) || F[F.length - 1], t3 = K.find((z) => z.s === q.s && z.n === 3), me = nj(q.s, q.x, '이', '가'), foe = () => nm(o, nx.x) + '의 ' + nx.n + '버스트', P = [], X2 = []; let ic = null, im = 1, rc = '';
       const get = (k) => (q.T.get(k) || [])[0] || '', pc = (d) => Math.round(+(/([\d.]+)%/.exec(d) || [])[1]);
       if (q.k) { const m = meet(q), d = get('slash') || get('snipe'), am = q.k === 'P' ? TT.aim(q) : null, z3 = K.find((z) => z.s === o && z.n === 3), H = []; ic = q.k === 'N' ? 'slash' : q.k === 'P' ? 'snipe' : null;
@@ -2886,9 +2918,11 @@
             if (m.one) { const U = TT.cand[o]; H.push(U.length === 1 ? nj(o, U[0], '은', '는') + ' ' + nm(o, m.one.x) + '의 불굴로 버팁니다' : nm(o, m.one.x) + '의 불굴을 받은 한 명은 쓰러지지 않습니다'); }
             if (m.self.length) H.push(js(o, m.self.map((w) => w.x), '은', '는') + ' ' + AK[m.self[0].k] + jr(AK[m.self[0].k]) + ' 버팁니다');
             if (m.cls) H.push((q.k === 'N' && hvy(q)) || (q.k === 'P' && pc(d) >= 2500) ? '방어형도 한 번에 쓰러지면 ' + nm(o, m.cls.x) + '의 무적이 켜지지 않습니다' : nm(o, m.cls.x) + '의 무적이 켜지면 방어형은 살아남습니다'); }
-            if (!H.length && q.k !== 'D') { const b4 = z3 && q.f + 20 < z3.f && (!am || am.L.some((x) => canon(x) === canon(z3.x))); im = b4 ? 10 : 5; if (b4) X2.push(z3.x);
+            const SH = SM && q.k !== 'D' ? hitBy(q) : null; if (SH && SH.length) { SH.forEach((x) => used.push([o + x, qf])); const mn = SH.some((x) => z3 && canon(x) === canon(z3.x)) && q.f < z3.f; im = mn ? 10 : 8; const DF = m.cls && !m.all && SH.find((x) => (E.get(x) || {}).c === 2); H.length = DF ? 0 : Math.min(H.length, 1); H.push(DF ? nj(o, DF, '이', '가') + ' 한 번에 쓰러져 ' + nm(o, m.cls.x) + '의 무적이 켜지지 않습니다' : js(o, SH, '이', '가') + (mn && SH.length < 2 ? ' 3버스트를 쓰기 전에' : '') + ' 쓰러집니다'); X2.push(SH[0]); }
+            else if (!H.length && q.k !== 'D' && SM) { im = 5; H.push('한 번에 쓰러지는 상대는 없습니다'); }
+            else if (!H.length && q.k !== 'D') { const b4 = z3 && q.f + 20 < z3.f && (!am || am.L.some((x) => canon(x) === canon(z3.x))); im = b4 ? 10 : 5; if (b4) X2.push(z3.x);
               H.push(b4 ? '상대에게 막을 스킬이 없어 ' + (q.k === 'N' ? nm(o, z3.x) + '의 3버스트 전에 여럿이 쓰러질 수 있습니다' : nj(o, z3.x, '이', '가') + ' 3버스트를 쓰기 전에 쓰러질 수 있습니다') : am && z3 && q.f + 20 < z3.f ? '상대에게 막을 스킬이 없어 ' + nj(o, am.L[0], '이', '가') + ' 먼저 쓰러질 수 있습니다' : z3 && z3.f >= q.f - NEARF && q.n === 3 ? '상대에게 막을 스킬은 없지만 두 덱의 3버스트가 비슷한 때에 나옵니다' : z3 ? '상대에게 막을 스킬은 없지만 ' + nm(o, z3.x) + '의 3버스트가 먼저 나옵니다' : '상대에게 막을 스킬이 없어 여럿이 쓰러질 수 있습니다'); if (q.k === 'N') dn[o] = Math.min(dn[o], q.f); } } }
-        P.push(me + h, ...H.slice(0, 2)); }
+        P.push(me + h, ...(H.length > 2 ? [H[0], H[H.length - 1]] : H)); }
       else { const inv = get('inv'), un = get('undy'), st0 = get('stun'), sh = get('share'), dr = get('dr'), ta = get('taunt'), hp = get('hp'), he = get('heal'), rv = get('rev'), big = (d, v) => /아군 전체/.test(d) && +(/([\d.]+)%/.exec(d) || [])[1] >= v, cut = (d, w) => { const e = q.f + sec(d, 10) * 60; if (nx && nx.f + 20 >= q.f && nx.f + 20 <= e) P.push(foe() + ' 대미지가 ' + w); };
         if (/아군 전체/.test(inv)) { ic = 'inv'; const e = q.f + sec(inv, 3) * 60; P.push(me + ' 아군 전체에게 ' + sec(inv, 3) + '초 무적을 겁니다'); if (nx) P.push(nx.f + 20 < q.f ? foe() + '가 먼저 나와 막지 못합니다' : nx.f + 20 <= e ? (nx.k === 'D' ? foe() + '가 켜진 뒤 ' + (Math.round((e - nx.f) / 6) / 10).toFixed(1) + '초를 막습니다' : foe() + '를 막아 냅니다') : foe() + '가 나오기 전에 끝납니다'); }
         else if (/1기/.test(un)) { ic = 'undy'; const u = t3 && t3.x, Z = TT.to[q.s], w = sec(un, 10) + '초 불굴을 겁니다'; P.push(!Z && TT.cand[q.s].length === 1 && canon(TT.cand[q.s][0]) !== canon(q.x) ? me + ' ' + nm(q.s, TT.cand[q.s][0]) + '에게 ' + w : Z ? me + (Z.length > 1 ? ' 대미지를 나눠 맞는 ' + js(q.s, Z, '', '') + ' 중 최대 체력이 낮은 쪽에게 ' : ' ' + nm(q.s, Z[0]) + '에게 ') + w : me + ' 체력이 가장 낮은 아군에게 ' + w); if (!Z && u && canon(u) !== canon(q.x) && TT.cand[q.s].length > 1) P.push(nj(q.s, u, '이', '가') + ' 받아야 유리합니다'); }
@@ -2900,11 +2934,12 @@
         else if (/적 전체/.test(ta)) { ic = 'taunt'; P.push(me + ' 상대 전체를 도발합니다'); if (t3 && canon(t3.x) !== canon(q.x)) P.push(nm(q.s, t3.x) + ' 대신 공격을 받아 냅니다'); }
         else if (big(hp, 30)) { ic = 'hp'; P.push(me + ' 아군 전체의 최대 체력을 ' + pc(hp) + '% 늘립니다'); }
         else if (big(he, 30)) { ic = 'heal'; P.push(me + ' 아군 전체의 체력을 크게 채웁니다'); } }
-      if (!P.length) return; out.push({ f: q.f, s: q.s, i: im, r: rc, t: (q.f > dn[q.s] + 20 ? '살아남으면 ' : '') + P.join('. '), G: [[q.x, ic]].concat([...new Set(X2)].slice(0, 1).map((x) => [x, null, 1])) });
+      if (!P.length) return; out.push({ f: qf, s: q.s, i: im, r: rc, t: (!SM && q.f > dn[q.s] + 20 ? '살아남으면 ' : '') + P.join('. '), G: [[q.x, ic]].concat([...new Set(X2)].slice(0, 1).map((x) => [x, null, 1])) });
     });
     /* 두 덱이 모두 블랑: 불굴이 끝나는 때 */
-    if (TT.mu) { const m = TT.mu, e = 1 - m.L, u = TT.und, A = m.a[m.L]; out.push({ f: u[e].f + 600, s: m.d ? m.L : 2, i: 9, t: (m.d ? nm(e, u[e].x) + '의 불굴이 ' + m.d + 'f 먼저 끝납니다. ' : '두 덱의 불굴이 동시에 끝납니다. ') + (m.ok ? '그 사이에 ' + (m.n[m.L] ? nj(m.L, A, '이', '가') + ' ' : '상대가 ') + '마무리할 수 있습니다' : m.d ? (m.n[m.L] ? nj(m.L, A, '은', '는') + ' 약 ' + (m.p.c / 60).toFixed(1) + '초에 한 번 공격해 ' : '') + '그 사이에 맞히기는 어렵습니다' : '먼저 맞히는 쪽이 유리합니다'), G: [[u[e].x, 'undy']] }); }
-    out.sort((x, y) => x.f - y.f || (x.m || 0) - (y.m || 0) || x.s - y.s); { const w = winKey(V, 0, side(0), p); if (w) { out.push(w); const y = winKey(V, 1, side(1), 100 - p, w.c || {}); if (y) out.push(y); } }
+    if (TT.mu && (!SM || SE > TT.und[1 - TT.mu.L].f + 600 && [0, 1].every((s) => !TT.mu.n[s] || SD(s, TT.mu.a[s]) >= Math.min(TT.und[0].f, TT.und[1].f) + 594))) { const m = TT.mu, e = 1 - m.L, u = TT.und, A = m.a[m.L]; out.push({ f: u[e].f + 600, s: m.d ? m.L : 2, i: 9, t: (m.d ? nm(e, u[e].x) + '의 불굴이 ' + m.d + 'f 먼저 끝납니다. ' : '두 덱의 불굴이 동시에 끝납니다. ') + (m.ok ? '그 사이에 ' + (m.n[m.L] ? nj(m.L, A, '이', '가') + ' ' : '상대가 ') + '마무리할 수 있습니다' : m.d ? (m.n[m.L] ? nj(m.L, A, '은', '는') + ' 약 ' + (m.p.c / 60).toFixed(1) + '초에 한 번 공격해 ' : '') + '그 사이에 맞히기는 어렵습니다' : '먼저 맞히는 쪽이 유리합니다'), G: [[u[e].x, 'undy']] }); }
+    if (SM) smRows(V, SM, SE, used, out, { nm, nj, js, side });
+    out.sort((x, y) => x.f - y.f || (x.m || 0) - (y.m || 0) || (x.end || 0) - (y.end || 0) || x.s - y.s); { const w = winKey(V, 0, side(0), p); if (w) { out.push(w); const y = winKey(V, 1, side(1), 100 - p, w.c || {}); if (y) out.push(y); } }
     return out;
   }
   const tgBtn = () => '<button type="button" class="lg-tt' + (st.tg ? ' on' : '') + '" data-tagd aria-pressed="' + !!st.tg + '">태그 자세히</button>';
@@ -3404,9 +3439,18 @@
   }
   /* 이긴 덱을 잡는 덱. 상대 풀버스트는 영상에서 잰 때로 보고, 공격 탭과 같이 이길 확률 순. 확률이 같으면 ① 그보다 먼저 켜는 덱 ② 버티는 스킬(무적·불굴·부활·보호막·도발…)이 있는 덱 ③ 나머지 순 */
   const HOLD = new Set(['wind', 'elec', 'zombie', 'inv', 'undy', 'rev', 'taunt', 'decoy', 'shield', 'share', 'hide']);
-  function anRecs(r, a) {
+  /* 분석한 전투로 본 육성 차이: 내 덱의 공격력·체력을 바꿔 가며 시뮬레이션해, 이긴 쪽과 쓰러진 때가 실제와 가장 비슷한 배수를 찾음. 한 판에는 운도 섞이므로 절반만 씀(여러 판이면 평균) */
+  function anGap(r) {
+    if (r.gap && r.gap.k === r.ids.join('>') + r.win) return r.gap.g; const S = smGet(); let g = 1; if (S && r.win >= 0 && r.ids.every((d) => d.length === 5 && d.every((x) => x && E.get(x)))) { const A = r.ids[r.att], B = r.ids[1 - r.att], at = (s) => [0, 1, 2, 3, 4].map((i) => r.dead[s * 5 + i]), W = [at(r.att), at(1 - r.att)], w = r.win === r.att ? 0 : 1; let best = 1e9;
+      [0.65, 0.72, 0.8, 0.88, 0.94, 1, 1.06, 1.14, 1.25, 1.4, 1.55].forEach((q) => { let e = 1.5 * Math.abs(Math.log(q)); [7, 138, 269].forEach((sd) => { const o = S.run(A, B, { g: [[q, q], [1, 1]], seed: sd }); if (!o) return; e += (o.win === w ? 0 : 1) / 1.5; W.forEach((T, s) => T.forEach((f, i) => { const y = o.dead[s][i]; e += (f === null || y === null ? (f === y ? 0 : 1) : Math.min(1, Math.abs(f - y) / 300)) / 15; })); }); if (e < best - 1e-9) { best = e; g = q; } }); if (r.att) g = 1 / g; }
+    r.gap = { k: r.ids.join('>') + r.win, g }; return g; /* 1보다 작으면 내 덱이 약함 */
+  }
+  const anGapR = (F) => { const L = F.filter((r) => !r.ex).map((r) => Math.log(anGap(r))); return L.length ? Math.exp(0.5 * L.reduce((a, b) => a + b, 0) / L.length) - 1 : 0; };
+  const withGap = (F, fn) => { const o = smR; smR = +anGapR(F).toFixed(3); try { return fn(); } finally { smR = o; } };
+  const anRecs = (r, a) => withGap([r], () => anRecs0(r, a));
+  function anRecs0(r, a) {
     const Q = r.ids[a.w], bad = setKey(r.ids[a.l].filter(Boolean)), foe = a.meas && a.fb[a.w] !== null ? a.fb[a.w] : a.calc[a.w], S = deckStats(); let L = recsFor(Q, true).filter((x) => setKey(x.deck) !== bad), rec = L.length > 0; const met = (x) => x.c.W + x.c.L > 0;
-    if (!rec) { const k = setKey(Q); L = [...S.dk.values()].filter((o) => o.k !== k && o.k !== bad && o.n >= 3 && o.w > o.n - o.w).sort((x, y) => adj([y.w, y.n]) - adj([x.w, x.n])).slice(0, 60).map((o) => [o, vsCalc(o.deck, Q).p]).sort((x, y) => y[1] - x[1]).slice(0, 40).map(([o, p]) => ({ p, deck: o.deck, c: { deck: o.deck, w: [0, 0, 0], l: [0, 0, 0], W: 0, L: 0, near: new Map() }, no: lacks(o.deck), rt: '승률 ' + pct([o.w, o.n]) + ' · ' + o.n + '판' })); }
+    if (!rec) { const k = setKey(Q); L = [...S.dk.values()].filter((o) => o.k !== k && o.k !== bad && o.n >= 3 && o.w > o.n - o.w).sort((x, y) => adj([y.w, y.n]) - adj([x.w, x.n])).slice(0, 60).map((o) => [o, clampP(vsModel()(o.deck, Q))]).sort((x, y) => y[1] - x[1]).slice(0, 40).map(([o, p]) => ({ p, deck: o.deck, c: { deck: o.deck, w: [0, 0, 0], l: [0, 0, 0], W: 0, L: 0, near: new Map() }, no: lacks(o.deck), rt: '승률 ' + pct([o.w, o.n]) + ' · ' + o.n + '판' })); }
     const en = anEnd(r, a); L.forEach((x, i) => { const f = lastF(burstTime(x.deck, Q, a.l !== r.att)), o = S.dk.get(setKey(x.deck)); x.i = i; x.d = f !== null && foe !== null ? f - foe : null; x.gr = en ? 0 : x.d !== null && x.d < -SAME ? 0 : o && dkTags(o).some((t) => HOLD.has(t[0])) ? 1 : 2; x.nt = (x.rt ? x.rt + '<br>' : '') + (x.d === null ? '' : x.d ? (a.w ? '상대' : '내 덱') + '보다<br><b class="' + (x.d < 0 ? 'g' : 'r') + '">' + Math.abs(x.d) + 'f ' + (x.d < 0 ? '빠름' : '느림') + '</b>' : (a.w ? '상대' : '내 덱') + (a.w ? '와' : '과') + ' 같은 때 버스트'); });
     L = L.sort((x, y) => x.no.length - y.no.length || y.p - x.p || x.gr - y.gr || x.i - y.i).slice(0, 3); return { rec: L.some(met), L };
   }
@@ -3483,6 +3527,7 @@
     const off = won !== p >= 50; li('', '결과', '이길 확률을 <strong>' + p + '%</strong>로 예상했습니다', won ? '승리' : '패배', !won); let df = off ? 1 : 0;
     const V = vsPlan(A, B), s = r.att === 0 ? 0 : 1; if (V) { const z = winKey(V, s, '내 덱', p), y = winKey(V, 1 - s, '상대 덱', 100 - p, (z && z.c) || {}) || ((w) => (w && w.c && z && z.c && [w.c.x, w.c.y].map(canon).sort().join() !== [z.c.x, z.c.y].map(canon).sort().join() ? w : null))(winKey(V, 1 - s, '상대 덱', 100 - p)), ok = z && z.c ? anHit(r, z.c, 0, V, s) : null, no = y && y.c ? anHit(r, y.c, 1, V, 1 - s) : null, wd = (v) => (v === null ? '' : v ? '성공' : '실패');
       if (z) { li('k', '승부처', z.t, wd(ok), ok === false); if (ok !== null && ok !== won) df++; } if (y) { li('', '변수', y.t, wd(no), no === true); if (no && !won) df++; } }
+    { const g = r.ex ? 1 : anGap(r), n = Math.round(Math.abs(g - 1) * 100); if (n >= 10) li('', '육성 차이', '내 덱이 상대보다 약 ' + n + '% ' + (g < 1 ? '약한' : '강한') + ' 것으로 보고 이기는 덱을 골랐습니다', ''); }
     if (a.meas && !r.slow) { const G = [0, 1].map((q) => (a.fb[q] !== null && a.calc[q] !== null ? a.fb[q] - a.calc[q] : 0)), W = [0, 1].map((q) => [q, G[q], q ? -G[q] : G[q]]).filter((x) => Math.abs(x[1]) >= 6).sort((x, y) => (won ? x[2] - y[2] : y[2] - x[2]))[0], pre = a.calc[0] !== null && a.calc[1] !== null ? a.calc[0] - a.calc[1] : 0, now = a.fb[0] !== null && a.fb[1] !== null ? a.fb[0] - a.fb[1] : 0;
       if (pre * now < 0 && Math.abs(pre - now) >= 4) { li('', '풀버스트', (pre < 0 ? '아군이 ' : '상대가 ') + Math.abs(pre) + 'f 먼저 켤 것으로 예상했지만 ' + (now < 0 ? '아군이 ' : '상대가 ') + Math.abs(now) + 'f 먼저 켰습니다', '순서 바뀜', now > 0); df++; } else if (W) { li('', '풀버스트', (W[0] ? '상대' : '아군') + ' 예상 ' + a.calc[W[0]] + 'f → 실제 ' + a.fb[W[0]] + 'f', Math.abs(W[1]) + 'f ' + (W[1] > 0 ? '늦음' : '빠름'), W[2] > 0); df++; } }
     return '<div class="lg-hh"><h2>' + (df ? '예상과 다른 점' : '예상대로 된 전투') + '</h2></div><ul class="an-df">' + L.join('') + '</ul>';
@@ -3490,7 +3535,7 @@
   /* 여러 판을 분석하면(최대 5덱) 상대마다 니케가 겹치지 않게 덱을 다시 나눔. 내가 공격한 전투만, 같은 상대는 마지막 전투만 */
   function anFoes() { const M = new Map(); AN.L.forEach((r) => { if (r.att || r.win < 0 || !r.ids[1].every(Boolean)) return; const k = setKey(r.ids[1]); M.delete(k); M.set(k, r); }); return [...M.values()].slice(-5); }
   function anPlan(F) {
-    const QS = F.map((r) => r.ids[1]), RS = QS.map((Q) => recsFor(Q, true)), N = F.length, mj = majority(N), part = N >= 3 && st.need !== 'all', plan = (part && planMaj(RS, mj)) || planFor(RS, N) || [], tw = plan.length >= (part ? mj : N) ? planP(plan.map((p) => canP(p.x)), part ? mj : N) : 0, no = (k) => '전투 ' + F[k].no;
+    const QS = F.map((r) => r.ids[1]), RS = withGap(F, () => QS.map((Q) => recsFor(Q, true))), N = F.length, mj = majority(N), part = N >= 3 && st.need !== 'all', plan = (part && planMaj(RS, mj)) || planFor(RS, N) || [], tw = plan.length >= (part ? mj : N) ? planP(plan.map((p) => canP(p.x)), part ? mj : N) : 0, no = (k) => '전투 ' + F[k].no;
     return '<div class="lg-sec lg-plan"><div class="lg-hh"><h2>이기는 덱' + (tw ? '<small>' + (part ? '전체' : N + '덱 모두') + ' 이길 확률 <b class="' + (tw >= 0.55 ? 'g' : tw < 0.45 ? 'r' : '') + '">' + Math.round(tw * 100) + '%</b></small>' : '') + '</h2>' + (N >= 3 ? '<span class="lg-op"><span class="ar-seg"><button type="button" data-need="" class="' + (part ? 'on' : '') + '">' + mj + '승전략</button><button type="button" data-need="all" class="' + (part ? '' : 'on') + '">' + N + '승전략</button></span></span>' : '') + '</div><div class="lg-pg">'
       + QS.map((Q, k) => { const p = plan.find((x) => x.k === k); return p ? recHtml(p.x, no(k), true, Q) : '<div class="lg-cw"><p class="lg-none">' + no(k) + ' · 다른 덱과 니케가 겹치지 않는 덱이 없습니다</p></div>'; }).join('') + '</div>' + rsHtml(plan.map((p) => [p.x.deck, QS[p.k], p.x.p, no(p.k)])) + '</div>';
   }

@@ -1,0 +1,151 @@
+/* 아레나 전투 시뮬레이션: 두 덱의 공격·스킬·버스트를 1프레임(1초 60프레임)마다 계산함. js/arena.js 가 쓰는 함수만 받아 씀(화면과 무관)
+   · 발사 간격·충전·과녁 = arena.js 의 shots, 첫 버스트 = burstTime, 스킬 = arena-data.js 의 fx·pas(공격·강화)와 tg(보호·방해)
+   · 능력치는 알 수 없으므로 클래스마다의 기본 비율만 씀(공격력 화력형 6 : 지원형 5 : 방어형 4, 체력 13.5 : 15 : 16.5). 육성 차이는 P.g(편마다 공격·체력 배수)로 흔들어 봄
+   run(A, B, P) → { win 0·1, f 끝난 프레임, L 일어난 일, dead 쓰러진 프레임(편마다 5명), left 남은 체력 비율 } */
+window.DORO_ARENA_SIM = function (X) {
+  /* 니케마다의 강함 보정(실제 기록과 견주어 맞춤, tools/arena/sim_fit.js). 육성을 많이 하는 니케일수록 1보다 큼 */
+  const PO = '1010=0.96 1012=1.21 1019=1.03 1024=0.97 3004=0.89 5002=1.12 5007=1.06 5008=1.35 5009=0.95 5024=0.9 5040=0.76 5041=0.74 5043=0.87 5045=0.89 5046=1.06 5054=1.27 5065=1.07 5066=1.07 5068=1.05 5074=0.86 5079=0.79 5081=0.94 5085=0.97 5089=0.96 5097=1.17 5099=0.97 5101=0.85 5105=0.8 5109=1.09 5111=0.74 5113=0.88 5127=1.03 5129=1.12 5130=0.96 5131=0.87 5134=0.86 5137=0.74 5138=1.12 5145=0.9 5147=1.1 5149=1.12 5151=0.94 5156=0.79 5158=0.89 5160=0.93 5161=1.14 5162=1.09 5169=1.35 5170=0.95 5173=0.94 5177=1.17 5178=0.92 5179=0.9 5181=0.9 5185=1.03 5186=1.35 5187=0.91';
+  const Y = Object.assign({ po: {}, k: 0.69, burst: 1.6, heal: 0.5, hpD: 1.45, hpS: 0.97, atkD: 1.02, atkS: 0.93, fb: 1.16, SG: 0.65, MG: 1.02, SR: 1, RL: 1.42, cover: 0.23, up: 1.48, am: 1.32, spl: 1 }, X.tune);
+  if (!X.tune || !X.tune.po) PO.split(' ').forEach((x) => { const [k, v] = x.split('='); Y.po['c' + k] = +v; });
+  const { E, canon, shots, first, tgOf } = X, CL = { 1: [600, 13500], 2: [400, 16500], 3: [500, 15000] }, S = (s) => Math.round(s * 60);
+  /* 한 발의 대미지(공격력 %) · 탄 수 · 장전 프레임 */
+  const WP = { AR: [13.65, 60, 60], SMG: [9.1, 120, 60], SG: [201.5, 9, 90], MG: [5.57, 300, 150], SR: [172.6, 6, 120], RL: [153.3, 6, 120] }, FULL = { SR: 1, RL: 1 };
+  const num = (d, re) => { const m = re.exec(d); return m ? +m[1] : 0; };
+  /* 태그 문장 → 발동 조건과 대상과 효과 */
+  const HEADS = [[/^버스트(?: 사용 때)?:/, () => ({ on: 'cast' })], [/^버스트 (\d)단계:/, (m) => ({ on: 'stage', n: +m[1] })], [/^전투 시작·버스트마다:/, () => ({ on: 'start', cast: 1 })], [/^전투 시작:/, () => ({ on: 'start' })], [/^풀버스트 시작:/, () => ({ on: 'fb' })], [/^풀차지 유지:/, () => ({ on: 'fcn', n: 2, once: 1 })], [/^풀차지:/, () => ({ on: 'fc' })], [/^(\d+)발마다:/, (m) => ({ on: 'hits', n: +m[1] })], [/^마지막 탄:/, () => ({ on: 'last' })], [/^(\d+)번 맞으면:/, (m) => ({ on: 'hitn', n: +m[1] })], [/^맞을 때 ([\d.]+)%:/, (m) => ({ on: 'hitp', p: m[1] / 100 })], [/^맞을 때:/, () => ({ on: 'hitn', n: 1 })], [/^체력 ([\d.]+)% 이하:/, (m) => ({ on: 'lowhp', hp: m[1] / 100 })], [/^([\d.]+)초마다:/, (m) => ({ on: 'every', n: +m[1] })], [/^아군이 쓰러지면:/, () => ({ on: 'ally' })], [/^회복받을 때:/, () => null], [/^중첩이 다 차면:/, () => null], [/^아군이 \d+발 쓸 때마다:/, () => null], [/^망상 상태일 때:|^방열 상태일 때:/, () => null]];
+  function tagAct(k, d) {
+    let tr = { on: 'start' }, b = d; const h = HEADS.find((x) => x[0].test(d)); if (h) { tr = h[1](h[0].exec(d)); if (!tr) return null; b = d.replace(h[0], '').trim(); } else if (k === 'heal' || k === 'shield') tr = { on: 'every', n: 10 };
+    const v = num(b, /([\d.]+)%/), s = num(b.replace(/\([^)]*\)/g, ''), /([\d.]+)초/) || 0, lim = num(b, /전투 중 (\d+)번/) || (tr.once ? 1 : tr.on === 'lowhp' ? 1 : 0), cd = num(b, /\((\d+)초에 한 번\)/), n = num(b, /(\d+)기/), x = +(/×(\d+)번/.exec(b) || [])[1] || 1;
+    const A = { tr, lim, cd, to: 'ally', sel: 'all', eff: [] }, e = (y) => { A.eff.push(Object.assign({ s }, y)); return A; };
+    if (/자신|최대 체력 [\d.]+% (?:디코이|보호막)/.test(b) && !/아군/.test(b) && !(k === 'shield' && !/자신/.test(b))) { A.to = 'self'; } else if (/방어형 아군/.test(b)) A.cls = 2; else if (/화력형/.test(b)) A.cls = 1; else if (/지원형/.test(b)) A.cls = 3;
+    if (k === 'stun' && tr.on === 'hits') A.cd = 10;
+    if (n && A.to === 'ally') { A.sel = 'pick'; A.n = n; A.by = /공격력/.test(b) ? 'atk' : /방어력/.test(b) ? 'def' : /체력 낮은/.test(b) ? 'lowhp' : 'first'; } if (/전격 코드 소총/.test(b)) { A.el = 4; A.w = 'AR'; } else if (/작열 코드 아군/.test(b)) A.el = 1;
+    const foe = () => { A.to = 'enemy'; A.sel = /적 전체/.test(b) ? 'all' : /맞은 적/.test(b) ? 'hit' : /무작위/.test(b) ? 'random' : /범위 안/.test(b) ? 'front' : n && /공격력/.test(b) ? 'pick' : n && /체력/.test(b) ? 'pick' : n && /방어력/.test(b) ? 'pick' : 'front'; A.by = /공격력/.test(b) ? 'atk' : /방어력/.test(b) ? 'def' : 'hp'; A.n = /범위 안/.test(b) ? 3 : n || 1; if (/화력형 적/.test(b)) { A.sel = 'pick'; A.by = 'atk'; A.cls = 1; } };
+    switch (k) {
+      case 'slash': case 'snipe': foe(); if (/지정한/.test(b)) { A.sel = 'pick'; A.by = 'atk'; } return e({ k: 'dmg', v, big: k, ig: /방어 무시/.test(b) });
+      case 'stun': foe(); if (/자신 체력/.test(b)) A.need = 0.3; return e({ k: 'stun', s: s || 1 });
+      case 'taunt': foe(); return e({ k: 'taunt', s: s || 5 });
+      case 'purge': foe(); A.lim = 1; return e({ k: 'dispel', v: 5 });
+      case 'noheal': foe(); return null;
+      case 'hp': return e({ k: 'hpup', v, s: s || 999 });
+      case 'dr': return / 코드 /.test(b) ? null : e({ k: 'dr', v, s: s || 5 });
+      case 'elec': case 'wind': return e({ k: 'dr', v, s: s || 5, el: k === 'elec' ? 4 : 2 });
+      case 'heal': return /준 대미지/.test(b) ? e({ k: 'lifesteal', v, s: s || 10 }) : x > 1 ? e({ k: 'hot', v, s: x }) : e({ k: 'heal', v });
+      case 'shield': return e({ k: 'shield', v, s: s || 999 });
+      case 'hide': A.to = 'self'; return e({ k: 'stealth', s: s || 5 });
+      case 'inv': return e({ k: 'inv', s: s || 3 });
+      case 'undy': return e({ k: 'undy', s: s || 9 });
+      case 'share': return /체력 낮은/.test(b) ? null : e({ k: 'share', s: s || 10 });
+      case 'rev': A.to = 'ally'; A.sel = 'revive'; A.n = n || 5; A.cls = 0; if (/^아군이 쓰러지면/.test(d)) A.lim = 1; /* 마나: 전투당 한 번 */ return e({ k: 'revive', v });
+      case 'decoy': return /엄폐물/.test(b) ? e({ k: 'cover', v: 60, s: 10 }) : e({ k: 'decoy', v });
+      case 'clean': return /막기/.test(b) ? e({ k: 'imm', s: s || 5 }) : e({ k: 'cleanse' });
+      default: return null;
+    }
+  }
+  const OWN = new Set(['dmg', 'dot', 'atk', 'dmgup', 'amp', 'defdown', 'crit', 'critdmg', 'selfdps', 'cdr']), KC = new Map();
+  function kit(id) {
+    let o = KC.get(id); if (o) return o; const n = E.get(id), L = []; let big = false;
+    (tgOf(id) || []).forEach(([k, ...D]) => D.forEach((d) => { const a = tagAct(k, d); if (!a) return; if (a.eff[0].big) big = true; L.push(a); if (a.tr.cast) L.push(Object.assign({}, a, { tr: { on: 'cast' } })); }));
+    const put = (a, tr) => { const F = (a.eff || []).filter((e) => OWN.has(e.k) && !(big && tr.on === 'cast' && e.k === 'dmg' && e.v > 300)); if (F.length) L.push({ tr, lim: a.lim || 0, to: a.to, sel: a.sel, n: a.n, by: a.by, cls: a.cls, eff: F }); };
+    ((n.fx || {}).acts || []).forEach((a) => put(a, { on: 'cast' })); (n.pas || []).forEach((a) => put(a, a.tr));
+    const T = {}; L.forEach((a) => (T[a.tr.on] = T[a.tr.on] || []).push(a)); KC.set(id, o = { T, cd: S((n.fx || {}).cd || (n.b === 1 ? 20 : 40)) }); return o;
+  }
+  const FC = new Map(); /* 한 니케가 쏘는 때(장전 포함) */
+  function fire(id, i, df, end) {
+    const k = id + i + df; let o = FC.get(k); if (o) return o; const n = E.get(id), w = WP[n.w] || WP.AR, L = shots(n.id.replace('treasure', ''), i, df), G = L.slice(1).map((e, j) => e[0] - L[j][0]); let p = 1; const m = G.length;
+    for (let q = 1; q < 13 && q * 3 <= m; q++) { let ok = true; for (let j = 0; j < q * 2 && ok; j++) ok = G[m - 1 - j] === G[m - 1 - j - q]; if (ok) { p = q; break; } }
+    const F = L.map((e) => [e[0], e[2]]), step = p && m >= p ? G.slice(m - p) : [60]; if (F.length) for (let f = F[F.length - 1][0], j = 0; f < end; j++) { f += step[j % p] || 60; F.push([f, L[(L.length - p + (j % p) + L.length) % L.length][2]]); }
+    let add = 0; const R = [], bn = { MG: 5, SMG: 3, AR: 2 }[n.w] || 1; F.forEach(([f, T], j) => { const last = (j + 1) % w[1] === 0, m = F[0] && F.length > 60 && step.length === 1 && step[0] <= 6 ? bn : 1; if (m === 1 || j % m === m - 1 || last) R.push([f + add, T, last, m === 1 ? 1 : j % m + 1]); if (last) add += w[2]; }); FC.set(k, o = R); return o;
+  }
+  const ONE = /^c094/; /* 한 번 충전에 네 발을 쏘고 한 발 한 발이 온전한 대미지: 베스티 : 택티컬 업 */
+  const RC = new Map(), STEP = { AR: 6, SMG: 4, SG: 42, MG: 2, SR: 74, RL: 74 };
+  /* 한 발의 대미지(%)와 풀차지 효과의 비율: 무기가 특수하면(간격이 보통과 다르면) 1초당 대미지가 같은 무기군과 같아지게 맞춤 */
+  function rate(id, i, df, end) { let o = RC.get(id); if (o) return o; const w = E.get(id).w; if (ONE.test(E.get(id).id)) { RC.set(id, o = { v: WP[w][0], c: 1 }); return o; } const F = fire(id, i, df, end), m = Math.min(F.length, 40), g = m > 1 ? (F[m - 1][0] - F[0][0]) / F.slice(1, m).reduce((a, e) => a + e[3], 0) : 60, q = STEP[w] || 6, h = F.slice(0, 12).reduce((a, e) => a + e[1].reduce((x, y) => x + (y ? 1 : 0), 0), 0) / Math.min(12, F.length || 1), z = g / q; o = z > 1.6 || z < 0.7 ? { v: (WP[w] || WP.AR)[0] * z, c: FULL[w] ? Math.min(1, z) : 1 } : { v: (WP[w] || WP.AR)[0], c: 1 }; if (h > 2.5) o.v *= 0.6; RC.set(id, o); return o; }
+  const NOK = { T: {}, cd: 2400 }; /* P.off = 편 번호 + 니케: 그 니케의 스킬을 모두 뺌(어느 스킬이 승부를 가르는지 볼 때) */
+  function run(A, B, P) {
+    P = P || {}; const END = P.end || 2400, K = (P.k || 1) * Y.k, G = P.g || [[1, 1], [1, 1]], D = [A, B], L = [], log = (f, k, s, x, o) => L.push(Object.assign({ f, k, s, x }, o)); let sd = P.seed || 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const R = [first(A, B, false), first(B, A, true)]; if (!R[0] || !R[1]) return null;
+    const U = D.map((d, s) => d.map((id, i) => { const n = E.get(id), c0 = CL[n.c] || CL[3], c = [c0[0] * (n.c === 2 ? Y.atkD : n.c === 3 ? Y.atkS : 1), c0[1] * (n.c === 2 ? Y.hpD : n.c === 3 ? Y.hpS : 1)], k = P.off === s + id ? NOK : kit(id), po = Y.po[canon(id)]; if (po) { c[0] *= po; c[1] *= po; } return { po: po || 1, s, i, id, n, c: n.c, atk: c[0] * G[s][0], base: c[1] * G[s][1], max: c[1] * G[s][1], hp: c[1] * G[s][1], T: k.T, cd: k.cd, rdy: 0, B: [], ln: null, inv: 0, undy: 0, stun: 0, hide: 0, imm: 0, tf: 0, ty: null, dec: 0, sh: 0, shf: 0, dead: 0, dl: null, sn: 0, hn: 0, hp0: 0, F: fire(id, i, s, END), wv: rate(id, i, s, END), p: 0, use: new Map(), next: new Map(), nk: E.get(id).w }; })), AL = [null, null], al = (s) => AL[s] || (AL[s] = U[s].filter((u) => !u.dead));
+    const sum = (u, k, f) => { let v = 0; for (const b of u.B) if (b.k === k && b.f > f) v += b.v; return v * (k === 'amp' ? Y.am : k === 'lifesteal' ? 1 : Y.up); };
+    const atkOf = (u, f) => u.atk * (1 + sum(u, 'atk', f) / 100), Q = []; let f = 0, fin = null; const later = (g, fn) => { Q.push([g, fn]); };
+    const kill = (u, by, big) => { u.dead = f || 1; u.hp = 0; AL[u.s] = null; log(f, 'dead', u.s, u.id, { by: by && by.id, big }); if (u.ln) u.ln.L = u.ln.L.filter((y) => y !== u); al(u.s).forEach((y) => { fireT(y, 'ally', null); if (/^c280/.test(y.n.id) && !bst[y.s].on && bst[y.s].j === 0 && f < 900) { late[y.s] -= Math.min(0.365 * bst[y.s].full, Math.max(0, (bst[y.s].q[0] || { f: 0 }).f + late[y.s] - f)); log(f, 'gauge', y.s, y.id, {}); } }); };
+    const heal = (u, v) => { v *= Y.heal; if (!u.dead) u.hp = Math.min(u.max, u.hp + v); };
+    function lose(u, v, by, big) { /* 보호막 → 체력. 불굴이면 1은 남음 */
+      if (u.dead) return; if (u.sh > 0 && u.shf > f) { const a = Math.min(u.sh, v); u.sh -= a; v -= a; } if (v <= 0) return; if (u.hp - v < 1) { if (u.undy > f) { if (!u.sv || u.sv < f) { u.sv = u.undy; log(f, 'hold', u.s, u.id, { by: by && by.id }); } u.hp = 1; } else kill(u, by, big); } else u.hp -= v; if (!u.dead) low(u);
+    }
+    function low(u) { U[u.s].forEach((y) => { if (y.dead || !y.T.lowhp) return; y.T.lowhp.forEach((a) => { if (u.hp / u.max > a.tr.hp) return; if (a.to === 'self' ? y !== u : a.cls && u.c !== a.cls) return; act(y, a, u, u); }); }); }
+    function hurt(by, u, v, big, ig, m) { /* 대미지 한 번. 돌려주는 값 = 준 대미지 */
+      if (u.dead) return 0; let d = v * (1 + sum(by, 'dmgup', f) / 100) * (1 + sum(by, 'crit', f) / 300) * (1 + (sum(u, 'amp', f) + (ig ? 15 : 0)) / 100); u.B.forEach((b) => { if (b.k === 'dr' && b.f > f && (!b.el || b.el === by.n.e)) d *= 1 - Math.min(95, b.v) / 100; }); d *= K;
+      if (u.imm !== undefined && u.T.hitn) { const h0 = u.hn; u.hn += m || 1; u.T.hitn.forEach((a) => { if (Math.floor(u.hn / a.tr.n) > Math.floor(h0 / a.tr.n)) act(u, a, by); }); } if (u.T.hitp) { u.hp0 += u.T.hitp[0].tr.p * (m || 1); if (u.hp0 >= 1) { u.hp0 -= 1; u.T.hitp.forEach((a) => act(u, a, by)); } }
+      if (u.inv > f) { if (big) log(f, 'block', u.s, u.id, { by: by.id }); return 0; } if (u.dec > 0 && big !== 'slash') { u.dec -= d; if (u.dec <= 0) log(f, 'decoy0', u.s, u.id, {}); return 0; }
+      const k = u.ln && u.ln.f > f && u.ln.L.length > 1 ? u.ln : null; if (k) { const m = k.L.length + (k.cv > 0 ? 1 : 0), z = d / m; if (k.cv > 0) k.cv -= z; k.L.slice().forEach((y) => { if (y.inv <= f) lose(y, z, by, big); }); } else lose(u, d, by, big);
+      const ls = sum(by, 'lifesteal', f); if (ls && !by.dead) heal(by, d * ls / 100); return d;
+    }
+    /* 누가 공격력이 높은지·체력이 낮은지는 보정값을 빼고 봄 */
+    const byAtk = (s) => al(s).slice().sort((a, b) => (atkOf(b, f) / b.po * (b === main[b.s] ? 1.05 : 1)) - (atkOf(a, f) / a.po * (a === main[a.s] ? 1.05 : 1)) || a.i - b.i), low1 = (u) => u.max / u.po - (u.max - u.hp);
+    function pick(u, a, hit) {
+      if (a.to === 'self') return u.dead ? [] : [u]; if (a.to === 'ally' && a.sel === 'revive') return U[u.s].filter((y) => y.dead && y !== u && (!a.cls || y.c === a.cls)).sort((x, y) => (x.c !== 1) - (y.c !== 1)).slice(0, a.n || 1);
+      const s = a.to === 'enemy' ? 1 - u.s : u.s; let C = al(s); if (a.cls && !(a.to === 'enemy' && !C.some((y) => y.c === a.cls))) C = C.filter((y) => y.c === a.cls); if (a.el) C = C.filter((y) => y.n.e === a.el); if (a.w) C = C.filter((y) => y.n.w === a.w);
+      if (a.sel === 'all') return C; if (a.sel === 'hit') return hit && !hit.dead ? [hit] : []; if (a.sel === 'range') a = Object.assign({}, a, { sel: 'front', n: 3 }); const n = a.n || 1;
+      if (a.to === 'enemy') { if (n === 1 || a.sel === 'front') { const t = u.tf > f && u.ty && !u.ty.dead ? u.ty : null; if (t) return n === 1 ? [t] : [t].concat(C.filter((y) => y !== t && Math.abs(y.i - t.i) < 2)).slice(0, n); } const V = C.filter((y) => y.hide <= f); if (V.length) C = V; if (a.sel === 'front') return u.nk === 'SR' ? C.slice(-n) : C.slice(0, n); if (a.sel === 'random') { const Z = C.slice(), O = []; while (O.length < n && Z.length) O.push(Z.splice(Math.floor(rnd() * Z.length), 1)[0]); return O; } }
+      if (a.by === 'atk') { const O = byAtk(s); return O.filter((y) => C.indexOf(y) >= 0).slice(0, n); } if (a.by === 'lowhp') { const Z = C.filter((y) => y !== u || a.to !== 'ally'); return (Z.length ? Z : C).slice().sort((x, y) => low1(x) - low1(y)).slice(0, n); } if (a.by === 'def' || a.by === 'hp') return C.slice().sort((x, y) => y.hp - x.hp).slice(0, n); return C.slice(0, n);
+    }
+    function act(u, a, hit, only) {
+      const c = u.use.get(a) || 0; if (a.lim && c >= a.lim) return; if (a.cd) { if ((u.next.get(a) || 0) > f) return; u.next.set(a, f + S(a.cd)); } if (a.need && u.hp / u.max > a.need) return; const T = only && a.to !== 'self' ? [only] : pick(u, a, hit); if (!T.length) return; if (a.lim || a.tr.on === 'lowhp') u.use.set(a, c + 1);
+      a.eff.forEach((e) => { const t = f + S(e.s || 0), who = { to: T.map((y) => y.id) }; switch (e.k) {
+        case 'dmg': { const at = atkOf(u, f), big = e.big || (a.tr.on === 'cast' ? 'hit' : ''); if (big && a.tr.on === 'cast') log(f, 'hit', u.s, u.id, Object.assign({ v: e.v, big }, who)); T.forEach((y) => hurt(u, y, at * e.v / 100 * (a.tr.on === 'fc' ? u.wv.c : a.tr.on === 'cast' ? Y.burst : 1), big, e.ig)); break; }
+        case 'dot': T.forEach((y) => { for (let j = 1; j <= (e.s || 5); j++) later(f + j * 60, () => u.dead || hurt(u, y, atkOf(u, f) * e.v / 100)); }); break;
+        case 'atk': case 'dmgup': case 'crit': case 'critdmg': case 'lifesteal': T.forEach((y) => buff(y, e.k === 'critdmg' ? 'crit' : e.k, e.k === 'critdmg' ? e.v / 2 : Math.min(e.v, 200), t, e)); break;
+        case 'selfdps': if (e.v > 600) { later(f + 60, () => { const y = pick(u, { to: 'enemy', sel: 'front', n: 1 })[0]; if (y && !u.dead) { log(f, 'hit', u.s, u.id, { v: e.v, big: 'hit', to: [y.id] }); hurt(u, y, atkOf(u, f) * e.v / 100, 'hit'); } }); } else if (e.v > 110) buff(u, 'dmgup', Math.min(150, e.v - 60), e.s ? t : f + 600, e); break;
+        case 'amp': case 'defdown': if (a.to !== 'enemy') { T.forEach((y) => buff(y, 'dmgup', e.v, t, e)); break; } T.forEach((y) => buff(y, 'amp', e.k === 'amp' ? e.v : e.v * 0.4, t, e)); break;
+        case 'dr': T.forEach((y) => { const o = y.B.find((b) => b.k === 'dr' && b.by === u && b.a === a); if (o) o.f = t; else y.B.push({ k: 'dr', v: e.v, el: e.el, f: t, by: u, a, good: 1 }); }); break;
+        case 'cdr': break;
+        case 'hpup': T.forEach((y) => { const g = y.base * e.v / 100, o = y.B.find((b) => b.k === 'hp' && b.a === a && b.f > f); if (o) { o.f = t; return; } y.max += g; y.hp += g; const b = { k: 'hp', v: 0, g, f: t, a, good: 1 }; y.B.push(b); }); if (e.v >= 40 && a.tr.on !== 'fc') log(f, 'hpup', u.s, u.id, Object.assign({ v: e.v }, who)); break;
+        case 'heal': T.forEach((y) => heal(y, u.max * e.v / 100)); break;
+        case 'hot': T.forEach((y) => { for (let j = 1; j <= (e.s || 5); j++) later(f + j * 60, () => heal(y, u.max * e.v / 100)); }); break;
+        case 'shield': T.forEach((y) => { y.sh = Math.max(y.shf > f ? y.sh : 0, u.max * e.v / 100); y.shf = t; }); break;
+        case 'inv': T.forEach((y) => { y.inv = Math.max(y.inv, t); }); log(f, 'inv', u.s, u.id, Object.assign({ e: t, on: a.tr.on }, who)); break;
+        case 'undy': T.forEach((y) => { y.undy = Math.max(y.undy, t); }); log(f, 'undy', u.s, u.id, Object.assign({ e: t, on: a.tr.on }, who)); break;
+        case 'stealth': u.hide = Math.max(u.hide, t); break;
+        case 'imm': T.forEach((y) => { y.imm = Math.max(y.imm, t); }); break;
+        case 'cleanse': T.forEach((y) => { y.stun = 0; y.B = y.B.filter((b) => b.k !== 'amp'); }); break;
+        case 'stun': { const W = T.map((y) => y); if (a.sel !== 'all' && a.n > 0) { /* 무작위 기절도 도발한 니케가 대신 받음 */ if (u.tf > f && u.ty && !u.ty.dead && W.indexOf(u.ty) < 0) W[0] = u.ty; } const H = W.filter((y) => { if (y.imm > f) return false; y.stun = Math.max(y.stun, t); return true; }); log(f, 'stun', u.s, u.id, { to: H.map((y) => y.id), no: W.filter((y) => H.indexOf(y) < 0).map((y) => y.id), e: t }); break; }
+        case 'taunt': T.forEach((y) => { if (y.imm > f) return; y.tf = t; y.ty = u; }); if (a.sel === 'all' || a.n > 1) log(f, 'taunt', u.s, u.id, Object.assign({ e: t, on: a.tr.on }, who)); break;
+        case 'share': { const M = T.indexOf(u) < 0 && a.sel !== 'all' ? T.concat(u) : T; const k = { L: M.slice(), f: t, cv: 0 }; M.forEach((y) => { y.ln = k; }); log(f, 'link', u.s, u.id, { to: M.map((y) => y.id), e: t, on: a.tr.on }); break; }
+        case 'cover': if (u.ln) u.ln.cv = u.max * Y.cover; else later(f + 1, () => { if (u.ln) u.ln.cv = u.max * Y.cover; }); break;
+        case 'decoy': u.dec = u.max * e.v / 100; break;
+        case 'dispel': T.forEach((y) => { let q = 5; if (y.ln) { const k = y.ln; k.L = k.L.filter((z) => z !== y); y.ln = null; q--; log(f, 'cut', u.s, u.id, { to: [y.id] }); } if (y.undy > f) { y.undy = 0; q--; log(f, 'undy0', u.s, u.id, { to: [y.id] }); } if (y.inv > f) { y.inv = 0; q--; } y.B = y.B.filter((b) => !(b.good && b.f > f && q-- > 0 && (b.k !== 'hp' || (y.max -= b.g, y.hp = Math.min(y.hp, y.max), true)))); }); break;
+        case 'revive': AL[u.s] = null; T.forEach((y) => { y.dead = 0; y.B = []; y.max = y.base; y.hp = y.base * e.v / 100; y.ln = null; y.stun = 0; while (y.p < y.F.length && y.F[y.p][0] < f + 60) y.p++; }); log(f, 'rev', u.s, u.id, who); break;
+      } });
+    }
+    function buff(y, k, v, t, e) { const o = y.B.find((b) => b.k === k && b.e === e); if (o && o.f > f) { o.f = t; return; } y.B.push({ k, v, f: t, e, good: k !== 'amp' }); }
+    function fireT(u, on, hit) { const T = u.T[on]; if (T) for (const a of T) act(u, a, hit); }
+    /* 버스트: 첫 바퀴는 burstTime 의 순서 그대로. 쓰러졌거나 기절하면 밀리거나 같은 단계의 다른 니케가 씀 */
+    const bst = [0, 1].map((s) => ({ q: R[s].cast.map((c) => ({ b: c.b, f: c.f, id: c.id })), j: 0, full: R[s].full, on: 0 })), main = [0, 1].map((s) => { const c = R[s].cast.find((x) => x.b === 3); return c ? U[s].find((u) => u.id === c.id || canon(u.id) === canon(c.id)) : null; });
+    const can = (s, b, g) => al(s).find((u) => (u.n.b === b || u.n.b === 0) && u.rdy <= f && !g.has(u)), late = [0, 0];
+    function burst(s) {
+      const o = bst[s]; if (o.on && o.on <= f) { o.on = 0; al(s).forEach((u) => fireT(u, 'fbend')); } const c = o.q[o.j]; if (!c || f < c.f + late[s]) return; if (!o.j) o.g = new Set(); let u = c.id && U[s].find((y) => y.id === c.id || canon(y.id) === canon(c.id)); if (!u || u.dead || u.rdy > f) { const alt = can(s, c.b, o.g); if (!alt) { if (u && c.id) { if (!o.no) { o.no = 1; log(f, 'nob', s, u.id, { n: c.b }); } } late[s] += 6; if (late[s] > 1200) o.j = 99; return; } u = alt; }
+      if (u.stun > f) { if (!u.sk || u.sk < f) { u.sk = u.stun; log(f, 'wait', s, u.id, { n: c.b, e: u.stun }); } late[s] += u.stun - f; return; } u.rdy = f + u.cd; o.g.add(u); o.j++; o.no = 0; log(f, 'cast', s, u.id, { n: c.b }); fireT(u, 'cast'); al(s).forEach((y) => (y.T.stage || []).forEach((a) => { if (a.tr.n === c.b) act(y, a); })); if (c.b === 1) al(s).forEach((y) => fireT(y, 'fb1'));
+      if (c.b === 3 && o.j >= o.q.length) { o.on = f + 600; al(s).forEach((y) => fireT(y, 'fb')); const z = f + 600 + o.full * (5 / Math.max(1, al(s).length)); o.q = [1, 2, 3].map((b, j) => ({ b, f: z + 25 + 32 * j })); o.j = 0; late[s] = 0; }
+    }
+    al(0).concat(al(1)).forEach((u) => fireT(u, 'start'));
+    for (f = 1; f < END; f++) {
+      for (let j = Q.length - 1; j >= 0; j--) if (Q[j][0] <= f) { const q = Q[j]; Q.splice(j, 1); q[1](); }
+      for (let e = 0; e < 2; e++) { const s = e ^ (f & 1); burst(s); for (const u of U[s]) {
+        if (u.dead) continue; if (u.B.length && f % 6 === 0) { let x = 0; for (const b of u.B) if (b.f <= f) { x = 1; if (b.k === 'hp') { u.max -= b.g; u.hp = Math.min(u.hp, u.max); } } if (x) u.B = u.B.filter((b) => b.f > f); }
+        if (u.T.every && f % 60 === 0) u.T.every.forEach((a) => { if (f % S(a.tr.n) === 0 || (a.tr.first && f === 60)) act(u, a); });
+        const q = u.F[u.p]; if (!q || q[0] + (u.off || 0) > f) continue; if (u.stun > f) { u.off = (u.off || 0) + u.stun - f; continue; } u.p++; const w = WP[u.nk] || WP.AR, C = al(1 - s); if (!C.length) break; const T = q[1]; let H = [], v = u.wv.v * q[3]; const ta = u.tf > f && u.ty && !u.ty.dead ? u.ty : null;
+        for (let i = 0; i < 5; i++) if (T[i]) { let y = i === 4 ? C[C.length - 1] : i === 0 ? C[0] : i === 1 ? C[1] : C.find((z) => z.i === i) || C[0]; if (!y) continue; if (ta) y = H.length ? C.find((z) => Math.abs(z.i - ta.i) === 1 && H.indexOf(z) < 0) : ta; if (y) H.push(y); }
+        const full = o3(s), at = atkOf(u, f) * v / 100 * (full ? 1 + Y.fb : 1) * (Y[u.nk] || 1); H.forEach((y, j) => hurt(u, y, j ? at * Y.spl : at, '', 0, q[3])); const h = H.find((y) => !y.dead) || H[0], n0 = u.sn; u.sn += q[3];
+        const Z = u.T; if (FULL[u.nk]) { if (Z.fc) for (const a of Z.fc) (a.sel === 'hit' ? H : [h]).forEach((y) => act(u, a, y)); if (Z.fcn) for (const a of Z.fcn) if (u.sn % (a.tr.n || 1) === 0) act(u, a, h); } if (Z.hits) for (const a of Z.hits) for (let c = Math.floor(u.sn / a.tr.n) - Math.floor(n0 / a.tr.n); c > 0; c--) act(u, a, h); if (Z.fbon && full) for (const a of Z.fbon) for (let c = 0; c < q[3]; c++) act(u, a, h); if (q[2] && Z.last) for (const a of Z.last) act(u, a, h);
+      } }
+      const a0 = U[0].some((u) => !u.dead), b0 = U[1].some((u) => !u.dead); if (!a0 || !b0) { fin = a0 ? 0 : 1; break; }
+    }
+    function o3(s) { return bst[s].on > f; }
+    const left = U.map((T) => T.reduce((a, u) => a + (u.dead ? 0 : u.hp / u.max), 0) / 5); if (fin === null) fin = left[0] > left[1] * 1.15 ? 0 : 1; return { win: fin, f, L, left, dead: U.map((T) => T.map((u) => u.dead || null)), late };
+  }
+  /* 육성 차이와 운을 바꿔 가며 여러 번 → 앞 덱이 이긴 비율 */
+  const GZ = [[1, 1], [1.14, 0.94], [0.94, 1.14], [1.2, 1], [1, 1.2], [1.3, 0.9], [0.9, 1.3], [1.06, 1.06]];
+  function odds(A, B, P) { let w = 0, m = 0; const N = (P && P.n) || 8, W = [], rr = (P && P.r) || 1; /* rr = 앞 덱의 육성 배수 */ for (let j = 0; j < N; j++) { const [x, y] = GZ[j % 8], r = run(A, B, Object.assign({}, P, { seed: 7 + j * 131, g: [[x * rr, x * rr], [y, y]] })); if (!r) return null; W.push(r); w += r.win === 0; m += r.left[0] - r.left[1]; } return { p: (w + 0.5) / (N + 1), m: m / N, W }; }
+  return { run, odds, kit };
+};
