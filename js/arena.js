@@ -2890,7 +2890,9 @@
   const kwKey = (x) => x.k + ':' + (x.k === 'n' ? canon(x.id) : x.id);
   /* KWM = 단추로 만든 검색어의 뜻. 이름이 겹치는 니케(베스티·브래디)도 고른 그대로 */
   const kwC = new Map(), KWM = new Map(); let kwCs = null;
-  function kwRead(text) { const s = String(text || '').trim(), S = deckStats(); if (!s || s.length > 60 || /^[ㄱ-ㅎ]$/.test(jSpl(s)) || /[<>\n¤|]|(덱|대|방|적|나|내|저)\s*[:：]/.test(s) || vsOf(s + ' ')) return null; if (kwCs !== S || kwC.size > 400) { kwC.clear(); kwCs = S; } if (!kwC.has(s)) kwC.set(s, kwRd(s)); return kwC.get(s); }
+  /* '도로시 : 갓데스'처럼 ':'가 든 이름을 그대로 치면 두 낱말로 나누지 않고 한 니케로 읽음 */
+  let fnC = null; const kwFull = (s) => { if (!/[:：]/.test(s)) return s; if (!fnC || fnC.n !== ALL.length) fnC = { n: ALL.length, L: ALL.filter((n) => n.ko.indexOf(' : ') > 0).sort((a, b) => b.ko.length - a.ko.length).map((n) => [new RegExp(n.ko.split(' : ').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')).join('\\s*[:：]\\s*'), 'g'), ' ' + nkN(n.ko) + ' ']) }; return fnC.L.reduce((t, [re, to]) => t.replace(re, to), s).trim(); };
+  function kwRead(text) { const s = kwFull(String(text || '').trim()), S = deckStats(); if (!s || s.length > 60 || /^[ㄱ-ㅎ]$/.test(jSpl(s)) || /[<>\n¤|]|(덱|대|방|적|나|내|저)\s*[:：]/.test(s) || vsOf(s + ' ')) return null; if (kwCs !== S || kwC.size > 400) { kwC.clear(); kwCs = S; } if (!kwC.has(s)) kwC.set(s, kwRd(s)); return kwC.get(s); }
   function kwRd(s) {
     const W = s.replace(/\(.*?\)/g, ' ').replace(/(프로덕트)\s+(?=\d)/g, '$1').split(/[\s,./·+&:]+/).map((w) => (/^[A-Za-z]+$/.test(w) ? w : w.toLowerCase())).filter(Boolean), I = [], D = [], miss = []; let alt = [], ct = false;
     const add = (x) => { if (x.k === 'c') ct = true; else if (x.k !== 's' && !I.some((y) => kwKey(y) === kwKey(x))) I.push(x); };
