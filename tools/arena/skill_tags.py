@@ -217,6 +217,7 @@ def main():
             else: t.append([k, tx])
         t = [x for x in t if not (x[0] == 'slash' and n['ko'] not in SLASH or x[0] == 'snipe' and n['ko'] in NOSNIPE)]
         if base == 'c018': t = [[x.replace('(전투 중 5번)', '(20초에 한 번)') for x in y] for y in t]  # 네온 : 비전 아이: 무적 뒤 20초 동안 다시 안 걸려 실제로는 한 번
+        for a, b in FIX.get(base, []): t = [[x.replace(a, b) for x in y] for y in t]
         t.sort(key=lambda x: ORDER.index(x[0]))
         if t: n['tg'] = t
         else: miss.append(n['ko'] + '(태그 없음)')
@@ -227,6 +228,13 @@ def main():
 
 # 시트에 없는 애장품 스킬 중 아레나 태그가 바뀌는 것(lootandwaifus.com): 플로라
 EXTRA = {'c411': [[1, '버스트 2단계 진입 시 아군 전체에게', ['[최대 체력 15.01% ▲] [2초 유지]']]]}
+
+# 조건이 빠지는 스킬(원문 확인 2026-12-30): 라푼젤의 기절은 자신 체력 30% 이하일 때만, 라푼젤 : 생츄어리의 부활은 아군 3명 이상이 쓰러졌을 때, 트리나의 시작 효과는 전격 '소총' 아군만
+FIX = {
+    'c221': [('버스트: 적 전체 기절 1초', '버스트: 자신 체력 30% 이하일 때 적 전체 기절 1초')],
+    'c473': [('버스트: 자신 체력 96%로 부활', '버스트: 아군 3명 이상이 쓰러졌을 때 쓰러진 아군 전원 체력 96%로 부활')],
+    'c412': [('전투 시작: 전격 코드 아군', '전투 시작: 전격 코드 소총 아군')],
+}
 
 # 글에서 뽑을 수 없는 것. 게이지 수치는 nikke.top 의 계산 규칙
 MORE = {
