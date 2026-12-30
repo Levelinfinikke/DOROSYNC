@@ -938,6 +938,8 @@ async function feedback(req, env, out) {
  *   다시 읽을 때는 지난번 뒤로 바뀐 유저 문서만 읽음(up = 마지막으로 바뀐 때). 12시간마다 한 번 전체를 다시 읽음. arena 문서를 고칠 때는 꼭 up도 함께 써야 함(commit이 넣음)
  * POST /arena {prof:{pf,fr,pn}} 내 프로필 갱신(기록을 올린 적이 있을 때만 저장). add와 함께 보내면 같이 저장
  * POST /arena {add:[{w,l,a,v}]} 로그인한 유저가 자기 기록 추가(한 번에 100판). v = 읽은 곳('w' 화면 공유·영상, 'i' 이미지), 없으면 안 받음(직접 입력 막기) · {del:['w>l', …]} 자기 기록 삭제 · {wipe:1} 자기 기록 전부 삭제
+ * POST /arena {res:[{m,o,y,p,t}]} 로그인한 유저가 추천 덱으로 싸운 결과(m 내 덱 · o 상대 덱 · y 1 이김 0 짐 -1 취소 · p 추천할 때의 이길 확률 · t 유저 기기의 때 = 번호). 한 번에 60개, 하루 200개.
+ *   arena/<uid>.rs(JSON, 최근 400개)에 따로 둠 → 등록 랭킹·시즌 보상에는 안 셈. GET /arena의 rs = 유저마다 같은 대진의 이김·짐을 한 번씩만 센 합계 [{m,o,w,l}] · 누구 것인지는 안 내보냄
  * POST /arena {list:1} · {ban:uid} · {unban:uid}   관리자: 유저별 기록(전체) · 그 유저 기록·코멘트 전량 삭제 + 영구 차단 · 차단 해제
  * POST /arena {adel:['w>l', …]} · {awipe:uid}      관리자: 그 전투를 모든 유저에게서 삭제(다시 올라오지 않게 숨김 목록에도) · 그 유저 기록만 전량 삭제
  * arenavotes/_sum: 숨긴 전투 hide(JSON [키]) · 코멘트 수 cn
@@ -987,6 +989,7 @@ const arenaDrop = async () => { ARENA_MEM = null; try { await caches.default.del
 async function arena(req, env, out) {
   if (!env.FIREBASE_SA) return out(503, { ok: false, error: 'not_ready' });
   const parse = (j) => { try { const a = JSON.parse(j || '[]'); return Array.isArray(a) ? a.filter((r) => r && Array.isArray(r.w) && Array.isArray(r.l)) : []; } catch (e) { return []; } };
+  const resOf = (j) => { try { const a = JSON.parse(j || '[]'); return Array.isArray(a) ? a.filter((r) => r && Array.isArray(r.m) && Array.isArray(r.o)) : []; } catch (e) { return []; } };
   const keyOf = (r) => r.w.join(',') + '>' + r.l.join(',');
   const head = async () => Object.assign({ 'Content-Type': 'application/json' }, await saHead(env));
   /* 읽기 실패(429·5xx)를 '기록 없음'으로 보지 않도록, 실패하면 예외 */
@@ -1031,7 +1034,9 @@ async function arena(req, env, out) {
     L.forEach((u) => { if (u.ban) return; parse(u.j).forEach((r) => { const k = keyOf(r), t = r.t || 0, o = best.get(k); if (!HS.has(k) && (!o || t < o.t)) best.set(k, { r, t, u }); }); });
     const uOf = (u) => { if (!u.nk) return -1; if (!uix.has(u.uid)) { uix.set(u.uid, users.length); users.push(pubOf(u)); } return uix.get(u.uid); };
     const recs = [...best.values()].map(({ r, t, u }) => { const o = { w: r.w, l: r.l, a: r.a || '', t }, i = uOf(u); if (i >= 0) o.u = i; return o; });
-    ARENA_MEM = { t: now, b: JSON.stringify({ ok: true, recs, users, hide, cn: (sm && sm.f.cn) || {} }) }; /* 글자로 두어 캐시에서 줄 때 다시 풀고 묶지 않음 */
+    const RS = new Map(); L.forEach((u) => { if (u.ban) return; const mine = new Set(); resOf(u.rs).forEach((r) => { if (r.y !== 0 && r.y !== 1) return; const k = r.m.join(',') + '>' + r.o.join(','), q = k + r.y; if (mine.has(q)) return; mine.add(q); const x = RS.get(k) || { m: r.m, o: r.o, w: 0, l: 0, t: 0 }; if (r.y) x.w++; else x.l++; x.t = Math.max(x.t, r.t || 0); RS.set(k, x); }); });
+    const rs = [...RS.values()].sort((a, b) => b.t - a.t).slice(0, 1000).map((x) => ({ m: x.m, o: x.o, w: x.w, l: x.l }));
+    ARENA_MEM = { t: now, b: JSON.stringify({ ok: true, recs, users, hide, rs, cn: (sm && sm.f.cn) || {} }) }; /* 글자로 두어 캐시에서 줄 때 다시 풀고 묶지 않음 */
     try { await caches.default.put(ARENA_KEY(), new Response(ARENA_MEM.b, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=120', 'X-T': String(now) } })); } catch (e) { /* 캐시 저장 실패는 무시 */ }
     return out(200, ARENA_MEM.b, { 'X-Cache': ARENA_ST.full === now || (f0 !== ARENA_ST.full && ARENA_ST.full === ARENA_ST.t) ? 'FULL' : 'PART' }); /* FULL = 유저 문서 전체를 읽음, PART = 바뀐 것만 읽음 */
   }
@@ -1048,7 +1053,7 @@ async function arena(req, env, out) {
   try {
     if (body.list || body.ban || body.unban || body.adel || body.awipe) {
       if (!ADMIN_UIDS.includes(uid)) return out(403, { ok: false, error: 'admin' });
-      if (body.list) return out(200, { ok: true, users: (await all(H)).map((u) => ({ uid: u.uid, nick: String(u.nick || '').slice(0, 24), recs: parse(u.j), ban: !!u.ban, at: Number(u.at) || 0 })) });
+      if (body.list) return out(200, { ok: true, users: (await all(H)).map((u) => ({ uid: u.uid, nick: String(u.nick || '').slice(0, 24), recs: parse(u.j), rs: resOf(u.rs).filter((r) => r.y >= 0).map((r) => [r.y, r.p, r.t]), ban: !!u.ban, at: Number(u.at) || 0 })) });
       if (body.adel) {
         const D = new Set((Array.isArray(body.adel) ? body.adel : []).filter((x) => typeof x === 'string' && x.length < 500).slice(0, 200)); if (!D.size) return out(400, { ok: false, error: 'bad' });
         let st = await hideAdd(H, D), removed = 0; if (st !== 200) return out(502, { ok: false, error: 'save' });
@@ -1061,11 +1066,21 @@ async function arena(req, env, out) {
         let pt = ''; do { const res = await fetch(FS + '/arenacmt?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), { headers: H }); if (!res.ok) return out(502, { ok: false, error: 'read' }); const j = await res.json();
           for (const d of j.documents || []) { const id = d.name.split('/').pop(); if (!arr(d.fields && d.fields.j ? dec(d.fields.j) : '').some((c) => c.uid === tid)) continue; const L = await cmtEdit(H, id, (a) => a.filter((c) => c.uid !== tid)); await cmtPut(id, L); } pt = j.nextPageToken; } while (pt);
       }
-      const st = body.awipe ? await commit(H, tid, { j: '[]', n: 0 }, ['j', 'n']) : body.ban ? await commit(H, tid, { j: '[]', n: 0, ban: true, at: now }, ['j', 'n', 'ban', 'at']) : await commit(H, tid, { ban: false, at: now }, ['ban', 'at']);
+      const st = body.awipe ? await commit(H, tid, { j: '[]', n: 0, rs: '[]' }, ['j', 'n', 'rs']) : body.ban ? await commit(H, tid, { j: '[]', n: 0, rs: '[]', ban: true, at: now }, ['j', 'n', 'rs', 'ban', 'at']) : await commit(H, tid, { ban: false, at: now }, ['ban', 'at']);
       await arenaDrop(); return out(st === 200 ? 200 : 502, { ok: st === 200 });
     }
     const okTok = (x) => typeof x === 'string' && x.length >= 1 && x.length <= 40 && !/[<>"'\\,&|]/.test(x) && x !== '__proto__';
     const okDeck = (d) => Array.isArray(d) && d.length === 5 && d.every(okTok) && new Set(d).size === 5;
+    if (Array.isArray(body.res)) { /* 추천 덱으로 싸운 결과 */
+      const P = body.res.slice(0, 60).filter((r) => r && okDeck(r.m) && okDeck(r.o) && (r.y === 0 || r.y === 1 || r.y === -1) && Number.isInteger(r.t) && r.t > now - 90 * 86400000 && r.t < now + 600000).map((r) => ({ m: r.m, o: r.o, y: r.y, p: Math.max(0, Math.min(100, Math.round(+r.p) || 0)), t: r.t }));
+      if (!P.length) return out(200, { ok: true, res: 0 });
+      for (let t = 0; t < 3; t++) {
+        const cur = await one(H, uid), f = (cur && cur.f) || {}; if (f.ban) return out(403, { ok: false, error: 'ban' }); const M = new Map(resOf(f.rs).map((r) => [r.t, r])); let left = 200 - [...M.values()].filter((r) => r.t > now - 86400000).length;
+        P.forEach((r) => { if (r.y < 0) M.delete(r.t); else if (M.has(r.t) || left-- > 0) M.set(r.t, r); }); const L = [...M.values()].sort((a, b) => a.t - b.t).slice(-400);
+        const st = await commit(H, uid, { rs: JSON.stringify(L) }, ['rs'], cur ? { updateTime: cur.updateTime } : { exists: false }); if (st === 200) return out(200, { ok: true, res: P.length }); if (st !== 400 && st !== 409) return out(502, { ok: false, error: 'save' });
+      }
+      return out(409, { ok: false, error: 'busy' });
+    }
     if (body.cmt != null) {
       const id = String(body.cmt), x = String(body.x == null ? '' : body.x).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!CMT_ID.test(id) || (id[0] === 'd' && id.slice(2).split('_').sort().join('_') !== id.slice(2)) || !x || Array.from(x).length > 200) return out(400, { ok: false, error: 'bad' });
       if (!rlHit('arcm:' + uid, 60000, 5) || !rlHit('arcd:' + uid, 86400000, 100)) return out(429, { ok: false, error: 'rate' });
