@@ -5,7 +5,7 @@
 window.DORO_ARENA_SIM = function (X) {
   /* 니케마다의 강함 보정(실제 기록과 견주어 맞춤, tools/arena/sim_fit.js). 육성을 많이 하는 니케일수록 1보다 큼 */
   const PO = '1010=0.96 1012=1.21 1019=1.03 1024=0.97 3004=0.89 5002=1.12 5007=1.06 5008=1.35 5009=0.95 5024=0.9 5040=0.76 5041=0.74 5043=0.87 5045=0.89 5046=1.06 5054=1.27 5065=1.07 5066=1.07 5068=1.05 5074=0.86 5079=0.79 5081=0.94 5085=0.97 5089=0.96 5097=1.17 5099=0.97 5101=0.85 5105=0.8 5109=1.09 5111=0.74 5113=0.88 5127=1.03 5129=1.12 5130=0.96 5131=0.87 5134=0.86 5137=0.74 5138=1.12 5145=0.9 5147=1.1 5149=1.12 5151=0.94 5156=0.79 5158=0.89 5160=0.93 5161=1.14 5162=1.09 5169=1.35 5170=0.95 5173=0.94 5177=1.17 5178=0.92 5179=0.9 5181=0.9 5185=1.03 5186=1.35 5187=0.91';
-  const Y = Object.assign({ po: {}, k: 0.69, burst: 1.6, heal: 0.5, hpD: 1.45, hpS: 0.97, atkD: 1.02, atkS: 0.93, fb: 1.16, SG: 0.65, MG: 1.02, SR: 1, RL: 1.42, cover: 0.23, up: 1.48, am: 1.32, spl: 1 }, X.tune);
+  const Y = Object.assign({ po: {}, k: 0.69, burst: 1.6, heal: 0.5, hpD: 1.45, hpS: 0.97, atkD: 1.02, atkS: 0.93, fb: 1.16, SG: 0.65, MG: 1.02, SR: 1, RL: 1.42, cover: 0.23, up: 1.48, am: 1.32, spl: 1, el: 1.25 }, X.tune); /* el = 우월코드(작열→풍압→철갑→전격→수냉→작열)를 때릴 때. 기본 10%에 큐브·옵션을 더한 값으로, 가린 판 0.5374 → 0.5367 · 0.5355 → 0.5347, 다음 시즌 0.5485 → 0.5477, 처음 보는 니케 71.5% → 72.5%(5161) */
   if (!X.tune || !X.tune.po) PO.split(' ').forEach((x) => { const [k, v] = x.split('='); Y.po['c' + k] = +v; });
   const { E, canon, shots, first, tgOf } = X, CL = { 1: [600, 13500], 2: [400, 16500], 3: [500, 15000] }, S = (s) => Math.round(s * 60);
   /* 한 발의 대미지(공격력 %) · 탄 수 · 장전 프레임 */
@@ -50,9 +50,9 @@ window.DORO_ARENA_SIM = function (X) {
     ((n.fx || {}).acts || []).forEach((a) => put(a, { on: 'cast' })); (n.pas || []).forEach((a) => put(a, a.tr));
     const T = {}; L.forEach((a) => (T[a.tr.on] = T[a.tr.on] || []).push(a)); KC.set(id, o = { T, cd: S((n.fx || {}).cd || (n.b === 1 ? 20 : 40)) }); return o;
   }
-  const FC = new Map(), kx = () => (X.key ? X.key() : ''); /* 한 니케가 쏘는 때(장전 포함). X.key = 육성(차지 속도)마다 다른 글자 */
+  const FC = new Map(), kx = (id, df) => (X.key ? X.key(id, df) : ''); /* 한 니케가 쏘는 때(장전 포함). X.key = 그 니케의 차지 속도·버스트 충전마다 다른 글자(없으면 빈 글자) */
   function fire(id, i, df, end) {
-    const k = id + i + df + kx(); let o = FC.get(k); if (o) return o; const n = E.get(id), w = WP[n.w] || WP.AR, L = shots(n.id.replace('treasure', ''), i, df), G = L.slice(1).map((e, j) => e[0] - L[j][0]); let p = 1; const m = G.length;
+    const k = id + i + df + kx(id, df); let o = FC.get(k); if (o) return o; const n = E.get(id), w = WP[n.w] || WP.AR, L = shots(n.id.replace('treasure', ''), i, df), G = L.slice(1).map((e, j) => e[0] - L[j][0]); let p = 1; const m = G.length;
     for (let q = 1; q < 13 && q * 3 <= m; q++) { let ok = true; for (let j = 0; j < q * 2 && ok; j++) ok = G[m - 1 - j] === G[m - 1 - j - q]; if (ok) { p = q; break; } }
     const F = L.map((e) => [e[0], e[2]]), step = p && m >= p ? G.slice(m - p) : [60]; if (F.length) for (let f = F[F.length - 1][0], j = 0; f < end; j++) { f += step[j % p] || 60; F.push([f, L[(L.length - p + (j % p) + L.length) % L.length][2]]); }
     let add = 0; const R = [], bn = { MG: 5, SMG: 3, AR: 2 }[n.w] || 1; F.forEach(([f, T], j) => { const last = (j + 1) % w[1] === 0, m = F[0] && F.length > 60 && step.length === 1 && step[0] <= 6 ? bn : 1; if (m === 1 || j % m === m - 1 || last) R.push([f + add, T, last, m === 1 ? 1 : j % m + 1]); if (last) add += w[2]; }); if (FC.size > 4000) FC.clear(); FC.set(k, o = R); return o;
@@ -60,7 +60,7 @@ window.DORO_ARENA_SIM = function (X) {
   const ONE = /^c094/; /* 한 번 충전에 네 발을 쏘고 한 발 한 발이 온전한 대미지: 베스티 : 택티컬 업 */
   const RC = new Map(), STEP = { AR: 6, SMG: 4, SG: 42, MG: 2, SR: 74, RL: 74 };
   /* 한 발의 대미지(%)와 풀차지 효과의 비율: 무기가 특수하면(간격이 보통과 다르면) 1초당 대미지가 같은 무기군과 같아지게 맞춤 */
-  function rate(id, i, df, end) { const rk = id + (kx() ? df + kx() : ''); let o = RC.get(rk); if (o) return o; if (RC.size > 4000) RC.clear(); const w = E.get(id).w; if (ONE.test(E.get(id).id)) { RC.set(rk, o = { v: WP[w][0], c: 1 }); return o; } const F = fire(id, i, df, end), m = Math.min(F.length, 40), g = m > 1 ? (F[m - 1][0] - F[0][0]) / F.slice(1, m).reduce((a, e) => a + e[3], 0) : 60, q = STEP[w] || 6, h = F.slice(0, 12).reduce((a, e) => a + e[1].reduce((x, y) => x + (y ? 1 : 0), 0), 0) / Math.min(12, F.length || 1), z = g / q; o = z > 1.6 || z < 0.7 ? { v: (WP[w] || WP.AR)[0] * z, c: FULL[w] ? Math.min(1, z) : 1 } : { v: (WP[w] || WP.AR)[0], c: 1 }; if (h > 2.5) o.v *= 0.6; RC.set(rk, o); return o; }
+  function rate(id, i, df, end) { const kk = kx(id, df), rk = id + (kk ? df + kk : ''); let o = RC.get(rk); if (o) return o; if (RC.size > 4000) RC.clear(); const w = E.get(id).w; if (ONE.test(E.get(id).id)) { RC.set(rk, o = { v: WP[w][0], c: 1 }); return o; } const F = fire(id, i, df, end), m = Math.min(F.length, 40), g = m > 1 ? (F[m - 1][0] - F[0][0]) / F.slice(1, m).reduce((a, e) => a + e[3], 0) : 60, q = STEP[w] || 6, h = F.slice(0, 12).reduce((a, e) => a + e[1].reduce((x, y) => x + (y ? 1 : 0), 0), 0) / Math.min(12, F.length || 1), z = g / q; o = z > 1.6 || z < 0.7 ? { v: (WP[w] || WP.AR)[0] * z, c: FULL[w] ? Math.min(1, z) : 1 } : { v: (WP[w] || WP.AR)[0], c: 1 }; if (h > 2.5) o.v *= 0.6; RC.set(rk, o); return o; }
   const NOK = { T: {}, cd: 2400 }; /* P.off = 편 번호 + 니케: 그 니케의 스킬을 모두 뺌(어느 스킬이 승부를 가르는지 볼 때) */
   function run(A, B, P) {
     P = P || {}; const END = P.end || 2400, K = (P.k || 1) * Y.k, G = P.g || [[1, 1], [1, 1]], D = [A, B], L = [], log = (f, k, s, x, o) => L.push(Object.assign({ f, k, s, x }, o)); let sd = P.seed || 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -75,7 +75,7 @@ window.DORO_ARENA_SIM = function (X) {
     }
     function low(u) { U[u.s].forEach((y) => { if (y.dead || !y.T.lowhp) return; y.T.lowhp.forEach((a) => { if (u.hp / u.max > a.tr.hp) return; if (a.to === 'self' ? y !== u : a.cls && u.c !== a.cls) return; act(y, a, u, u); }); }); }
     function hurt(by, u, v, big, ig, m) { /* 대미지 한 번. 돌려주는 값 = 준 대미지 */
-      if (u.dead) return 0; let d = v * (1 + sum(by, 'dmgup', f) / 100) * (1 + sum(by, 'crit', f) / 300) * (1 + (sum(u, 'amp', f) + (ig ? 15 : 0)) / 100); u.B.forEach((b) => { if (b.k === 'dr' && b.f > f && (!b.el || b.el === by.n.e)) d *= 1 - Math.min(95, b.v) / 100; }); d *= K;
+      if (u.dead) return 0; let d = v * (u.n.e === by.n.e % 5 + 1 ? Y.el : 1) * (1 + sum(by, 'dmgup', f) / 100) * (1 + sum(by, 'crit', f) / 300) * (1 + (sum(u, 'amp', f) + (ig ? 15 : 0)) / 100); u.B.forEach((b) => { if (b.k === 'dr' && b.f > f && (!b.el || b.el === by.n.e)) d *= 1 - Math.min(95, b.v) / 100; }); d *= K;
       if (u.imm !== undefined && u.T.hitn) { const h0 = u.hn; u.hn += m || 1; u.T.hitn.forEach((a) => { if (Math.floor(u.hn / a.tr.n) > Math.floor(h0 / a.tr.n)) act(u, a, by); }); } if (u.T.hitp) { u.hp0 += u.T.hitp[0].tr.p * (m || 1); if (u.hp0 >= 1) { u.hp0 -= 1; u.T.hitp.forEach((a) => act(u, a, by)); } }
       if (u.inv > f) { if (big) log(f, 'block', u.s, u.id, { by: by.id }); return 0; } if (u.dec > 0 && big !== 'slash') { u.dec -= d; if (u.dec <= 0) log(f, 'decoy0', u.s, u.id, {}); return 0; }
       const k = u.ln && u.ln.f > f && u.ln.L.length > 1 ? u.ln : null; if (k) { const m = k.L.length + (k.cv > 0 ? 1 : 0), z = d / m; if (k.cv > 0) k.cv -= z; k.L.slice().forEach((y) => { if (y.inv <= f) lose(y, z, by, big); }); } else lose(u, d, by, big);
