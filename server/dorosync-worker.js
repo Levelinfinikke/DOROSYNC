@@ -4,6 +4,8 @@
  * 사용: GET /sync?openid=<블라블라링크 프로필 openid 또는 공유 링크>&area=<서버 번호>
  *   서버 번호: 83 한국 · 81 일본 · 84 글로벌 · 82 북미 · 85 동남아
  * 응답: DOROSYNC 연동 데이터 { area, me, clear, nikkes }
+ * 사용: GET /find?name=<닉네임>&area=<서버 번호>&from=<몇 번째부터>
+ *   블라블라링크 이름이 닉네임과 같은 계정과 그 싱크로 레벨. 한 번에 FIND_N명씩, 남았으면 next
  *
  * 필요한 설정 (Cloudflare 대시보드 → Worker → 설정 → 변수 및 비밀):
  *   BLA_COOKIE    (비밀/Secret) 운영자 블라블라링크 로그인 쿠키. 만료되면 다시 넣어야 합니다.
@@ -83,7 +85,8 @@ async function route(req, env, ctx, { out, cors, okOrigin }) {
       return out(200, { ok: true, cookie: !!env.BLA_COOKIE, login: !!env.FIREBASE_SA, auto });
     }
     if (!okOrigin) return out(403, { ok: false, error: '허용되지 않은 사이트입니다.' });
-    if (!rlHit('bla:' + ipOf(req), 600000, 30)) return out(429, { ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' }); /* 블라블라링크 조회(/sync·/check): IP당 10분 30회 */
+    if (url.pathname === '/find' ? !rlHit('find:' + ipOf(req), 600000, 40) : !rlHit('bla:' + ipOf(req), 600000, 30)) return out(429, { ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' }); /* 블라블라링크 조회(/sync·/check): IP당 10분 30회 */
+    if (url.pathname === '/find') return find(url, env, ctx, out);
     if (url.pathname === '/check') { /* 자동 기록 설정 전 확인: 서버별 닉네임·레벨 (닉네임 비공개여도 레벨만 나오면 기록 가능) */
       const id = toIntlId(url.searchParams.get('openid'));
       if (!id) return out(400, { ok: false, error: 'OPENID' });
@@ -147,8 +150,65 @@ function toIntlId(v) {
   return '';
 }
 
-async function post(name, body, cookie) {
-  for (let t = 0; t < 3; t++) {
+/* 아레나 상대 찾기: 블라블라링크 이름 검색(로그인 없이 되는 공개 검색, 한 이름에 최대 200명) → 그 서버의 싱크로 레벨.
+   게임 UID로는 찾을 수 없어서 닉네임과 싱크로로 찾음. 싱크로를 숨긴 계정과 다른 서버 계정은 hide 로 수만 셈 */
+const FIND_N = 30; /* 요청 1회당 하위 요청 50개 제한 안쪽 */
+const findKey = (s) => String(s || '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+async function searchUser(name, cursor) {
+  const r = await fetch('https://api.blablalink.com/api/ugc/direct/standalonesite/User/SearchUser', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json;charset=UTF-8', 'x-language': 'ko', 'x-channel-type': '2',
+      'x-common-params': JSON.stringify({ area_id: 'global', game_id: '16', intl_game_id: '29080', language: 'ko', source: 'pc_web', env: 'prod' }),
+      'Origin': 'https://www.blablalink.com', 'Referer': 'https://www.blablalink.com/', 'User-Agent': 'Mozilla/5.0 (DOROSYNC relay)',
+    },
+    body: JSON.stringify({ user_name: name, next_page_cursor: cursor || '', limit: 50 }),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(); if (String(j && j.code) !== '0') throw new Error(String(j && j.code) === '1300015' ? 'BUSY' : String(j && j.code));
+  return j.data || {};
+}
+async function find(url, env, ctx, out) {
+  const name = String(url.searchParams.get('name') || '').normalize('NFC').trim().slice(0, 40), area = Number(url.searchParams.get('area')), from = Math.max(0, Math.min(200, Math.floor(Number(url.searchParams.get('from')) || 0)));
+  if (!name) return out(400, { ok: false, code: 'NAME', error: '닉네임을 입력해 주세요.' });
+  if (!AREAS.includes(area)) return out(400, { ok: false, code: 'AREA', error: '서버를 선택해 주세요.' });
+  if (!env.BLA_COOKIE) return out(500, { ok: false, code: 'CFG', error: '상대를 찾을 수 없습니다.' });
+  const cache = caches.default, key = new Request('https://cache.dorosync/find/' + encodeURIComponent(findKey(name))), key2 = new Request(key.url + '/' + area + '/' + from);
+  try {
+    const done = await cache.match(key2); if (done) return out(200, await done.json());
+    /* 이름이 같은 계정. 하나도 없을 때만 이름에 닉네임이 들어 있는 계정(near) */
+    let S = null; const hit = await cache.match(key); if (hit) S = await hit.json();
+    if (!S) {
+      const all = new Map(); let cur = '';
+      for (let p = 0; p < 4; p++) {
+        const d = await searchUser(name, cur);
+        (d.list || []).forEach((u) => { const id = String(u.intl_openid || '').split('-').pop(); if (/^\d{6,25}$/.test(id)) all.set(id, String(u.username || '')); });
+        cur = (d.page_info || {}).next_page_cursor || ''; if (!cur || (d.page_info || {}).is_finish) break;
+      }
+      const k = findKey(name), A = [...all], ex = A.filter((x) => findKey(x[1]) === k);
+      S = { near: !ex.length, L: ex.length ? ex : A.filter((x) => findKey(x[1]).includes(k)).slice(0, FIND_N) };
+      ctx.waitUntil(cache.put(key, new Response(JSON.stringify(S), { headers: { 'Cache-Control': 'max-age=600' } })));
+    }
+    const T = S.L.slice(from, from + FIND_N), list = []; let i = 0, hide = 0, err = '', bad = 0;
+    await Promise.all([...Array(5)].map(async () => {
+      while (i < T.length && err !== 'LOGIN' && bad < 5) { /* 점검 중이면 5번 실패한 뒤 멈춤 */
+        const [id, nm] = T[i++];
+        try { const s = Number(((await post('GetUserProfileOutpostInfo', { intl_open_id: id, nikke_area_id: area }, env.BLA_COOKIE, 1)).outpost_info || {}).synchro_level) || 0; if (s) list.push({ id, name: nm, s }); else hide++; }
+        catch (e) { const m = String((e && e.message) || e); if (m === 'PRIVATE') hide++; else { bad++; err = err === 'LOGIN' ? err : m; } }
+      }
+    }));
+    if (err && (err === 'LOGIN' || !list.length)) throw new Error(err); /* 점검 중이거나 로그인이 풀렸으면 '없음'으로 답하지 않음 */
+    const R = { ok: true, near: S.near, total: S.L.length, hide, part: !!err, list, next: from + FIND_N < S.L.length ? from + FIND_N : 0 };
+    if (!err) ctx.waitUntil(cache.put(key2, new Response(JSON.stringify(R), { headers: { 'Cache-Control': 'max-age=600' } })));
+    return out(200, R);
+  } catch (e) {
+    const m = String((e && e.message) || e);
+    return out(m === 'BUSY' ? 429 : m === 'LOGIN' ? 503 : 502, { ok: false, code: m, error: m === 'BUSY' ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.' : m === 'LOGIN' ? '중계 서버의 로그인 정보가 만료되었습니다. 운영자에게 알려 주세요.' : '블라블라링크에서 정보를 받지 못했습니다. 게임 점검 중이면 점검이 끝난 뒤 다시 시도해 주세요.' });
+  }
+}
+
+async function post(name, body, cookie, tries) {
+  for (let t = 0; t < (tries || 3); t++) {
     const r = await fetch(API + name, {
       method: 'POST',
       headers: {
@@ -164,7 +224,7 @@ async function post(name, body, cookie) {
     const j = await r.json();
     const code = String(j && j.code);
     if (code === '0') return j.data || {};
-    if (code === '1300015') { await new Promise((ok) => setTimeout(ok, 1500)); continue; } // 요청 과다
+    if (code === '1300015') { if (tries === 1) break; await new Promise((ok) => setTimeout(ok, 1500)); continue; } // 요청 과다
     if (code === '300001') throw new Error('LOGIN');            // game not login
     if (code === '1303002') throw new Error('PRIVATE');         // 비공개 또는 없는 계정
     throw new Error(code + ' ' + ((j && (j.msg || j.message)) || ''));
