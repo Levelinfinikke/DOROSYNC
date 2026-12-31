@@ -202,8 +202,9 @@ async function sync(id, area, cookie) {
       parts[s] = [1, 2, 3].map((i) => Number(c[s + '_equip_option' + i + '_id']) || 0);
       eq[s] = n(s + '_equip_lv');
     });
+    const cb = n('arena_harmony_cube_tid') ? 'arena_' : ''; /* 아레나 큐브, 없으면 보통 큐브 */
     return {
-      code: String(c.name_code), name: '', combat: n('combat'), lv: n('lv'), core: n('core'), grade: n('grade'),
+      code: String(c.name_code), name: '', combat: n('combat'), ac: n('arena_combat'), cube: { tid: n(cb + 'harmony_cube_tid'), lv: n(cb + 'harmony_cube_lv') }, lv: n('lv'), core: n('core'), grade: n('grade'),
       sk: [n('skill1_lv'), n('skill2_lv'), n('ulti_skill_lv')], eq,
       fav: { tid: n('favorite_item_tid'), lv: n('favorite_item_lv') }, parts,
     };

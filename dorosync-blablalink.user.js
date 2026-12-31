@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         DOROSYNC 블라블라링크 연동
 // @namespace    dorosync
-// @version      2.2.1
+// @version      2.3.0
 // @description  도로싱크에서 요청하면, 로그인된 블라블라링크 세션의 싱크로·전초기지 레벨·니케 장비(오버로드)·최근 보스 클리어 기록을 도로싱크로 전달합니다.
 // @match        https://*.blablalink.com/*
 // @run-at       document-start
@@ -100,8 +100,10 @@
       // 돌파(grade)·코강(core)·전투력은 니케 목록(GetUserCharacters)에 있으므로 상세 정보에 없으면 목록 값을 사용
       var b0 = base[String(c.name_code)] || {};
       var n = function (k) { return Number(c[k]) || Number(b0[k]) || 0; };
+      var cb = n('arena_harmony_cube_tid') ? 'arena_' : '';
       return {
-        code: String(c.name_code), name: '', combat: n('combat'), lv: n('lv'),
+        code: String(c.name_code), name: '', combat: n('combat'), ac: n('arena_combat'), lv: n('lv'),
+        cube: { tid: n(cb + 'harmony_cube_tid'), lv: n(cb + 'harmony_cube_lv') },
         core: n('core'), grade: n('grade'),
         sk: [n('skill1_lv'), n('skill2_lv'), n('ulti_skill_lv')],
         eq: { head: n('head_equip_lv'), torso: n('torso_equip_lv'), arm: n('arm_equip_lv'), leg: n('leg_equip_lv') },
