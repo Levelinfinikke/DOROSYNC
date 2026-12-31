@@ -1970,13 +1970,13 @@
     if (gpB && gpB.t === tierC) return true; const t0 = performance.now(), late = () => ms && performance.now() - t0 > ms;
     if (!gpL || gpL.t !== tierC) { gpDk.clear(); gpB = null; gpL = { t: tierC, L: cup(), o: [] }; if (late()) return false; } const { L, o } = gpL;
     while (o.length < L.length) { const r = L[o.length]; o.push(gpRow(r.w, r.l, false, false, r.bd === undefined ? null : r.bd, r.cs, {})); if (late()) return false; }
-    const a = ((window.DORO_ARENA_CUP || {}).a || '').split(' ').map((x) => +x / 1000); gpB = { t: tierC, L: o, a: L.map((r) => a[r.i] || 0) }; gpL = null; return true;
+    const C = window.DORO_ARENA_CUP || {}, al = (s) => { const a = (s || '').split(' ').map((x) => +x / 1000); return L.map((r) => a[r.i] || 0); }; gpB = { t: tierC, L: o, a: al(C.a), b: al(C.a2 || C.a) }; gpL = null; return true;
   }
   /* 확률 계산의 준비. ms를 주면 그만큼만 하고 false(gpWarm), 검색이 먼저 오면 하던 데서 이어서 끝냄 */
   let vsJ = null;
   function* vsGen(S, t, R) {
-    const H = gpH(), C = window.DORO_ARENA_CUP || {}, M = gpMake(H); M.add(gpB.L, gpB.a, true); (C.x || '').split(' ').forEach((y) => { const [k, v] = y.split('='); if (v) M.wx[k] = +v / 1000; }); yield;
-    const O = R.L.concat(S.O.filter((r) => r.w.length === 5 && r.l.length === 5)).slice(0, GPN), Q = [], f0 = []; for (const r of O) { let o = gpO.get(r); if (!o) gpO.set(r, o = gpOf(r)); Q.push(o); yield; }
+    const H = gpH(), C = window.DORO_ARENA_CUP || {}, M = gpMake(H), own = S.O.filter((r) => r.w.length === 5 && r.l.length === 5), all = !C.a2 || own.reduce((z, r) => z + (r.n || 1), 0) >= 0.8 * (+C.n2 || 0); /* a·x = 우리 기록까지 함께 배운 값, a2·x2 = 챔피언 기록만으로 배운 값. 서버 기록을 아직 못 받았을 때 a를 쓰면 빠진 기록만큼 어긋남(적중 72.9 → 69.8%, a2는 72.6%) */ M.add(gpB.L, all ? gpB.a : gpB.b, true); ((all ? C.x : C.x2) || '').split(' ').forEach((y) => { const [k, v] = y.split('='); if (v) M.wx[k] = +v / 1000; }); yield;
+    const O = R.L.concat(own).slice(0, GPN), Q = [], f0 = []; for (const r of O) { let o = gpO.get(r); if (!o) gpO.set(r, o = gpOf(r)); Q.push(o); yield; }
     if (H.w && Q.length) { for (const q of Q) { f0.push(M.score(q)); yield; } const K = (yield* gpMatF(H, Q)) || gpMat(H, Q); M.add(Q, yield* gpSolveG(K, O.map((r) => (r.n || 1) * H.w * H.own), f0)); } vsC = { S, t, R, M, F: new Map() };
   }
   function vsStep(ms) {
