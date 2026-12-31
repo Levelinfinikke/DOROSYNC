@@ -3110,6 +3110,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         '<text x="92" y="' + (t.length > 2 ? 14.4 : t.length > 1 ? 15.6 : 16.3) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="' + (t.length > 2 ? 6.6 : t.length > 1 ? 10 : 12) + '" fill="#fff">' + t + '</text>'; }
     return (BL_LBC[k] = { src: 'data:image/svg+xml,' + encodeURIComponent(h + '</svg>'), w: w });
   }
+  window.doroLb = blLbImg; window.doroBLSum = blSum; /* 아레나에서 니케의 육성을 보여 줄 때 씀 */
   function blBd(n) {
     const g = Math.max(0, Math.min(3, n.grade || 0)), c = Math.max(0, n.core || 0), im = blLbImg(g, c);
     return '<span class="nk-bd"><img class="nk-lb" alt="' + g + '돌파' + (c > 0 ? ' ' + c + '코강' : '') + '" src="' + im.src + '"></span>';
@@ -4629,7 +4630,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const sec = (t, a, open) => '<details class="rsec"' + (open ? ' open' : '') + '><summary><h3>' + t + '</h3></summary><div>' + li(a) + '</div></details>';
     return '<div class="card jwrules"><h2>아레나 계산 규칙</h2>'
       + sec('한계점', [
-        it('투력차', '기록에는 전투력이 없어서, 투력으로 이긴 판과 덱 상성으로 이긴 판을 구분하지 못합니다. 연동하거나 상대 육성을 넣었을 때 더하는 투력 차이는 시뮬레이션으로 구한 값이고, 실제 전투로 확인한 값이 아닙니다.'),
+        it('투력차', '기록에는 전투력이 없어서, 투력으로 이긴 판과 덱 상성으로 이긴 판을 구분하지 못합니다. 연동했을 때 더하는 투력 차이는 시뮬레이션으로 구한 값이고, 실제 전투로 확인한 값이 아닙니다. 그래서 실제 세기가 이 값의 0.5배쯤 틀릴 수 있다고 보고, 투력 차이가 클수록 확률을 가운데로 조금 당깁니다. 가려 둔 3193판으로 따져 보면, 실제 세기가 이 값의 절반을 넘을 때 육성을 넣은 예측이 넣지 않은 예측보다 정확합니다.'),
         it('아레나 종류', '루키 아레나·스페셜 아레나·챔피언 아레나를 구분하지 않고 모든 기록을 합쳐서 계산합니다. 방덱 3덱 추천에서만 챔피언 아레나로 보이는 기록(니케가 겹치지 않게 이어서 등록한 4~5판)을 뺍니다.'),
         it('큐브·차속작', '니케마다의 차지 속도 옵션과, 차지 속도·버스트 충전 큐브를 버스트 타이밍에 넣습니다. 재장전·장탄·탄환 충전 큐브로 빨라지는 시간은 넣지 않습니다. 상대를 연동하지 않으면 상대의 차지 속도는 내 니케들의 가운데 값과 같다고 봅니다.'),
       ], true)
