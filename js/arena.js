@@ -1408,7 +1408,7 @@
   function bdLn(A, B) {
     const c = bdNow(); if (!c || !c.on) return 0; const me = c.s === 'd' ? B : A; if (me.length !== 5) return 0; let x = Math.log(me.reduce((a, y) => a + bdR(c, y), 0) / 5) - c.lr + (c.pw ? 0 : c.dk);
     /* 상대 육성을 모를 때: 상대도 나와 비슷하다고 보고, 내 덱이 평소 쓰는 니케보다 약한 만큼만 낮춤(깎임 없음, 20%까지) */
-    if (c.no) x = Math.max(-0.2, Math.min(0, x)); else if (!c.big) { const q = Math.exp(x), p = cpPen(q), e = cpPen(1 / q); if (p) x += Math.log(1 - p); else if (e) x -= Math.log(1 - e); }
+    if (c.no) x = Math.max(-0.2, Math.min(0, x)); else if (!c.big) { const g = (y) => { const q = Math.exp(y), p = cpPen(q), e = cpPen(1 / q); return p ? y + Math.log(1 - p) : e ? y - Math.log(1 - e) : y; }; x = c.pw ? g(x) : [-0.08, -0.04, 0, 0.04, 0.08].reduce((a, e) => a + g(x + e), 0) / 5; } /* 싱크로로 짐작한 전투력은 ±8% 틀릴 수 있어 평균을 냄 */
     x = Math.max(-1.2, Math.min(1.2, x)); return c.s === 'd' ? -x : x;
   }
   /* 이길 확률(로짓)에 더하는 값. 7.5 = 능력치 배수를 바꿔 가며 408판을 시뮬레이션해 얻은 값(능력치 10% 차이 ≒ 확률 15%p). 전투력을 아는 기록이 없어 실제 전투로 확인한 값은 아님(2026-12-31) */
@@ -1738,13 +1738,14 @@
   let wdC = { S: null, m: new Map() };
   function wideFor(Q, seen) {
     if (Q.length !== 5) return []; const S = deckStats(), V = vsModel(); if (wdC.S !== S || wdC.t !== tierC || wdC.V !== V) wdC = { S, V, t: tierC, m: new Map() }; const k = Q.join(), me = setKey(Q); let L = wdC.m.get(k);
-    if (!L) { L = [...S.dk.values()].filter((o) => o.n >= 3 && o.deck.length === 5 && o.k !== me).map((o) => ({ o, p: clampP(V(o.deck, Q)) })).filter((x) => x.p >= 0.6).sort((a, b) => b.p - a.p); if (wdC.m.size > 40) wdC.m.clear(); wdC.m.set(k, L); }
+    if (!L) { const V0 = bdNow() ? bdMute(vsModel) : V; /* 육성 차이로 모든 덱의 확률이 함께 내려가도 후보가 사라지지 않게, 고르는 기준은 육성을 뺀 확률로도 봄 */
+      L = [...S.dk.values()].filter((o) => o.n >= 3 && o.deck.length === 5 && o.k !== me).map((o) => { const z = V(o.deck, Q); return { o, z, p: clampP(z) }; }).filter((x) => x.p >= 0.6 || (V0 !== V && V0(x.o.deck, Q) >= 0.6)).sort((a, b) => b.z - a.z); if (wdC.m.size > 40) wdC.m.clear(); wdC.m.set(k, L); }
     return L.filter((x) => !seen.has(x.o.k)).map(({ o, p }) => ({ deck: o.deck, c: { deck: o.deck, q: 5, W: 0, L: 0, w: [0, 0, 0], l: [0, 0, 0], t: 0, near: new Map(), src: [], od: new Map(), p }, no: lacks(o.deck), p }));
   }
   function recsFor(Q, all) { /* 추천 후보 */
     const seen = new Set(), out = [];
-    counters(Q).some((c) => { const k = setKey(c.deck); if (seen.has(k)) return false; seen.add(k); c.src.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const x = { deck: c.deck, c, no: lacks(c.deck) }; x.p = winQ(x, Q); out.push(x); return out.length >= 80; });
-    wideFor(Q, seen).forEach((x) => out.push(x)); const ok = Q.length === 5 && RSA && RSA.lost.size ? out.filter((x) => !rsLost(x.deck, Q)) : out; return smTop(ok.length ? ok : out, Q, (a, b) => a.no.length - b.no.length || b.p - a.p) /* 없거나 안 키운 니케가 적은 덱 → 이길 확률. '직접 이긴 덱 먼저'는 뺌: 판 단위로 가린 시험에서 위 10%의 실제 승률이 확률순 94%, 직접 먼저 80%(tools/arena/knowledge/test/direct.js) */
+    counters(Q).some((c) => { const k = setKey(c.deck); if (seen.has(k)) return false; seen.add(k); c.src.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const x = { deck: c.deck, c, no: lacks(c.deck) }; x.p = winQ(x, Q); out.push(x); return out.length >= 80; }); const bd = Q.length === 5 && bdNow() ? vsModel() : null;
+    wideFor(Q, seen).forEach((x) => out.push(x)); const ok = Q.length === 5 && RSA && RSA.lost.size ? out.filter((x) => !rsLost(x.deck, Q)) : out; if (bd) out.forEach((x) => { if (x.deck.length === 5) x.z = bd(x.deck, Q); }); return smTop(ok.length ? ok : out, Q, (a, b) => a.no.length - b.no.length || b.p - a.p || (bd ? (b.z || 0) - (a.z || 0) : 0)) /* 없거나 안 키운 니케가 적은 덱 → 이길 확률. '직접 이긴 덱 먼저'는 뺌: 판 단위로 가린 시험에서 위 10%의 실제 승률이 확률순 94%, 직접 먼저 80%(tools/arena/knowledge/test/direct.js) */
       .filter((x, i) => all || i < 12 || x.c.w[0] > x.c.l[0]);
   }
   const noHtml = (L) => { const X = exSet(), f = (t, M) => (M.length ? '<span class="lg-est">' + t + ': ' + esc(M.map(nameOf).join(', ')) + '</span>' : ''); return f('안 키움', L.filter((x) => X.has(canon(x)))) + f('미보유', L.filter((x) => !X.has(canon(x)))); };
@@ -1943,7 +1944,7 @@
   const smMix = (z, m, c) => (m === null ? z : z * (0.62 + 0.33 * c) + m * (1.1 - 0.7 * c));
   function vsFull(A, B) { const p = vsModel()(A, B); if (A.length !== 5 || B.length !== 5 || !A.concat(B).every((x) => E.get(x))) return p; const m = smOf(A, B); if (m === null) return p; const g = bdG(A, B); return 1 / (1 + Math.exp(-smMix(smLog(p) - g, m, smC(A, B)) - g)); }
   /* 후보를 확률순으로 세울 때: 위 12개가 모두 시뮬레이션을 거칠 때까지 위에서부터 다시 계산함(많아야 28번) */
-  function smTop(L, Q, sort) { L.sort(sort); if (Q.length !== 5) return L; let n = 0; for (let i = 0; i < Math.min(12, L.length) && n < 28;) { const x = L[i]; if (x.sm === smR || x.deck.length !== 5) { i++; continue; } if (!smHas(x.deck, Q)) n++; x.sm = smR; x.p = clampP(vsFull(x.deck, Q)); L.sort(sort); i = 0; } return L; }
+  function smTop(L, Q, sort) { L.sort(sort); if (Q.length !== 5) return L; let n = 0; for (let i = 0; i < Math.min(12, L.length) && n < 28;) { const x = L[i]; if (x.sm === smR || x.deck.length !== 5) { i++; continue; } if (!smHas(x.deck, Q)) n++; x.sm = smR; x.z = vsFull(x.deck, Q); x.p = clampP(x.z); L.sort(sort); i = 0; } return L; }
   let gpB = null, gpL = null; const gpO = new WeakMap();
   /* 상대 B와 3명 이상 겹치는 기록만 미리 골라 둠(같은 상대에게 여러 덱을 대 볼 때 빠르게) */
   const ovN = (x, d) => x.reduce((n, c) => n + d.includes(c), 0), OVW = [0, 0, 0, 0.1, 0.3, 1];
