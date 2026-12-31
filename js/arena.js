@@ -349,7 +349,7 @@
   window.addEventListener('dorocfg', () => { if (cfgSync() && built) renderLog(); });
 
   const st = {};
-  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'vs', 'ex', 'exn', 'exh', 'ltab', 'hv', 'tg', 'dv', 'op', 'cb', 'md'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); if (st.md === undefined && localStorage.getItem(KEY)) st.md = 1; /* 쓰던 사람은 악귀 모드, 처음 온 사람은 초보 모드 */ } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['lqs', 'lqxs', 'vs', 'ex', 'exn', 'exh', 'ltab', 'hv', 'tg', 'dv', 'op', 'cb', 'md'].forEach((k) => { if (o[k] != null) st[k] = o[k]; }); if (st.md === undefined) st.md = localStorage.getItem(KEY) ? 1 : 0; /* 쓰던 사람은 악귀 모드, 처음 온 사람은 초보 모드(0으로 적어 두어 다음에 와도 그대로) */ } catch (e) { /* 저장 없음 */ } /* 예전 카운터 화면이 남긴 값은 버림 */
   { const fx = (t) => (byId[t] || (/^\d+$/.test(t || '') ? (byCode[t] || [])[0] || { id: null } : { id: t })).id; /* 애장품 없는 버전 → 애장품 버전, 니슬렁 번호로 잘못 저장된 칸도 바로잡음 */ if (Array.isArray(st.lqs)) st.lqs = st.lqs.map((d) => (Array.isArray(d) ? d.map(fx).map((t, i, L) => (t && L.indexOf(t) < i ? null : t)) : d)); ['ex', 'exn'].forEach((k) => { if (Array.isArray(st[k])) st[k] = [...new Set(st[k].map(fx))].filter(Boolean); }); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ } };
 
@@ -1378,9 +1378,9 @@
   /* 연동한 니케: 니케 → { w 전투력, p 차지 속도 %, q 버스트 충전 %, cb 큐브, x 연동 원본 }. ref = 잘 키운 25명의 평균 전투력, mid = 그중 차지 무기의 차지 속도 가운데 값 */
   let bdM = { d: 0 };
   function bdMe() {
-    const d = window.doroBL && window.doroBL.data, L = (d && d.nikkes) || null; if (bdM.d === L && bdM.cb === st.cb && bdM.n === ALL.length) return bdM; const m = new Map(), T = [];
+    const d = window.doroBL && window.doroBL.data, L = (d && d.nikkes) || null; if (bdM.d === L && bdM.cb === st.cb && bdM.n === ALL.length) return bdM; const m = new Map(), T = [], AC = L && L.filter((x) => x.ac > 0).length >= 0.8 * L.length; /* 아레나 전투력은 거의 모든 니케에 있을 때만 씀(보통 전투력과 섞이지 않게) */
     if (owned()) L.forEach((x) => { const c = 'c' + x.code, e = (byCode[x.code] || [])[0], O = [].concat(...Object.values(x.parts || {})).filter((v) => v > 0), man = st.cb && st.cb[c], cb = man !== undefined && man !== null ? [man, 7] : x.cube && x.cube.tid ? [CBT[x.cube.tid % 100] || 'o', x.cube.lv] : ['', 0];
-      const p = O.reduce((a, v) => a + (Math.floor(v / 100) % 100 === 10 ? CHV[v % 100 - 1] || 0 : 0), 0) + (cb[0] === 'c' ? [1, 2, 2][cbLv(cb[1])] : 0), o = { w: x.ac || x.combat || 0, p, q: cb[0] === 'q' ? [2.33, 3.5, 4.66][cbLv(cb[1])] : 0, cb: cb[0], x, r: 1 }; m.set(c, o); if (O.length && o.w > 0) T.push([o, e]); });
+      const p = O.reduce((a, v) => a + (Math.floor(v / 100) % 100 === 10 ? CHV[v % 100 - 1] || 0 : 0), 0) + (cb[0] === 'c' ? [1, 2, 2][cbLv(cb[1])] : 0), o = { w: (AC && x.ac) || x.combat || 0, p, q: cb[0] === 'q' ? [2.33, 3.5, 4.66][cbLv(cb[1])] : 0, cb: cb[0], x, r: 1 }; m.set(c, o); if (O.length && o.w > 0) T.push([o, e]); });
     T.sort((a, b) => b[0].w - a[0].w); const P = T.slice(0, 25), ref = P.length >= 10 ? P.reduce((a, x) => a + x[0].w, 0) / P.length : 0, ch = P.filter((x) => isCh(x[1])).map((x) => x[0].p).sort((a, b) => a - b); if (ref) m.forEach((o) => { if (o.w) o.r = o.w / ref; }); const R = T.map((x) => x[0].w).slice(0, 60), dk = ref ? -Math.log(R[R.length >> 1] / ref) : 0; /* dk = 자주 쓰는 60명의 가운데 니케가 가장 잘 키운 25명보다 약한 만큼(상대의 덱도 그만큼은 섞여 있다고 봄) */
     return (bdM = { d: L, cb: st.cb, n: ALL.length, m, ref, dk, mid: ch.length ? ch[ch.length >> 1] : 0, s: (d && d.me && +d.me.synchro) || 0, k: L ? JSON.stringify([d.at || 0, L.length, Math.round(ref), st.cb || 0]) : '' });
   }
@@ -1392,11 +1392,11 @@
   let bdOff = 0, bdSd = '', bdFix, bdC = { a: 0 };
   const bdMute = (fn) => { bdOff++; try { return fn(); } finally { bdOff--; } }, bdAs = (sd, fn) => { const o = bdSd; bdSd = sd; try { return fn(); } finally { bdSd = o; } }, bdWith = (c, fn) => { const o = bdFix; bdFix = c; try { return fn(); } finally { bdFix = o; } };
   function bdNow() {
-    if (bdFix !== undefined) return bdFix; if (bdOff) return null; const t = bdSd || st.ltab; if (t === 't') return null; const sd = t === 'd' ? 'd' : 's', big = (sd === 'd' ? (st.dv || {}).n : t === 'a' ? 0 : (st.lqs || []).length) === 5 ? 1 : 0, M = bdMe(), X = exSet(), key = sd + big + (t === 'a' ? 'a' : '');
+    if (bdFix !== undefined) return bdFix; if (bdOff) return null; const t = bdSd || st.ltab; if (t === 't') return null; const sd = t === 'd' ? 'd' : 's', big = (sd === 'd' ? (st.dv || {}).n : t === 'a' ? 0 : (st.lqs || []).length) === 5 ? 1 : 0, M = bdMe(), X = exSet(), key = sd + big + (t === 'a' ? 'a' : '') + (smR ? 'g' : ''); /* g = 전투 분석이 영상에서 육성 차이를 잰 때 */
     if (bdC.a !== M || bdC.o !== st.op || bdC.x !== X) bdC = { a: M, o: st.op, x: X }; let c = bdC[key]; if (c !== undefined) return c; const o = st.op || {}, q = bdRatio();
     /* 상대 차지 속도를 모르면: 연동했으면 내 가운데 값과 같다고 봄. 분석은 영상에서 상대의 버스트를 재므로 0 */
     const fp = o.p !== undefined && o.p !== null ? o.p : t === 'a' ? 0 : M.mid, mp = M.ref ? 0 : o.mp || 0;
-    c = !M.ref && !M.m.size && !q && !fp && !mp ? null : { s: sd, big, me: M.m, X, lr: q ? Math.log(q) : 0, no: !q, pw: !!(o.c && q), dk: M.dk || 0, on: M.ref || q ? 1 : 0, fo: { r: 1, p: fp, q: 0 }, mp: { r: 1, p: mp, q: 0 }, k: [key, M.k, q.toFixed(3), fp, mp, X.size].join('~') }; return (bdC[key] = c);
+    c = !M.ref && !M.m.size && !q && !fp && !mp ? null : { s: sd, big, me: M.m, X, lr: q ? Math.log(q) : 0, no: !q, pw: !!(o.c && q), dk: M.dk || 0, on: (M.ref || q) && !smR ? 1 : 0, /* 영상에서 잰 차이가 있으면 그것만 씀(두 번 더하지 않게) */ fo: { r: 1, p: fp, q: 0 }, mp: { r: 1, p: mp, q: 0 }, k: [key, M.k, q.toFixed(3), fp, mp, X.size, [...X].reduce((a, y) => (a + [...y].reduce((h, z) => (h * 31 + z.charCodeAt(0)) >>> 0, 7)) >>> 0, 0)].join('~') }; return (bdC[key] = c);
   }
   const bdK = () => { const c = bdNow(); return c ? c.k : ''; };
   const bdOf = (id, df) => { const c = bdNow(); return !c ? BDZ : (c.s === 'd') === !!df ? c.me.get(canon(id)) || c.mp : c.fo; };
@@ -1680,7 +1680,7 @@
     el.addEventListener('input', (e) => { if (e.target.id === 'lg-tfq') { rkFind(e.target.value); return; } });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'lg-tfq') { if (e.isComposing) return; e.preventDefault(); const L = e.target.value.trim() ? rkFind(e.target.value).filter((b) => !b.classList.contains('on') && !b.disabled) : []; if (L.length) { rkTag(L[0].dataset.rkt); const q = $('#lg-tfq'); if (q) q.focus({ preventScroll: true }); } return; } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-slot][role=button],[data-dm][role=button],[data-lq-set],[data-kwd],[data-dvg],[data-trs],.lg-td,.lg-skip')) { e.preventDefault(); e.target.click(); } });
     document.addEventListener('keydown', (e) => { const t = document.getElementById('tab-arena'), a = document.activeElement; const sl = e.key === '/', ty = !sl && (e.key === 'Process' || (e.key.length === 1 && e.key !== ' ')); if ((!sl && !ty) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !t || !t.classList.contains('on') || !q.offsetParent || (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))) return; if (DM.a || [...document.querySelectorAll('#ar-help,#fb-m,#wel,[aria-modal=true]')].some((m) => !m.hidden && m.getClientRects().length)) return; /* 아무 데서나 글을 치면 검색창으로 */ if (['ar-pick', 'ar-sv'].some((k) => { const m = document.getElementById(k); return m && !m.hidden; })) return; if (sl) e.preventDefault(); q.focus(); });
-    el.addEventListener('change', (e) => { const cs = e.target.dataset && e.target.dataset.cbs; if (cs) { st.cb = Object.assign({}, st.cb, { [cs]: e.target.value }); save(); renderLog(); dfFoc('#tab-arena [data-cbs="' + cs + '"]'); return; } if (e.target.id === 'an-file') { const L = [...(e.target.files || [])].slice(0, 5); e.target.value = ''; anFiles(L); return; } if (e.target.id === 'lg-file') { const L = [...(e.target.files || [])]; e.target.value = ''; if (L.length) logFiles(L); } });
+    el.addEventListener('change', (e) => { const cs = e.target.dataset && e.target.dataset.cbs; if (cs) { st.cb = Object.assign({}, st.cb); if (e.target.value) st.cb[cs] = e.target.value; else delete st.cb[cs]; save(); renderLog(); dfFoc('#tab-arena [data-cbs="' + cs + '"]'); return; } if (e.target.id === 'an-file') { const L = [...(e.target.files || [])].slice(0, 5); e.target.value = ''; anFiles(L); return; } if (e.target.id === 'lg-file') { const L = [...(e.target.files || [])]; e.target.value = ''; if (L.length) logFiles(L); } });
     $('#lg-res').addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('details') && e.target.isConnected) dtFill(e.target); }, true); $('#lg-res').addEventListener('click', dtClick);
     if (!canWatch()) $('#lg-wb').hidden = true;
     el.addEventListener('dragover', (e) => { e.preventDefault(); });
@@ -2954,7 +2954,7 @@
   }
   /* 장면 목록. i = 승부에 미치는 정도(3보다 크면 flowKey 에 나옴) */
   /* ---------- 초보·악귀 모드 ----------
-     ⋯ 메뉴의 스위치(st.md, 1 = 악귀). 초보는 이기는 덱·이길 확률·승부처만, 악귀는 기록·태그·전투 흐름·버스트까지 모두(2026-12-31 사용자) */
+     ⋯ 메뉴의 스위치(st.md, 1 = 악귀). 초보는 이기는 덱·이길 확률·승부처만, 악귀는 기록·태그·전투 흐름·버스트·큐브·육성 추천까지 모두(2026-12-31 사용자) */
   const isPro = () => !!st.md;
   /* ---------- 상대 육성 ---------- */
   const numK = (n) => Math.round(n).toLocaleString('ko-KR');
@@ -3004,12 +3004,12 @@
     const top = S ? nmj(S.x) + '의 ' + skT0(S.sk.a, '을 ') + '까지 올리세요' : C ? nmj(C.x) + '의 차지 속도를 ' + C.sp.p + '%로 올리면 버스트가 <b>' + C.sp.f + 'f</b> 빨라집니다' : '';
     return (top ? '<p class="tp">' + top + '</p>' : '') + L.map((y) => {
       const own = y.o && y.o.cb, G = []; if (y.sk) G.push('<span class="' + (y.sk.ok ? 'ok' : '') + '">' + y.sk.t + (y.sk.now !== null ? '<small>지금 ' + y.sk.now + '</small>' : '') + '</span>'); if (y.sp) G.push('<span>차지 속도 ' + y.sp.p + '%<small>' + (y.o ? '지금 ' + y.sp.now + '% · ' : '') + y.sp.f + 'f 빨라짐</small></span>'); if (y.fav) G.push('<span>애장품 ' + y.fav + '단계</span>'); if (y.t) G.push('<span>' + esc(y.t) + '</span>');
-      return '<div class="gw">' + mini(y.x) + '<span class="cb' + (own === y.cb ? ' ok' : '') + '"><small>큐브</small><b>' + CBN[y.cb] + '</b>' + (isPro() && y.o ? '<select data-cbs="' + canon(y.x) + '" aria-label="' + esc(nameOf(y.x)) + ' 내 큐브"><option value="">내 큐브</option>' + Object.keys(CBN).map((k) => '<option value="' + k + '"' + (own === k ? ' selected' : '') + '>' + CBN[k] + '</option>').join('') + '<option value="o"' + (own === 'o' ? ' selected' : '') + '>다른 큐브</option></select>' : '') + '</span><span class="gl">' + (G.join('') || '<i>-</i>') + '</span></div>';
+      return '<div class="gw">' + mini(y.x) + '<span class="cb' + (own === y.cb ? ' ok' : '') + '"><small>큐브</small><b>' + CBN[y.cb] + '</b>' + (y.o ? '<select data-cbs="' + canon(y.x) + '" aria-label="' + esc(nameOf(y.x)) + ' 내 큐브"><option value="">내 큐브</option>' + Object.keys(CBN).map((k) => '<option value="' + k + '"' + (own === k ? ' selected' : '') + '>' + CBN[k] + '</option>').join('') + '<option value="o"' + (own === 'o' ? ' selected' : '') + '>다른 큐브</option></select>' : '') + '</span><span class="gl">' + (G.join('') || '<i>-</i>') + '</span></div>';
     }).join('');
   }
   /* 펼칠 때만 계산. L = [[내 덱, 상대 덱, 방어 쪽인지, 이름], …] */
   let GRO = false; const growFill = (s) => s.split('/').map((z) => { const [d, q, f, t] = z.split('|'); return (t ? '<h4>' + esc(t) + '</h4>' : '') + growHtml(d.split(','), q ? q.split(',') : null, !!+f); }).join('');
-  const growD = (L, t) => { L = L.filter((x) => x[0].length === 5 && x[0].every((y) => E.get(y))); if (!L.length) return ''; const s = L.map(([d, q, f, n]) => [d.join(), q ? q.join() : '', f ? 1 : 0, n || ''].join('|')).join('/'); return '<details class="lg-dt gwd" data-grw="' + esc(s) + '"' + (GRO ? ' open' : '') + '><summary>' + (t || '큐브·육성 추천') + '</summary><div class="lg-gw">' + (GRO ? growFill(s) : '') + '</div></details>'; };
+  const growD = (L, t) => { if (!isPro()) return ''; L = L.filter((x) => x[0].length === 5 && x[0].every((y) => E.get(y))); if (!L.length) return ''; const s = L.map(([d, q, f, n]) => [d.join(), q ? q.join() : '', f ? 1 : 0, n || ''].join('|')).join('/'); return '<details class="lg-dt gwd" data-grw="' + esc(s) + '"' + (GRO ? ' open' : '') + '><summary>' + (t || '큐브·육성 추천') + '</summary><div class="lg-gw">' + (GRO ? growFill(s) : '') + '</div></details>'; };
   function vsFlow(A, B, p, NM) {
     const V = vsPlan(A, B); if (!V) return []; const TT = skT(V), { D, R, K, sec, imm } = V, meet = TT.meet, out = [], nm = (s, x) => '<b class="' + 'ab'[s] + '">' + esc(nm4(x)) + '</b>', nj = (s, x, a, b) => nm(s, x) + jo(nm4(x), a, b), js = (s, L, a, b) => { const U = [...new Set(L)]; return U.map((x) => nm(s, x)).join('·') + jo(nm4(U[U.length - 1]), a, b); }, side = (s) => (NM ? NM[s] : VSN[s] + ' 덱'), late = (z) => nm(z.s, z.x) + '의 ' + z.n + '버스트가 ' + (Math.max(1, Math.round(z.dl / 6)) / 10).toFixed(1) + '초 늦어집니다';
     /* 시작할 때 걸리는 것: 한 덱에 둘까지 */
