@@ -4,8 +4,8 @@
  * 사용: GET /sync?openid=<블라블라링크 프로필 openid 또는 공유 링크>&area=<서버 번호>
  *   서버 번호: 83 한국 · 81 일본 · 84 글로벌 · 82 북미 · 85 동남아
  * 응답: DOROSYNC 연동 데이터 { area, me, clear, nikkes }
- * 사용: GET /find?name=<닉네임>&area=<서버 번호>&from=<몇 번째부터>
- *   블라블라링크 이름이 닉네임과 같은 계정과 그 싱크로 레벨. 한 번에 FIND_N명씩, 남았으면 next
+ * 사용: GET /who?name=<닉네임>&lv=<지휘관 레벨>&area=<서버 번호>&from=<몇 번째부터>[&u=<유니온 이름>]  또는  /who?openid=<프로필>
+ *   아레나 상대 찾기. 맞는 계정을 찾으면 니케 정보(sync)까지 한 번에 돌려줌. 한 번에 WHO_N명씩 확인하고, 남았으면 next
  *
  * 필요한 설정 (Cloudflare 대시보드 → Worker → 설정 → 변수 및 비밀):
  *   BLA_COOKIE    (비밀/Secret) 운영자 블라블라링크 로그인 쿠키. 만료되면 다시 넣어야 합니다.
@@ -85,8 +85,8 @@ async function route(req, env, ctx, { out, cors, okOrigin }) {
       return out(200, { ok: true, cookie: !!env.BLA_COOKIE, login: !!env.FIREBASE_SA, auto });
     }
     if (!okOrigin) return out(403, { ok: false, error: '허용되지 않은 사이트입니다.' });
-    if (url.pathname === '/find' ? !rlHit('find:' + ipOf(req), 600000, 40) : !rlHit('bla:' + ipOf(req), 600000, 30)) return out(429, { ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' }); /* 블라블라링크 조회(/sync·/check): IP당 10분 30회 */
-    if (url.pathname === '/find') return find(url, env, ctx, out);
+    if (url.pathname === '/who' ? !rlHit('who:' + ipOf(req), 600000, 60) : !rlHit('bla:' + ipOf(req), 600000, 30)) return out(429, { ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' }); /* 블라블라링크 조회(/sync·/check): IP당 10분 30회 */
+    if (url.pathname === '/who') return who(url, env, ctx, out);
     if (url.pathname === '/check') { /* 자동 기록 설정 전 확인: 서버별 닉네임·레벨 (닉네임 비공개여도 레벨만 나오면 기록 가능) */
       const id = toIntlId(url.searchParams.get('openid'));
       if (!id) return out(400, { ok: false, error: 'OPENID' });
@@ -150,56 +150,82 @@ function toIntlId(v) {
   return '';
 }
 
-/* 아레나 상대 찾기: 블라블라링크 이름 검색(로그인 없이 되는 공개 검색, 한 이름에 최대 200명) → 그 서버의 싱크로 레벨.
-   게임 UID로는 찾을 수 없어서 닉네임과 싱크로로 찾음. 싱크로를 숨긴 계정과 다른 서버 계정은 hide 로 수만 셈 */
-const FIND_N = 30; /* 요청 1회당 하위 요청 50개 제한 안쪽 */
-const findKey = (s) => String(s || '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
-async function searchUser(name, cursor) {
-  const r = await fetch('https://api.blablalink.com/api/ugc/direct/standalonesite/User/SearchUser', {
+/* 아레나 상대 찾기 = 블라블라링크 이름 검색(한 이름에 최대 200명) → 계정마다 게임 정보 한 번(서버·지휘관 레벨·인게임 닉네임) → 레벨이 같으면 멈춤.
+   이름 검색에는 레벨을 함께 넣을 수 없고, 유니온원 목록은 그 유니온 사람만 볼 수 있어서(user not in guild) 이 방법이 요청이 가장 적음(2026-12-31 확인).
+   블라블라링크는 짧은 시간에 10번쯤 넘게 부르면 막으므로(212000·212001) 처음 6명만 함께, 나머지는 한 명씩 확인하고 막히면 쉬었다가 다시 함.
+   게임을 연동하지 않은 계정 = 1303005, 비공개 계정 = 레벨 0 */
+const WHO_N = 28; /* 요청 1회당 하위 요청 50개 제한 안쪽(이름 검색 4 + 28 + 유니온 1 + 니케 정보 8) */
+const findKey = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+/* 유니온 이름이 같은지. 이미지에서 읽은 이름은 작은 가나(ァ·ア)처럼 한두 글자가 다를 수 있어 절반 넘게 겹치면 같은 것으로 봄 */
+const smallKana = (s) => findKey(s).replace(/[ァィゥェォッャュョヮㇺぁぃぅぇぉっゃゅょゎ]/g, (c) => ({ ㇺ: 'ム' }[c] || String.fromCharCode(c.charCodeAt(0) + 1)));
+const sameGuild = (a, b) => { const x = [...smallKana(a)], y = [...smallKana(b)]; if (!x.length || !y.length) return false; const n = x.filter((c) => { const i = y.indexOf(c); if (i < 0) return false; y.splice(i, 1); return true; }).length; return n * 2 > Math.max(x.length, y.length + n); };
+async function ugc(path, body, cookie) {
+  const r = await fetch('https://api.blablalink.com/api/ugc/direct/standalonesite/User/' + path, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json;charset=UTF-8', 'x-language': 'ko', 'x-channel-type': '2',
       'x-common-params': JSON.stringify({ area_id: 'global', game_id: '16', intl_game_id: '29080', language: 'ko', source: 'pc_web', env: 'prod' }),
-      'Origin': 'https://www.blablalink.com', 'Referer': 'https://www.blablalink.com/', 'User-Agent': 'Mozilla/5.0 (DOROSYNC relay)',
+      'Origin': 'https://www.blablalink.com', 'Referer': 'https://www.blablalink.com/', 'User-Agent': 'Mozilla/5.0 (DOROSYNC relay)', ...(cookie ? { Cookie: cookie } : {}),
     },
-    body: JSON.stringify({ user_name: name, next_page_cursor: cursor || '', limit: 50 }),
+    body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json(); if (String(j && j.code) !== '0') throw new Error(String(j && j.code) === '1300015' ? 'BUSY' : String(j && j.code));
-  return j.data || {};
+  const j = await r.json(), c = String(j && j.code); if (c === '0') return j.data || {};
+  throw new Error(/^21200\d$|^1300015$/.test(c) || /too frequently/.test(String(j && j.msg)) ? 'BUSY' : c === '300001' ? 'LOGIN' : c === '1303005' ? 'UNBOUND' : c);
 }
-async function find(url, env, ctx, out) {
-  const name = String(url.searchParams.get('name') || '').normalize('NFC').trim().slice(0, 40), area = Number(url.searchParams.get('area')), from = Math.max(0, Math.min(200, Math.floor(Number(url.searchParams.get('from')) || 0)));
-  if (!name) return out(400, { ok: false, code: 'NAME', error: '닉네임을 입력해 주세요.' });
-  if (!AREAS.includes(area)) return out(400, { ok: false, code: 'AREA', error: '서버를 선택해 주세요.' });
+/* 계정 하나 = { a 서버, l 지휘관 레벨, n 인게임 닉네임 } · { x: 'u' } 게임 미연동 · { x: 'h' } 비공개 · { x: 'e' } 확인 못 함 */
+async function whoIs(id, area, cookie, B) {
+  for (let t = 0; t < 3; t++) {
+    try {
+      B.n++; let d; try { d = await ugc('GetUserGamePlayerInfo', { intl_openid: '29080-' + id }, cookie); } catch (e) {
+        if (e.message !== '103001') throw e; /* 이 조회가 안 되는 로그인이면 서버를 정해 묻는 조회로 */
+        const b = (await post('GetUserProfileBasicInfo', { intl_open_id: id, nikke_area_id: area }, cookie, 1)).basic_info || {}; B.n++; d = { area_id: b.area_id || area, player_level: b.lv, role_name: b.nickname || b.role_name };
+      }
+      const l = Number(d.player_level) || 0, a = Number(d.area_id) || area; return l ? { a, l, n: String(d.role_name || '') } : { x: 'h' };
+    } catch (e) {
+      const m = String((e && e.message) || e); if (m === 'UNBOUND' || /^1303005/.test(m)) return { x: 'u' }; if (m === 'PRIVATE') return { x: 'h' }; if (m === 'LOGIN') throw e;
+      if (m !== 'BUSY' && !/^21200\d/.test(m)) return { x: 'e' }; if (t === 2 || B.n >= 34) throw new Error('BUSY'); await new Promise((ok) => setTimeout(ok, 1200 + 800 * t));
+    }
+  }
+}
+async function who(url, env, ctx, out) {
+  const g = (k) => String(url.searchParams.get(k) || ''), name = g('name').normalize('NFC').trim().slice(0, 40), lv = Math.floor(Number(g('lv'))) || 0, un = g('u').trim().slice(0, 40), from = Math.max(0, Math.min(400, Math.floor(Number(g('from'))) || 0)), area = AREAS.includes(Number(g('area'))) ? Number(g('area')) : 83, one = toIntlId(g('openid'));
+  if (!one && !name) return out(400, { ok: false, code: 'NAME', error: '닉네임을 입력해 주세요.' });
+  if (!one && !(lv > 0 && lv < 3000)) return out(400, { ok: false, code: 'LV', error: '지휘관 레벨을 입력해 주세요.' });
   if (!env.BLA_COOKIE) return out(500, { ok: false, code: 'CFG', error: '상대를 찾을 수 없습니다.' });
-  const cache = caches.default, key = new Request('https://cache.dorosync/find/' + encodeURIComponent(findKey(name))), key2 = new Request(key.url + '/' + area + '/' + from);
+  const cache = caches.default, C = env.BLA_COOKIE, B = { n: 0 } /* 이번 요청에서 물어본 횟수(다시 물은 것까지) */, put = (k, v, s) => ctx.waitUntil(cache.put(k, new Response(JSON.stringify(v), { headers: { 'Cache-Control': 'max-age=' + s } })));
+  /* 맞는 계정의 유니온과 니케 정보까지 */
+  const guild = async (id, a) => { try { const c = (await post('GetMyGuildInfo', { target_intl_open_id: id, target_nikke_area_id: a }, C, 1)).card || {}; return String(c.guild_name || ''); } catch (e) { return ''; } };
+  const full = async (h) => {
+    const key = new Request('https://cache.dorosync/sync/' + h.area + '/' + h.id), hit = await cache.match(key); if (hit) return { sync: await hit.json() };
+    try { const d = { ok: true, ...(await sync(h.id, h.area, C)) }; put(key, d, CACHE_SEC); return { sync: d }; } catch (e) { const m = String((e && e.message) || e); if (m === 'PRIVATE') return { hid: true }; throw e; }
+  };
   try {
-    const done = await cache.match(key2); if (done) return out(200, await done.json());
-    /* 이름이 같은 계정. 하나도 없을 때만 이름에 닉네임이 들어 있는 계정(near) */
-    let S = null; const hit = await cache.match(key); if (hit) S = await hit.json();
+    if (one) { const w = await whoIs(one, area, C, B), h = { id: one, area: w.a || area, name: w.n || '', lv: w.l || 0 }; if (w.x === 'u') return out(200, { ok: true, link: true, unb: 1, hit: [] }); h.union = w.x ? '' : await guild(one, h.area); return out(200, { ok: true, link: true, hit: [h], ...(await full(h)) }); }
+    const k = findKey(name), key = new Request('https://cache.dorosync/who/' + encodeURIComponent(k)); let S = null; const old = await cache.match(key); if (old) S = await old.json();
     if (!S) {
       const all = new Map(); let cur = '';
       for (let p = 0; p < 4; p++) {
-        const d = await searchUser(name, cur);
+        const d = await ugc('SearchUser', { user_name: name, next_page_cursor: cur, limit: 50 });
         (d.list || []).forEach((u) => { const id = String(u.intl_openid || '').split('-').pop(); if (/^\d{6,25}$/.test(id)) all.set(id, String(u.username || '')); });
         cur = (d.page_info || {}).next_page_cursor || ''; if (!cur || (d.page_info || {}).is_finish) break;
       }
-      const k = findKey(name), A = [...all], ex = A.filter((x) => findKey(x[1]) === k);
-      S = { near: !ex.length, L: ex.length ? ex : A.filter((x) => findKey(x[1]).includes(k)).slice(0, FIND_N) };
-      ctx.waitUntil(cache.put(key, new Response(JSON.stringify(S), { headers: { 'Cache-Control': 'max-age=600' } })));
+      /* 이름이 같은 계정 먼저, 그다음 이름에 닉네임이 들어 있는 계정 20명(인게임 닉네임까지 같아야 함) */
+      const A = [...all], ex = A.filter((x) => findKey(x[1]) === k); S = { ex: ex.length, over: ex.length >= 190, L: ex.concat(A.filter((x) => findKey(x[1]) !== k && findKey(x[1]).includes(k)).slice(0, 20)).map((x) => [x[0]]), t: Date.now() };
     }
-    const T = S.L.slice(from, from + FIND_N), list = []; let i = 0, hide = 0, err = '', bad = 0;
-    await Promise.all([...Array(5)].map(async () => {
-      while (i < T.length && err !== 'LOGIN' && bad < 5) { /* 점검 중이면 5번 실패한 뒤 멈춤 */
-        const [id, nm] = T[i++];
-        try { const s = Number(((await post('GetUserProfileOutpostInfo', { intl_open_id: id, nikke_area_id: area }, env.BLA_COOKIE, 1)).outpost_info || {}).synchro_level) || 0; if (s) list.push({ id, name: nm, s }); else hide++; }
-        catch (e) { const m = String((e && e.message) || e); if (m === 'PRIVATE') hide++; else { bad++; err = err === 'LOGIN' ? err : m; } }
-      }
-    }));
-    if (err && (err === 'LOGIN' || !list.length)) throw new Error(err); /* 점검 중이거나 로그인이 풀렸으면 '없음'으로 답하지 않음 */
-    const R = { ok: true, near: S.near, total: S.L.length, hide, part: !!err, list, next: from + FIND_N < S.L.length ? from + FIND_N : 0 };
-    if (!err) ctx.waitUntil(cache.put(key2, new Response(JSON.stringify(R), { headers: { 'Cache-Control': 'max-age=600' } })));
+    const T = S.L, end = Math.min(T.length, from + WHO_N), hit = [], near = [], other = []; let i = from, stop = false, busy = false, asked = 0;
+    /* [번호, 정보]. 한 번 확인한 계정은 1시간 동안 다시 묻지 않음 */
+    const step = async (j) => { const x = T[j]; if (!x[1]) { asked++; const w = await whoIs(x[0], area, C, B); if (w.x === 'e') { x[2] = 1; return; } x[1] = w; } const w = x[1]; if (w.x || (j >= S.ex && findKey(w.n) !== k)) return; const h = { id: x[0], area: w.a, name: w.n || name, lv: w.l }; if (w.a !== area) { if (w.l === lv) other.push(h); } else if (w.l === lv) hit.push(h); else if (w.l > lv && w.l <= lv + 3) near.push(h); };
+    try {
+      const f = Math.min(end, from + 6); await Promise.all(T.slice(from, f).map((x, j) => step(from + j))); i = f;
+      const check = async () => { const h = hit[hit.length - 1]; if (!h || h.union !== undefined) return; for (const y of hit) if (y.union === undefined) y.union = await guild(y.id, y.area); const m = un ? hit.filter((y) => sameGuild(y.union, un)) : []; if (hit.length === 1 && (!un || !hit[0].union || m.length)) stop = true; else if (m.length === 1) { hit.splice(0, hit.length, m[0]); stop = true; } };
+      await check(); while (!stop && i < end && B.n < 34) { await step(i); i++; await check(); }
+    } catch (e) { if (e.message !== 'BUSY') throw e; busy = true; }
+    if (asked) put(key, S, 3600);
+    const D = T.slice(from, i).filter((x) => x[1]), n = (c) => D.filter((x) => x[1].x === c).length, ask = stop && !un && T.length - i > 40, next = (ask || !stop) && i < T.length ? i : 0; /* ask = 흔한 이름이라 뒤에 같은 레벨이 또 있을 수 있음 → 유니온을 보여 주고 유저가 고름 */
+    const R = { ok: true, total: T.length, same: S.ex, over: S.over, seen: i, unb: n('u'), hide: n('h'), miss: T.slice(from, i).filter((x) => x[2] && !x[1]).length, busy, hit, near, other, ask, next };
+    /* 하나로 정해졌으면 니케 정보까지 한 번에. unb·hide·miss·hit·near 는 이번에 확인한 것만 → 화면이 더함. other = 레벨은 같지만 다른 서버인 계정 */
+    if (hit.length === 1 && stop && !ask) Object.assign(R, await full(hit[0]));
     return out(200, R);
   } catch (e) {
     const m = String((e && e.message) || e);
@@ -224,7 +250,7 @@ async function post(name, body, cookie, tries) {
     const j = await r.json();
     const code = String(j && j.code);
     if (code === '0') return j.data || {};
-    if (code === '1300015') { if (tries === 1) break; await new Promise((ok) => setTimeout(ok, 1500)); continue; } // 요청 과다
+    if (code === '1300015' || code === '212000' || code === '212001') { if (tries === 1) break; await new Promise((ok) => setTimeout(ok, 1500)); continue; } // 요청 과다
     if (code === '300001') throw new Error('LOGIN');            // game not login
     if (code === '1303002') throw new Error('PRIVATE');         // 비공개 또는 없는 계정
     throw new Error(code + ' ' + ((j && (j.msg || j.message)) || ''));
