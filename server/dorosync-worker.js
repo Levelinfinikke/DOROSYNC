@@ -6,6 +6,7 @@
  * 응답: DOROSYNC 연동 데이터 { area, me, clear, nikkes }
  * 사용: GET /who?name=<닉네임>&lv=<지휘관 레벨>&area=<서버 번호>&from=<몇 번째부터>[&u=<유니온 이름>]  또는  /who?openid=<프로필>
  *   아레나 상대 찾기. 맞는 계정을 찾으면 니케 정보(sync)까지 한 번에 돌려줌. 한 번에 WHO_N명씩 확인하고, 남았으면 next
+ * 상대 연동 제한(로그인한 유저만 서버가 셈): 상대 추가 3일에 한 번 · 재연동은 상대마다 하루에 한 번. /sync 에 foe=1(추가)·foe=2(재연동)를 붙임. POST /foe = 제한 상태와 초기화(기록 10개)
  *
  * 필요한 설정 (Cloudflare 대시보드 → Worker → 설정 → 변수 및 비밀):
  *   BLA_COOKIE    (비밀/Secret) 운영자 블라블라링크 로그인 쿠키. 만료되면 다시 넣어야 합니다.
@@ -75,6 +76,7 @@ async function route(req, env, ctx, { out, cors, okOrigin }) {
     if (url.pathname === '/arena') { if (!okOrigin) return out(403, { ok: false, error: 'origin' }); if (!rlHit('arena:' + ipOf(req), 60000, 120)) return out(429, { ok: false, error: 'too_many' }); return arena(req, env, out); }
     if (url.pathname === '/clear') { if (req.method !== 'POST') return out(405, { ok: false, error: 'method' }); if (!okOrigin) return out(403, { ok: false, error: 'origin' }); if (!rlHit('clear:' + ipOf(req), 60000, 10)) return out(429, { ok: false, error: 'too_many' }); return clearLog(req, env, out); }
     if (url.pathname === '/feedback') { if (req.method !== 'POST') return out(405, { ok: false, error: 'method' }); if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return feedback(req, env, out); }
+    if (url.pathname === '/foe') { if (!okOrigin) return out(403, { ok: false, error: 'origin' }); return foe(req, env, out); }
     if (url.pathname === '/config') { if (req.method !== 'GET') return out(405, { ok: false, error: 'method' }); return siteConfig(env, out); }
     if (url.pathname.startsWith('/img/')) { if (req.method !== 'GET') return out(405, { ok: false, error: 'method' }); return siteImg(url.pathname.slice(5), env, out); }
     if (url.pathname === '/admin') { if (!okOrigin) return out(403, { ok: false, error: '허용되지 않은 사이트입니다.' }); return adminView(req, env, out); }
@@ -86,7 +88,7 @@ async function route(req, env, ctx, { out, cors, okOrigin }) {
     }
     if (!okOrigin) return out(403, { ok: false, error: '허용되지 않은 사이트입니다.' });
     if (url.pathname === '/who' ? !rlHit('who:' + ipOf(req), 600000, 60) : !rlHit('bla:' + ipOf(req), 600000, 30)) return out(429, { ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.' }); /* 블라블라링크 조회(/sync·/check): IP당 10분 30회 */
-    if (url.pathname === '/who') return who(url, env, ctx, out);
+    if (url.pathname === '/who') return who(req, url, env, ctx, out);
     if (url.pathname === '/check') { /* 자동 기록 설정 전 확인: 서버별 닉네임·레벨 (닉네임 비공개여도 레벨만 나오면 기록 가능) */
       const id = toIntlId(url.searchParams.get('openid'));
       if (!id) return out(400, { ok: false, error: 'OPENID' });
@@ -111,17 +113,21 @@ async function route(req, env, ctx, { out, cors, okOrigin }) {
     if (!id) return out(400, { ok: false, error: '프로필 링크 또는 계정 ID를 확인해 주세요.' });
     if (!env.BLA_COOKIE) return out(500, { ok: false, error: '서버에 로그인 쿠키(BLA_COOKIE)가 설정되지 않았습니다.' });
 
+    const op = { 1: 'add', 2: 're' }[url.searchParams.get('foe')], F = op ? await foeOpen(req, env) : null, w0 = F && await foeWait(F, F.cur, op, id, area); if (w0) return foeNo(out, F.cur, w0);
+    /* 받은 자료를 넘기기 직전에 한 번 쓴 것으로 셈(숨긴 계정처럼 자료가 없으면 안 셈) */
+    const give = async (b, x) => { let s = b; if (F && (JSON.parse(b).nikkes || []).length >= 5) { const r = await foeTake(F, op, id, area); if (r.wait) return foeNo(out, r.cur, r.wait); s = '{"lim":' + JSON.stringify(r.lim) + ',' + b.slice(1); } return new Response(s, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors, 'X-Cache': x } }); };
+
     // 캐시: 같은 계정·서버는 5분 동안 저장된 결과 사용 (블라블라링크 호출 수 절약)
     const cache = caches.default;
     const key = new Request('https://cache.dorosync/sync/' + area + '/' + id);
     const hit = await cache.match(key);
-    if (hit) { const b = await hit.text(); return new Response(b, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors, 'X-Cache': 'HIT' } }); }
+    if (hit) return give(await hit.text(), 'HIT');
 
     try {
       const data = await sync(id, area, env.BLA_COOKIE);
       const body = JSON.stringify({ ok: true, ...data });
       ctx.waitUntil(cache.put(key, new Response(body, { headers: { 'Cache-Control': 'max-age=' + CACHE_SEC } })));
-      return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors, 'X-Cache': 'MISS' } });
+      return await give(body, 'MISS');
     } catch (e) {
       const m = String((e && e.message) || e);
       const st = m === 'LOGIN' ? 503 : m === 'PRIVATE' ? 403 : m === 'BUSY' ? 429 : 502;
@@ -154,7 +160,7 @@ function toIntlId(v) {
    이름 검색에는 레벨을 함께 넣을 수 없고, 유니온원 목록은 그 유니온 사람만 볼 수 있어서(user not in guild) 이 방법이 요청이 가장 적음(2026-12-31 확인).
    블라블라링크는 짧은 시간에 10번쯤 넘게 부르면 막으므로(212000·212001) 처음 6명만 함께, 나머지는 한 명씩 확인하고 막히면 쉬었다가 다시 함.
    게임을 연동하지 않은 계정 = 1303005, 비공개 계정 = 레벨 0 */
-const WHO_N = 28; /* 요청 1회당 하위 요청 50개 제한 안쪽(이름 검색 4 + 28 + 유니온 1 + 니케 정보 8) */
+const WHO_N = 24, WHO_B = 29; /* 요청 1회당 하위 요청 50개 제한 안쪽(로그인·제한 확인 4 + 이름 검색 4 + 계정 확인 29까지 + 유니온 1 + 니케 정보 8) */
 const findKey = (s) => String(s || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 /* 유니온 이름이 같은지. 이미지에서 읽은 이름은 작은 가나(ァ·ア)처럼 한두 글자가 다를 수 있어 절반 넘게 겹치면 같은 것으로 봄 */
 const smallKana = (s) => findKey(s).replace(/[ァィゥェォッャュョヮㇺぁぃぅぇぉっゃゅょゎ]/g, (c) => ({ ㇺ: 'ム' }[c] || String.fromCharCode(c.charCodeAt(0) + 1)));
@@ -184,15 +190,17 @@ async function whoIs(id, area, cookie, B) {
       const l = Number(d.player_level) || 0, a = Number(d.area_id) || area; return l ? { a, l, n: String(d.role_name || '') } : { x: 'h' };
     } catch (e) {
       const m = String((e && e.message) || e); if (m === 'UNBOUND' || /^1303005/.test(m)) return { x: 'u' }; if (m === 'PRIVATE') return { x: 'h' }; if (m === 'LOGIN') throw e;
-      if (m !== 'BUSY' && !/^21200\d/.test(m)) return { x: 'e' }; if (t === 2 || B.n >= 34) throw new Error('BUSY'); await new Promise((ok) => setTimeout(ok, 1200 + 800 * t));
+      if (m !== 'BUSY' && !/^21200\d/.test(m)) return { x: 'e' }; if (t === 2 || B.n >= WHO_B) throw new Error('BUSY'); await new Promise((ok) => setTimeout(ok, 1200 + 800 * t));
     }
   }
 }
-async function who(url, env, ctx, out) {
+async function who(req, url, env, ctx, out) {
   const g = (k) => String(url.searchParams.get(k) || ''), name = g('name').normalize('NFC').trim().slice(0, 40), lv = Math.floor(Number(g('lv'))) || 0, un = g('u').trim().slice(0, 40), from = Math.max(0, Math.min(400, Math.floor(Number(g('from'))) || 0)), area = AREAS.includes(Number(g('area'))) ? Number(g('area')) : 83, one = toIntlId(g('openid'));
   if (!one && !name) return out(400, { ok: false, code: 'NAME', error: '닉네임을 입력해 주세요.' });
   if (!one && !(lv > 0 && lv < 3000)) return out(400, { ok: false, code: 'LV', error: '지휘관 레벨을 입력해 주세요.' });
   if (!env.BLA_COOKIE) return out(500, { ok: false, code: 'CFG', error: '상대를 찾을 수 없습니다.' });
+  const F = await foeOpen(req, env), w0 = F && await foeWait(F, F.cur, 'add', '', 0); if (w0) return foeNo(out, F.cur, w0); /* 추가할 수 없는 때면 블라블라링크를 부르지 않음 */
+  const give = async (R, h) => { if (F && R.sync && (R.sync.nikkes || []).length >= 5) { const r = await foeTake(F, 'add', h.id, h.area); if (r.wait) return foeNo(out, r.cur, r.wait); R.lim = r.lim; } return out(200, R); };
   const cache = caches.default, C = env.BLA_COOKIE, B = { n: 0 } /* 이번 요청에서 물어본 횟수(다시 물은 것까지) */, put = (k, v, s) => ctx.waitUntil(cache.put(k, new Response(JSON.stringify(v), { headers: { 'Cache-Control': 'max-age=' + s } })));
   /* 맞는 계정의 유니온과 니케 정보까지 */
   const guild = async (id, a) => { try { const c = (await post('GetMyGuildInfo', { target_intl_open_id: id, target_nikke_area_id: a }, C, 1)).card || {}; return String(c.guild_name || ''); } catch (e) { return ''; } };
@@ -201,7 +209,7 @@ async function who(url, env, ctx, out) {
     try { const d = { ok: true, ...(await sync(h.id, h.area, C)) }; put(key, d, CACHE_SEC); return { sync: d }; } catch (e) { const m = String((e && e.message) || e); if (m === 'PRIVATE') return { hid: true }; throw e; }
   };
   try {
-    if (one) { const w = await whoIs(one, area, C, B), h = { id: one, area: w.a || area, name: w.n || '', lv: w.l || 0 }; if (w.x === 'u') return out(200, { ok: true, link: true, unb: 1, hit: [] }); h.union = w.x ? '' : await guild(one, h.area); return out(200, { ok: true, link: true, hit: [h], ...(await full(h)) }); }
+    if (one) { const w = await whoIs(one, area, C, B), h = { id: one, area: w.a || area, name: w.n || '', lv: w.l || 0 }; if (w.x === 'u') return out(200, { ok: true, link: true, unb: 1, hit: [] }); h.union = w.x ? '' : await guild(one, h.area); return await give({ ok: true, link: true, hit: [h], ...(await full(h)) }, h); }
     const k = findKey(name), key = new Request('https://cache.dorosync/who/' + encodeURIComponent(k)); let S = null; const old = await cache.match(key); if (old) S = await old.json();
     if (!S) {
       const all = new Map(); let cur = '';
@@ -219,18 +227,65 @@ async function who(url, env, ctx, out) {
     try {
       const f = Math.min(end, from + 6); await Promise.all(T.slice(from, f).map((x, j) => step(from + j))); i = f;
       const check = async () => { const h = hit[hit.length - 1]; if (!h || h.union !== undefined) return; for (const y of hit) if (y.union === undefined) y.union = await guild(y.id, y.area); const m = un ? hit.filter((y) => sameGuild(y.union, un)) : []; if (hit.length === 1 && (!un || !hit[0].union || m.length)) stop = true; else if (m.length === 1) { hit.splice(0, hit.length, m[0]); stop = true; } };
-      await check(); while (!stop && i < end && B.n < 34) { await step(i); i++; await check(); }
+      await check(); while (!stop && i < end && B.n < WHO_B) { await step(i); i++; await check(); }
     } catch (e) { if (e.message !== 'BUSY') throw e; busy = true; }
     if (asked) put(key, S, 3600);
     const D = T.slice(from, i).filter((x) => x[1]), n = (c) => D.filter((x) => x[1].x === c).length, ask = stop && !un && T.length - i > 40, next = (ask || !stop) && i < T.length ? i : 0; /* ask = 흔한 이름이라 뒤에 같은 레벨이 또 있을 수 있음 → 유니온을 보여 주고 유저가 고름 */
     const R = { ok: true, total: T.length, same: S.ex, over: S.over, seen: i, unb: n('u'), hide: n('h'), miss: T.slice(from, i).filter((x) => x[2] && !x[1]).length, busy, hit, near, other, ask, next };
     /* 하나로 정해졌으면 니케 정보까지 한 번에. unb·hide·miss·hit·near 는 이번에 확인한 것만 → 화면이 더함. other = 레벨은 같지만 다른 서버인 계정 */
     if (hit.length === 1 && stop && !ask) Object.assign(R, await full(hit[0]));
-    return out(200, R);
+    return await give(R, hit[0]);
   } catch (e) {
     const m = String((e && e.message) || e);
     return out(m === 'BUSY' ? 429 : m === 'LOGIN' ? 503 : 502, { ok: false, code: m, error: m === 'BUSY' ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.' : m === 'LOGIN' ? '중계 서버의 로그인 정보가 만료되었습니다. 운영자에게 알려 주세요.' : '블라블라링크에서 정보를 받지 못했습니다. 게임 점검 중이면 점검이 끝난 뒤 다시 시도해 주세요.' });
   }
+}
+
+/* ---------- 상대 연동 제한(2026-12-31 사용자: 서버 부하를 막고 기록 등록을 늘리려고) ----------
+ * arlink/<uid> = { a 마지막으로 새 상대를 추가한 때, r { 상대 표시: 마지막으로 받은 때 }, u 초기화한 횟수, z 마지막으로 초기화한 때 }. 서버만 읽고 씀
+ *   상대 표시는 되돌릴 수 없게 바꾼 값(sha256) → 누가 누구를 연동했는지는 남지 않음
+ * 초기화 = FOE_T0 뒤에 등록한 기록 10개마다 한 번. 남은 기록은 다음 초기화에 이어서 셈. 지웠다 다시 올린 기록은 처음 등록한 때가 남아 새로 세지 않음(arena 의 dl)
+ * 로그인하지 않은 유저는 화면이 같은 규칙으로 셈(IP는 여러 사람이 함께 쓰는 일이 많아 며칠씩 막지 않음). 저장소를 못 읽거나 못 쓰면 막지 않음 */
+const FOE_ADD = 3 * 86400000, FOE_RE = 86400000, FOE_N = 10, FOE_T0 = 1798728070508;
+async function foeOpen(req, env) { /* 로그인한 유저가 아니면 null */
+  const idt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''); if (!idt || !env.FIREBASE_SA) return null;
+  try {
+    const lk = await (await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: idt }) })).json(), uid = lk.users && lk.users[0] && lk.users[0].localId; if (!uid) return null;
+    const H = await saHead(env); return { uid, H, cur: await fsGet('arlink/' + uid, H) };
+  } catch (e) { return null; }
+}
+const foeKey = async (uid, id, area) => 'f' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid + '|' + area + '|' + id)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+/* 남은 시간(ms). 0이면 할 수 있음 */
+async function foeWait(F, cur, op, id, area) { const f = (cur && cur.f) || {}, now = Date.now(); return Math.max(0, op === 'add' ? (f.a || 0) + FOE_ADD - now : ((f.r || {})[await foeKey(F.uid, id, area)] || 0) + FOE_RE - now); }
+/* 화면에 주는 값: ago 새 상대를 추가한 지, z 초기화한 지(ms, -1 = 없음). 기기의 시계가 달라도 맞게 지난 시간으로 줌 */
+const foeLim = (cur) => { const f = (cur && cur.f) || {}, now = Date.now(); return { ago: f.a ? now - f.a : -1, z: f.z ? now - f.z : -1 }; };
+const foeNo = (out, cur, wait) => out(429, { ok: false, code: 'WAIT', error: '아직 연동할 수 없습니다.', wait, lim: foeLim(cur) });
+const foePut = async (F, cur, fields) => (await fetch(FS_COMMIT, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, F.H), body: JSON.stringify({ writes: [{ update: { name: FS_DOC('arlink/' + F.uid), fields: fsv(fields).mapValue.fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: cur ? { updateTime: cur.updateTime } : { exists: false } }] }) })).ok;
+/* 한 번 쓴 것으로 적음. 그 사이 다른 창에서 썼으면 다시 읽어 확인 */
+async function foeTake(F, op, id, area) {
+  try {
+    const k = await foeKey(F.uid, id, area); let cur = F.cur;
+    for (let t = 0; t < 2; t++) {
+      if (t) { cur = await fsGet('arlink/' + F.uid, F.H); const w = await foeWait(F, cur, op, id, area); if (w) return { wait: w, cur }; }
+      const f = (cur && cur.f) || {}, now = Date.now(), R = f.r || {}, a = op === 'add' && !R[k] ? now : f.a || 0; /* 전에 추가했던 상대를 다시 넣는 것은 새 상대로 세지 않음 */
+      const r = Object.fromEntries(Object.entries(Object.assign({}, R, { [k]: now })).sort((x, y) => y[1] - x[1]).slice(0, 60)); if (await foePut(F, cur, { a, r })) return { lim: foeLim({ f: Object.assign({}, f, { a }) }) };
+    }
+    return { lim: foeLim(cur) };
+  } catch (e) { return { lim: foeLim(F.cur) }; }
+}
+/* POST /foe {} → { lim, have 초기화에 쓸 수 있는 기록 수 } · {reset:1} → 기록 10개를 쓰고 추가·재연동 제한을 모두 풂 */
+async function foe(req, env, out) {
+  if (req.method !== 'POST') return out(405, { ok: false, error: 'method' });
+  if (!rlHit('foe:' + ipOf(req), 60000, 30)) return out(429, { ok: false, error: 'rate' });
+  let b = null; try { b = await req.json(); } catch (e) { /* 상태만 */ }
+  const F = await foeOpen(req, env); if (!F) return out(401, { ok: false, error: 'login' });
+  for (let t = 0; t < 3; t++) {
+    const cur = t ? await fsGet('arlink/' + F.uid, F.H) : F.cur, f = (cur && cur.f) || {}, d = await fsGet('arena/' + F.uid, F.H), n = d && !d.f.ban ? arRecs(d.f.j).filter((x) => (x.t || 0) >= FOE_T0).length : 0, have = Math.max(0, n - FOE_N * (f.u || 0));
+    if (!b || !b.reset) return out(200, { ok: true, lim: foeLim(cur), have });
+    if (have < FOE_N) return out(409, { ok: false, error: 'few', lim: foeLim(cur), have });
+    const x = { a: 0, r: Object.fromEntries(Object.keys(f.r || {}).map((k) => [k, 1])), u: (f.u || 0) + 1, z: Date.now() }; if (await foePut(F, cur, x)) return out(200, { ok: true, lim: foeLim({ f: x }), have: have - FOE_N });
+  }
+  return out(409, { ok: false, error: 'busy' });
 }
 
 async function post(name, body, cookie, tries) {
