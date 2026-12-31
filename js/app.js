@@ -2973,6 +2973,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     clearTimeout(doroBL.timer); doroBL.data = null; doroBL.stage = ''; doroBL.fixPend = null;
     blNick(); renderMe(); blLinked(); try { recalc(); } catch (e) { /* 계산 전 */ }
     try { const w = $('#ol-frame').contentWindow; if (w && w.__blLoad) w.__blLoad({ nikkes: [] }); } catch (e) { /* 오버로드 탭 미로드 */ }
+    try { window.dispatchEvent(new Event('dorobl')); } catch (e) { /* 무시 */ }
     blSay('연동을 해제했습니다.', '');
     toast('BlaBla 연동을 해제했습니다.', 2500);
     $('#bl-steps').hidden = true; blStep('');
@@ -3110,6 +3111,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         '<text x="92" y="' + (t.length > 2 ? 14.4 : t.length > 1 ? 15.6 : 16.3) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="' + (t.length > 2 ? 6.6 : t.length > 1 ? 10 : 12) + '" fill="#fff">' + t + '</text>'; }
     return (BL_LBC[k] = { src: 'data:image/svg+xml,' + encodeURIComponent(h + '</svg>'), w: w });
   }
+  /* 장비 칩 색: 오버로드한 장비는 +0이어도 빨간색, 9티어 이하는 강화했어도 회색(2026-12-31 사용자). 옵션을 받은 적 없는 예전 자료만 강화 수치로 */
+  const blOvl = (n, p) => (n.parts ? (n.parts[p] || []).some((v) => v > 0) : n.eq[p] > 0);
   window.doroLb = blLbImg; window.doroBLSum = blSum; /* 아레나에서 니케의 육성을 보여 줄 때 씀 */
   function blBd(n) {
     const g = Math.max(0, Math.min(3, n.grade || 0)), c = Math.max(0, n.core || 0), im = blLbImg(g, c);
@@ -3120,7 +3123,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     const ico = !(el || bu) ? '' : '<span class="nk-top">' + (el ? '<span class="nk-ic" style="color:' + el[0] + '"><svg viewBox="0 0 24 24"><path d="' + el[1] + '"/></svg></span>' : '') + (bu ? '<span class="nk-ic">' + bu + '</span>' : '') + '</span>';
     const bd = blBd(n);
     const ov = blSum(n).slice(0, 4).map((a) => '<span class="t' + a.k + '" title="4부위 평균 ' + (a.v / 4).toFixed(1) + '% · 상위 ' + Math.round(a.p * 100) + '% 확률 구간"><em>' + a.name + '</em><b>' + a.v.toFixed(1) + '</b></span>').join('');
-    const eq = n.eq ? ['head', 'torso', 'arm', 'leg'].map((p) => '<i class="' + (n.eq[p] > 0 ? '' : 'z') + '">+' + (n.eq[p] || 0) + '</i>').join('') : '';
+    const eq = n.eq ? ['head', 'torso', 'arm', 'leg'].map((p) => '<i class="' + (blOvl(n, p) ? '' : 'z') + '">+' + (n.eq[p] || 0) + '</i>').join('') : '';
     const sk = n.sk ? '스킬 ' + n.sk.join('·') : '';
     return '<div class="nk" role="button" tabindex="0" data-go-nk="' + esc(n.code) + '" title="클릭하면 모듈 계산으로 이동"><div class="nk-pic"><img loading="lazy" alt="" src="' + BL_IMG(n.code) + '" onerror="this.remove()">' + ico + bd + '</div><div class="nk-in"><b class="nk-nm">' + esc(BL_NM(n)) + '</b>' +
       '<div class="nk-cp"><i>전투력</i><b>' + fmt(n.combat) + '</b></div>' +
@@ -3850,7 +3853,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
     const list = pkList(), root = $('#pk-body');
     if (!list.length) { root.innerHTML = '<p class="muted">표시할 니케가 없습니다.</p>'; return; }
     root.innerHTML = pkView === 'pic'
-      ? '<div class="pk-grid">' + list.map((n) => '<button type="button" class="pk-t" data-code="' + esc(n.code) + '"><span class="pp" style="display:block"><img loading="lazy" alt="" src="' + BL_IMG(n.code) + '" onerror="this.remove()">' + blBd(n) + '</span><span class="pn"><b>' + esc(BL_NM(n)) + '</b><span class="pcp">전투력: ' + fmt(n.combat) + '</span>' + (n.eq ? '<span class="peq">' + ['head', 'torso', 'arm', 'leg'].map((p) => '<i class="' + (n.eq[p] > 0 ? '' : 'z') + '">+' + (n.eq[p] || 0) + '</i>').join('') + '</span>' : '') + ((n.sk || blFav(n.fav)) ? '<span class="psk">' + (n.sk ? '스킬 ' + n.sk.join('·') : '') + (blFav(n.fav) ? ' <b>' + blFav(n.fav) + '</b>' : '') + '</span>' : '') + '</span></button>').join('') + '</div>'
+      ? '<div class="pk-grid">' + list.map((n) => '<button type="button" class="pk-t" data-code="' + esc(n.code) + '"><span class="pp" style="display:block"><img loading="lazy" alt="" src="' + BL_IMG(n.code) + '" onerror="this.remove()">' + blBd(n) + '</span><span class="pn"><b>' + esc(BL_NM(n)) + '</b><span class="pcp">전투력: ' + fmt(n.combat) + '</span>' + (n.eq ? '<span class="peq">' + ['head', 'torso', 'arm', 'leg'].map((p) => '<i class="' + (blOvl(n, p) ? '' : 'z') + '">+' + (n.eq[p] || 0) + '</i>').join('') + '</span>' : '') + ((n.sk || blFav(n.fav)) ? '<span class="psk">' + (n.sk ? '스킬 ' + n.sk.join('·') : '') + (blFav(n.fav) ? ' <b>' + blFav(n.fav) + '</b>' : '') + '</span>' : '') + '</span></button>').join('') + '</div>'
       : '<div class="pk-list">' + list.map((n) => '<button type="button" class="pk-r" data-code="' + esc(n.code) + '"><span class="pi"><img loading="lazy" alt="" ' + doroPt(BL_IMG(n.code), 40, 1) + '></span><span class="nm">' + esc(BL_NM(n)) + '</span><span class="ov">' + blSum(n).map((a) => a.name + ' ' + a.v.toFixed(1)).join(' · ') + '</span><span class="cp">' + fmt(n.combat) + '</span></button>').join('') + '</div>';
   }
   window.doroNikkePick = function () {
@@ -5023,7 +5026,7 @@ location.href='${SITE}#dorobl='+c;}catch(e){alert('DOROSYNC 연동 실패: '+((e
   /* 내 카드 = 연동 보유(명함·돌파·코강) + 도로싱크에서 뽑은 카드. 새로고침 뒤 계정 자료·연동 자료가 늦게 와도 바로 다시 그림(바뀐 게 있을 때만) */
   const dexSig = () => { try { const a = acctUser(); return JSON.stringify([dexLinked(), (a && a.doc && a.doc.dex) || null, dexLoad().n]); } catch (e) { return ''; } };
   function dexRefresh() { const s = dexSig(); if (s === dexRefresh.s) return; try { if (curTab === 'dex') { const y = window.scrollY, q = document.activeElement && document.activeElement.id === 'dx-q'; renderDex(); window.scrollTo(0, y); if (q) { const i = $('#dx-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } } else { dexRefresh.s = s; if (curTab === 'game') renderLobby(); } } catch (e) { /* 초기화 전 */ } }
-  window.addEventListener('doroacct', () => setTimeout(dexRefresh, 0)); window.addEventListener('storage', (e) => { if (e.key === DEX_KEY || e.key === BLK) { dexSt = null; if (e.key === BLK) { try { doroBL.data = JSON.parse(e.newValue || 'null'); } catch (x) { /* 무시 */ } } setTimeout(dexRefresh, 0); } }); /* 다른 탭에서 바뀐 것도 반영 */
+  window.addEventListener('doroacct', () => setTimeout(dexRefresh, 0)); window.addEventListener('storage', (e) => { if (e.key === DEX_KEY || e.key === BLK) { dexSt = null; if (e.key === BLK) { try { doroBL.data = JSON.parse(e.newValue || 'null'); window.dispatchEvent(new Event('dorobl')); } catch (x) { /* 무시 */ } } setTimeout(dexRefresh, 0); } }); /* 다른 탭에서 바뀐 것도 반영 */
   function renderDex() {
     dexRefresh.s = dexSig();
     const root = $('#tab-dex'); if (!root) return; if (!dexOk()) { root.innerHTML = ''; return; }
