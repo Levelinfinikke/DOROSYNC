@@ -2123,8 +2123,8 @@
       const go = () => { if (busy()) { WMT = setTimeout(go, 150); return; } if (wmKey() !== k) return; const t = performance.now(); bdAs('s', () => { const V = vsModel(), V0 = bdNow() ? bdMute(vsModel) : V; while (i < L.length && performance.now() - t < 8) { const D = L[i++].deck; V(D, h.deck); if (V0 !== V) V0(D, h.deck); } }); if (i < L.length) WMT = setTimeout(go, 4); else WMK = k; }; go(); }), 60);
   }
   function defPrep2(cb, n) {
-    n = n || dvS().n; dsV(); const f = dsF(n), D0 = DS; let i = 0, g = null;
-    const go = () => { if (busy()) { setTimeout(go, 150); return; } if (DS !== D0) { defPrep2(cb, n); return; } const a = performance.now(), on = () => performance.now() - a < 12; while (i < f.L.length && on()) f.v(f.L[i++]); if (i >= f.L.length && !DS['L' + n]) { g = g || defG(n); let r = null; while (on() && !(r = g.next()).done); if (r && r.done) dfSetL(n, r.value); } if (!DS['L' + n]) setTimeout(go, 0); else if (cb) setTimeout(cb, 0); }; setTimeout(go, 0);
+    n = n || dvS().n; dsV(); const f = dsF(n), D0 = DS; let i = 0;
+    const go = () => { if (busy()) { setTimeout(go, 150); return; } if (DS !== D0) { defPrep2(cb, n); return; } const a = performance.now(), ms = cb && st.ltab === 'd' ? 24 : 12, on = () => performance.now() - a < ms; /* 유저가 기다리는 중이면 조금 더 길게 */ while (i < f.L.length && on()) f.v(f.L[i++]); if (i >= f.L.length && !DS['L' + n]) { const g = dfGen(n); let r = null; while (on() && !(r = g.next()).done); if (r && r.done) dfSetL(n, r.value); } if (!DS['L' + n]) setTimeout(go, 0); else if (cb) setTimeout(cb, 0); }; setTimeout(go, 0);
   }
   /* 사용자가 준 방덱 10세트(2026-12-29). 추천에 늘 나오는 것이 아니라 다른 후보와 똑같이 점수로 겨룸. 블라블라 코드, 자리 순서대로. 5109|5186 = 에밀리아가 없으면 홍련 : 신살. 승패 기록이 아니므로 판 수·승률에는 넣지 않음 */
   const DFSET = `5043 5170 5054 5169 1010/5134 5021 5051 5177 5066/5161 5109|5186 1021 5008 1020
@@ -2200,8 +2200,9 @@
     if (V.length) { const X = G.filter((x) => !V.some((y) => x.L.filter((c) => y.L.some((d) => ovN(d.deck.map(canon), c.deck.map(canon)) > 3)).length > same)); if (X.length) G = X; G.sort((a, b) => b.r - a.r); const r = G.length ? G[0].r : 0; return G.filter((x) => x.r >= r - 0.1).slice(0, DFMAX); }
     const top = G.length ? best(G) : 0; return G.filter((x) => x.no || x.s >= top - 0.1).sort((a, b) => (a.no && b.no ? b.r - a.r : a.no - b.no || b.s - a.s)).slice(0, DFMAX);
   }
+  const dfGen = (n) => DS['G' + n] || (DS['G' + n] = defG(n)); /* 여러 곳에서 기다려도 한 번만 계산 */
   const dfSetL = (n, L) => { dfI[n] = DFV[n].length; return (DS['L' + n] = DFV[n].concat(L)); };
-  const defSets = (n) => { dsF(n); return DS['L' + n] || dfSetL(n, gpRun(defG(n))); };
+  const defSets = (n) => { dsF(n); return DS['L' + n] || dfSetL(n, gpRun(dfGen(n))); };
   const dfCur = (n) => { const L = defSets(n); return L[dfI[n]] || L[0]; };
   const pgn = (i, N, at, n) => '<span class="lg-pgn"><button type="button" ' + at + '="-1" data-n="' + n + '" aria-label="이전 추천">‹</button><b>' + (i + 1) + ' / ' + N + '</b><button type="button" ' + at + '="1" data-n="' + n + '" aria-label="다음 추천">›</button></span>', dfR = (d, W, mine) => '<span>' + d.map((x) => pkCard(x, lacks(d).indexOf(x) >= 0 ? 'no' : W && !inDeck(W, x) ? (mine.has(canon(x)) ? 'mv' : 'df') : '')).join('') + '</span>'; /* df = 새로 넣은 니케, mv = 다른 덱에서 옮겨 온 니케 */
   /* 추천 새로고침: 지금까지 본 묶음은 앞에 남겨 두고(‹ 로 다시 볼 수 있음) 덱이 거의 겹치지 않는 새 묶음을 뒤에 붙임. 더 없으면 처음 묶음부터 다시 */
