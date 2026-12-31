@@ -310,6 +310,7 @@
     '#tab-arena .lg-tb2 .lg-th .nm{display:flex;flex-direction:row;align-items:center;gap:2px}#tab-arena .lg-th button:is(.vt,.fb){flex:none;min-height:36px;margin:0;border:0;background:none;box-shadow:none;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}#tab-arena .lg-th .vt{padding:0 7px;border-radius:8px;font:inherit;font-size:14px;font-weight:600}#tab-arena .lg-th .vt:first-child{margin-left:-7px}#tab-arena .lg-th .vt:hover{color:var(--ink)}#tab-arena .lg-th .vt[aria-pressed=true]{color:var(--ink);font-weight:800}#tab-arena .lg-th .fb{display:grid;place-items:center;width:36px;padding:0;border-radius:50%}#tab-arena .lg-th .fb svg{width:17px;height:17px}#tab-arena .lg-th .fb:is(:hover,[aria-expanded=true]){color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}#tab-arena .lg-th .fb.has{color:var(--accent-text)}' +
     '#tab-arena .lg-tf .lg-tg{height:32px;margin:0;padding:0 11px 0 9px;gap:5px;border:0;box-shadow:none;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer}#tab-arena .lg-tf .lg-tg.ty{padding:0 11px}#tab-arena .lg-tf .lg-tg svg{width:14px;height:14px;opacity:.75}#tab-arena .lg-tf .lg-tg.on{background:var(--accent-soft);color:var(--accent-text)}#tab-arena .lg-tf .lg-tg:disabled{opacity:.3;cursor:default}#tab-arena .lg-tf{display:grid;gap:14px;margin:0;padding:14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent)}#tab-arena .lg-tf.c{padding:9px 14px}#tab-arena .lg-tf>div{display:flex;flex-wrap:wrap;gap:7px}#tab-arena .lg-tf .sg{gap:8px 18px}#tab-arena .lg-tf .sg .ar-seg{margin:0;gap:2px;padding:3px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}#tab-arena .lg-tf .sg button{min-height:32px;margin:0;padding:0 14px;border:0;background:none;box-shadow:none;color:var(--muted)}#tab-arena .lg-tf .sg button.on{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-weight:700}#tab-arena .lg-tf .ft{justify-content:space-between}#tab-arena .lg-tf .ft .x:only-child{margin-left:auto}#tab-arena .lg-tt.x::before{display:none!important}' +
     '@media(max-width:400px){#tab-arena .lg-pops.df .lg-pp:has(>.lg-pst){--cw:min(44px,calc((100vw - 176px)/5))}#tab-arena #lg-decks.multi{--sl:min(46px,calc((100vw - 150px)/5))}}@media(max-width:760px){#tab-arena #lg-decks .lg-gs .lg-gb{--cw:25px;padding:5px 6px;gap:2px}}@media(max-width:360px){#tab-arena .lg-hh h2>small{display:block;margin:2px 0 0}}' +
+    '#tab-arena button.lg-rf{flex:none;display:grid;place-items:center;width:38px;height:38px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}#tab-arena .lg-rf:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}#tab-arena .lg-rf svg{width:19px;height:19px}#tab-arena .lg-rf.sp svg{animation:lgRf .7s linear infinite}@keyframes lgRf{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#tab-arena .lg-rf.sp svg{animation:none;opacity:.5}}@media(max-width:360px){#tab-arena .lg-hs:has(.lg-rf){gap:4px}#tab-arena .lg-hs .lg-pgn button{width:32px}#tab-arena .lg-hs:has(.lg-rf) .lg-set{padding:0 11px}}' +
     '@media(max-width:760px){#tab-arena .lg-dv .r>.f{order:-1}#tab-arena .lg-dv .r>.m{order:1}#tab-arena .lg-dv .wl{grid-template-columns:auto;gap:5px;padding:0 24px}#tab-arena .lg-dv .wl img{height:13px}#tab-arena .lg-dv .wl b{width:30px;height:30px;font-size:12px}#tab-arena .lg-dv .wl img:last-child{order:-1}#tab-arena .lg-dv .wl img:first-child{order:1}#tab-arena .lg-dv .dsk.cur{display:flex;flex-direction:column}#tab-arena .lg-askr.f{order:-1}}' +
     '#lg-fx{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}#lg-fx>:is(.ar-pk,.pk){position:absolute;margin:0;transform-origin:0 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}#lg-res.fxin :is(.lg-cd,.lg-pp){animation:lg-in .36s .34s cubic-bezier(.22,1,.36,1) both}#lg-res.fxin .lg-cw:nth-child(2)>.lg-cd{animation-delay:.41s}#lg-res.fxin .lg-cw:nth-child(3)>.lg-cd{animation-delay:.48s}#tab-arena .lg-bk{border-radius:8px;animation:lg-bk 1.2s ease-out}@keyframes lg-bk{0%,35%{box-shadow:0 0 0 3px var(--accent)}to{box-shadow:0 0 0 3px transparent}}@media(prefers-reduced-motion:reduce){#tab-arena .lg-dv .fx *,#tab-arena .lg-dv .fx>.bx,#lg-res.fxin *,#tab-arena .lg-bk{animation:none!important}}',
     '#lg-sn{position:fixed;left:50%;bottom:0;z-index:59;box-sizing:border-box;min-height:50px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 20px;border-radius:16px 16px 0 0;background:color-mix(in srgb,var(--ink) 92%,transparent);color:var(--card);font-size:14.5px;font-weight:600;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:lg-in .34s cubic-bezier(.22,1,.36,1)}#lg-sn[hidden]{display:none}body:not(:has(#tab-arena.on)) #lg-sn{display:none}body.lgsn #lg-tr:not(.off){translate:0 -46px}#lg-sn button{min-height:32px;padding:4px 14px;border:0;border-radius:99px;background:var(--card);box-shadow:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}@media(max-width:760px){#lg-sn{bottom:calc(56px + env(safe-area-inset-bottom))}}@keyframes lg-in{from{opacity:0;translate:0 18px}}#lg-tr{transition:translate .34s cubic-bezier(.22,1,.36,1),opacity .24s;animation:lg-in .34s cubic-bezier(.22,1,.36,1);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);background:color-mix(in srgb,var(--card) 84%,transparent)!important}#lg-tr.off{translate:0 calc(100% + 90px);opacity:0;pointer-events:none}@media(prefers-reduced-motion:reduce){#lg-tr,#lg-sn,#tab-arena .dg-ok{animation:none;transition:none}}',
@@ -1379,7 +1380,7 @@
   let ownC = { d: null, s: null };
   function owned() { const d = window.doroBL && window.doroBL.data, L = d && d.nikkes; if (ownC.d === L) return ownC.s; ownC = { d: L, s: L && L.length >= 20 ? new Set(L.map((x) => 'c' + x.code)) : null }; return ownC.s; }
   /* '안 키운 니케'. 연동했으면 오버로드 장비가 하나도 없는 니케를 미리 고름. 애장품이 있는 니케는 애장품으로만 봄: 1단계라도 있으면 키운 것(소장품 번호 20만대 = 애장품, 10만대 = 일반 소장품).
-     유저가 더 고른 것 = st.ex, 미리 고른 것에서 뺀 것 = st.exn. 미보유와 똑같이, 들어간 덱은 추천 순위만 뒤로 보냄(빼거나 다른 니케로 바꾸지 않음) */
+     유저가 더 고른 것 = st.ex, 미리 고른 것에서 뺀 것 = st.exn. 미보유와 똑같이, 들어간 덱은 공격 추천에서 순위만 뒤로 보내고, 방덱 추천에서는 키운 니케로 바꾸거나 뺌(defG) */
   let exA = { d: 0, s: new Set() };
   function exAuto() {
     const d = window.doroBL && window.doroBL.data, L = (d && d.nikkes) || null; if (exA.d === L && exA.n === ALL.length) return exA.s; const s = new Set(); exA = { d: L, n: ALL.length, s }; if (!owned()) return s;
@@ -2107,10 +2108,12 @@
     const V = dsV(), m = new Map(), Q = new Map(), wk = Date.now() - 7 * 864e5; B.forEach((x) => { const [A, D, y] = x.a === 'w' ? [x.w, x.l, 0] : [x.l, x.w, 1], k = setKey(A), q = Q.get(k) || [A, 0], d = setKey(D), z = m.get(d) || [0, 0]; q[1] += (x.t || 0) > wk && !x.s ? 3 : 1; Q.set(k, q); z[0] += y; z[1]++; m.set(d, z); });
     const T = [...Q.values()].sort((a, b) => b[1] - a[1]).slice(0, 16), tw = T.reduce((a, x) => a + x[1], 0) || 1, mv = new Map(), v = (c) => { let x = mv.get(c.k); if (x === undefined) { const z = m.get(c.k) || [0, 0]; mv.set(c.k, x = (10 * T.reduce((a, [A, w]) => a + w * (1 - V(A, c.deck)), 0) / tw + z[0]) / (10 + z[1])); } return x; };
     /* 후보: 모든 기록에서 3판 이상 나왔거나 한 번이라도 막은 덱 + 사용자가 준 덱 */
-    const L = [...S.dk.values()].filter((c) => c.deck.length === 5 && (c.n >= 3 && c.w || c.d[0])), K = new Set(L.map((c) => c.k)); if (n !== 5) dfSets().forEach((T2) => T2.forEach((c) => { if (!K.has(c.k)) { K.add(c.k); L.push(c); } })); return { L, v };
+    const bOk = (d) => { const B = new Set(d.map((x) => +(E.get(x) || {}).b)); return [1, 2, 3].every((b) => B.has(b)) || [...B].some((b) => !(b >= 1 && b <= 3)); }, /* 풀버스트를 켤 수 없는 덱(챔피언 아레나에서 버리는 덱)은 추천하지 않음 */ L = [...S.dk.values()].filter((c) => c.deck.length === 5 && (c.n >= 3 && c.w || c.d[0]) && bOk(c.deck)), K = new Set(L.map((c) => c.k)); if (n !== 5) dfSets().forEach((T2) => T2.forEach((c) => { if (!K.has(c.k)) { K.add(c.k); L.push(c); } }));
+    /* 니케를 바꿔 만든 덱: 기록이 없으므로 원래 덱(top)보다 잘 막는다고는 하지 않음 */
+    const sub = (c, top) => { const o = mv.get(c.k), x = Math.max(0.02, Math.min(top, v(c))); mv.set(c.k, x); sb.set(c.k, Math.max(x, (sb.has(c.k) && o) || 0)); mv.set(c.k, sb.get(c.k)); return mv.get(c.k); }, sb = new Map(); return { L, v, K, sub };
   }
   const defOk = (n) => DSk === deckStats() && DS.o === owned() && DS.x === exSet() && !!DS['L' + n] && DS.v === dsV(); let dfsH = () => '', dfH = () => '';
-  const dsV = () => bdAs('d', vsModel), dsNow = () => { const S = deckStats(), O = owned(), X = exSet(), V = dsV(); if (DSk !== S || DS.o !== O || DS.x !== X || DS.v !== V) { DSk = S; DS = { o: O, x: X, v: V }; } return S; }, dsF = (n) => { const S = dsNow(), k = n === 5 ? 'f5' : 'f3'; return DS[k] || (DS[k] = defVal(S, n)); };
+  const dsV = () => bdAs('d', vsModel), dsNow = () => { const S = deckStats(), O = owned(), X = exSet(), V = dsV(); if (DSk !== S || DS.o !== O || DS.x !== X || DS.v !== V) { if (DSk && (DS.o !== O || DS.x !== X)) [1, 3, 5].forEach((n) => { DFV[n] = []; }); DSk = S; DS = { o: O, x: X, v: V }; } return S; }, dsF = (n) => { const S = dsNow(), k = n === 5 ? 'f5' : 'f3'; return DS[k] || (DS[k] = defVal(S, n)); };
   /* 추천 계산을 12ms씩 나눠서 미리 해 둠 → 화면이 멈추지 않음 */
   function defPrep(cb, n) { gpWarm(() => defPrep2(cb, n)); }
   /* 첫 검색이 멈칫하지 않게, 후보 덱들의 버스트 시간과 표를 한가할 때 8ms씩 미리 셈(육성이 바뀌면 다시). 계산 결과는 그대로 */
@@ -2119,7 +2122,10 @@
     clearTimeout(WMT); if (WMK === wmKey()) return; WMT = setTimeout(() => gpWarm(() => { const k = wmKey(), S = deckStats(), h = popular(1)[0]; if (WMK === k || !h || document.hidden) return; const L = [...S.dk.values()].filter((o) => o.n >= 3 && o.deck.length === 5); let i = 0;
       const go = () => { if (busy()) { WMT = setTimeout(go, 150); return; } if (wmKey() !== k) return; const t = performance.now(); bdAs('s', () => { const V = vsModel(), V0 = bdNow() ? bdMute(vsModel) : V; while (i < L.length && performance.now() - t < 8) { const D = L[i++].deck; V(D, h.deck); if (V0 !== V) V0(D, h.deck); } }); if (i < L.length) WMT = setTimeout(go, 4); else WMK = k; }; go(); }), 60);
   }
-  function defPrep2(cb, n) { n = n || dvS().n; dsV(); const f = dsF(n); let i = 0; const go = () => { if (busy()) { setTimeout(go, 150); return; } const a = performance.now(); while (i < f.L.length && performance.now() - a < 12) f.v(f.L[i++]); if (i < f.L.length) setTimeout(go, 0); else setTimeout(() => { defSets(n); if (cb) cb(); }, 0); }; setTimeout(go, 0); }
+  function defPrep2(cb, n) {
+    n = n || dvS().n; dsV(); const f = dsF(n), D0 = DS; let i = 0, g = null;
+    const go = () => { if (busy()) { setTimeout(go, 150); return; } if (DS !== D0) { defPrep2(cb, n); return; } const a = performance.now(), on = () => performance.now() - a < 12; while (i < f.L.length && on()) f.v(f.L[i++]); if (i >= f.L.length && !DS['L' + n]) { g = g || defG(n); let r = null; while (on() && !(r = g.next()).done); if (r && r.done) dfSetL(n, r.value); } if (!DS['L' + n]) setTimeout(go, 0); else if (cb) setTimeout(cb, 0); }; setTimeout(go, 0);
+  }
   /* 사용자가 준 방덱 10세트(2026-12-29). 추천에 늘 나오는 것이 아니라 다른 후보와 똑같이 점수로 겨룸. 블라블라 코드, 자리 순서대로. 5109|5186 = 에밀리아가 없으면 홍련 : 신살. 승패 기록이 아니므로 판 수·승률에는 넣지 않음 */
   const DFSET = `5043 5170 5054 5169 1010/5134 5021 5051 5177 5066/5161 5109|5186 1021 5008 1020
 5161 1010 5008 1012 1020/5155 5007 5109|5186 5169 5021/5043 5054 1021 5066 5134
@@ -2139,28 +2145,71 @@
     return [].concat(...DFSET.map((T) => (T.some((d) => d.some((x) => x.indexOf('|') > 0)) ? [mk(T, 0), mk(T, 1)] : [mk(T, 0)]))).filter((T) => T.every((d) => d.every(Boolean))).map((T) => T.map(dkRow));
   }
   /* 아레나별 추천: 니케가 안 겹치는 n덱 묶음을 과반을 막을 확률 순으로. 가장 좋은 묶음보다 10%p 넘게 낮으면 보이지 않아서 개수는 기록에 따라 달라짐(최대 DFMAX).
-     같은 덱은 세 묶음까지만 써서 비슷한 추천만 이어지지 않게 함. 가진 니케로 만들 수 있는 묶음이 먼저 */
-  const DFMAX = 20;
-  /* 니케가 안 겹치는 n덱을 빔 탐색으로(C = 점수순 후보 [덱, 니케 번호들, 점수], m = 꼭 넣을 덱). 위쪽 덱끼리는 니케가 많이 겹쳐서 후보를 넓게 봄 */
-  function dfBeam(C, n, m) {
+     같은 덱은 세 묶음까지만 써서 비슷한 추천만 이어지지 않게 함.
+     안 키운 니케·미보유 니케는 되도록 한 명도 넣지 않음(2026-12-31 사용자). ① 기록에 있는 덱 중 모두 키운 덱 ② 모자라면 안 키운 니케를 하는 일이 같은 키운 니케로 바꾼 덱 ③ 그래도 남으면 묶음을 짠 뒤 남은 키운 니케로 채움.
+     한 명도 안 섞인 묶음이 있으면 그것만 보이고, 없으면 섞인 수가 적고 섞인 덱이 한 덱에 몰린 묶음부터 */
+  const DFMAX = 20, DFV = { 1: [], 3: [], 5: [] }; /* DFV = 새로고침하기 전에 본 묶음 */
+  /* 니케가 안 겹치는 n덱을 빔 탐색으로(C = 점수순 후보 [덱, 니케 번호들, 점수], m = 꼭 넣을 덱, rt = 묶음의 점수). 위쪽 덱끼리는 니케가 많이 겹쳐서 후보를 넓게 봄 */
+  function dfBeam(C, n, m, rt) {
     let B = [{ L: m ? [m] : [], u: new Set(m ? m[1] : []), s: m ? m[2] : 0, i: -1 }];
     for (let d = m ? 1 : 0; d < n; d++) { const X = []; B.forEach((b) => { for (let i = b.i + 1, k = 0; i < C.length && k < 40; i++) { const c = C[i][1]; if (b.u.has(c[0]) || b.u.has(c[1]) || b.u.has(c[2]) || b.u.has(c[3]) || b.u.has(c[4])) continue; k++; X.push([b.s + C[i][2], b, i]); } }); B = X.sort((a, b) => b[0] - a[0]).slice(0, 40).map(([s, b, i]) => { const u = new Set(b.u); C[i][1].forEach((c) => u.add(c)); return { L: b.L.concat([C[i]]), u, s, i }; }); if (!B.length) return []; }
-    return B.map((b) => b.L.map((x) => x[0])).reduce((a, L) => { const s = dvMaj(L.map((c) => C.v(c)), n); return !a || s > a.s ? { L, s } : a; }, null).L;
+    return B.map((b) => b.L.map((x) => x[0])).reduce((a, L) => { const s = rt(L); return !a || s > a.s ? { L, s } : a; }, null).L;
   }
-  function defSets(n) {
-    const f = dsF(n); if (DS['L' + n]) return DS['L' + n]; dfI[n] = 0;
-    const no = (L) => L.reduce((a, c) => a + lacks(c.deck).length, 0), pk = (L) => ({ L: L.slice().sort((a, b) => f.v(b) - f.v(a)), no: no(L), s: dvMaj(L.map(f.v), n) }), P = f.L.slice().sort((a, b) => f.v(b) - f.v(a)), O = [], K = new Set();
-    const run = (C) => {
-      const G = [], U = new Map(), put = (x) => { const k = setKs(x.L); if (K.has(k)) return; K.add(k); G.push(x); x.L.forEach((c) => U.set(c.k, (U.get(c.k) || 0) + 1)); };
-      if (n === 1) { const S1 = []; C.slice(0, 200).forEach((c) => { const k = c.deck.map(canon); if (G.length < DFMAX && !S1.some((u) => ovN(u, k) > 3)) { S1.push(k); put(pk([c])); } }); }
-      else { const Q = C.map((c) => [c, c.deck.map(canon), f.v(c)]), at = (F) => { const L = Q.filter(F); L.v = f.v; return L; }; let r = dfBeam(at(() => true), n); if (r.length) put(pk(r)); for (let i = 0; i < Q.length && i < 30; i++) { const c = Q[i]; if ((U.get(c[0].k) || 0) > 2) continue; r = dfBeam(at((y) => (U.get(y[0].k) || 0) < 3), n, c); if (r.length) put(pk(r)); } if (n === 3) dfSets().forEach((T) => { const x = pk(T); if (!x.no || C === P) put(x); }); }
-      const top = Math.max(...G.map((x) => x.s)); return G.filter((x) => x.s >= top - 0.1).sort((a, b) => b.s - a.s);
+  /* 안 키운 니케 자리에 넣을 키운 니케: 버스트 단계가 같고 하는 일이 하나는 같은 니케를, 남은 네 명과 함께 쓰인 기록이 많은 순으로. any = 하는 일이 달라도 됨 */
+  let sbC = { S: null, X: null, O: null, L: [] }; const sbAll = () => { const S = deckStats(), X = exSet(), O = owned(); if (sbC.S !== S || sbC.X !== X || sbC.O !== O) sbC = { S, X, O, L: [...S.nk.values()].filter((o) => o.n >= 3 && !lacks([o.id]).length).map((o) => ({ x: o.id, c: canon(o.id), b: (E.get(o.id) || {}).b, t: new Set(tgOf(o.id).map((t) => t[0])), n: o.n })) }; return sbC.L; };
+  function dfSubs(deck, y, used, k, any) {
+    const S = deckStats(), b = (E.get(y) || {}).b, ty = tgOf(y).map((t) => t[0]), R = deck.filter((x) => x !== y).map(canon), out = [];
+    sbAll().forEach((o) => { if (o.b !== b || used.has(o.c) || R.indexOf(o.c) >= 0) return; const same = ty.filter((t) => o.t.has(t)).length; if (!any && ty.length && !same) return; let s = 0, m = 0; R.forEach((c) => { const q = S.co.get(c < o.c ? c + '|' + o.c : o.c + '|' + c), w = q ? q[1] : 0; if (w >= 2) m++; s += Math.log(1 + w); }); if (!any && m < 2) return; out.push([o.x, s + 0.6 * same + 0.3 * Math.log(o.n)]); });
+    return out.sort((p, q) => q[1] - p[1]).slice(0, k).map((p) => p[0]);
+  }
+  /* 덱 c 의 안 키운 니케를 모두(안 되면 되는 만큼) 바꾼 덱들. 자리는 자리 기록으로 다시 정함 */
+  function* dfFill(f, c, used, k, any) {
+    let B = [c.deck]; const top = f.v(c); for (const y of lacks(c.deck)) { const N = []; B.forEach((d) => { const L = dfSubs(d, y, used, k, any); if (L.length) L.forEach((x) => N.push(d.map((z) => (z === y ? x : z)))); else N.push(d); }); B = N.slice(0, 6); }
+    const out = []; for (const d of B) { const ch = d.filter((x) => c.deck.indexOf(x) < 0).length; if (!ch) continue; const o = dkRow(dvLay(d, c.deck)); if (lacks(o.deck).length > lacks(d).length) o.deck = d; if (!f.K.has(o.k)) { if (o.n >= 3) f.v(o); else f.sub(o, top - (any ? 0.05 : 0.01) * ch); } out.push(o); yield; }
+    return out.sort((a, b) => f.v(b) - f.v(a));
+  }
+  function* defG(n) {
+    const f = dsF(n), V = DFV[n], lm = new Map(), lk = (c) => { const k = c.deck.join(); let v = lm.get(k); if (v === undefined) lm.set(k, v = lacks(c.deck).length); return v; }, no = (L) => L.reduce((a, c) => a + lk(c), 0);
+    /* 새로고침: 본 묶음의 덱과 닮은 덱일수록 뒤로 */
+    const sn = [].concat(...V.map((x) => x.L.map((c) => c.deck.map(canon)))), pm = new Map(), like = (c) => { let v = pm.get(c.k); if (v === undefined) { const k = c.deck.map(canon); v = 0; sn.forEach((u) => { const o = ovN(u, k); v = Math.max(v, o > 3 ? 1 : o === 3 ? 0.3 : 0); }); pm.set(c.k, v); } return v; };
+    const val = (c) => f.v(c) * Math.pow(0.1, lk(c)), rt = (L) => dvMaj(L.map(val), n) - 0.06 * no(L) - 0.06 * L.reduce((a, c) => a + like(c), 0), pk = (L) => ({ L: L.slice().sort((a, b) => val(b) - val(a)), no: no(L), s: dvMaj(L.map(f.v), n), r: rt(L) });
+    const P = f.L.slice().sort((a, b) => f.v(b) - f.v(a)), some = !!(owned() || exSet().size), old = new Set(V.map((x) => setKs(x.L))), same = Math.floor(n / 3);
+    const run = function* (C0) {
+      const G = [], K = new Set(old), U = new Map(), put = (x) => { const k = setKs(x.L); if (K.has(k)) return; K.add(k); G.push(x); x.L.forEach((c) => U.set(c.k, (U.get(c.k) || 0) + 1)); }, C = C0.map((c) => [c, c.deck.map(canon), val(c) - 0.06 * lk(c) - 0.12 * like(c)]).sort((a, b) => b[2] - a[2]);
+      if (n === 1) { const S1 = []; C.slice(0, 300).forEach(([c, k]) => { if (G.length < DFMAX && like(c) < 1 && !S1.some((u) => ovN(u, k) > 3)) { S1.push(k); put(pk([c])); } }); }
+      else {
+        let r = dfBeam(C, n, null, rt); yield; if (r.length) put(pk(r));
+        for (let i = 0; i < C.length && i < 30; i++) { const c = C[i]; if ((U.get(c[0].k) || 0) > 2) continue; r = dfBeam(C.filter((y) => (U.get(y[0].k) || 0) < 3), n, c, rt); yield; if (r.length) put(pk(r)); }
+        if (n === 3) dfSets().forEach((T) => { const x = pk(T); if (!x.no || C0 === P) put(x); });
+      }
+      return G;
     };
-    if (owned() || exSet().size) O.push(...run(P.filter((c) => !lacks(c.deck).length))); if (O.length < DFMAX) O.push(...run(P).sort((a, b) => a.no - b.no || b.s - a.s));
-    return (DS['L' + n] = O.slice(0, DFMAX));
+    const best = (G) => Math.max(...G.map((x) => x.s)), clean = P.filter((c) => !lk(c)); let G = clean.length ? yield* run(clean) : [], T = P;
+    if (some) { /* 모두 키운 덱만으로 충분히 좋으면(제한 없이 짠 것과 5%p 안쪽) 바꾼 덱은 만들지 않음 */
+      const top = n === 1 ? f.v(P[0]) : dvMaj(dfBeam(P.map((c) => [c, c.deck.map(canon), f.v(c)]), n, null, (L) => dvMaj(L.map(f.v), n)).map(f.v), n); yield;
+      if (!G.length || best(G) < top - 0.05 || G.length < 5) {
+        const N = new Map(); let left = 70; for (const c of P) { const q = lk(c); if (!q || q > 3) continue; if (!left--) break; (yield* dfFill(f, c, new Set(), q > 1 ? 2 : 3)).slice(0, 2).forEach((o) => { if (!f.K.has(o.k)) N.set(o.k, o); }); }
+        T = P.concat([...N.values()]); G = yield* run(T.filter((c) => !lk(c)));
+        if (!G.length) { /* 남은 키운 니케로 채움 */
+          const R = (yield* run(T)).sort((a, b) => b.r - a.r).slice(0, 20), K = new Set(); G = [];
+          for (const x of R) { const L = x.L.slice(); for (const any of [0, 1]) for (let i = 0; i < L.length; i++) { if (!lk(L[i])) continue; const u = new Set([].concat(...L.map((c) => c.deck.map(canon)))), W = yield* dfFill(f, L[i], u, 2, any); const w = W.sort((a, b) => lk(a) - lk(b) || f.v(b) - f.v(a))[0]; if (w && lk(w) < lk(L[i])) L[i] = w; } const y = pk(L), k = setKs(L); if (!K.has(k) && !old.has(k)) { K.add(k); G.push(y); } }
+          const m = Math.min(...G.map((x) => x.no)); G = m ? G : G.filter((x) => !x.no);
+        }
+      }
+    }
+    if (V.length) { const X = G.filter((x) => !V.some((y) => x.L.filter((c) => y.L.some((d) => ovN(d.deck.map(canon), c.deck.map(canon)) > 3)).length > same)); if (X.length) G = X; G.sort((a, b) => b.r - a.r); const r = G.length ? G[0].r : 0; return G.filter((x) => x.r >= r - 0.1).slice(0, DFMAX); }
+    const top = G.length ? best(G) : 0; return G.filter((x) => x.no || x.s >= top - 0.1).sort((a, b) => (a.no && b.no ? b.r - a.r : a.no - b.no || b.s - a.s)).slice(0, DFMAX);
   }
+  const dfSetL = (n, L) => { dfI[n] = DFV[n].length; return (DS['L' + n] = DFV[n].concat(L)); };
+  const defSets = (n) => { dsF(n); return DS['L' + n] || dfSetL(n, gpRun(defG(n))); };
   const dfCur = (n) => { const L = defSets(n); return L[dfI[n]] || L[0]; };
   const pgn = (i, N, at, n) => '<span class="lg-pgn"><button type="button" ' + at + '="-1" data-n="' + n + '" aria-label="이전 추천">‹</button><b>' + (i + 1) + ' / ' + N + '</b><button type="button" ' + at + '="1" data-n="' + n + '" aria-label="다음 추천">›</button></span>', dfR = (d, W, mine) => '<span>' + d.map((x) => pkCard(x, lacks(d).indexOf(x) >= 0 ? 'no' : W && !inDeck(W, x) ? (mine.has(canon(x)) ? 'mv' : 'df') : '')).join('') + '</span>'; /* df = 새로 넣은 니케, mv = 다른 덱에서 옮겨 온 니케 */
+  /* 추천 새로고침: 지금까지 본 묶음은 앞에 남겨 두고(‹ 로 다시 볼 수 있음) 덱이 거의 겹치지 않는 새 묶음을 뒤에 붙임. 더 없으면 처음 묶음부터 다시 */
+  let RFJ = 0; function dfNew(n, b) {
+    if (RFJ) return; const D0 = DS, L = defSets(n); RFJ = 1; b.classList.add('sp'); b.setAttribute('aria-busy', 'true'); DFV[n] = L.filter((x) => x.sn); const g = defG(n), t0 = performance.now();
+    const end = (R) => { RFJ = 0; if (DS !== D0) return; const nw = R.length && R[0].no <= L[0].no + 2 && R[0].r > L[0].r - 0.25; if (nw) dfSetL(n, R); else { DFV[n] = []; L.forEach((x) => { x.sn = 0; }); dfI[n] = 0; if (L.length < 2) snack('다른 조합이 없습니다'); } dfDraw(n); dfFoc('#lg-d' + n + ' [data-dfr]'); pgAn('#lg-d' + n + ' .lg-pops', 1); };
+    const go = () => { if (DS !== D0) { RFJ = 0; return; } const a = performance.now(); let r = null; while (performance.now() - a < 12 && !(r = g.next()).done); if (!r || !r.done) setTimeout(go, 0); else setTimeout(() => end(r.value), Math.max(0, 260 - (performance.now() - t0))); }; setTimeout(go, 0); sharedLoad();
+  }
   const dfDraw = (n) => { const e = $('#lg-d' + n); if (e) e.outerHTML = dfH(n); };
   /* ---------- 방어 탭: 뚫린 방덱을 조금만 바꿔서, 같은 공격이 다시 와도 막게 ----------
      st.dv = { n: 1|3|5(루레나·스레나·챔레나), m: { n: [내 덱…] }, f: { n: [라운드마다 상대 공격덱…] }, p: { n: [뚫렸는지…] } }
@@ -3928,7 +3977,7 @@
     const dfN = (c, i) => ['<b class="lg-no">' + (i + 1) + '</b>', dfL(c)], sec = (t, L, f, cl) => (L.length ? '<div class="lg-sec"><div class="lg-hh"><h2>' + t + '</h2></div><div class="lg-pops' + (cl || '') + '">' + L.map((c, i) => { const [no, sm] = f(c, i); return '<div class="lg-pp' + (no && !i ? ' n1' : '') + '" role="button" tabindex="0"' + dmA(c.deck) + '>' + no + '<span>' + c.deck.map((t2) => pkCard(t2, '')).join('') + '</span>' + dkTg5(c.deck) + '<div class="lg-pst">' + sm + '</div>' + '</div>'; }).join('') + '</div></div>' : '');
     const hot = () => sec(I_BUL + '지금 핫한 덱', popular(), (c) => ['', ps('승률', [c.w, c.n], c.n + '판')]);
     /* 스레나·챔레나 방덱 추천: ‹ › 로 다른 추천, 아래 버튼으로 방어 탭의 내 방덱에 넣음 */
-    const df = (n) => { const L = defSets(n), x = dfCur(n); return !x || !x.L.length ? '' : '<div class="lg-sec" id="lg-d' + n + '"><div class="lg-hh"><h2>' + wdI(n, 1) + '</h2>' + '<span class="lg-hs">' + pgn(dfI[n], L.length, 'data-dfp', n) + '<button type="button" class="lg-set" data-dfm="' + n + '">내 방덱으로 설정</button></span></div><div class="lg-pops df" data-swp="' + n + '">'
+    const df = (n) => { const L = defSets(n), x = dfCur(n); if (x) x.sn = 1; return !x || !x.L.length ? '' : '<div class="lg-sec" id="lg-d' + n + '"><div class="lg-hh"><h2>' + wdI(n, 1) + '</h2>' + '<span class="lg-hs">' + pgn(dfI[n], L.length, 'data-dfp', n) + '<button type="button" class="lg-rf" data-dfr="' + n + '" aria-label="추천 새로고침" title="새로고침">' + I_RE + '</button><button type="button" class="lg-set" data-dfm="' + n + '">내 방덱으로 설정</button></span></div><div class="lg-pops df" data-swp="' + n + '">'
       + x.L.map((c, k) => '<div class="lg-pp" role="button" tabindex="0"' + dmA(c.deck) + '><b class="lg-no">' + (k + 1) + '</b>' + dfR(c.deck) + dkTg5(c.deck) + '<div class="lg-pst">' + dfL(c) + '</div>' + '</div>').join('') + '</div></div>'; }; dfH = df;
     const dfS = () => df(dvS().n); /* 고른 아레나의 추천만 */ dfsH = dfS;
     const QS = st.lqs.map((_, k) => logQuery(k)), anyQ = QS.some((Q) => Q.length), KR = kwNow(); kwPills();
@@ -4088,6 +4137,7 @@
     if (t.closest('[data-arlogin]')) { if (window.doroAccount) window.doroAccount.open(); return true; }
     const x = t.closest('[data-x]'); if (x && x.dataset.x[0] === 'q') logQueryTouched();
     const dp = t.closest('[data-dfp]'); if (dp) { const n = +dp.dataset.n, N = defSets(n).length, w = dp.dataset.dfp; dfI[n] = (dfI[n] + +w + N) % N; dfDraw(n); dfFoc('#lg-d' + n + ' [data-dfp="' + w + '"]'); pgAn('#lg-d' + n + ' .lg-pops', +w); return true; }
+    const dr = t.closest('[data-dfr]'); if (dr) { dfNew(+dr.dataset.dfr, dr); return true; }
     const dx = t.closest('[data-dfm]'); if (dx) { const S = fxGet([...document.querySelectorAll('#lg-d' + dx.dataset.dfm + ' .lg-pp>span')]); if (dvMine().some((a) => a.some(Boolean)) || dvS().m[+dx.dataset.dfm].some((a) => a.some(Boolean))) dvUndo('방덱을 바꿨습니다'); const n = +dx.dataset.dfm, d = dvS(); d.n = n; d.m[n] = dfCur(n).L.map((c) => c.deck.slice()); d.f[n] = dvNew(n); d.p[n] = Array(n).fill(0); const q = $('#lg-q'); q.value = ''; q.style.height = ''; st.ltab = 'd'; dvGo(); window.scrollTo({ top: 0, behavior: S.length ? 'instant' : 'smooth' }); fxFly(S, '.lg-dv [data-slot^="m"]'); return true; }
     if (kwClick(t)) return true;
     if (dvClick(t)) return true;
@@ -4541,5 +4591,5 @@
 
   /* 하단 메뉴의 하위 탭(검색·등록). 인자 없이 부르면 지금 탭 */
   const mode = (m) => { if (m) { st.ltab = TABS(m); const q = $('#lg-q'); if (q) { q.value = ''; q.style.height = ''; } save(); renderLog(); } return TABS(st.ltab); };
-  window.doroArena = { show, reload: () => { if (!built) return; sharedAt = 0; sharedLoad(); }, /* 내 프로필·닉네임 표시가 바뀌면 순위를 바로 다시 받음 */ admin, mode, share: shOpen, _test: { an: () => ({ canon, nOf: (x) => E.get(x), growOf, btK, bdNow, bdWith, isCh, AN, anEx, anRegs, anSum, anHit, anDiff, vsPlan, winKey, vsCalc, deckStats, renderLog, rsGet, rsa: () => RSA }), dbg: () => ({ part: (D) => alignTo(D, DLG, null, 'part'), rd: (D, al) => saRound(D, al.f), DLG, lnFind, lnRead, lnGrab, lnPick, SA, LN, idOfDisp, dlg: (D) => alignTo(D, DLG), saCell, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
+  window.doroArena = { show, reload: () => { if (!built) return; sharedAt = 0; sharedLoad(); }, /* 내 프로필·닉네임 표시가 바뀌면 순위를 바로 다시 받음 */ admin, mode, share: shOpen, _test: { an: () => ({ defSets, dsF, lacks, setKs, canon, nOf: (x) => E.get(x), growOf, btK, bdNow, bdWith, isCh, AN, anEx, anRegs, anSum, anHit, anDiff, vsPlan, winKey, vsCalc, deckStats, renderLog, rsGet, rsa: () => RSA }), dbg: () => ({ part: (D) => alignTo(D, DLG, null, 'part'), rd: (D, al) => saRound(D, al.f), DLG, lnFind, lnRead, lnGrab, lnPick, SA, LN, idOfDisp, dlg: (D) => alignTo(D, DLG), saCell, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
 })();
