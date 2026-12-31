@@ -3164,15 +3164,17 @@
     if (Date.now() - o.t > 864e5 || !(o.nk[0] || [])[16]) grSync({ id: o.id, area: o.area, name: o.name, lv: o.l, union: o.g }).then((x) => { if (!(st.fl || []).some((y) => y.id === o.id && y.area === o.area)) return; const on = st.fo && st.fo.id === o.id && st.fo.area === o.area; grPut(x); if (on) st.fo = x; save(); if (on) renderLog(); }).catch(() => { /* 예전 자료를 그대로 씀 */ });
   }
   /* u = 이미지에서 읽은 유니온(닉네임과 레벨이 같은 계정이 여럿일 때 가려내는 데만 씀) */
+  const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   async function grFind(u, K) {
     const m = document.getElementById('ar-gr'), F = st.fn || {}, name = String(F.n || '').trim(), lv = +F.l || 0, id = grId(name), foc = (q) => { const e = m.querySelector(q); if (e) e.focus({ preventScroll: true }); }; if (GR.b) return;
     if (!name) { grMsg('상대의 닉네임을 넣어 주세요'); foc('[data-grn]'); return; } if (!id && !lv) { grMsg('상대의 지휘관 레벨도 넣어 주세요'); foc('[data-gri=l]'); return; }
-    const n = ++GR.n, { S, hit, near, other } = K || { S: { unb: 0, hide: 0, miss: 0 }, hit: [], near: [], other: [] }; let f = K ? K.f : 0, j, w = 0; GR.b = 1; grMsg('찾는 중');
+    const n = ++GR.n, { S, hit, near, other } = K || { S: { unb: 0, hide: 0, miss: 0 }, hit: [], near: [], other: [] }; let f = K ? K.f : 0, j, w = 0, re = 0; GR.b = 1; grMsg('찾는 중');
     try {
       do {
-        j = await grGet('/who?' + (id ? 'openid=' + encodeURIComponent(id) : 'name=' + encodeURIComponent(name) + '&lv=' + lv + '&from=' + f + (u ? '&u=' + encodeURIComponent(u) : '')) + '&area=' + grArea()); if (n !== GR.n) return;
+        j = await grGet('/who?' + (id ? 'openid=' + encodeURIComponent(id) : 'name=' + encodeURIComponent(name) + '&lv=' + lv + '&from=' + Math.max(0, f) + (u ? '&u=' + encodeURIComponent(u) : '')) + '&area=' + grArea()); if (n !== GR.n) return;
         hit.push(...j.hit); near.push(...(j.near || [])); other.push(...(j.other || [])); Object.keys(S).forEach((k) => { S[k] += j[k] || 0; }); if (j.sync) { grTake(grOf(j.sync, j.hit[0])); return; } if (j.hid) { GR.b = 0; grMsg('', null, GR_HID); return; } if (j.ask) { GR.b = 0; grMsg('이 계정이 맞나요?', hit.slice(-8), null, { f: j.next, S, hit, near, other }); return; }
         w = j.busy && j.next === f ? w + 1 : 0; if (w > 3) throw new Error('요청이 많습니다. 잠시 후 다시 시도해 주세요.'); f = j.next; if (f) { grMsg('이름이 같은 계정 ' + j.total + '개 중 ' + f + '개 확인함'); if (j.busy) { await sleep(2500); if (n !== GR.n) return; } }
+        else if (S.miss && !re && !K && !hit.length) { re = 1; Object.keys(S).forEach((k) => { S[k] = 0; }); near.length = other.length = 0; await sleep(1200); if (n !== GR.n) return; f = -1; } /* 잠깐 막혀 확인하지 못한 계정이 있으면 한 번 더(확인한 계정은 서버가 다시 묻지 않음) */
       } while (f);
       GR.b = 0; if (hit.length === 1) { grLoad(hit[0]); return; } if (hit.length) { grMsg('닉네임과 레벨이 같은 계정이 ' + hit.length + '개입니다', hit.slice(0, 8)); return; } if (near.length) { grMsg('레벨이 조금 더 높은 계정이 있습니다', near.slice(0, 8)); return; } if (other.length) { grMsg('다른 서버에 같은 계정이 있습니다', other.slice(0, 8)); return; }
       /* 못 찾은 까닭 */
