@@ -1396,9 +1396,9 @@
   const CHV = [2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6], chF = (p, b) => (p < 2 ? 0 : 2 * Math.ceil(Math.round(b * p / 100) / 2)), CHB = [2, 5, 8, 11, 15, 18, 21, 25, 28];
   const cbLv = (l) => (l >= 7 ? 2 : l >= 3 ? 1 : 0), isCh = (n) => !!n && (n.w === 'RL' || n.w === 'SR') && !NOCH.test(n.id), NOCH = /^c(471|015|811|851)/; /* 차지 속도가 듣지 않거나 확인하지 못한 무기 */
   let bdM = { d: 0 };
-  /* 연동 자료 한 명 → [코드, 전투력, 아레나 전투력, 차지 속도 옵션 합, 큐브, 큐브 레벨, 오버로드 장비가 있는지, 레벨, 스킬, 소장품, 오버로드 부위 수, 장비 강화, 돌파, 코어, 옵션, 큐브 번호, 부위별 오버로드 '1101'(머리·몸·팔·다리)]. 상대(st.fo.nk)는 이 모양으로 저장 */
+  /* 연동 자료 한 명 → [코드, 전투력, 아레나 전투력, 차지 속도 옵션 합, 큐브, 큐브 레벨, 오버로드 장비가 있는지, 레벨, 스킬, 소장품, 오버로드 부위 수, 장비 강화, 돌파, 코어, 옵션, 큐브 번호, 부위별 오버로드 '1101'(머리·몸·팔·다리), 옵션 단계의 합(우월코드 1.2배)]. 상대(st.fo.nk)는 이 모양으로 저장 */
   const favT = (f) => (!f || !f.tid ? '' : f.tid >= 2e5 ? '애장품 ' + (Math.min(2, f.lv || 0) + 1) + '단계' : f.lv > 0 ? (f.tid % 100 >= 2 ? 'SR ' : 'R ') + f.lv : '');
-  const bdRow = (x) => { const V = Object.values(x.parts || {}), O = [].concat(...V).filter((v) => v > 0), q = x.eq; return [+x.code, x.combat || 0, x.ac || 0, O.reduce((a, v) => a + (Math.floor(v / 100) % 100 === 10 ? CHV[v % 100 - 1] || 0 : 0), 0), x.cube && x.cube.tid ? CBT[x.cube.tid % 100] || 'o' : '', (x.cube && x.cube.lv) || 0, O.length ? 1 : 0, x.lv || 0, x.sk || 0, favT(x.fav), V.filter((p) => (p || []).some((v) => v > 0)).length, q ? ['head', 'torso', 'arm', 'leg'].map((k) => q[k] || 0) : 0, x.grade || 0, x.core || 0, O.length && window.doroBLSum ? window.doroBLSum(x).slice(0, 8).map((a) => [a.name, Math.round(a.v * 10) / 10, a.k]) : 0, x.cube && x.cube.tid ? x.cube.tid % 100 : 0, ['head', 'torso', 'arm', 'leg'].map((k) => (((x.parts || {})[k] || []).some((v) => v > 0) ? 1 : 0)).join('')]; };
+  const bdRow = (x) => { const V = Object.values(x.parts || {}), O = [].concat(...V).filter((v) => v > 0), q = x.eq; return [+x.code, x.combat || 0, x.ac || 0, O.reduce((a, v) => a + (Math.floor(v / 100) % 100 === 10 ? CHV[v % 100 - 1] || 0 : 0), 0), x.cube && x.cube.tid ? CBT[x.cube.tid % 100] || 'o' : '', (x.cube && x.cube.lv) || 0, O.length ? 1 : 0, x.lv || 0, x.sk || 0, favT(x.fav), V.filter((p) => (p || []).some((v) => v > 0)).length, q ? ['head', 'torso', 'arm', 'leg'].map((k) => q[k] || 0) : 0, x.grade || 0, x.core || 0, O.length && window.doroBLSum ? window.doroBLSum(x).slice(0, 8).map((a) => [a.name, Math.round(a.v * 10) / 10, a.k]) : 0, x.cube && x.cube.tid ? x.cube.tid % 100 : 0, ['head', 'torso', 'arm', 'leg'].map((k) => (((x.parts || {})[k] || []).some((v) => v > 0) ? 1 : 0)).join(''), O.reduce((a, v) => a + (v % 100 <= 15 ? v % 100 * (Math.floor(v / 100) % 100 === 5 ? 1.2 : 1) : 0), 0)]; };
   /* 한 사람의 육성: m 니케 → { w 전투력, p, q, cb, r, x 위의 줄 }, ref 가장 잘 키운 25명의 평균 전투력, mid 그중 차지 무기의 차지 속도 가운데 값
      dk = 자주 쓰는 60명의 가운데 니케가 가장 잘 키운 25명보다 약한 만큼(상대의 덱도 그만큼은 섞여 있다고 봄) */
   function bdSide(R, ac, foe) {
@@ -3106,19 +3106,23 @@
   /* ---------- 육성 추천 ----------
      연동한 내 니케 다섯의 육성을 하나씩 바꿔 이길 확률과 버스트를 다시 계산하고, 많이 오르는 것부터 다섯 개까지 보임(2026-12-31 사용자: 직접 고르게 하지 않고 무엇을 하면 얼마나 좋아지는지만 알려 줌)
      차지 속도 = 지금보다 11%p 안에서 버스트가 빨라지는 다음 값 · 큐브 = cubeOf(다섯 명을 함께) · 전투력 = 잘 키운 25명의 평균까지
-     스킬 = js/arena-notes.js 의 grow 목표. 전투력은 능력치 × (1.3 + 0.01 × (1스킬 + 2스킬) + 0.02 × 버스트 스킬 + …)이므로(nikke.gg) 그 비율만큼 오른다고 봄 · 교체 = vsSwap */
+     스킬 = js/arena-notes.js 의 grow 목표. 전투력은 능력치 × (1.3 + 0.01 × (1스킬 + 2스킬) + 0.02 × 버스트 스킬 + 옵션 + 큐브)이므로(cpMul) 그 비율만큼 오른다고 봄 · 교체 = vsSwap */
   const GRW = new Map(tipL('grow').map((x, i) => ['c' + x[0], { i, sk: x[1] ? x[1].split('.').map(Number) : null, fav: +x[2] || 0, t: x[3] || '' }]));
   /* 하모니 큐브의 레벨별 [공격력, 방어력, 체력]과 끼울 수 있는 인원. 모든 큐브가 같음(나무위키·Prydwen, 2026-12-31. 13레벨 체력만 앞뒤로 짐작) */
   const CBA = [0, 390, 450, 520, 600, 690, 790, 910, 1050, 1200, 1380, 1590, 1830, 2100, 2420, 2780], CBD = [0, 78, 90, 103, 119, 136, 157, 180, 207, 239, 274, 316, 363, 417, 480, 552], CBH = [0, 11800, 13600, 15600, 17900, 20600, 23700, 27300, 31400, 36100, 41500, 47700, 54900, 63100, 72500, 83400], CBN = [0, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 8, 8, 10, 10, 12];
-  /* 큐브 레벨을 a → b 로 바꿨을 때의 투력 차이. 전투력 = (공격력 × 18 × 1.075(치명타) + 방어력 × 70 + 체력 × 0.7) × (1.3 + 스킬) / 100 (nikke.gg) */
-  const cbPow = (a, b, s) => { const i = Math.max(0, Math.min(15, a)), j = Math.max(0, Math.min(15, b)), k = s ? 1.3 + 0.01 * (s[0] + s[1]) + 0.02 * s[2] : 1.6; return ((CBA[j] - CBA[i]) * 19.35 + (CBD[j] - CBD[i]) * 70 + (CBH[j] - CBH[i]) * 0.7) * k / 100; };
+  /* 전투력 = (공격력 × 18 × 1.075 + 방어력 × 70 + 체력 × 0.7) × (1.3 + 0.01 × (1스킬 + 2스킬) + 0.02 × 버스트 + 0.0069 × 오버로드 옵션 단계의 합(우월코드는 1.2배) + 0.0092 × 큐브 + 소장품) / 100
+     큐브 = 우월코드가 붙는 5레벨부터 (1스킬 + 2스킬 레벨 + 4), 그 전에는 (1스킬 레벨 + 1). 유저가 역산한 공식(tieba 9037868432, 2026-12-31 검색으로 확인). 소장품의 몫은 확인하지 못해 뺌 */
+  const CBS = [0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3], CBE = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 3, 4, 4, 5, 5, 6], cbK = (l) => (l < 1 ? 0 : 0.0092 * (l >= 5 ? CBS[l] + CBE[l] + 4 : CBS[l] + 1)), cbL = (l) => Math.max(0, Math.min(15, l | 0));
+  const cpMul = (x, l) => { const s = x[8] || [7, 7, 7]; return 1.3 + 0.01 * (s[0] + s[1]) + 0.02 * s[2] + 0.0069 * (x[17] || 0) + cbK(cbL(l)); }, cbOn = (x) => (x[4] ? x[5] || 1 : 0);
+  /* 큐브 레벨을 b 로 바꿨을 때의 투력 차이: 큐브 스킬은 배수에 들어가므로, 능력치가 큰(싱크로가 높은) 니케일수록 많이 달라짐(2026-12-31 사용자가 알려 줌) */
+  const cbPow = (x, w, b) => { const i = cbL(cbOn(x)), j = cbL(b), S = 100 * w / cpMul(x, i), d = (CBA[j] - CBA[i]) * 19.35 + (CBD[j] - CBD[i]) * 70 + (CBH[j] - CBH[i]) * 0.7; return Math.max(0, S + d) * cpMul(x, j) / 100 - w; };
   /* 덱 다섯 명의 큐브를 한꺼번에 맞춤: 게이지는 쏜 횟수로 차서, 버스트 충전 큐브는 한 명만 끼우면 그대로인데 여러 명이 끼우면 빨라지는 덱이 많음.
      대부분은 재장전·장탄 큐브를 먼저 15레벨까지 키우므로(2026-12-31 사용자) 낮은 레벨의 차속·버충으로 바꾸면 투력이 줄어듦 → 줄어든 투력까지 넣어 이길 확률이 가장 오르는 것 하나.
      레벨 = 지금 누군가 끼고 있는 것 중 가장 높은 레벨(모르면 차속 3, 버충 3·7). 더 키워야 하는 추천(up)은 그만큼 더 좋을 때만. 레벨마다 끼울 수 있는 인원(CBN)을 넘기지 않음 */
   function cubeOf(D, foe, df, c0, run, b0) {
     const O = D.map((x) => (c0.X.has(canon(x)) ? null : c0.me.get(canon(x)))), own = { c: 0, q: 0 }; c0.me.forEach((o) => { if (o.cb === 'c' || o.cb === 'q') own[o.cb] = Math.max(own[o.cb], o.x[5] || 1); }); if (b0.f === null) return null;
     const LV = { c: own.c >= 3 ? [own.c] : own.c ? [own.c, 3] : [3], q: own.q >= 7 ? [own.q] : own.q ? [own.q, 7] : [3, 7] }, eff = (o, c, l) => ({ p: o.x[3] + (c === 'c' ? [1, 2, 2][cbLv(l)] : 0), q: c === 'q' ? [2.33, 3.5, 4.66][cbLv(l)] : 0 });
-    const mk = (L, lv) => { const m = new Map(c0.me); L.forEach((y) => { const o = m.get(canon(y.x)), l = lv[y.c], d = o.w ? Math.max(-0.5 * o.w, cbPow(o.cb ? o.x[5] || 1 : 0, l, o.x[8])) : 0; y.d = d; m.set(canon(y.x), Object.assign({}, o, eff(o, y.c, l), o.w ? { w: o.w + d, r: o.r * (o.w + d) / o.w } : {})); }); return Object.assign({}, c0, { me: m, tmp: 1, k: c0.k + '!cb' + lv.c + '.' + lv.q + L.map((y) => canon(y.x) + y.c).join() }); };
+    const mk = (L, lv) => { const m = new Map(c0.me); L.forEach((y) => { const o = m.get(canon(y.x)), l = lv[y.c], d = o.w ? Math.max(-0.5 * o.w, cbPow(o.x, o.w, l)) : 0; y.d = d; m.set(canon(y.x), Object.assign({}, o, eff(o, y.c, l), o.w ? { w: o.w + d, r: o.r * (o.w + d) / o.w } : {})); }); return Object.assign({}, c0, { me: m, tmp: 1, k: c0.k + '!cb' + lv.c + '.' + lv.q + L.map((y) => canon(y.x) + y.c).join() }); };
     const C = [];
     LV.c.forEach((lc) => LV.q.forEach((lq) => {
       const lv = { c: lc, q: lq }, up = { c: lc > own.c, q: lq > own.q }, best = [];
@@ -3136,7 +3140,7 @@
     const ln = (c) => (foe ? bdWith(c, () => (df ? -1 : 1) * bdLn(...(df ? [foe, D] : [D, foe]))) : 0), l0 = ln(c0), w0 = D.reduce((a, x, i) => a + ((O[i] && O[i].w) || c0.mw || 0), 0);
     C.sort((a, b) => (b.f - 2 * b.L.length - 4 * b.U) - (a.f - 2 * a.L.length - 4 * a.U)); C.length = Math.min(C.length, 8);
     C.forEach((y) => { const r = run(y.c); y.z = 0; if (foe) { const lost = w0 ? Math.max(0, -y.d / w0 - Math.max(0, l0 - ln(y.c))) : 0; y.z = r.p - b0.p - r.p * (1 - r.p) * BDB * lost; } /* 상대를 연동하지 않으면 잘 키운 덱의 투력이 줄어도 확률에 안 들어가므로 여기서 뺌 */ y.s = foe ? y.z * 100 - 0.5 * (y.L.length - 1) - y.U : y.f - 2 * y.L.length - 4 * y.U + (w0 ? 100 * y.d / w0 : 0); });
-    return C.filter((y) => (foe ? y.z > 0 && y.s > 0 : y.s > 0)).sort((a, b) => b.s - a.s || a.L.length - b.L.length)[0] || null;
+    return C.filter((y) => y.s > 0 && (!foe || Math.round((b0.p + y.z) * 100) > Math.round(b0.p * 100))).sort((a, b) => b.s - a.s || a.L.length - b.L.length)[0] || null;
   }
   function growOf(D, Q, df, ns) {
     return bdAs(df ? 'd' : 's', () => {
@@ -3145,7 +3149,7 @@
       D.forEach((x) => {
         const n = E.get(x), k = canon(x), o = c0.me.get(k); if (!o || c0.X.has(k)) return; const s = o.x[8], w = GRW.get(k), pc = o.cb === 'c' ? o.p - o.x[3] : 0;
         if (isCh(n)) { const b = CHB.map((v) => v - pc).filter((v) => v > o.x[3] && v <= o.x[3] + 11).map((v) => tr(x, '차지 속도', o.x[3] + '% → <b>' + v + '%</b>', { p: v + pc })).find((y) => y.f > 0); if (b && b.p >= 0) out.push(b); }
-        if (s && w && w.sk && w.sk.some((v, i) => v > s[i])) { const t = s.map((v, i) => Math.max(v, w.sk[i] || 0)), B = 1.3 + 0.01 * (s[0] + s[1]) + 0.02 * s[2], u = 1 + (0.01 * (t[0] + t[1] - s[0] - s[1]) + 0.02 * (t[2] - s[2])) / B, y = tr(x, '스킬', s.join('·') + ' → <b>' + t.join('·') + '</b>', { r: o.r * u, w: o.w * u }); y.sk = 1; out.push(y); }
+        if (s && w && w.sk && w.sk.some((v, i) => v > s[i])) { const t = s.map((v, i) => Math.max(v, w.sk[i] || 0)), B = cpMul(o.x, cbOn(o.x)), u = 1 + (0.01 * (t[0] + t[1] - s[0] - s[1]) + 0.02 * (t[2] - s[2])) / B, y = tr(x, '스킬', s.join('·') + ' → <b>' + t.join('·') + '</b>', { r: o.r * u, w: o.w * u }); y.sk = 1; out.push(y); }
         if (o.w && o.r < 0.92) { const q = o.x[11], G = [o.x[10] < 4 && '오버로드 ' + (4 - o.x[10]) + '부위 부족', q && q.some((v) => v < 5) && '장비 강화 부족', !o.x[9] && '소장품 없음'].filter(Boolean).slice(0, 2); if (G.length) out.push(tr(x, '전투력', numK(o.w) + ' → <b>' + numK(M.ref) + '</b><small>' + G.join(' · ') + '</small>', { r: 1, w: M.ref })); }
       });
       if (M.cu) { const C = cubeOf(D, foe, df, c0, run, b0); if (C) out.push({ t: '큐브', cs: C.L, f: C.f, d: C.d, p: foe ? Math.round((b0.p + C.z) * 100) - Math.round(b0.p * 100) : 0, z: C.z }); }
