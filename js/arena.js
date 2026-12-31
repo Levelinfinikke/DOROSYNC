@@ -161,7 +161,7 @@
     '#tab-arena .lg-cell{border:0;background:none;padding:0;margin:0;border-radius:6px!important;cursor:pointer;color:inherit;font:inherit}',
     '#tab-arena .lg-ask{font-size:13px;font-weight:700;color:var(--warn-ink)}',
     '#tab-arena .lg-askr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}',
-    '#tab-arena .lg-askr>img{height:26px;border-radius:4px}','#tab-arena .lg-askr .lg-cell .ar-pk{--cw:46px}',
+    '#tab-arena .dsk{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;padding:2px 0 10px}#tab-arena .dsk .lg-askr{justify-self:center;align-self:start}#tab-arena .dsk .m{grid-column:1}#tab-arena .dsk .f{grid-column:2}#tab-arena .dsk small{color:var(--muted);font-size:12.5px;font-weight:600}@media(max-width:760px){#tab-arena .dsk{grid-template-columns:1fr}#tab-arena .dsk .lg-askr{grid-column:1;display:grid;grid-template-columns:repeat(4,auto);justify-content:center}#tab-arena .dsk .lg-askr>small{grid-column:1/span 2;align-self:center;text-align:right}#tab-arena .dsk .lg-askr>img{grid-column:3/span 2}}#tab-arena .lg-askr>img{height:26px;border-radius:4px}','#tab-arena .lg-askr .lg-cell .ar-pk{--cw:46px}',
     '#tab-arena .lg-askr button.ghost{padding:2px 8px;font-size:12px}',
     /* 덱 고르기 · 티어 */
     '#tab-arena .lg-gs{display:flex;gap:8px;align-items:center;margin:0 0 16px;overflow-x:auto;padding:3px;scrollbar-width:none}@media(min-width:761px){#tab-arena .lg-gs{flex-wrap:wrap;justify-content:center;overflow:visible}}#tab-arena .lg-gs>small{flex:none;color:var(--muted);font-size:12.5px}#tab-arena button.lg-gx{display:inline-grid;place-items:center;width:28px;height:28px;min-height:0;margin:-6px 0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);vertical-align:middle;cursor:pointer}#tab-arena .lg-gx svg{width:14px;height:14px}#tab-arena button.lg-gx:hover,#tab-arena .lg-vs button:hover{color:var(--ink)}#tab-arena .lg-vs button{display:inline-flex;align-items:center;gap:5px;min-height:0;padding:6px 8px;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}#tab-arena .lg-vs svg{width:17px;height:17px}@media(max-width:760px){#tab-arena .lg-vs svg{transform:rotate(90deg)}#tab-arena #lg-decks.vs>.lg-vs{margin:-6px 0}}#tab-arena .lg-gb{--cw:36px;flex:none;display:flex;gap:3px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px!important;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer}#tab-arena .lg-gb:hover{border-color:var(--accent)}#tab-arena .lg-gb .ar-pk{--cw:inherit}#tab-arena .lg-gb>small{margin-left:4px;color:var(--muted);font-size:11.5px;white-space:nowrap}',
@@ -297,7 +297,7 @@
     '#tab-arena .lg-lt{display:none}#tab-arena .lg-lt button{flex:1;display:grid;place-items:center;position:relative;min-width:0;height:40px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:9px!important;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:none;color:var(--muted);font:inherit;font-size:15px;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,transform .15s}#tab-arena .lg-lt button.ok{color:var(--ink)}#tab-arena .lg-lt button[aria-selected=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}#tab-arena .lg-lt button::after{content:"";position:absolute;left:28%;right:28%;bottom:4px;height:3px;border-radius:9px}#tab-arena .lg-lt .l::after{background:#e5533d}#tab-arena .lg-lt .w::after{background:#2fa866}#tab-arena .lg-lt .ad{flex:0 0 38px}#tab-arena .lg-lt .ad svg{width:16px;height:16px}#tab-arena .lg-lt button.hv{transform:scale(1.12);border-color:var(--accent);background:linear-gradient(var(--accent),var(--accent)) 0/0 100% no-repeat color-mix(in srgb,var(--ink) 10%,var(--card));animation:lg-hv .38s linear forwards}@keyframes lg-hv{to{background-size:100% 100%}}#tab-arena .dg-gh{opacity:.25}#tab-arena .dg-to{outline:3px solid var(--accent);outline-offset:1px;border-radius:6px}',
     '#tab-arena .lg-2t{display:none;gap:8px}#tab-arena .lg-2t button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:12px!important;background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:none;color:var(--ink);font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}#tab-arena .lg-2t button>svg:not(.i-wd){flex:none;width:18px;height:18px}#tab-arena .lg-2t button>svg:last-child{width:14px;height:14px;color:var(--muted);transition:transform .2s}#tab-arena .lg-2t [aria-expanded=true]>svg:last-child{transform:rotate(180deg)}#tab-arena .lg-2t .i-wd{display:block;height:17px;width:auto}#tab-arena .lg-2t [aria-expanded=true]{border-color:var(--accent);background:var(--accent-soft)}@media(hover:hover){#tab-arena .lg-2t button:hover{border-color:var(--accent)}}#tab-arena .lg-2s.f{margin-top:22px}#tab-arena .lg-2s.f>.lg-2t{display:flex;max-width:520px;margin:0 auto}#tab-arena .lg-2s.f>.v{display:none;margin-top:14px}#tab-arena .lg-2s[data-v=h]>.v.h,#tab-arena .lg-2s[data-v=r]>.v.r,#tab-arena .lg-2s[data-v=o]>.v.o,#tab-arena .lg-2s[data-v=n]>.v.n{display:block!important}#tab-arena .lg-2s:not(.f)>.v.n{margin-top:20px}#tab-arena .lg-2s.f>.v h2,#tab-arena .lg-2s.f>.v.h .lg-hh{display:none}#tab-arena .lg-2s.f>.v>.lg-sec{margin-top:0;padding-top:0;border-top:0}#tab-arena .lg-2s.f .lg-hh{justify-content:flex-end}',
     '#tab-arena #lg-decks:not(.multi):not(:has(.ok)):not(:empty)::before{content:"상대 덱";flex:1 0 100%;margin-bottom:-6px;color:var(--muted);font-size:14px;font-weight:600;text-align:center}#tab-arena .lg-hh h2 small b.g{color:var(--ok)}#tab-arena .lg-hh h2 small b.r{color:var(--bad)}',
-    '@media(min-width:761px){#tab-arena .lg-dv~.lg-2s:not(.f){margin-top:28px}}#tab-arena .lg-2s:has([data-fd=r])>.lg-2t{display:flex;max-width:520px;margin:0 auto}#tab-arena .lg-2s:has([data-fd=r])>.v{display:none;margin-top:14px}#tab-arena .lg-2s:has([data-fd=r])>.v>.lg-sec{margin-top:0;padding-top:0;border-top:0}#tab-arena .lg-2s:has([data-fd=r])>.v h2,#tab-arena .lg-2s:has([data-fd=r])>.v.h .lg-hh{display:none}#tab-arena .lg-2s:has([data-fd=r]) .lg-hh{justify-content:flex-end}#tab-arena .lg-2s:not(.f):has([data-fd=r])>.lg-2t>button>svg:last-child{display:none}@media(max-width:760px){#tab-arena .lg-lt{display:flex;gap:6px;width:100%;max-width:360px;margin:0 auto 12px}#tab-arena #lg-decks>.lg-lt{flex:1 0 100%;margin:0 auto}#tab-arena #lg-decks .lg-lt button{font-size:13px}#tab-arena .lg-dv .lg-lt+.g>.r:not(.cur),#tab-arena #lg-decks>.lg-lt~.lg-dk:not(.cur),#tab-arena #lg-decks>.lg-lt~.lg-pl{display:none}#tab-arena #lg-decks>.lg-lt~.lg-dk .lg-dn{display:none}#tab-arena .lg-dv .no[data-l]{font-size:0}#tab-arena .lg-dv .no[data-l]::before{content:attr(data-l);font-size:11.5px;white-space:nowrap}#tab-arena .lg-2t{display:flex}#tab-arena .lg-2s:not(.f){margin-top:20px}#tab-arena .lg-2s>.v{display:none;margin-top:12px!important}#tab-arena .lg-2s>:is(.v.o,.v.n) h2{display:none}#tab-arena .lg-2s>.v>.lg-sec{margin-top:0;padding-top:0;border-top:0}#tab-arena .lg-2s .lg-hh{justify-content:flex-end}#tab-arena .lg-2s .lg-hs{flex:1}#tab-arena .lg-2s:not(.f)>.lg-2t>button>svg:last-child{display:none}#tab-arena .lg-cd.lg-skip{min-height:52px}}',
+    '@media(min-width:761px){#tab-arena .lg-dv~.lg-2s:not(.f){margin-top:28px}}#tab-arena .lg-2s:has([data-fd=r])>.lg-2t{display:flex;max-width:520px;margin:0 auto}#tab-arena .lg-2s:has([data-fd=r])>.v{display:none;margin-top:14px}#tab-arena .lg-2s:has([data-fd=r])>.v>.lg-sec{margin-top:0;padding-top:0;border-top:0}#tab-arena .lg-2s:has([data-fd=r])>.v h2,#tab-arena .lg-2s:has([data-fd=r])>.v.h .lg-hh{display:none}#tab-arena .lg-2s:has([data-fd=r]) .lg-hh{justify-content:flex-end}#tab-arena .lg-2s:not(.f):has([data-fd=r])>.lg-2t>button>svg:last-child{display:none}@media(max-width:760px){#tab-arena .lg-lt{display:flex;gap:6px;width:100%;max-width:360px;margin:0 auto 12px}#tab-arena #lg-decks>.lg-lt{flex:1 0 100%;margin:0 auto}#tab-arena #lg-decks .lg-lt button{font-size:13px}#tab-arena .lg-dv .lg-lt+.g>:is(.r,.dsk):not(.cur),#tab-arena #lg-decks>.lg-lt~.lg-dk:not(.cur),#tab-arena #lg-decks>.lg-lt~.lg-pl{display:none}#tab-arena #lg-decks>.lg-lt~.lg-dk .lg-dn{display:none}#tab-arena .lg-dv .no[data-l]{font-size:0}#tab-arena .lg-dv .no[data-l]::before{content:attr(data-l);font-size:11.5px;white-space:nowrap}#tab-arena .lg-2t{display:flex}#tab-arena .lg-2s:not(.f){margin-top:20px}#tab-arena .lg-2s>.v{display:none;margin-top:12px!important}#tab-arena .lg-2s>:is(.v.o,.v.n) h2{display:none}#tab-arena .lg-2s>.v>.lg-sec{margin-top:0;padding-top:0;border-top:0}#tab-arena .lg-2s .lg-hh{justify-content:flex-end}#tab-arena .lg-2s .lg-hs{flex:1}#tab-arena .lg-2s:not(.f)>.lg-2t>button>svg:last-child{display:none}#tab-arena .lg-cd.lg-skip{min-height:52px}}',
     '@media(max-width:380px){#tab-arena .lg-dv .ar-seg{flex-wrap:nowrap;gap:0}#tab-arena .lg-dv .ar-seg button{padding-left:7px;padding-right:7px}}@media(max-width:760px){#tab-arena .lg-pp:has(>.lg-pst){--cw:min(46px,calc((100vw - 176px)/5));grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 6px;padding:11px 8px 9px}#tab-arena .lg-pp>.lg-tgs,#tab-arena .lg-pp>.lg-1l{grid-column:1/-1;grid-row:2}#tab-arena .lg-pp>.lg-pst{grid-column:2;grid-row:1;flex-wrap:wrap;gap:1px 5px;font-size:12.5px}#tab-arena .lg-pp>.lg-pst>span{flex:1 0 100%;text-align:center}}',
     '#tab-arena .lg-dv .lg-sl.nw{position:relative;z-index:1;border-radius:7px;box-shadow:0 0 0 3px var(--accent),0 0 16px 2px color-mix(in srgb,var(--accent) 60%,transparent)}#tab-arena .lg-dv .lg-sl.nw.go{animation:lg-nw .42s cubic-bezier(.22,1.4,.36,1)}@keyframes lg-nw{from{opacity:0;transform:scale(.6)}}@media(prefers-reduced-motion:reduce){#tab-arena .lg-dv .lg-sl.nw{animation:none!important}}',
     /* 등록 랭킹: 마우스는 잡아서 끌고(바퀴는 페이지를 움직임), 손가락은 그대로 밂 */
@@ -587,6 +587,7 @@
     });
     return out.sort((a, b) => b.s - a.s);
   }
+  const saCellLearn = (c, id) => { nrLearn(c, id); const n = E.get(id); if (!c || !c.g || !n) return; const m = lmGet(); m.sa = m.sa || {}; const A = m.sa[saKey(n)] = (m.sa[saKey(n)] || []).slice(-2); A.push({ gh: c.gh, v: b64(c.g.v) }); lmSave(m); };
   function saLearn(k, i, id) { /* 인식해서 채운 검색 덱의 칸을 고치면, 그 카드 모습을 고른 니케의 견본으로 */
     { const c0 = SAC[k] && SAC[k][i]; nrLearn(c0, id); if (!c0 || !c0.g) return; } /* 전투 기록 창에서 읽은 칸은 카드 그림이 없음 */
     const c = SAC[k] && SAC[k][i], n = E.get(id); if (!c || !n) return;
@@ -604,7 +605,7 @@
      이름은 스킨을 바꿔도 그대로라 초상화를 몰라도 읽힘. 칸보다 긴 이름은 옆으로 흘러가므로 어느 위치든 맞춰 봄.
      fd 전투 기록 창에서 흐르는 이름이 양끝 9px에서 옅어지는 범위(글자 하나만 보이는 순간에도 맞춰 보려고 똑같이 옅게 함)
      P 글자 크기 · k 표본 배율 · W×H 칸 · base 글자 밑선 · l/r 왼쪽·오른쪽 맞춤 위치(모두 2000×1125 기준) */
-  const LN = { log: { P: 14.4, P2: 13.7, k: 1, W: 108, H: 20, base: 15, l: 4, r: 109.5, fd: { l: [3, 111], r: [2, 109] } }, card: { P: 11.7, k: 1.5, W: 65, H: 14, base: 10, l: 2, r: 62, j: 3, white: 1 } };
+  const LN = { log: { P: 14.4, P2: 13.7, k: 1, W: 108, H: 20, base: 15, l: 4, r: 109.5, fd: { l: [3, 111], r: [2, 109] } }, card: { P: 11.7, k: 1.5, W: 65, H: 14, base: 10, l: 2, r: 62, j: 3, white: 1 } }; LN.mine = Object.assign({}, LN.card, { white: 2 }); /* mine = 내 덱 카드: 어두운 노란 이름이 노란 띠에 걸쳐 있어, 파란색이 조금 섞인 글자만 골라냄 */
   let NFONT = '"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif', fontP = null, lnT = {};
   const nameFont = () => fontP || (fontP = Promise.race([document.fonts.load('700 30px "Noto Sans KR"', rNames().join('')), new Promise((res) => setTimeout(res, 8000))]).catch(() => {}).then(() => { lnT = {}; }));
   /* sc를 주면 정밀 비교용: 화면과 같은 크기로 그린 뒤 늘려서 흐린 정도까지 맞춤 */
@@ -624,7 +625,7 @@
   /* 이름 칸의 밝기(글자가 밝게) → W×H 표본 */
   function lnGrab(D, key, X, Y, sc, fine) {
     const S = LN[key], k = fine ? S.k * 2 : S.k, W = S.W * k | 0, H = S.H * k | 0, O = new Float32Array(W * H), q = Math.max(1, Math.min(4, Math.ceil(sc / k * 1.5)));
-    const px = (x, y) => { const p = (Math.max(0, Math.min(D.H - 1, y)) * D.W + Math.max(0, Math.min(D.W - 1, x))) * 4; return S.white ? Math.min(D.d[p], D.d[p + 1], D.d[p + 2]) : 255 - (0.299 * D.d[p] + 0.587 * D.d[p + 1] + 0.114 * D.d[p + 2]); };
+    const px = (x, y) => { const p = (Math.max(0, Math.min(D.H - 1, y)) * D.W + Math.max(0, Math.min(D.W - 1, x))) * 4; return S.white === 2 ? Math.max(0, Math.min(255, (Math.min(D.d[p], D.d[p + 1], D.d[p + 2]) - 5) * 13)) : S.white ? Math.min(D.d[p], D.d[p + 1], D.d[p + 2]) : 255 - (0.299 * D.d[p] + 0.587 * D.d[p + 1] + 0.114 * D.d[p + 2]); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; for (let a = 0; a < q; a++) for (let b = 0; b < q; b++) { const fx = X + (x + (b + 0.5) / q) / k * sc - 0.5, fy = Y + (y + (a + 0.5) / q) / k * sc - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0;
       t += (px(x0, y0) * (1 - u) + px(x0 + 1, y0) * u) * (1 - v) + (px(x0, y0 + 1) * (1 - u) + px(x0 + 1, y0 + 1) * u) * v; } O[y * W + x] = t / (q * q); }
     return O;
@@ -701,24 +702,29 @@
   }
   /* 한 덱에 같은 니케는 하나: 겹치면 점수가 낮은 칸을 비움 */
   function lnUniq(C) { C.forEach((a, i) => C.forEach((b, j) => { if (i !== j && a.id && b.id && canon(a.id) === canon(b.id) && (a.ts || 0) <= (b.ts || 0) && a.how !== 'user') a.id = null; })); }
-  function saCell(D, f, i) {
-    const S = SA.o, rc = cardRect(f, 'o', i), es = elemOf(D, rc), cg = cellOf(D, rc);
-    const nX = f.ox + (S[0] + i * S[3] + 29) * f.s, nY = f.oy + (S[1] + 154) * f.s, T = lnFind(es, (names) => lnRead(D, 'card', nX, nY, f.s, 'r', names));
-    const c = { id: null, ts: 0, g: cg.g, gh: cg.gh, el: es ? es[0] : 0, sug: lnSug(T), nr: lnNr('card', D, nX, nY, f.s) }, hit = lnPick(T, (codes) => matchSA(cg, null, codes));
+  function saCell(D, f, i, row) { /* row = 'm' 이면 아래쪽(내 덱) */
+    const mi = row === 'm', S = mi ? SA.m : SA.o, ky = mi ? 'mine' : 'card', rc = cardRect(f, mi ? 'm' : 'o', i), es = elemOf(D, rc), cg = cellOf(D, rc);
+    const nX = f.ox + (S[0] + i * S[3] + (mi ? 32 : 29)) * f.s, nY = f.oy + (S[1] + (mi ? 149 : 154)) * f.s, T = lnFind(es, (names) => lnRead(D, ky, nX, nY, f.s, 'r', names));
+    const c = { id: null, ts: 0, g: cg.g, gh: cg.gh, el: es ? es[0] : 0, sug: lnSug(T), nr: lnNr(ky, D, nX, nY, f.s) }, hit = lnPick(T, (codes) => matchSA(cg, null, codes));
     const ln = nrFind(c.nr, c.el, hit && idOfDisp(hit.k)); if (ln) { c.id = ln.id; c.ts = ln.s; c.how = 'mem'; return c; }
     if (hit) { c.id = c.id0 = idOfDisp(hit.k); c.ts = hit.s; return c; }
-    if (!T[0] || T[0].s < 0.5) { /* 이름을 못 읽음(너무 작은 화면 등) → 초상화 */
-      const P = matchSA(cg, es), one = (x) => (x.c.slice(0, 3) === 'id:' ? x.c.slice(3) : (pickVariant(x.c) || {}).id); if (P[0] && P[0].s >= 0.6 && P[0].s - (P[1] ? P[1].s : 0) >= 0.1) { c.id = one(P[0]); c.ts = 0.4; } if (P.length) c.sug = P.slice(0, 4).map(one).filter(Boolean);
+    if (mi || !T[0] || T[0].s < 0.5) { /* 이름을 못 읽음(너무 작은 화면 등) → 초상화 */
+      const P = matchSA(cg, es), one = (x) => (x.c.slice(0, 3) === 'id:' ? x.c.slice(3) : (pickVariant(x.c) || {}).id); if (P[0] && P[0].s >= (mi ? 0.7 : 0.6) && P[0].s - (P[1] ? P[1].s : 0) >= (mi ? 0.12 : 0.1)) { c.id = one(P[0]); c.ts = 0.4; } if (P.length) c.sug = P.slice(0, 4).map(one).filter(Boolean);
     }
-    if (!c.id) c.nm = thumb(D, f, S[0] + i * S[3] + 2, S[1] + 148, 92, 22, 1.6);
+    if (!c.id) c.nm = thumb(D, f, S[0] + i * S[3] + 2, S[1] + (mi ? 143 : 148), 92, 22, 1.6);
     return c;
   }
-  /* 대전 화면 한 장 → 상대 덱(위쪽 줄)만. al: 이미 찾은 창 위치(없으면 찾음), found = 속성 아이콘이 잡힌 카드 수(10장 중), C = 칸 5개 */
-  function readShotSA(D, al) {
-    const f = (al || alignTo(D, DLG)).f, C = []; let h = 0;
+  /* 라운드 버튼 셋 중 파란 것 = 몇 번째 덱인지(0부터). 하나로 정해지지 않으면 -1 */
+  function saRound(D, f) {
+    const on = [0, 1, 2].filter((i) => { let n = 0, b = 0; for (let y = 812; y <= 846; y += 3) for (let x = 978; x <= 1050; x += 3) { const X = Math.round(f.ox + (x + i * 96.5) * f.s), Y = Math.round(f.oy + y * f.s); if (X < 0 || Y < 0 || X >= D.W || Y >= D.H) continue; const p = (Y * D.W + X) * 4, [h, s, v] = hue(D.d[p], D.d[p + 1], D.d[p + 2]); n++; if (h > 185 && h < 225 && s > 0.6 && v > 0.45) b++; } return n > 60 && b > n * 0.45; });
+    return on.length === 1 ? on[0] : -1;
+  }
+  /* 대전 화면 한 장 → 상대 덱(위쪽 줄)만. al: 이미 찾은 창 위치(없으면 찾음), found = 속성 아이콘이 잡힌 카드 수(10장 중), C = 칸 5개. mine 이면 내 덱(M, 아래쪽 줄)과 몇 번째 덱인지(rd)도 */
+  function readShotSA(D, al, mine) {
+    const f = (al || alignTo(D, DLG)).f, C = [], M = []; let h = 0;
     ['o', 'm'].forEach((row) => { for (let i = 0; i < 5; i++) { const r = cardRect(f, row, i); if (r.x >= 0 && r.y >= 0 && r.x + r.w <= D.W && r.y + r.h <= D.H && elemOf(D, r)) h++; } });
-    if (h >= 6) { for (let i = 0; i < 5; i++) C.push(saCell(D, f, i)); lnUniq(C); }
-    return { C, found: h, f };
+    if (h >= 6) { for (let i = 0; i < 5; i++) C.push(saCell(D, f, i)); lnUniq(C); if (mine) { for (let i = 0; i < 5; i++) M.push(saCell(D, f, i, 'm')); lnUniq(M); } }
+    return { C, M, rd: mine && h >= 6 ? saRound(D, f) : -1, found: h, f };
   }
   document.addEventListener('paste', (e) => {
     const t = document.getElementById('tab-arena'), pk = document.getElementById('ar-pick');
@@ -738,19 +744,19 @@
     const ii = D.ii, [bx0, by0, bx1, by1] = TPL.box, CW = TPL.cw, CH = TPL.ch;
     const score = (s, ox, oy, step) => {
       const X0 = ox + bx0 * s, Y0 = oy + by0 * s, cw = (bx1 - bx0) * s / CW, ch = (by1 - by0) * s / CH;
-      if (X0 < -cw || Y0 < -ch || X0 + CW * cw > W + cw || Y0 + CH * ch > H + ch) return -2;
-      let n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+      const pt = crop === 'part'; if (!pt && (X0 < -cw || Y0 < -ch || X0 + CW * cw > W + cw || Y0 + CH * ch > H + ch)) return -2;
+      let all = 0, n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
       for (let cy = 0; cy < CH; cy += step) {
         const ya = Math.max(0, Math.min(H, Math.round(Y0 + cy * ch))), yb = Math.max(ya + 1, Math.min(H, Math.round(Y0 + (cy + 1) * ch)));
         for (let cx = 0; cx < CW; cx += step) {
-          const k = cy * CW + cx; if (!TPL.w[k]) continue;
+          const k = cy * CW + cx; if (!TPL.w[k]) continue; all++; if (pt && (X0 + cx * cw < -0.5 || Y0 + cy * ch < -0.5 || X0 + (cx + 1) * cw > W + 0.5 || Y0 + (cy + 1) * ch > H + 0.5)) continue;
           const xa = Math.max(0, Math.min(W, Math.round(X0 + cx * cw))), xb = Math.max(xa + 1, Math.min(W, Math.round(X0 + (cx + 1) * cw)));
           if (yb > H || xb > W) continue;
           const v = (ii[yb * W1 + xb] - ii[ya * W1 + xb] - ii[yb * W1 + xa] + ii[ya * W1 + xa]) / ((yb - ya) * (xb - xa)), t = TPL.t[k];
           n++; sa += v; sb += t; saa += v * v; sbb += t * t; sab += v * t;
         }
       }
-      if (n < (step > 4 ? 12 : 50)) return -2;
+      if (n < (step > 4 ? 12 : 50) || (pt && n < all * 0.5)) return -2;
       const va = saa - sa * sa / n, vb = sbb - sb * sb / n, ab = sab - sa * sb / n; if (va <= 0 || vb <= 0) return -2;
       if (crop === 'wide' && (ab < 0.55 * vb || ab > 1.6 * vb)) return -2; /* 명암의 세기까지 창과 비슷해야 함(흐린 배경의 가로 경계선도 모양만은 비슷하게 나옴) */
       return ab / Math.sqrt(va * vb);
@@ -766,7 +772,11 @@
       top.forEach(([, s0, x0, y0]) => { best = { s: s0, ox: x0, oy: y0, sc: -2 }; [[0.02, 8], [0.01, 4], [0.005, 2]].forEach(([ds, d]) => { const b = best; for (let k = -2; k <= 2; k++) { const s = b.s * (1 + k * ds), ox = b.ox + cx * (b.s - s), oy = b.oy + cy * (b.s - s); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) tryF(s, ox + dx * d * s, oy + dy * d * s, 3); } }); if (!win || best.sc > win.sc) win = best; }); best = win;
       if (!best) return { f: { s: 1, ox: 0, oy: 0 }, sc: -2 };
     }
-    const seeds = crop === 'wide' ? [] : [[H / 1125, 1000, 562.5], [W / 2000, 1000, 562.5]]; if (H > W * 1.4 && crop !== 'wide') seeds.push([W / 633, 1000, 562.5]); /* 휴대폰 세로 화면: 창이 화면 폭에 맞춰짐(9:16 화면 = 기준 폭 633) */
+    if (crop === 'part') { /* 창의 가운데(카드와 버튼)만 잘라 낸 이미지: 창의 일부만 보여도 보이는 부분끼리 비교 */
+      const cx = (bx0 + bx1) / 2; for (let u = 495; u <= 600; u += 8) { const s = W / u; for (let x = -24; x <= 24; x += 8) for (let y = by0 - 30; y <= 285; y += 8) if (y + H / s >= 780) tryF(s, W / 2 - (cx + x) * s, -y * s, 3); }
+      if (!best) return { f: { s: 1, ox: 0, oy: 0 }, sc: -2 };
+    }
+    const seeds = crop === 'wide' || crop === 'part' ? [] : [[H / 1125, 1000, 562.5], [W / 2000, 1000, 562.5]]; if (H > W * 1.4 && crop !== 'wide') seeds.push([W / 633, 1000, 562.5]); /* 휴대폰 세로 화면: 창이 화면 폭에 맞춰짐(9:16 화면 = 기준 폭 633) */
     if (crop === true) { const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2; seeds.push([W / (bx1 - bx0), cx, cy], [H / (by1 - by0), cx, cy]); }
     seeds.forEach(([s0, cx, cy]) => { for (let k = 0.86; k <= 1.1401; k += 0.02) { const s = s0 * k, ox0 = W / 2 - cx * s, oy0 = H / 2 - cy * s; for (let dy = -12; dy <= 12; dy++) for (let dx = -10; dx <= 10; dx++) tryF(s, ox0 + dx * 10 * s, oy0 + dy * 10 * s, 2); } });
     const c = best; best = null;
@@ -812,10 +822,15 @@
   const openQ = (q) => q && !q.err && !q.added && !q.dup && !q.nologin && (!q.win || !q.L.every(Boolean) || !q.R.every(Boolean));
   /* 현황에 보일 판: 지금 화면 → 아직 고를 칸이 남은 판 → 방금 읽은 판(old, 흐리게). rows = 줄마다 칸 5개({ id, dead, at, key, nm, pt, sug, ask 직접 고를 칸 }) */
   function liveBoard() {
-    if (!WATCH.on) return null; const reg = st.ltab === 'r'; let v = WATCH.view, old = false; if (v && !!v.q !== reg) v = null;
+    if (!WATCH.on) return null; const reg = st.ltab === 'r'; let v = WATCH.view, old = false;
+    if (st.ltab === 'd') { /* 방어 탭: 두 줄(상대·내 덱) */
+      if (v && v.d) WATCH.last = v; else { v = WATCH.last; old = true; } const d = dvS(), M = v && v.d && d.m[d.n][v.k]; if (!M) return null; const w = !old && !!WATCH.cur && WATCH.cur.k === v.k && !stuck();
+      return { k: v.k, old, wait: w, id: 'v' + v.k, rows: [['상대', 'f', d.f[d.n][v.k]], ['내 덱', 'm', M]].map(([t, sd, C]) => { const A = dskAsk(sd + v.k); return { t, win: '', C: C.map((id, i) => { const a = A.find((x) => x.i === i) || {}; return { id, at: 'v' + sd + v.k + i, key: 'data-dsk="' + sd + v.k + ':' + i + ':', nm: a.nm, sug: a.sug || [], ask: !id && !w }; }) }; }) };
+    }
+    if (v && (v.d || !!v.q !== reg)) v = null;
     if (!v && reg) { const q = BLQ.find(openQ); if (q) v = { q }; }
     if (!v && !reg) { const k = SASK.findIndex((a, i) => (a || []).some((x) => st.lqs[i] && !st.lqs[i][x.i])); if (k >= 0) v = { k, C: SAC[k] || [] }; }
-    if (v) WATCH.last = v; else { v = WATCH.last; old = true; if (!v || !!v.q !== reg || (!reg && !(st.lqs[v.k] || []).some(Boolean))) return null; }
+    if (v) WATCH.last = v; else { v = WATCH.last; old = true; if (!v || v.d || !!v.q !== reg || (!reg && !(st.lqs[v.k] || []).some(Boolean))) return null; }
     const now = v.q ? WATCH.cur && WATCH.cur.q === v.q : WATCH.cur && WATCH.cur.k === v.k, wait = !old && now && !stuck(); /* 멈춘 화면을 5초 다시 읽어 봐도 모르거나 화면이 넘어간 뒤에만 고르게 함 */
     if (v.q) { const q = v.q, k = BLQ.indexOf(q), lock = q.added || q.dup || q.nologin || k < 0;
       return { q, k, old, wait, lock, id: q.hash + k, rows: ['L', 'R'].map((sd) => ({ sd, t: sd === 'L' ? '공격' : '방어', win: q.win ? (q.win === sd ? 'w' : 'l') : '', C: q.cells[sd].map((c, i) => ({ id: q[sd][i], dead: c.dead, at: k + sd + i, key: 'data-bl-sug="' + k + sd + i + ':', nm: c.nm, pt: c.pt, sug: c.sug || [], ask: !q[sd][i] && !wait && !lock })) })) }; }
@@ -920,7 +935,8 @@
     WATCH.view = null; WATCH.why = '';
     if (st.ltab === 'r') { WATCH.why = 'deck'; if (o.force) watchLog('대전 화면입니다. 전투 기록 창을 열어 주세요.', false, 'w'); return 'deck'; } /* 대전 화면(상대 덱)은 공격 탭에서만 */
     const F = full(), k = F.W / Ds.W; let al = alignTo(F, DLG, { s: da.f.s * k, ox: da.f.ox * k, oy: da.f.oy * k }); if (al.sc < WSURE) { const x = findWin(F, DLG); if (x.sc > al.sc) al = x; }
-    const res = readShotSA(F, al); if (res.found < 6) { WATCH.why = 'none'; return; }
+    const res = readShotSA(F, al, st.ltab === 'd'); if (res.found < 6) { WATCH.why = 'none'; return; }
+    if (st.ltab === 'd') { const k = dvShot(res, { ping: true }); WATCH.view = k >= 0 ? { k, d: 1 } : null; if (k < 0) WATCH.why = 'small'; WATCH.cur = k >= 0 && res.C.concat(res.M).some((c) => !c.id) ? { t: 'deck', C: res.C, M: res.M, rd: k, f: res.f, sig: '', k, end: Date.now() + 9000 } : null; return 'deck'; }
     watchKeep('deck', res.C, res.f, '', searchDeck(res.C, { ping: true, force: o.force }));
     return 'deck';
   }
@@ -1025,7 +1041,7 @@
     d.title = 'DOROSYNC 인식';
     pipHead(d, '');
     d.body.innerHTML = '<div id="h"><span id="n"></span><span id="c"></span></div><div id="d"></div><div id="f"></div><div id="b"><button type="button" data-p="now" title="이 창을 한 번 누르면 C 키로도 읽습니다">지금 읽기 (C)</button><button type="button" data-p="stop">끝내기</button></div>';
-    d.body.addEventListener('click', (e) => { const fx = e.target.closest('[data-bl-sug],[data-bl-win],[data-sask]'); if (fx) { pipFix(fx); return; } const sl = e.target.closest('[data-sel]'); if (sl) { WATCH.sel = sl.dataset.sel; pipLive(liveBoard()); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
+    d.body.addEventListener('click', (e) => { const fx = e.target.closest('[data-bl-sug],[data-bl-win],[data-sask],[data-dsk]'); if (fx) { pipFix(fx); return; } const sl = e.target.closest('[data-sel]'); if (sl) { WATCH.sel = sl.dataset.sel; pipLive(liveBoard()); return; } const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'now') watchNow(); else if (b.dataset.p === 'stop') watchStop(); });
     d.addEventListener('click', () => pipFit()); w.addEventListener('resize', () => pipFit());
     d.addEventListener('input', pipFind);
     d.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && !e.isComposing) { const v = e.target.value.trim(), id = v && tokOf(v), p1 = v && d.querySelector('#f .p'); if (id && id[0] !== '?') pipSet(e.target.dataset.at, id); else if (p1) pipFix(p1); else e.target.select(); } return; } if (isC(e)) { e.preventDefault(); watchNow(); } });
@@ -1035,8 +1051,8 @@
   }
   /* 상태 창에서 헷갈린 칸 고치기: 마지막 칸까지 고르면 바로 기록 */
   function pipDone(k) { const q = BLQ[k]; if (q && !q.added && !q.dup && q.win && q.L.every(Boolean) && q.R.every(Boolean)) { blCommit(q, false); blSay(q); renderLog(); } live(); }
-  function pipFix(b) { const m = /^(\d+)/.exec(b.dataset.blSug || b.dataset.blWin || ''); if (b.dataset.blSug || b.dataset.blWin) { blClick(b); pipDone(+m[1]); } else if (b.dataset.sask) { saskPick(b); live(); } }
-  function pipSet(at, id) { if (at[0] === 'd') saskPick({ dataset: { sask: at.slice(1, -1) + ':' + at.slice(-1) + ':' + id } }); else { const m = /^(\d+)([LR])(\d)$/.exec(at), q = m && BLQ[+m[1]]; if (!q) return; q[m[2]][+m[3]] = id; q.cells[m[2]][+m[3]].how = 'user'; renderLog(); pipDone(+m[1]); } live(); }
+  function pipFix(b) { if (b.dataset.dsk) { dskPick(b.dataset.dsk); live(); return; } const m = /^(\d+)/.exec(b.dataset.blSug || b.dataset.blWin || ''); if (b.dataset.blSug || b.dataset.blWin) { blClick(b); pipDone(+m[1]); } else if (b.dataset.sask) { saskPick(b); live(); } }
+  function pipSet(at, id) { if (at[0] === 'v') dskPick(at.slice(1, 3) + ':' + at[3] + ':' + id); else if (at[0] === 'd') saskPick({ dataset: { sask: at.slice(1, -1) + ':' + at.slice(-1) + ':' + id } }); else { const m = /^(\d+)([LR])(\d)$/.exec(at), q = m && BLQ[+m[1]]; if (!q) return; q[m[2]][+m[3]] = id; q.cells[m[2]][+m[3]].how = 'user'; renderLog(); pipDone(+m[1]); } live(); }
   function pipCard(id, cls, attr) { const n = id && id[0] !== '?' ? E.get(id) : null, T = attr ? 'button type="button" ' + attr : 'span'; return '<' + T + ' class="p ' + cls + '" title="' + esc(n ? n.ko : '') + '">' + (pkRaw(n) || askCard()) + '<em>' + esc(nameOf(id)) + '</em></' + (attr ? 'button' : 'span') + '>'; }
   const pipSug = (L) => L.slice(0, 4).map((id) => pipCard(id, '', WATCH.selC.key + esc(id) + '"')).join('');
   /* 이름을 치면 후보 4명을 바꿈: 똑같은 이름·별명 → 그 글자로 시작하는 이름 → 별명 → PvP 티어 순, 이미 그 덱에 있는 니케는 뺌. 비우면 처음 후보 */
@@ -1053,7 +1069,7 @@
     const key = b ? [b.id, b.old, nowin, sel && sel.at].concat(b.rows.map((r) => r.win + r.C.map((c) => c.id || (c.ask ? '?' + c.sug : '-')).join())).join('|') : 'none' + reg; if (key === WATCH.askK) return; WATCH.askK = key; /* 바뀔 때만 다시 그림(입력 중인 글자가 지워지지 않게) */
     D.className = b && b.old ? 'old' : '';
     /* 기다리는 동안은 빈 칸. 고르는 칸(#f)은 다른 줄 자리에 넣어 창 높이가 늘 같음 */
-    D.innerHTML = !b ? (reg ? ['공격', '방어'] : ['상대']).map((t) => '<div class="r"><small>' + t + '</small>' + ('<span class="p gh">' + askCard() + '<em>&nbsp;</em></span>').repeat(5) + '</div>').join('') : b.rows.map((r) => '<div class="r ' + r.win + (sel && (b.rows.length < 2 || r.C.indexOf(sel) < 0) ? ' off' : '') + '"><small>' + r.t + (r.win ? '<b>' + (r.win === 'w' ? '승' : '패') + '</b>' : nowin ? '<button type="button" data-bl-win="' + b.k + r.sd + '">승</button>' : '') + '</small>' + r.C.map((c) => (c.id ? pipCard(c.id, c.dead ? 'dead' : '') : c.ask ? '<button type="button" class="p ask' + (c === sel ? ' on' : '') + '" data-sel="' + c.at + '">' + askCard(c.pt) + '<em>고르기</em></button>' : '<span class="p ' + (b.old ? '' : 'wait') + '">' + askCard(c.pt) + '<em>' + (b.old ? '?' : '…') + '</em></span>')).join('') + '</div>').join('');
+    D.innerHTML = !b ? (reg ? ['공격', '방어'] : st.ltab === 'd' ? ['상대', '내 덱'] : ['상대']).map((t) => '<div class="r"><small>' + t + '</small>' + ('<span class="p gh">' + askCard() + '<em>&nbsp;</em></span>').repeat(5) + '</div>').join('') : b.rows.map((r) => '<div class="r ' + r.win + (sel && (b.rows.length < 2 || r.C.indexOf(sel) < 0) ? ' off' : '') + '"><small>' + r.t + (r.win ? '<b>' + (r.win === 'w' ? '승' : '패') + '</b>' : nowin ? '<button type="button" data-bl-win="' + b.k + r.sd + '">승</button>' : '') + '</small>' + r.C.map((c) => (c.id ? pipCard(c.id, c.dead ? 'dead' : '') : c.ask ? '<button type="button" class="p ask' + (c === sel ? ' on' : '') + '" data-sel="' + c.at + '">' + askCard(c.pt) + '<em>고르기</em></button>' : '<span class="p ' + (b.old ? '' : 'wait') + '">' + askCard(c.pt) + '<em>' + (b.old ? '?' : '…') + '</em></span>')).join('') + '</div>').join('');
     WATCH.selC = sel ? { key: sel.key, sug: sel.sug, ids: b.rows.find((r) => r.C.indexOf(sel) >= 0).C.map((c) => c.id).filter(Boolean).map(canon) } : null;
     f.innerHTML = !sel ? '' : '<div class="q">' + (sel.nm ? '<img alt="" src="' + sel.nm + '">' : '') + '<input type="text" placeholder="이름·초성" aria-label="니케 이름·초성" data-at="' + sel.at + '"></div>' + pipSug(sel.sug);
     pipFit();
@@ -1596,7 +1612,7 @@
     let k = st.lqs.findIndex((a) => !a.some(Boolean)); if (k < 0) { if (st.lqs.length < 5) { st.lqs.push(E5()); st.lqxs.push([]); k = st.lqs.length - 1; } else { st.lqs = [E5()]; st.lqxs = [[]]; SAC = []; SASK = []; k = 0; } }
     logQueryTouched(); PAIR = null; st.lqs[k] = ids; return done(k);
   }
-  /* 이미지: 전투 기록 창 → 기록, 대전 화면 → 상대 덱으로 검색 */
+  /* 이미지: 전투 기록 창 → 기록, 대전 화면 → 공격 탭은 상대 덱(위)으로 검색, 방어 탭은 내 덱(아래)과 상대 덱을 함께 */
   async function logImages(files) {
     blMsg = '이미지를 읽는 중…'; renderLog(); loadPorts(); await nameFont(); const bl = []; let n = 0;
     for (const file of files) {
@@ -1604,7 +1620,8 @@
       const ra = findWin(D, RDLG, true);
       if (ra.sc >= 0.6 && blReal(D, ra.f)) { if (st.ltab === 'r') bl.push(blProcess(D, file.name || '붙여넣은 이미지', ra, false, null, 'i')); else { const one = st.ltab === 'd' || files.length === 1 && (st.vs || st.lqs.length < 2), q = blProcess(D, '', ra, true, one ? null : 'R'); if (!q.err) { if (one) searchPair(q); else searchDeck(q.cells.R); } } n++; continue; } /* 등록 탭: 기록으로 · 공격 탭: 한 장이면 두 덱을 vs로, 여러 장이거나 여러 덱을 검색하던 중이면 방어(오른쪽) 덱을 더함 */
       if (st.ltab === 'r') continue;
-      const da = findWin(D, DLG); if (da.sc < 0.7) continue; const res = readShotSA(D, da); if (res.found >= 6) { searchDeck(res.C); n++; }
+      let da = findWin(D, DLG); if (da.sc < 0.9) { const x = alignTo(D, DLG, null, 'part'); if (x.sc >= 0.85 && x.sc > da.sc) da = x; } if (da.sc < 0.7) continue; const df = st.ltab === 'd'; if (df) await Promise.race([loadPorts(), nap(8000)]);
+      const res = readShotSA(D, da, df); if (res.found >= 6 && (!df || dvShot(res) >= 0)) { if (!df) searchDeck(res.C); n++; }
     }
     BLQ = bl.concat(BLQ).slice(0, 20);
     if (blMsg === '이미지를 읽는 중…' || !n) blMsg = n ? '' : '읽지 못했습니다. 전투 기록 창이나 대전 화면 이미지를 넣어 주세요.'; renderLog();
@@ -2465,7 +2482,7 @@
       cell = (sd, A, no) => '<div class="bx ' + sd[0] + (A.some(Boolean) ? ' ok' : '') + '" data-dgb="' + sd + '">' + (no ? '<b class="no" data-l="내 덱">' + no + '</b>' : '<b class="no op">상대</b>') + '<div class="s">' + A.map((x, i) => slotHtml(sd, get(x), i)).join('') + '</div>' + dx(sd, A) + '</div>';
     lnAuto('d', M.map((x, i) => JSON.stringify([x, F[i]])));
     return '<div class="lg-sec lg-dv"><div class="lg-hh"><span class="ar-seg">' + [1, 3, 5].map((k) => [k, wdI(k)]).map(([k, t]) => '<button type="button" data-dvn="' + k + '" class="' + (k === n ? 'on' : '') + '" aria-pressed="' + (k === n) + '">' + t + '</button>').join('') + '</span>' + grBtn() + '</div>' + (n > 1 ? lnH('d', n, (i) => wOf(i) + (M[i].concat(F[i]).some(Boolean) ? ' ok' : '')) : '') + '<div class="g"><div class="r h"><b>내 방덱</b><b></b><b>상대 덱</b></div>'
-      + M.map((x, i) => { const g = P[i] && dvFull(x) && !F[i].some(Boolean) ? dvGuess(x)[0] : null; const w = wOf(i), im = (k) => '<img alt="' + (k ? 'WIN' : 'LOSE') + '" src="assets/img/ar-' + (k ? 'win' : 'lose') + '.svg">'; return '<div class="r ' + w + (i === LTB.d ? ' cur' : '') + '">' + cell('m' + i, x, i + 1) + '<button type="button" class="wl" data-dvp="' + i + '"' + (x.some(Boolean) || F[i].some(Boolean) ? '' : ' disabled') + ' title="승패 바꾸기" aria-label="' + (i + 1) + '번 덱 ' + (w === 'l' ? '뚫림' : w === 'w' ? '막음' : '승패 고르기') + '">' + im(w === 'w') + '<b>VS</b>' + im(w !== 'w') + '</button>' + (g ? '<div class="bx f"><b class="no op">상대</b><div class="s gs" role="button" tabindex="0" data-dvg="' + i + '" title="직접 고르기"><i>추정</i>' + g[0].map((y) => pkCard(y)).join('') + '</div><i class="dx"></i></div>' : cell('f' + i, F[i])) + '</div>'; }).join('') + '</div>' + growD(M.map((x, i) => [x.filter(Boolean), F[i].every(Boolean) ? F[i] : null, 1, n > 1 ? i + 1 + '번 덱' : '', 2]), '내 방덱 육성 추천') + '</div><div id="lg-dvo">' + (DV.k === dvKey() + sigO() ? dvOut() : '') + '</div>';
+      + M.map((x, i) => { const g = P[i] && dvFull(x) && !F[i].some(Boolean) ? dvGuess(x)[0] : null; const w = wOf(i), im = (k) => '<img alt="' + (k ? 'WIN' : 'LOSE') + '" src="assets/img/ar-' + (k ? 'win' : 'lose') + '.svg">'; return '<div class="r ' + w + (i === LTB.d ? ' cur' : '') + '">' + cell('m' + i, x, i + 1) + '<button type="button" class="wl" data-dvp="' + i + '"' + (x.some(Boolean) || F[i].some(Boolean) ? '' : ' disabled') + ' title="승패 바꾸기" aria-label="' + (i + 1) + '번 덱 ' + (w === 'l' ? '뚫림' : w === 'w' ? '막음' : '승패 고르기') + '">' + im(w === 'w') + '<b>VS</b>' + im(w !== 'w') + '</button>' + (g ? '<div class="bx f"><b class="no op">상대</b><div class="s gs" role="button" tabindex="0" data-dvg="' + i + '" title="직접 고르기"><i>추정</i>' + g[0].map((y) => pkCard(y)).join('') + '</div><i class="dx"></i></div>' : cell('f' + i, F[i])) + '</div>' + ((A) => (A ? '<div class="dsk' + (i === LTB.d ? ' cur' : '') + '">' + A + '</div>' : ''))(['m', 'f'].map((g) => dskAsk(g + i).map((a) => '<div class="lg-askr ' + g + '"><small>' + (g === 'm' ? '내 덱' : '상대') + ' ' + (a.i + 1) + '번</small><img alt="" src="' + a.nm + '">' + a.sug.map((x) => '<button type="button" class="lg-cell" data-dsk="' + g + i + ':' + a.i + ':' + esc(x) + '">' + pkCard(x) + '</button>').join('') + '</div>').join('')).join('')); }).join('') + '</div>' + growD(M.map((x, i) => [x.filter(Boolean), F[i].every(Boolean) ? F[i] : null, 1, n > 1 ? i + 1 + '번 덱' : '', 2]), '내 방덱 육성 추천') + '</div><div id="lg-dvo">' + (DV.k === dvKey() + sigO() ? dvOut() : '') + '</div>';
   }
   const sigO = () => logAll().length + '|' + (owned() ? owned().size : 0) + '|' + exSet().size + '|' + bdK();
   /* 결과는 화면을 먼저 보여 준 뒤 계산 */
@@ -2577,6 +2594,22 @@
     K.forEach((k) => { const e = document.querySelector('.lg-dv [data-slot="' + k + '"]'); if (e) e.closest('.lg-sl').classList.add('nw', ...(HI.has(k) ? [] : ['go'])); }); HI = K;
   }
   const dvPair = (q) => { const id = (C) => C.map((c) => c.id || null), k = dvPut(id(q.cells.R), id(q.cells.L), q.win !== 'R'); LTB.h = k; dvGo(); return k; }; /* 전투 기록: 왼쪽 공격, 오른쪽 방어 */
+  /* 대전 화면에서 못 읽은 칸(덱마다 { m, f } = 칸 5개): 방어 탭과 실시간 창에서 후보를 보여 주고 고르게 함 */
+  let DSK = []; const dskAsk = (sd) => { const C = (DSK[+sd[1]] || {})[sd[0]], a = C && dvS()[sd[0]][dvS().n][+sd[1]]; return !a || C.filter((c, i) => c.id && a[i] && canon(a[i]) === canon(c.id)).length < 2 ? [] : askOf(C.map((c, i) => Object.assign({}, c, { id: a[i] }))); };
+  function dskPick(s) {
+    const [sd, i, id] = s.split(':'), g = sd[0], k = +sd[1], d = dvS(), L = d[g][d.n], c = ((DSK[k] || {})[g] || [])[+i]; if (!L[k] || !E.get(id)) return;
+    L.forEach((a, j) => a.forEach((x, h) => { if (x && canon(x) === canon(id)) L[j][h] = null; })); L[k][+i] = id; if (c) { saCellLearn(c, id); c.how = 'user'; } WATCH.err = null; blMsg = ''; dvGo();
+  }
+  /* 대전 화면: 아래 = 내 덱, 위 = 상대 덱, 파란 ROUND 버튼 = 몇 번째 덱. 그 자리에 두 덱을 함께 넣음(2026-12-31 사용자).
+     그 자리의 상대 덱이 전혀 다른 덱이었으면 다른 상대이므로 나머지 상대 덱도 비움. 이미 고른 승패는 같은 덱을 다시 읽어도 그대로 */
+  function dvShot(r, o) {
+    const id = (C) => C.map((c) => c.id || null), m = id(r.M), f = id(r.C), nm = m.filter(Boolean).length, nf = f.filter(Boolean).length, say = (s, k) => { if (o && o.ping) watchLog(s, k === 'ok', k); else if (k !== 'ok') flash(s); };
+    if (nm < 2 || nf < 2) { say('창은 찾았지만 이름을 읽지 못했습니다. 게임 창을 조금 더 크게 해 주세요.', 'w'); return -1; }
+    const d = dvS(); if (d.n === 1 && r.rd >= 0) d.n = 3; const n = d.n, at = r.rd >= 0 && r.rd < n ? r.rd : -1, like = (a, L) => a.filter((x) => x && inDeck(L.filter(Boolean), x)).length, F = d.f[n];
+    if (at >= 0 && F[at].filter(Boolean).length >= 3 && like(F[at], f) < 2 && F.some((a, i) => i !== at && a.some(Boolean))) { dvUndo('다른 상대라서 상대 덱을 비웠습니다'); d.f[n] = dvNew(n); d.p[n] = Array(n).fill(0); }
+    const sm = at >= 0 && like(d.m[n][at], m) >= 3 && like(d.f[n][at], f) >= 3; if (sm) f.forEach((x, i) => { const y = d.f[n][at][i]; if (!x && y && !inDeck(f.filter(Boolean), y)) f[i] = y; }); /* 고른 칸을 다시 묻지 않게 */ const k = dvPut(m, f, sm ? !!d.p[n][at] : true, at); DSK[k] = { m: r.M, f: r.C }; LTB.d = k; dvGo();
+    const miss = dvS().m[n][k].concat(dvS().f[n][k]).filter((x) => !x).length; say(miss ? (k + 1) + '번 덱 · ' + miss + '칸은 후보에서 골라 주세요' : '인식 완료 · ' + (k + 1) + '번 덱에 내 덱과 상대 덱을 넣었습니다', miss ? 'w' : 'ok'); return k;
+  }
   const dvPerm = (n) => { const o = [], go = (p) => { if (p.length === n) { o.push(p); return; } for (let i = 0; i < n; i++) if (p.indexOf(i) < 0) go(p.concat(i)); }; go([]); return o; };
   /* P = 라운드별 막을 확률 → 과반을 막을 확률. 덱을 다 안 넣었으면 평균 */
   const dvMaj = (P, n) => { if (P.length < n) return P.reduce((a, b) => a + b, 0) / P.length; let d = [1]; P.forEach((p) => { const e = Array(d.length + 1).fill(0); d.forEach((x, k) => { e[k] += x * (1 - p); e[k + 1] += x * p; }); d = e; }); return d.slice(majority(n)).reduce((a, b) => a + b, 0); };
@@ -3976,14 +4009,14 @@
     if (kwClick(t)) return true;
     if (dvClick(t)) return true;
     const set = t.closest('[data-lq-set]'); if (set) { atkGo(set.dataset.lqSet.split(','), set); return true; }
-    const sq = t.closest('[data-sask]'); if (sq) { saskPick(sq); return true; }
+    const dq = t.closest('[data-dsk]'); if (dq) { dskPick(dq.dataset.dsk); return true; } const sq = t.closest('[data-sask]'); if (sq) { saskPick(sq); return true; }
     const vw = t.closest('[data-vsw]'); if (vw) { const i = +vw.dataset.vsw, D = st.lqs[0]; if (!D || !D[i]) return true; const tx = nm4(D[i]) + jo(nm4(D[i]), '을', '를') + ' ' + nm4(vw.dataset.to) + jr(nm4(vw.dataset.to)) + ' 바꿨습니다'; qUndo(tx); logQueryTouched(); PAIR = null; st.lqs[0] = D.map((x, j) => (j === i ? vw.dataset.to : x)); save(); renderLog(); return true; }
     const qd = t.closest('[data-qdel]'); if (qd) { fxOut(qd.closest('.lg-dk')); qUndo('덱을 지웠습니다'); const k = +qd.dataset.qdel; logQueryTouched(); PAIR = null; st.vs = false; SAC = []; SASK = []; if (st.lqs.length > 1) { st.lqs.splice(k, 1); st.lqxs.splice(k, 1); } else { st.lqs = [E5()]; st.lqxs = [[]]; } save(); renderLog(); return true; }
     if (t.closest('[data-vswap]')) { const R = ['q0', 'q1'].map((k) => { const e = dgQ(k); return e && e.getBoundingClientRect(); }); pairSwap(); dgFly(dgQ('q0'), R[1]); dgFly(dgQ('q1'), R[0]); return true; }
     { const b = t.closest('[data-gsx]'); if (b) { const k = +b.dataset.gsx; NOGS.add(setKey(logQuery(k))); save(); renderLog(); return true; } }
     { const b = t.closest('[data-pair]'); if (b) { const m = b.dataset.pair; pairGo(m === 'v' ? m : +m); return true; } }
     if (t.closest('[data-qadd]')) { PAIR = null; st.lqs.push(E5()); st.lqxs.push([]); save(); renderLog(); openPick('q' + (st.lqs.length - 1), 0); return true; }
-    const lt = t.closest('[data-ltab]'); if (lt) { BK.length = 0; TR.pend = null; st.ltab = TABS(lt.dataset.ltab); const q = $('#lg-q'); q.value = ''; q.style.height = ''; save(); renderLog(); return true; }
+    const lt = t.closest('[data-ltab]'); if (lt) { BK.length = 0; TR.pend = null; const t0 = st.ltab; st.ltab = TABS(lt.dataset.ltab); if (WATCH.on && st.ltab === 'd' && t0 !== 'd') { WATCH.changed = true; WATCH.lastRes = ''; } /* 방어 탭으로 오면 떠 있는 화면에서 내 덱까지 다시 읽음 */ const q = $('#lg-q'); q.value = ''; q.style.height = ''; save(); renderLog(); return true; }
     const nb = t.closest('[data-near]'); if (nb) { const k = nb.dataset.near, on = !NOPEN.has(k); if (on) NOPEN.add(k); else NOPEN.delete(k);
       document.querySelectorAll('#tab-arena [data-near]').forEach((b) => { if (b.dataset.near !== k) return; b.setAttribute('aria-expanded', on); const cd = b.closest('.lg-cd'), old = cd.querySelector('.lg-nr'); if (old) foldOff(old, () => old.remove()); if (on) { cd.insertAdjacentHTML('beforeend', nearHtml(k)); foldAn(cd.lastElementChild, true); } }); return true; }
     const ft = t.closest('[data-fight]'); if (ft) { const k = +ft.dataset.fight, L = (FG.go || []).slice(), i = L.indexOf(k); if (i >= 0) { if (L.length > 1) L.splice(i, 1); } else { while (L.length >= FG.mj) L.shift(); L.push(k); } FG.L = L; renderLog(); return true; } /* 다 찼으면 먼저 고른 상대(자동일 때는 이길 가능성이 낮은 상대)부터 빠짐 */
@@ -4374,6 +4407,7 @@
     if (u.t === 'rec') { const q = u.q; if (BLQ.indexOf(q) < 0 || q.added || q.dup) { WATCH.cur = null; return; }
       const n = ['L', 'R'].reduce((a, sd, s) => { const C = q.cells[sd]; C.forEach((c, i) => { if (q[sd][i]) { c.id = q[sd][i]; } }); const m = one(C, s); C.forEach((c, i) => { q[sd][i] = q[sd][i] || c.id; }); return a + m; }, 0);
       if (!n) return; if (q.L.every(Boolean) && q.R.every(Boolean)) { WATCH.cur = null; if (q.win) blCommit(q, true); blSay(q); } renderLog(); return; }
+    if (u.M) { const oneM = (C, row) => C.reduce((n, c, i) => { if (c.id) return n; const x = saCell(F, u.f, i, row); if (!x.id || C.some((y) => y.id && canon(y.id) === canon(x.id))) return n; Object.assign(c, x); return n + 1; }, 0); if (st.ltab !== 'd') { WATCH.cur = null; return; } if (oneM(u.C) + oneM(u.M, 'm') < 1) return; dvShot(u, { ping: true }); if (u.C.concat(u.M).every((c) => c.id)) WATCH.cur = null; return; }
     if (!one(u.C, 1)) return; searchDeck(u.C, { ping: true, into: u.k }); if (u.C.every((c) => c.id)) WATCH.cur = null;
   }
   function blCommit(q, auto) {
@@ -4424,5 +4458,5 @@
 
   /* 하단 메뉴의 하위 탭(검색·등록). 인자 없이 부르면 지금 탭 */
   const mode = (m) => { if (m) { st.ltab = TABS(m); const q = $('#lg-q'); if (q) { q.value = ''; q.style.height = ''; } save(); renderLog(); } return TABS(st.ltab); };
-  window.doroArena = { show, reload: () => { if (!built) return; sharedAt = 0; sharedLoad(); }, /* 내 프로필·닉네임 표시가 바뀌면 순위를 바로 다시 받음 */ admin, mode, share: shOpen, _test: { an: () => ({ AN, anEx, anRegs, anSum, anHit, anDiff, vsPlan, winKey, vsCalc, deckStats, renderLog, rsGet, rsa: () => RSA }), dbg: () => ({ dlg: (D) => alignTo(D, DLG), saCell, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
+  window.doroArena = { show, reload: () => { if (!built) return; sharedAt = 0; sharedLoad(); }, /* 내 프로필·닉네임 표시가 바뀌면 순위를 바로 다시 받음 */ admin, mode, share: shOpen, _test: { an: () => ({ AN, anEx, anRegs, anSum, anHit, anDiff, vsPlan, winKey, vsCalc, deckStats, renderLog, rsGet, rsa: () => RSA }), dbg: () => ({ part: (D) => alignTo(D, DLG, null, 'part'), rd: (D, al) => saRound(D, al.f), DLG, lnFind, lnRead, lnGrab, lnPick, SA, LN, idOfDisp, dlg: (D) => alignTo(D, DLG), saCell, readShotSA, matchSA, cellOf, cardRect, elemOf, loadPorts, ELS, byCode, pGrid, corr, grid, getPorts: () => ports }), parseDecks: (t) => parseDecks(t), st: () => st, blq: () => BLQ, lm: () => lmGet(), watchState: () => WATCH, logImages: (L) => logImages(L), imgData: (f) => imgData(f) } }; /* _test: 점검용 */
 })();
