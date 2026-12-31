@@ -122,9 +122,10 @@ window.DORO_ARENA_SIM = function (X) {
     function fireT(u, on, hit) { const T = u.T[on]; if (T) for (const a of T) act(u, a, hit); }
     /* 버스트: 첫 바퀴는 burstTime 의 순서 그대로. 쓰러졌거나 기절하면 밀리거나 같은 단계의 다른 니케가 씀 */
     const bst = [0, 1].map((s) => ({ q: R[s].cast.map((c) => ({ b: c.b, f: c.f, id: c.id })), j: 0, full: R[s].full, on: 0 })), main = [0, 1].map((s) => { const c = R[s].cast.find((x) => x.b === 3); return c ? U[s].find((u) => u.id === c.id || canon(u.id) === canon(c.id)) : null; });
-    const can = (s, b, g) => al(s).find((u) => (u.n.b === b || u.n.b === 0) && u.rdy <= f && !g.has(u)), late = [0, 0];
+    const can = (s, b, g) => { const L = al(s).filter((u) => (u.n.b === b || u.n.b === 0) && u.rdy <= f && !g.has(u)); return L.find((u) => u.stun <= f) || L[0]; }, late = [0, 0]; /* 기절한 니케는 건너뛰고 같은 단계의 다음 니케가 켬 */
     function burst(s) {
       const o = bst[s]; if (o.on && o.on <= f) { o.on = 0; al(s).forEach((u) => fireT(u, 'fbend')); } const c = o.q[o.j]; if (!c || f < c.f + late[s]) return; if (!o.j) o.g = new Set(); let u = c.id && U[s].find((y) => y.id === c.id || canon(y.id) === canon(c.id)); if (!u || u.dead || u.rdy > f) { const alt = can(s, c.b, o.g); if (!alt) { if (u && c.id) { if (!o.no) { o.no = 1; log(f, 'nob', s, u.id, { n: c.b }); } } late[s] += 6; if (late[s] > 1200) o.j = 99; return; } u = alt; }
+      if (u.stun > f) { const alt = can(s, c.b, o.g); if (alt && alt.stun <= f) { log(f, 'skip', s, u.id, { n: c.b, by: alt.id }); u = alt; } }
       if (u.stun > f) { if (!u.sk || u.sk < f) { u.sk = u.stun; log(f, 'wait', s, u.id, { n: c.b, e: u.stun }); } late[s] += u.stun - f; return; } u.rdy = f + u.cd; o.g.add(u); o.j++; o.no = 0; log(f, 'cast', s, u.id, { n: c.b }); fireT(u, 'cast'); al(s).forEach((y) => (y.T.stage || []).forEach((a) => { if (a.tr.n === c.b) act(y, a); })); if (c.b === 1) al(s).forEach((y) => fireT(y, 'fb1'));
       if (c.b === 3 && o.j >= o.q.length) { o.on = f + 600; al(s).forEach((y) => fireT(y, 'fb')); const z = f + 600 + o.full * (5 / Math.max(1, al(s).length)); o.q = [1, 2, 3].map((b, j) => ({ b, f: z + 25 + 32 * j })); o.j = 0; late[s] = 0; }
     }

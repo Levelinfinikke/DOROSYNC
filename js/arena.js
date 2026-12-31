@@ -2128,7 +2128,7 @@
     n = n || dvS().n; dsV(); const f = dsF(n), D0 = DS; let i = 0;
     const go = () => { if (busy()) { setTimeout(go, 150); return; } if (DS !== D0) { defPrep2(cb, n); return; } const a = performance.now(), ms = cb && st.ltab === 'd' ? 24 : 12, on = () => performance.now() - a < ms; /* 유저가 기다리는 중이면 조금 더 길게 */ while (i < f.L.length && on()) f.v(f.L[i++]); if (i >= f.L.length && !DS['L' + n]) { const g = dfGen(n); let r = null; while (on() && !(r = g.next()).done); if (r && r.done) dfSetL(n, r.value); } if (!DS['L' + n]) setTimeout(go, 0); else if (cb) setTimeout(cb, 0); }; setTimeout(go, 0);
   }
-  /* 사용자가 준 방덱 10세트(2026-12-29). 추천에 늘 나오는 것이 아니라 다른 후보와 똑같이 점수로 겨룸. 블라블라 코드, 자리 순서대로. 5109|5186 = 에밀리아가 없으면 홍련 : 신살. 승패 기록이 아니므로 판 수·승률에는 넣지 않음 */
+  /* 사용자가 준 방덱 14세트(10세트 2026-12-29, 끝의 네 세트 2026-12-31 커뮤니티 '스레나 방덱' 글. | 뒤는 글이 함께 적은 대신 쓸 니케). 추천에 늘 나오는 것이 아니라 다른 후보와 똑같이 점수로 겨룸. 블라블라 코드, 자리 순서대로. 5109|5186 = 에밀리아가 없으면 홍련 : 신살. 승패 기록이 아니므로 판 수·승률에는 넣지 않음 */
   const DFSET = `5043 5170 5054 5169 1010/5134 5021 5051 5177 5066/5161 5109|5186 1021 5008 1020
 5161 1010 5008 1012 1020/5155 5007 5109|5186 5169 5021/5043 5054 1021 5066 5134
 1021 5111 5054 5170 5169/5043 5021 5051 5177 5066/5074 5148 5127 5008 1020
@@ -2138,7 +2138,11 @@
 5111 5170 5054 5161 5169/1021 5074 5043 5186 5134/5021 5177 5051 1020 5066
 5170 5066 5043 5045 5134/1021 5111 5054 5161 5169/5074 5186 5008 5021 1020
 5185 5169 5008 1010 5021/5177 5066 5051 5134 1020/1021 5043 5054 5186 5161
-5074 1020 5043 5186 5111/5155 5066 1010 1021 5021/5169 5008 5148 5054 5161`.split('\n').map((l) => l.split('/').map((d) => d.split(' ')));
+5074 1020 5043 5186 5111/5155 5066 1010 1021 5021/5169 5008 5148 5054 5161
+1020 5186 5124|5127 5008 5002/1021 5043 5170 5161 5169/5134 5051 5021 5177 5066
+1020 5186 5124|5127 5008 5002/1021 5043 5054 5170 5169/5155 5134 5066 5045|5101 5161
+1020 5186 5124|5127 5008 5002/1021 5043 5134 5066 5054/5155 5156 5170 5169 5161
+1020 5186 5124 5008 5002/1021 5043 5054 5066 5127/5155 5156 5170 5169 5161`.split('\n').map((l) => l.split('/').map((d) => d.split(' ')));
   /* dfI = 보고 있는 추천 번호 */
   const dfI = { 1: 0, 3: 0, 5: 0 }, dkRow = (deck) => { const k = setKey(deck); return { ...(deckStats().dk.get(k) || { d: [0, 0] }), deck, k }; };
   const setKs = (L) => L.map((c) => c.k).sort().join('/');
@@ -2236,8 +2240,8 @@
      고정 목록이 아니라 기록이 바뀌면 함께 바뀜 → 방덱 추천에서 뒤로 보냄(2026-12-31 사용자: 요즘 홍북이는 아무도 안 씀) */
   function fadeS() {
     const S = deckStats(); if (S.fd) return S.fd; const T = new Map(), B = { n: 0, m: new Map() }; S.R.forEach((r) => { let o = B; if (r.cs) { o = T.get(r.cs); if (!o) T.set(r.cs, o = { n: 0, m: new Map() }); } o.n++; [r.w, r.l].forEach((d) => d.forEach((x) => { const c = canon(x); o.m.set(c, (o.m.get(c) || 0) + 1); })); });
-    const K = [...T.keys()].sort((a, b) => a - b), rate = (L, c) => { let n = 0, w = 0; L.forEach((k) => { const o = T.get(k); n += o.n; w += o.m.get(c) || 0; }); return n ? w / n : 0; }; S.fd = new Set(); if (K.length < 6) return S.fd;
-    S.nk.forEach((o, c) => { const f = K.findIndex((k) => T.get(k).m.has(c)); if (f < 0 || f >= K.length - 3) return; const u = Math.max(rate(K.slice(-3), c), B.n >= 100 ? (B.m.get(c) || 0) / B.n : 0); let top = 0; for (let i = 0; i + 3 <= K.length; i++) top = Math.max(top, rate(K.slice(i, i + 3), c)); if (u < 0.02 || (u < 0.1 && u < 0.35 * top)) S.fd.add(c); }); return S.fd;
+    const K = [...T.keys()].sort((a, b) => a - b), rate = (L, c) => { let n = 0, w = 0; L.forEach((k) => { const o = T.get(k); n += o.n; w += o.m.get(c) || 0; }); return n ? w / n : 0; }; S.fd = new Set(); if (K.length < 6) return S.fd; const U = new Set(DFSET.flat(2).join('|').split('|').map((x) => 'c' + x)); /* 받은 방덱에 든 니케는 지금 쓰이는 것으로 봄 */
+    S.nk.forEach((o, c) => { const f = K.findIndex((k) => T.get(k).m.has(c)); if (f < 0 || f >= K.length - 3 || U.has(c)) return; const u = Math.max(rate(K.slice(-3), c), B.n >= 100 ? (B.m.get(c) || 0) / B.n : 0); let top = 0; for (let i = 0; i + 3 <= K.length; i++) top = Math.max(top, rate(K.slice(i, i + 3), c)); if (u < 0.02 || (u < 0.1 && u < 0.35 * top)) S.fd.add(c); }); return S.fd;
   }
   const faded = (deck) => { const F = fadeS(); return deck.reduce((a, x) => a + F.has(canon(x)), 0); };
   const seatOk = (x, i) => { const p = seatS(x)[i]; return p.N < 20 || p.f >= 0.08; };
@@ -3006,8 +3010,8 @@
   function skC(V, s, add, { of, nm, nj, at }) {
     const { D, K, W, sec, main, imm } = V, o = 1 - s, me = D[s], fo = D[o], M = main[s], F = main[o], cl = (x) => (E.get(x) || {}).c, el = (x) => (E.get(x) || {}).e, wp = (d, w) => d.filter((x) => (E.get(x) || {}).w === w), three = (e) => of(e).find((z) => z.n === 3), PR = ['inv', 'undy', 'share', 'dr'], pk = (z) => PR.find((k) => z.T.has(k)), jn = (e, L) => L.slice(0, 2).map((x) => nm(e, x)).join('·'), last = (L) => nm4(L.slice(0, 2)[Math.min(1, L.length - 1)]);
     /* 무작위 기절(소다): 버스트를 켜기 직전인 니케가 맞아야 뜻이 있음. 블랑이 그 시간에 걸리면 승률 65% → 46% */
-    const rnd = (e, fn) => of(e).forEach((q) => { const m = /무작위 적 (\d)기/.exec((q.T.get('stun') || [])[0] || ''); if (!m) return; const L = of(1 - e).filter((z) => z.f > q.f + 10 && z.f < q.f + 10 + sec(q.T.get('stun')[0], 1) * 60 && imm(z.s, z.x, q.f + 10) === false), z = L.find((y) => pk(y) && !y.k) || L.find((y) => y.k === 'N' || y.k === 'P') || L[0]; if (!z) return; const tx = D[1 - e].find((x) => canon(x) !== canon(z.x) && tagL(x, 'taunt', /^(풀차지|마지막 탄)/)), c = canon(z.x), k = pk(z); fn(q, z, tx, Math.round(+m[1] * 20), k ? TAGS[k][0] : '버스트', c === 'c5008' || c === 'c5111' ? 9.4 : c === 'c5043' ? 5.9 : k ? 8 : 6.8); });
-    rnd(s, (q, z, tx, pr, w, v) => add('rnd', v, nm(s, q.x) + '의 기절이 ' + (tx ? nm(o, tx) + '의 도발에 끌려가지 않고 ' : '') + nm(o, z.x) + '에게 걸려 ' + w + jo(w, '이', '가') + ' 늦어지면', q.x, z.x, tx ? '' : '무작위 2명이라 걸릴 확률은 ' + pr + '%입니다'));
+    const rnd = (e, fn) => of(e).forEach((q) => { const m = /무작위 적 (\d)기/.exec((q.T.get('stun') || [])[0] || ''); if (!m) return; const L = of(1 - e).filter((z) => z.f > q.f + 10 && z.f < q.f + 10 + sec(q.T.get('stun')[0], 1) * 60 && imm(z.s, z.x, q.f + 10) === false), z = L.find((y) => pk(y) && !y.k) || L.find((y) => y.k === 'N' || y.k === 'P') || L[0]; if (!z) return; const tx = D[1 - e].find((x) => canon(x) !== canon(z.x) && tagL(x, 'taunt', /^(풀차지|마지막 탄)/)), c = canon(z.x), k = pk(z); if (altB(V, z) && !k) return; fn(q, z, tx, Math.round(+m[1] * 20), k ? TAGS[k][0] : '버스트', c === 'c5008' || c === 'c5111' ? 9.4 : c === 'c5043' ? 5.9 : k ? 8 : 6.8); });
+    rnd(s, (q, z, tx, pr, w, v) => add('rnd', v, nm(s, q.x) + '의 기절이 ' + (tx ? nm(o, tx) + '의 도발에 끌려가지 않고 ' : '') + nm(o, z.x) + '에게 걸려 ' + w + jo(w, '이', '가') + (altB(V, z) ? ' 나오지 않으면' : ' 늦어지면'), q.x, z.x, tx ? '' : '무작위 2명이라 걸릴 확률은 ' + pr + '%입니다'));
     rnd(o, (q, z, tx, pr, w, v) => add('rnd', v, nm(o, q.x) + '의 기절이 ' + nj(s, z.x, '을', '를') + ' 비켜 가 ' + w + jo(w, '이', '가') + ' 제때 나오면', z.x, q.x, tx ? '' : '무작위 2명이라 비켜 갈 확률은 ' + (100 - pr) + '%입니다'));
     /* 체력이 가장 낮은 한 명에게 가는 불굴(블랑). 5번이 화력형이고 상대 저격총이 둘 이상이면 승률 63% → 48% */
     const und = (e) => of(e).find((z) => /체력 낮은 아군 1기/.test((z.T.get('undy') || [])[0] || '')), b1 = und(s), b2 = und(o), wk = (d, x, bl, m) => x && cl(x) !== 2 && canon(x) !== canon(bl) && canon(x) !== canon(m);
@@ -3097,11 +3101,14 @@
     return { f: null, s, w: not ? 2 : 1, c, t: t + ' ' + who + '이 이길 ' + (p < 25 ? '가능성이 생깁니다' : '수 있습니다'), r: c && c.ok !== null && (/^(kill|stun|race)$/.test(c.k) || c.k === 'guard' && /나오기 전에/.test(c.t)) ? '<small>예상으로는 ' + sec + '초 ' + (c.ok ? '빠릅니다' : '늦습니다') + '</small>' : c && c.r && !(not && not.k === 'mu' && c.k === 'mu') ? '<small>' + c.r + '</small>' : '', G: [[c ? c.x : z.x]] };
   }
   /* 시뮬레이션에서만 알 수 있는 장면: 비스킷의 무적, 끊긴 버스트, 부활, 쓰러지는 니케, 끝나는 때 */
+  /* z(버스트를 켤 니케)가 기절했을 때 대신 켤 같은 단계의 니케. 없으면 깰 때까지 늦어짐(2026-12-31: 이렇게 바꾸니 켜는 니케가 달라진 223판의 적중 65.9 → 68.2%, 가린 판·다음 시즌·처음 보는 니케 오차도 모두 줄어듦) */
+  const altB = (V, z) => V.D[z.s].find((x) => canon(x) !== canon(z.x) && [z.n, 0].indexOf((E.get(x) || {}).b) >= 0 && !V.K.some((y) => y.s === z.s && canon(y.x) === canon(x)));
   function smRows(V, SM, SE, used, out, { nm, nj, js, side }) {
     const main = V.main, { D } = V, L = SM.L, seen = new Set();
     L.forEach((e) => { const s = e.s, k = e.k + s + e.x; if (e.f > SE) return;
       if (e.k === 'inv' && e.on === 'lowhp') out.push({ f: e.f, s, i: 6, t: nj(s, e.to[0], '이', '가') + ' 체력이 절반 아래로 내려가 ' + nm(s, e.x) + '의 무적이 5초 동안 켜집니다', G: [[e.x, 'inv'], [e.to[0], null, 1]] });
       else if (e.k === 'nob' && !seen.has(k)) { seen.add(k); if (!L.some((y) => y.k === 'cast' && y.s === s && y.n === e.n && y.f > e.f && y.f < e.f + 700)) out.push({ f: e.f, s: 1 - s, i: 9, t: nj(s, e.x, '이', '가') + ' 쓰러져 ' + e.n + '버스트를 켜지 못합니다', G: [[e.x]] }); }
+      else if (e.k === 'skip' && !seen.has(k)) { seen.add(k); out.push({ f: e.f, s, m: 1, i: 8, t: nj(s, e.x, '이', '가') + ' 기절해서 ' + nj(s, e.by, '이', '가') + ' 대신 ' + e.n + '버스트를 켭니다', G: [[e.x, 'stun'], [e.by]] }); }
       else if (e.k === 'gauge' && !seen.has(k)) { seen.add(k); out.push({ f: e.f, s, i: 4, t: '아군이 쓰러져 ' + nj(s, e.x, '이', '가') + ' 버스트 게이지를 채웁니다', G: [[e.x, 'gauge']] }); }
       else if (e.k === 'rev' && e.to.length) out.push({ f: e.f, s, m: 1, i: 8, t: nj(s, e.x, '이', '가') + ' ' + js(s, e.to, '을', '를') + ' 되살립니다', G: [[e.x, 'rev'], [e.to[0], null, 1]] }); });
     /* 쓰러지는 니케: 같은 편이 40f 안에(뒤로 갈수록 넓게) 잇달아 쓰러지면 한 줄로 */
@@ -3301,7 +3308,7 @@
         else if (sh) { ic = 'share'; P.push(/전체/.test(sh) ? nm(q.s, q.x) + '의 버스트로 아군 모두가 대미지를 나눠 맞습니다' : me + ' 공격력이 높은 아군 2명의 대미지를 나눠 맞습니다'); cut(sh, '나뉩니다'); }
         else if (big(dr, 15)) { ic = 'dr'; P.push(me + (ta ? ' 상대 전체를 도발하고' : '') + ' 아군이 받는 대미지를 ' + pc(dr) + '% 줄입니다'); cut(dr, '줄어듭니다'); }
         else if (get('wind')) { ic = 'wind'; P.push(me + ' 아군이 받는 풍압 대미지를 ' + pc(get('wind')) + '% 줄입니다'); if (nx && (E.get(nx.x) || {}).e === 2) { if (nx.f + 20 < q.f) P.push(foe() + '가 먼저 나와 막지 못합니다'); else cut(get('wind'), '크게 줄어듭니다'); } }
-        else if (st0) { ic = 'stun'; const all = /전체/.test(st0), Z = K.filter((y) => y.s === o && y.f > q.f && y.f <= q.f + 70), im1 = (y) => imm(o, y.x, q.f + 10), z = Z.find((y) => im1(y) === false) || Z.find((y) => im1(y) === null), zi = !z && Z.find((y) => im1(y)); P.push(me + ' 상대 ' + (all ? '전체를 ' : '2명을 무작위로 ') + sec(st0, 1) + '초 기절시킵니다'); const L8 = K.find((y) => y.late === q) || z; if (L8) { P.push(L8.dl ? late(L8) : nj(o, L8.x, '이', '가') + ' 걸리면' + (/무작위/.test(st0) ? '(40%)' : '') + ' ' + L8.n + '버스트가 늦어집니다' + (im1(L8) === null ? '. 무적이 켜져 있으면 걸리지 않습니다' : '')); X2.push(L8.x); im = 8; } else if (zi) P.push(nj(o, zi.x, '은', '는') + ' 무적이 켜져 있어 걸리지 않습니다'); }
+        else if (st0) { ic = 'stun'; const all = /전체/.test(st0), Z = K.filter((y) => y.s === o && y.f > q.f && y.f <= q.f + 70), im1 = (y) => imm(o, y.x, q.f + 10), z = Z.find((y) => im1(y) === false) || Z.find((y) => im1(y) === null), zi = !z && Z.find((y) => im1(y)); P.push(me + ' 상대 ' + (all ? '전체를 ' : '2명을 무작위로 ') + sec(st0, 1) + '초 기절시킵니다'); const L8 = K.find((y) => y.late === q) || z; if (L8) { P.push(L8.dl ? late(L8) : nj(o, L8.x, '이', '가') + ' 걸리면' + (/무작위/.test(st0) ? '(40%)' : '') + ' ' + (altB(V, L8) ? nj(o, altB(V, L8), '이', '가') + ' 대신 ' + L8.n + '버스트를 켭니다' : L8.n + '버스트가 늦어집니다') + (im1(L8) === null ? '. 무적이 켜져 있으면 걸리지 않습니다' : '')); X2.push(L8.x); im = 8; } else if (zi) P.push(nj(o, zi.x, '은', '는') + ' 무적이 켜져 있어 걸리지 않습니다'); }
         else if (rv) { ic = 'rev'; P.push(me + (tagL(q.x, 'rev', /쓰러졌을 때/) ? ' 아군 3명 이상이 쓰러졌으면 모두 되살립니다' : ' 쓰러진 아군을 되살립니다')); if (tagL(q.x, 'stun', /이하일 때/)) P.push(nm(q.s, q.x) + '의 체력이 30% 아래면 상대 전체가 1초 기절합니다'); }
         else if (/적 전체/.test(ta)) { ic = 'taunt'; P.push(me + ' 상대 전체를 도발합니다'); if (t3 && canon(t3.x) !== canon(q.x)) P.push(nm(q.s, t3.x) + ' 대신 공격을 받아 냅니다'); }
         else if (big(hp, 30)) { ic = 'hp'; P.push(me + ' 아군 전체의 최대 체력을 ' + pc(hp) + '% 늘립니다'); }
