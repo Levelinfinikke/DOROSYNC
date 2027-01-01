@@ -5,7 +5,7 @@
    run(A, B, P) → { win 0·1, f 끝난 프레임, L 일어난 일, dead 쓰러진 프레임(편마다 5명), left 남은 체력 비율 } */
 window.DORO_ARENA_SIM = function (X) {
   /* 니케마다의 강함 보정(실제 기록과 견주어 맞춤, tools/arena/sim_fit.js). 육성을 많이 하는 니케일수록 1보다 큼 */
-  const PO = '1012=1.35 1019=1.12 1020=0.74 1021=1.34 1022=1.03 1024=0.96 3004=0.74 3005=0.8 5002=1.35 5005=0.98 5007=1.35 5008=1.35 5009=0.98 5016=1.1 5024=0.82 5027=0.96 5039=1.07 5040=0.74 5041=0.74 5043=0.8 5045=0.85 5046=1.12 5049=0.98 5051=0.85 5054=1.35 5055=0.98 5056=1.03 5065=1.23 5066=1.29 5068=1.33 5074=0.74 5077=1.1 5079=0.74 5081=0.91 5085=0.92 5088=0.98 5089=0.93 5094=0.93 5097=1.35 5099=0.95 5101=0.76 5105=0.76 5109=1.16 5111=0.94 5113=0.85 5124=0.96 5126=1.08 5127=1.16 5129=1.23 5130=0.91 5131=0.81 5132=0.97 5134=0.74 5137=0.74 5138=1.24 5140=0.96 5145=0.85 5147=0.95 5148=1.07 5149=1.02 5151=0.94 5152=1.02 5155=0.87 5156=0.74 5158=0.75 5160=0.85 5161=1.16 5162=0.74 5165=0.95 5167=1.09 5169=1.35 5170=0.74 5173=0.94 5175=0.98 5177=1.35 5178=0.85 5179=0.84 5181=0.98 5182=1.02 5183=1.02 5185=1.03 5186=1.35 5187=0.81 522=0.98';
+  const PO = '1012=1.35 1019=1.12 1020=0.74 1021=1.34 1022=1.03 1024=0.96 3004=0.74 3005=0.8 5002=1.35 5005=0.98 5007=1.35 5008=1.35 5009=0.98 5016=1.1 5024=0.82 5027=0.96 5039=1.07 5040=0.74 5041=0.74 5043=0.8 5045=0.85 5046=1.12 5049=0.98 5051=0.85 5054=1.35 5055=0.98 5056=1.03 5065=1.23 5066=1.29 5068=1.33 5074=0.74 5077=1.1 5079=0.74 5081=0.91 5085=0.92 5088=0.98 5089=0.93 5094=0.93 5097=1.35 5099=0.95 5101=0.76 5105=0.76 5109=1.16 5111=0.94 5113=0.85 5124=0.96 5126=1.08 5127=1.16 5129=1.23 5130=0.91 5131=0.81 5132=0.97 5134=0.74 5137=0.74 5138=1.24 5140=0.96 5145=0.85 5147=0.95 5148=1.07 5149=1.02 5151=0.94 5152=1.02 5155=0.87 5156=0.74 5158=0.75 5160=0.85 5161=1.16 5162=0.74 5165=0.95 5167=1.09 5169=1.35 5170=0.74 5173=0.94 5175=0.98 5177=1.35 5178=0.85 5179=0.84 5181=0.98 5182=1.02 5183=1.02 5185=1.03 5187=0.81 522=0.98';
   const Y = Object.assign({ po: {}, k: 0.608, burst: 1.516, heal: 0.449, hpD: 1.667, hpS: 1.063, atkD: 1.02, atkS: 1.035, fb: 1.478, SG: 0.494, MG: 0.8, SR: 1.016, RL: 1.667, cover: 0.162, up: 1.291, am: 2.85, spl: 0.99, el: 1.629, df: 1.329, AR: 1.257, SMG: 1.596 }, X.tune); /* el = 우월코드(작열→풍압→철갑→전격→수냉→작열)를 때릴 때. 기본 10%에 큐브·옵션을 더한 값으로, 가린 판 0.5374 → 0.5367 · 0.5355 → 0.5347, 다음 시즌 0.5485 → 0.5477, 처음 보는 니케 71.5% → 72.5%(5161) */
   if (!X.tune || !X.tune.po) PO.split(' ').forEach((x) => { const [k, v] = x.split('='); Y.po['c' + k] = +v; });
   const { E, canon, shots, first, tgOf } = X, CL = { 1: [600, 13500, 80], 2: [400, 16500, 120], 3: [500, 15000, 100] }, S = (s) => Math.round(s * 60);
@@ -44,9 +44,9 @@ window.DORO_ARENA_SIM = function (X) {
     }
   }
   /* 스킬 원문(공개 도감)대로 다시 적은 니케. 있으면 arena-data.js 의 fx·pas 대신 씀(보호·방해는 tg 그대로, 앞의 -이름 은 tg 에서 뺄 것, + 는 fx·pas 도 함께 씀)
-     때:대상:효과/초^중첩 · 때 = cast 버스트, stageN 버스트 단계, fc 풀차지, fcnN 풀차지 N번, hitsN 공격 N번, hitnN 맞기 N번, hitpN 맞을 확률, everyN N초, fbinN 풀버스트 동안 N초, @N 은 N프레임 뒤, ?조건(b1 = 다른 1버스트, sN = N단계에서 씀, c095 = 그 니케가 함께, ! 는 반대)
+     때:대상:효과/초^중첩 · 때 = cast 버스트, stageN 버스트 단계, fc 풀차지, fcnN 풀차지 N번, hitsN 공격 N번, hitnN 맞기 N번, hitpN 맞을 확률, everyN N초, fbinN 풀버스트 동안 N초, @N 은 N프레임 뒤, ?조건(b1 = 다른 1버스트, sN = N단계에서 씀, c095 = 그 니케가 함께, bf = nv 로 무기가 바뀐 10초 동안, st = 맞은 적이 기절, ! 는 반대) · ammoN 아군이 쏜 탄 N발마다
      대상 = s 자신, a 아군 전체, acN 클래스, aeN 속성(w = 소총만), aA2·aL2 공격력·체력 순(+ = 자신도), nb 양옆, b3 버스트 3단계 쓴 니케, e* 적 전체, e1·e3 앞, eh 맞은 적, eA1·eH1 공격력·체력 높은 적, er2 무작위, e~5 무작위로 5번
-     효과 = dmg(i = 방어 무시, ! = 큰 공격) atk · atkc(쓴 니케의 공격력 기준) · atkhp(최대 체력의 %만큼 공격력) def dmgup ig(방어 무시 대미지) chg(차지 대미지) exp(폭발 대미지) aoe(적 전체 버스트) one(적 1기 버스트) wide(폭발 범위) gun(무기 변경: 값x횟수x간격) */
+     효과 = dmg(i = 방어 무시, ! = 큰 공격) atk · atkc(쓴 니케의 공격력 기준) · atkhp(최대 체력의 %만큼 공격력) def dmgup ig(방어 무시 대미지) chg(차지 대미지) exp(폭발 대미지) aoe(적 전체 버스트) one(적 1기 버스트) wide(폭발 범위) nv(평타 한 발의 %, 크리티컬 기댓값 포함) gun(무기 변경: 값x횟수x간격) */
   const FIX = {
     c018: 'cast:s:dmgup155.2/10+wide2/10;fb:s:atk115/10',
     c103: '-slash -snipe|start:s:atkhp4.05;stage3:s:dmgup52.14/10;cast:s:atk63.36/10;cast:e*:dmg2953.84!;cast:e1:dmg467',
@@ -76,7 +76,9 @@ window.DORO_ARENA_SIM = function (X) {
     c412: '-inv|start:ae4w1:inv1/2;cast:ae4w1:dmgup94.15/10;cast:a:dmgup20.9/10+aoe64.46/5;fbend:a:hot4.06/5;fc:aL2:heal2.03',
     c381: 'fbend:ac1:hot1.53/10;cast:ac3:atk43.08/10',
     c270: 'cast:e*:amp39.26/10;fbend:a:hot3.68/5',
-    c472: '-snipe|hits1:eh:dmg40;cast:s:dmgup116/10+atk120/10;cast:e1:dmg3000!;fb:s:crit30/10',
+    c472: '-snipe|start:s:nv56;hits1:eh:dmg109;hits1?bf:eh:dmg109;cast:s:dmgup116/10+atk120/10+nv225/10+wide1/10;cast:e1:dmg3000!',
+    c513: '+ammo500:e~10:dmg85',
+    c473: 'fb:s:dmgup27.45/10+atk29.17/10;fb:x472:dmgup27.45/10+atkc29.17/10;fc:e1:dmg220.7;cast:a:atkc34.84/10',
     c280: '+ally:s:atk22.61/30^10',
     c019: '-slash|every4:e~7:dmg125.51;every4:e*:amp5.05/60;cast:s:atk78.4/10+dmgup78.14/10;cast:e*:dmg1346.4!+amp5.05/60;cast:e*:gun14.06x150x4',
     c312: '+hits180:s:hpup13/10^5'
@@ -84,7 +86,7 @@ window.DORO_ARENA_SIM = function (X) {
   function fixOf(str) {
     return str.split(';').map((x) => {
       const [o, t, e] = x.split(':'), m = ONN.exec(o), n = +m[2] || 0, tr = { on: m[1], n: n || 1 }, A = { tr, lim: +m[4] || 0, dly: +m[3] || 0, if: m[6] || '', ifn: !!m[5], to: 'ally', sel: 'all', eff: [] }; if (m[1] === 'hitp') tr.p = n; let q;
-      if (t === 's') A.to = 'self'; else if (t === 'nb') A.sel = 'nb'; else if (t === 'b3') A.sel = 'b3'; else if ((q = /^ac(\d)$/.exec(t))) A.cls = +q[1]; else if ((q = /^ae(\d)(w?)(\d?)$/.exec(t))) { A.el = +q[1]; if (q[2]) A.w = 'AR'; if (q[3]) { A.sel = 'pick'; A.n = +q[3]; A.by = 'first'; } } else if ((q = /^a([AL])(\d)(\+?)$/.exec(t))) { A.sel = 'pick'; A.n = +q[2]; A.by = q[1] === 'A' ? 'atk' : 'lowhp'; A.me = !!q[3]; }
+      if (t === 's') A.to = 'self'; else if (t[0] === 'x') A.id = 'c' + t.slice(1); else if (t === 'nb') A.sel = 'nb'; else if (t === 'b3') A.sel = 'b3'; else if ((q = /^ac(\d)$/.exec(t))) A.cls = +q[1]; else if ((q = /^ae(\d)(w?)(\d?)$/.exec(t))) { A.el = +q[1]; if (q[2]) A.w = 'AR'; if (q[3]) { A.sel = 'pick'; A.n = +q[3]; A.by = 'first'; } } else if ((q = /^a([AL])(\d)(\+?)$/.exec(t))) { A.sel = 'pick'; A.n = +q[2]; A.by = q[1] === 'A' ? 'atk' : 'lowhp'; A.me = !!q[3]; }
       else if (t[0] === 'e') { A.to = 'enemy'; if (t === 'e*') A.sel = 'all'; else if (t === 'eh') A.sel = 'hit'; else if ((q = /^e~(\d+)$/.exec(t))) { A.sel = 'spread'; A.n = +q[1]; } else if ((q = /^er(\d)$/.exec(t))) { A.sel = 'random'; A.n = +q[1]; } else if ((q = /^e([AH])(\d)$/.exec(t))) { A.sel = 'pick'; A.n = +q[2]; A.by = q[1] === 'A' ? 'atk' : 'hp'; } else { A.sel = 'front'; A.n = +t.slice(1); } }
       A.eff = e.split('+').map((y) => { const z = /^([a-zA-Z]+)(-?[\d.]+)(?:x(\d+)x(\d+))?(i?)(!?)(?:\/([\d.]+))?(?:\^(\d+))?$/.exec(y); if (!z) throw new Error('스킬 글자 오류 ' + x); const r = { k: z[1], v: +z[2], s: +z[7] || 999 }; if (z[1] === 'hot' || z[1] === 'dot') r.s = +z[7] || 5; if (z[3]) { r.n = +z[3]; r.g = +z[4]; } if (z[5]) r.ig = true; if (z[6]) r.big = A.sel === 'all' ? 'slash' : 'snipe'; if (z[8]) r.st = +z[8]; if (r.k === 'drE') { r.k = 'dr'; r.el = 4; } return r; }); return A;
     });
@@ -132,22 +134,22 @@ window.DORO_ARENA_SIM = function (X) {
     }
     /* 누가 공격력이 높은지·체력이 낮은지는 보정값을 빼고 봄 */
     const byAtk = (s) => al(s).slice().sort((a, b) => (atkOf(b, f) / b.po * (b === main[b.s] ? 1.05 : 1)) - (atkOf(a, f) / a.po * (a === main[a.s] ? 1.05 : 1)) || a.i - b.i), low1 = (u) => u.max / u.po - (u.max - u.hp);
-    const met = (u, a) => { const k = a.if; let r; if (k === 'b1') r = one[u.s] - (u.n.b === 1 ? 1 : 0) > 0; else if (k[0] === 's') r = u.cb === +k[1]; else r = U[u.s].some((y) => !y.dead && y.id.replace('treasure', '') === k); return r !== a.ifn; };
+    const met = (u, a, hit) => { const k = a.if; let r; if (k === 'bf') r = u.B.some((b) => b.k === 'nv' && b.f > f && b.f - f <= 600); else if (k === 'st') r = !!hit && hit.stun > f; else if (k === 'b1') r = one[u.s] - (u.n.b === 1 ? 1 : 0) > 0; else if (k[0] === 's') r = u.cb === +k[1]; else r = U[u.s].some((y) => !y.dead && y.id.replace('treasure', '') === k); return r !== a.ifn; };
     function pick(u, a, hit) {
       if (a.sel === 'nb') return al(u.s).filter((y) => Math.abs(y.i - u.i) < 2); if (a.sel === 'b3') { const y = main[u.s]; return y && !y.dead ? [y] : []; } if (a.sel === 'spread') { const C = al(1 - u.s), O = []; for (let i = 0; i < a.n && C.length; i++) O.push(C[Math.floor(rnd() * C.length)]); return O; }
       if (a.to === 'self') return u.dead ? [] : [u]; if (a.to === 'ally' && a.sel === 'revive') return U[u.s].filter((y) => y.dead && y !== u && (!a.cls || y.c === a.cls)).sort((x, y) => (x.c !== 1) - (y.c !== 1)).slice(0, a.n || 1);
-      const s = a.to === 'enemy' ? 1 - u.s : u.s; let C = al(s); if (a.cls && !(a.to === 'enemy' && !C.some((y) => y.c === a.cls))) C = C.filter((y) => y.c === a.cls); if (a.el) C = C.filter((y) => y.n.e === a.el); if (a.w) C = C.filter((y) => y.n.w === a.w);
+      const s = a.to === 'enemy' ? 1 - u.s : u.s; let C = al(s); if (a.id) C = C.filter((y) => y.id === a.id); if (a.cls && !(a.to === 'enemy' && !C.some((y) => y.c === a.cls))) C = C.filter((y) => y.c === a.cls); if (a.el) C = C.filter((y) => y.n.e === a.el); if (a.w) C = C.filter((y) => y.n.w === a.w);
       if (a.sel === 'all') return C; if (a.sel === 'hit') return hit && !hit.dead ? [hit] : []; if (a.sel === 'range') a = Object.assign({}, a, { sel: 'front', n: 3 }); const n = a.n || 1;
       if (a.to === 'enemy') { if (n === 1 || a.sel === 'front') { const t = u.tf > f && u.ty && !u.ty.dead ? u.ty : null; if (t) return n === 1 ? [t] : [t].concat(C.filter((y) => y !== t && Math.abs(y.i - t.i) < 2)).slice(0, n); } const V = C.filter((y) => y.hide <= f); if (V.length) C = V; if (a.sel === 'front') return u.nk === 'SR' ? C.slice(-n) : C.slice(0, n); if (a.sel === 'random') { const Z = C.slice(), O = []; while (O.length < n && Z.length) O.push(Z.splice(Math.floor(rnd() * Z.length), 1)[0]); return O; } }
       if (a.by === 'atk') { const O = byAtk(s); if (a.me) return [u].concat(O.filter((y) => y !== u).slice(0, n)); return O.filter((y) => C.indexOf(y) >= 0).slice(0, n); } if (a.by === 'lowhp') { const Z = C.filter((y) => y !== u || a.to !== 'ally'); return (Z.length ? Z : C).slice().sort((x, y) => low1(x) - low1(y)).slice(0, n); } if (a.by === 'def' || a.by === 'hp') return C.slice().sort((x, y) => y.hp - x.hp).slice(0, n); return C.slice(0, n);
     }
     function act(u, a, hit, only, now) {
-      if (a.if && !met(u, a)) return; if (a.dly && !now) { later(f + a.dly, () => u.dead || act(u, a, hit, only, 1)); return; }
+      if (a.if && !met(u, a, hit)) return; if (a.dly && !now) { later(f + a.dly, () => u.dead || act(u, a, hit, only, 1)); return; }
       const c = u.use.get(a) || 0; if (a.lim && c >= a.lim) return; if (a.cd) { if ((u.next.get(a) || 0) > f) return; u.next.set(a, f + S(a.cd)); } if (a.need && u.hp / u.max > a.need) return; const T = only && a.to !== 'self' ? [only] : pick(u, a, hit); if (!T.length) return; if (a.lim || a.tr.on === 'lowhp') u.use.set(a, c + 1);
       a.eff.forEach((e) => { const t = f + S(e.s || 0), who = { to: T.map((y) => y.id) }; switch (e.k) {
         case 'dmg': { const at = atkOf(u, f), big = e.big || (a.tr.on === 'cast' ? 'hit' : ''); if (big && a.tr.on === 'cast') log(f, 'hit', u.s, u.id, Object.assign({ v: e.v, big }, who)); const x = a.tr.on !== 'cast' ? 0 : a.sel === 'all' ? sum(u, 'aoe', f) : a.n === 1 || a.sel === 'pick' ? sum(u, 'one', f) : 0; T.forEach((y) => hurt(u, y, at * e.v / 100 * (1 + x / 100) * (a.tr.on === 'fc' ? u.wv.c : a.tr.on === 'cast' ? Y.burst : 1), big, e.ig)); break; }
         case 'gun': for (let j = 0; j < e.n; j++) later(f + 12 + (j + 1) * e.g, () => { if (u.dead || u.stun > f) return; const v = atkOf(u, f) * e.v / 100 * (o3(u.s) ? 1 + Y.fb : 1); pick(u, a).forEach((y) => hurt(u, y, v, '', e.ig)); }); break;
-        case 'def': case 'ig': case 'chg': case 'exp': case 'aoe': case 'one': case 'wide': T.forEach((y) => { if (e.v < 0 && y.imm > f) return; buff(y, e.k, e.v, t, e); }); break;
+        case 'nv': case 'def': case 'ig': case 'chg': case 'exp': case 'aoe': case 'one': case 'wide': T.forEach((y) => { if (e.v < 0 && y.imm > f) return; buff(y, e.k, e.v, t, e); }); break;
         case 'atkc': T.forEach((y) => buff(y, 'atk', e.v * u.atk / y.atk, t, e)); break;
         case 'atkhp': T.forEach((y) => buff(y, 'atk', u.max * e.v / y.atk, t, e)); break;
         case 'deflost': u.lost = e.v; break;
@@ -180,7 +182,7 @@ window.DORO_ARENA_SIM = function (X) {
     function fireT(u, on, hit) { const T = u.T[on]; if (T) for (const a of T) act(u, a, hit); }
     /* 버스트: 첫 바퀴는 burstTime 의 순서 그대로. 쓰러졌거나 기절하면 밀리거나 같은 단계의 다른 니케가 씀 */
     const bst = [0, 1].map((s) => ({ q: R[s].cast.map((c) => ({ b: c.b, f: c.f, id: c.id })), j: 0, full: R[s].full, on: 0 })), main = [0, 1].map((s) => { const c = R[s].cast.find((x) => x.b === 3); return c ? U[s].find((u) => u.id === c.id || canon(u.id) === canon(c.id)) : null; });
-    const can = (s, b, g) => { const L = al(s).filter((u) => (u.n.b === b || u.n.b === 0) && u.rdy <= f && !g.has(u)); return L.find((u) => u.stun <= f) || L[0]; }, late = [0, 0]; /* 기절한 니케는 건너뛰고 같은 단계의 다음 니케가 켬 */
+    const can = (s, b, g) => { const L = al(s).filter((u) => (u.n.b === b || u.n.b === 0) && u.rdy <= f && !g.has(u)); return L.find((u) => u.stun <= f) || L[0]; }, late = [0, 0], AM = [0, 0]; /* 기절한 니케는 건너뛰고 같은 단계의 다음 니케가 켬 */
     function burst(s) {
       const o = bst[s]; if (o.on && o.on <= f) { o.on = 0; al(s).forEach((u) => fireT(u, 'fbend')); } const c = o.q[o.j]; if (!c || f < c.f + late[s]) return; if (!o.j) o.g = new Set(); let u = c.id && U[s].find((y) => y.id === c.id || canon(y.id) === canon(c.id)); if (!u || u.dead || u.rdy > f) { const alt = can(s, c.b, o.g); if (!alt) { if (u && c.id) { if (!o.no) { o.no = 1; log(f, 'nob', s, u.id, { n: c.b }); } } late[s] += 6; if (late[s] > 1200) o.j = 99; return; } u = alt; }
       if (u.stun > f) { const alt = can(s, c.b, o.g); if (alt && alt.stun <= f) { log(f, 'skip', s, u.id, { n: c.b, by: alt.id }); u = alt; } }
@@ -195,11 +197,11 @@ window.DORO_ARENA_SIM = function (X) {
       for (let e = 0; e < 2; e++) { const s = e ^ (f & 1); burst(s); for (const u of U[s]) {
         if (u.dead) continue; if (u.B.length && f % 6 === 0) { let x = 0; for (const b of u.B) if (b.f <= f) { x = 1; if (b.k === 'hp') { u.max -= b.g; u.hp = Math.min(u.hp, u.max); } } if (x) u.B = u.B.filter((b) => b.f > f); }
         if (u.T.fbin && f % 60 === 0 && o3(u.s)) u.T.fbin.forEach((a) => { if (f % S(a.tr.n) === 0) act(u, a); }); if (u.T.every && f % 60 === 0) u.T.every.forEach((a) => { if (f % S(a.tr.n) === 0 || (a.tr.first && f === 60)) act(u, a); });
-        const q = u.F[u.p]; if (!q || q[0] + (u.off || 0) > f) continue; if (u.stun > f) { u.off = (u.off || 0) + u.stun - f; continue; } u.p++; const w = WP[u.nk] || WP.AR, C = al(1 - s); if (!C.length) break; const T = q[1]; let H = [], v = u.wv.v * q[3]; const ta = u.tf > f && u.ty && !u.ty.dead ? u.ty : null;
+        const q = u.F[u.p]; if (!q || q[0] + (u.off || 0) > f) continue; if (u.stun > f) { u.off = (u.off || 0) + u.stun - f; continue; } u.p++; const w = WP[u.nk] || WP.AR, C = al(1 - s); if (!C.length) break; const T = q[1]; let H = [], v = u.wv.v * q[3]; if (u.T.nv === undefined) u.T.nv = (u.T.start || []).some((a) => a.eff.some((e) => e.k === 'nv')); if (u.T.nv) u.B.forEach((b) => { if (b.k === 'nv' && b.f > f) v = Math.max(v, b.v * q[3]); }); const ta = u.tf > f && u.ty && !u.ty.dead ? u.ty : null;
         for (let i = 0; i < 5; i++) if (T[i]) { let y = i === 4 ? C[C.length - 1] : i === 0 ? C[0] : i === 1 ? C[1] : C.find((z) => z.i === i) || C[0]; if (!y) continue; if (ta) y = H.length ? C.find((z) => Math.abs(z.i - ta.i) === 1 && H.indexOf(z) < 0) : ta; if (y) H.push(y); }
-        const wd = u.nk === 'RL' ? sum(u, 'wide', f) : 0; if (wd) { if (wd > 1.9 * Y.up) H = C.slice(); else if (H.length) C.forEach((y) => { if (H.indexOf(y) < 0 && H.some((z) => Math.abs(z.i - y.i) === 1) && H.length < 4) H.push(y); }); }
+        const wd = u.nk === 'RL' || u.T.nv ? sum(u, 'wide', f) : 0; if (wd) { if (wd > 1.9 * Y.up) H = C.slice(); else if (H.length) C.forEach((y) => { if (H.indexOf(y) < 0 && H.some((z) => Math.abs(z.i - y.i) === 1) && H.length < 4) H.push(y); }); }
         const full = o3(s), at = atkOf(u, f) * v / 100 * (full ? 1 + Y.fb : 1) * (Y[u.nk] || 1) * (FULL[u.nk] ? 1 + sum(u, 'chg', f) / 250 : 1) * (u.nk === 'RL' ? 1 + sum(u, 'exp', f) / (100 + sum(u, 'dmgup', f)) : 1); H.forEach((y, j) => hurt(u, y, j ? at * Y.spl : at, '', 0, q[3])); const h = H.find((y) => !y.dead) || H[0], n0 = u.sn; u.sn += q[3];
-        const Z = u.T; if (FULL[u.nk]) { if (Z.fc) for (const a of Z.fc) (a.sel === 'hit' ? H : [h]).forEach((y) => act(u, a, y)); if (Z.fcn) for (const a of Z.fcn) if (u.sn % (a.tr.n || 1) === 0) act(u, a, h); } if (Z.hits) for (const a of Z.hits) for (let c = Math.floor(u.sn / a.tr.n) - Math.floor(n0 / a.tr.n); c > 0; c--) act(u, a, h); if (Z.fbon && full) for (const a of Z.fbon) for (let c = 0; c < q[3]; c++) act(u, a, h); if (q[2] && Z.last) for (const a of Z.last) act(u, a, h);
+        AM[s] += q[3]; al(s).forEach((y) => { if (y.T.ammo) y.T.ammo.forEach((a) => { if (Math.floor(AM[s] / a.tr.n) > Math.floor((AM[s] - q[3]) / a.tr.n)) act(y, a); }); }); const Z = u.T; if (FULL[u.nk]) { if (Z.fc) for (const a of Z.fc) (a.sel === 'hit' ? H : [h]).forEach((y) => act(u, a, y)); if (Z.fcn) for (const a of Z.fcn) if (u.sn % (a.tr.n || 1) === 0) act(u, a, h); } if (Z.hits) for (const a of Z.hits) for (let c = Math.floor(u.sn / a.tr.n) - Math.floor(n0 / a.tr.n); c > 0; c--) act(u, a, h); if (Z.fbon && full) for (const a of Z.fbon) for (let c = 0; c < q[3]; c++) act(u, a, h); if (q[2] && Z.last) for (const a of Z.last) act(u, a, h);
       } }
       const a0 = U[0].some((u) => !u.dead), b0 = U[1].some((u) => !u.dead); if (!a0 || !b0) { fin = a0 ? 0 : 1; break; }
     }
