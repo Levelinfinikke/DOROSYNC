@@ -15,7 +15,7 @@ if (!isMainThread) {
   (async () => {
     for (let i = 0; i < NW; i++) W.push(new Worker(__filename, { workerData: i })); await Promise.all(W.map((w) => new Promise((r) => w.once('message', r))));
     if (process.argv[2] === 'po') { const b = await run({ po: {} }); for (const k of [0, 1]) { const po = await fit((x) => x[4] === k), te = (x) => x[4] !== k; console.log('배우지 않은 쪽', say(score(b.filter(te))), '→', say(score((await run({ po })).filter(te)))); } const po = await fit(() => true); console.log(Object.entries(po).filter((x) => Math.abs(x[1] - 1) >= 0.03).sort().map(([k, v]) => k.slice(1) + '=' + +v.toFixed(2)).join(' ')); process.exit(); }
-    const D = { k: 0.69, burst: 1.6, heal: 0.5, hpD: 1.45, hpS: 0.97, atkD: 1.02, atkS: 0.93, fb: 1.16, SG: 0.65, MG: 1.02, SR: 1, RL: 1.42, cover: 0.23, up: 1.48, am: 1.32, spl: 1, el: 1.25 }, KS = Object.keys(D), LIM = (+process.argv[2] || 60) * 1000; let t = {}, s = score(await run(t)); console.log('지금', say(s));
+    const D = { k: 0.608, burst: 1.516, heal: 0.449, hpD: 1.667, hpS: 1.063, atkD: 1.02, atkS: 1.035, fb: 1.478, SG: 0.494, MG: 0.8, SR: 1.016, RL: 1.667, cover: 0.162, up: 1.291, am: 2.85, spl: 0.99, el: 1.629, df: 1.329, AR: 1.257, SMG: 1.596 }, KS = Object.keys(D), LIM = (+process.argv[2] || 60) * 1000; let t = {}, s = score(await run(t)); console.log('지금', say(s));
     while (Date.now() - t0 < LIM) { const q = Object.assign({}, t); for (let i = Math.random() < 0.5 ? 1 : 2; i > 0; i--) { const k = KS[Math.floor(Math.random() * KS.length)]; q[k] = +((q[k] || D[k]) * Math.exp(Math.random() - 0.5)).toFixed(3); } const z = score(await run(q)); if (z[0] < s[0]) { s = z; t = q; console.log(say(s), JSON.stringify(t)); } } process.exit();
   })();
 }
