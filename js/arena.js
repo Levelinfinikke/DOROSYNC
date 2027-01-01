@@ -320,6 +320,7 @@
     '#tab-arena .lg-tb2 .lg-th .nm{display:flex;flex-direction:row;align-items:center;gap:2px}#tab-arena .lg-th button:is(.vt,.fb){flex:none;min-height:36px;margin:0;border:0;background:none;box-shadow:none;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}#tab-arena .lg-th .vt{padding:0 7px;border-radius:8px;font:inherit;font-size:14px;font-weight:600}#tab-arena .lg-th .vt:first-child{margin-left:-7px}#tab-arena .lg-th .vt:hover{color:var(--ink)}#tab-arena .lg-th .vt[aria-pressed=true]{color:var(--ink);font-weight:800}#tab-arena .lg-th .fb{display:grid;place-items:center;width:36px;padding:0;border-radius:50%}#tab-arena .lg-th .fb svg{width:17px;height:17px}#tab-arena .lg-th .fb:is(:hover,[aria-expanded=true]){color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}#tab-arena .lg-th .fb.has{color:var(--accent-text)}' +
     '#tab-arena .lg-tf .lg-tg{height:32px;margin:0;padding:0 11px 0 9px;gap:5px;border:0;box-shadow:none;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer}#tab-arena .lg-tf .lg-tg.ty{padding:0 11px}#tab-arena .lg-tf .lg-tg svg{width:14px;height:14px;opacity:.75}#tab-arena .lg-tf .lg-tg.on{background:var(--accent-soft);color:var(--accent-text)}#tab-arena .lg-tf .lg-tg:disabled{opacity:.3;cursor:default}#tab-arena .lg-tf{display:grid;gap:14px;margin:0;padding:14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent)}#tab-arena .lg-tf.c{padding:9px 14px}#tab-arena .lg-tf>div{display:flex;flex-wrap:wrap;gap:7px}#tab-arena .lg-tf .sg{gap:8px 18px}#tab-arena .lg-tf .sg .ar-seg{margin:0;gap:2px;padding:3px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}#tab-arena .lg-tf .sg button{min-height:32px;margin:0;padding:0 14px;border:0;background:none;box-shadow:none;color:var(--muted)}#tab-arena .lg-tf .sg button.on{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-weight:700}#tab-arena .lg-tf .ft{justify-content:space-between}#tab-arena .lg-tf .ft .x:only-child{margin-left:auto}#tab-arena .lg-tt.x::before{display:none!important}' +
     '@media(max-width:400px){#tab-arena .lg-pops.df .lg-pp:has(>.lg-pst){--cw:min(44px,calc((100vw - 176px)/5))}#tab-arena #lg-decks.multi{--sl:min(46px,calc((100vw - 150px)/5))}}@media(max-width:760px){#tab-arena #lg-decks .lg-gs .lg-gb{--cw:25px;padding:5px 6px;gap:2px}}@media(max-width:360px){#tab-arena .lg-hh h2>small{display:block;margin:2px 0 0}}' +
+    '#tab-arena #lg-rt>.lg-sec{margin-top:22px}#tab-arena .lg-2s #lg-rt>.lg-sec{margin-top:0}',
     '#tab-arena button.lg-rf{flex:none;display:grid;place-items:center;width:38px;height:38px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}#tab-arena .lg-rf:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}#tab-arena .lg-rf svg{width:19px;height:19px}#tab-arena .lg-rf.sp svg{animation:lgRf .7s linear infinite}@keyframes lgRf{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#tab-arena .lg-rf.sp svg{animation:none;opacity:.5}}@media(max-width:360px){#tab-arena .lg-hs:has(.lg-rf){gap:4px}#tab-arena .lg-hs .lg-pgn button{width:32px}#tab-arena .lg-hs:has(.lg-rf) .lg-set{padding:0 11px}}' +
     '@media(max-width:760px){#tab-arena .lg-dv .r>.f{order:-1}#tab-arena .lg-dv .r>.m{order:1}#tab-arena .lg-dv .wl{grid-template-columns:auto;gap:5px;padding:0 24px}#tab-arena .lg-dv .wl img{height:13px}#tab-arena .lg-dv .wl b{width:30px;height:30px;font-size:12px}#tab-arena .lg-dv .wl img:last-child{order:-1}#tab-arena .lg-dv .wl img:first-child{order:1}#tab-arena .lg-dv .dsk.cur{display:flex;flex-direction:column}#tab-arena .lg-askr.f{order:-1}}' +
     '#lg-fx{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}#lg-fx>:is(.ar-pk,.pk){position:absolute;margin:0;transform-origin:0 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}#lg-res.fxin :is(.lg-cd,.lg-pp){animation:lg-in .36s .34s cubic-bezier(.22,1,.36,1) both}#lg-res.fxin .lg-cw:nth-child(2)>.lg-cd{animation-delay:.41s}#lg-res.fxin .lg-cw:nth-child(3)>.lg-cd{animation-delay:.48s}#tab-arena .lg-bk{border-radius:8px;animation:lg-bk 1.2s ease-out}@keyframes lg-bk{0%,35%{box-shadow:0 0 0 3px var(--accent)}to{box-shadow:0 0 0 3px transparent}}@media(prefers-reduced-motion:reduce){#tab-arena .lg-dv .fx *,#tab-arena .lg-dv .fx>.bx,#lg-res.fxin *,#tab-arena .lg-bk{animation:none!important}}',
@@ -1721,7 +1722,7 @@
       clearTimeout(logT); $('#lg-res').style.opacity = '.4'; logT = setTimeout(renderLog, D.length && D.every((d) => d.length === 5) ? 300 : 800);
     });
     let SW = null; el.addEventListener('touchstart', (e) => { const b = e.touches.length === 1 && e.target.closest && e.target.closest('[data-swp]'); SW = b ? [b.dataset.swp, e.touches[0].clientX, e.touches[0].clientY, Date.now()] : null; }, { passive: true });
-    el.addEventListener('touchend', (e) => { const s = SW, p = e.changedTouches[0]; SW = null; if (!s || !p) return; const x = p.clientX - s[1], y = p.clientY - s[2]; if (Math.abs(x) < 56 || Math.abs(y) > Math.abs(x) * 0.5 || Date.now() - s[3] > 700) return; const b = document.querySelector('#lg-d' + s[0] + ' :is([data-dfp],[data-dvi]):' + (x < 0 ? 'last' : 'first') + '-of-type'); if (b) b.click(); }, { passive: true });
+    el.addEventListener('touchend', (e) => { const s = SW, p = e.changedTouches[0]; SW = null; if (!s || !p) return; const x = p.clientX - s[1], y = p.clientY - s[2]; if (Math.abs(x) < 56 || Math.abs(y) > Math.abs(x) * 0.5 || Date.now() - s[3] > 700) return; const b = document.querySelector('#lg-d' + s[0] + ' :is([data-rtp],[data-dfp],[data-dvi]):' + (x < 0 ? 'last' : 'first') + '-of-type'); if (b) b.click(); }, { passive: true });
     q.addEventListener('change', () => rcAdd(q.value));
     const sgf = () => { const a = document.activeElement, on = a === q || (SGF && !!a && !!a.closest('#lg-sg')); if (on === SGF) return; SGF = on; if (!q.value.trim()) kwPills(); };
     q.addEventListener('focus', sgf); q.addEventListener('blur', () => setTimeout(sgf)); $('#lg-sg').addEventListener('focusout', () => setTimeout(sgf)); $('#lg-sg').addEventListener('mousedown', (e) => e.preventDefault()); /* 목록을 누르는 동안 사라지지 않게 */
@@ -2065,7 +2066,7 @@
   function planFor(RS, need) {
     const idx = RS.map((L, k) => k).filter((k) => RS[k].length), N = Math.min(need || RS.length, idx.length); if (!N) return null;
     const ids = new Map(), id = (t) => { const c = canon(t); let i = ids.get(c); if (i === undefined) ids.set(c, i = ids.size); return i; };
-    const C = idx.map((k) => ({ k, L: RS[k].map((x) => ({ x, c: x.deck.map(id), v: 1e6 - 1e3 * x.no.length + Math.log(x.p) })).sort((a, b) => b.v - a.v) })).sort((a, b) => a.L.length - b.L.length);
+    const C = idx.map((k) => ({ k, L: RS[k].map((x) => ({ x, c: x.deck.map(id), v: (x.pin ? 1e8 : 1e6) - 1e3 * x.no.length + Math.log(x.p) })).sort((a, b) => b.v - a.v) })).sort((a, b) => a.L.length - b.L.length);
     const used = new Uint8Array(ids.size), free = (o) => !o.c.some((i) => used[i]), mark = (o, v) => o.c.forEach((i) => { used[i] = v; }), pick = [];
     const top = (U, m) => U.slice().sort((a, b) => b - a).slice(0, m).reduce((a, v) => a + v, 0); let best = null, bv = -1, left = 30000; /* left: 오래 걸리지 않게 */
     const go = (i, v, n) => {
@@ -2103,6 +2104,18 @@
   /* '상대 1·2·3' 버튼(2026-12-31 사용자): 켜고 끔. 모든 상대에게 낼 덱이 있으면 자유롭게 켜고(모두 켜면 자동), 아니면 먼저 고른 상대부터 빠짐. 튜토리얼도 이 규칙을 그대로 씀 */
   const fgTap = (go, k, all, mj, n) => { const L = go.slice(), i = L.indexOf(k); if (i >= 0) { if (L.length > 1) L.splice(i, 1); return L; } if (!all) while (L.length >= mj) L.shift(); L.push(k); return L.length >= n ? null : L; };
   const fgPlan = (RS, sel, mj) => { const R = sel ? RS.map((x, k) => (sel.includes(k) ? x : [])) : RS, n = sel ? sel.length : RS.length; return (n > mj || !sel ? planMaj(R, mj) : null) || planFor(R, sel ? n : mj) || []; };
+  /* 상대마다 고른 덱(2027-01-01 유저 피드백: 1번 덱에 쓴 니케를 뺀 2·3번 덱 추천). 고른 덱은 그대로 두고, 그 니케가 없는 덱으로 나머지 상대의 덱을 다시 짬.
+     PN: 상대 덱 → 고른 덱, 상대를 더하거나 빼도 남음. PNX = 지금 화면의 { RS: 상대별 후보, at: 상대별로 보이는 덱 } */
+  const PN = new Map(); let PNX = { RS: [], at: {} };
+  const pnOf = (QS, RS) => { const P = {}; if (PN.size && QS.filter((Q) => Q.length).length > 1) QS.forEach((Q, k) => { const d = Q.length && PN.get(setKey(Q)), x = d && RS[k].find((y) => setKey(y.deck) === setKey(d)); if (x) P[k] = Object.assign({}, x, { no: [], pin: x }); }); return P; };
+  const pnLs = (L, k, P) => { const U = new Set([].concat(...Object.keys(P).filter((j) => +j !== k).map((j) => P[j].deck.map(canon)))); return U.size ? L.filter((x) => !x.deck.some((y) => U.has(canon(y)))) : L; }; /* 다른 상대에게 고른 덱의 니케가 없는 후보만 */
+  function pnSet(k, deck) { const c = deck.map(canon); PN.forEach((d, q) => { if (d.some((x) => c.indexOf(canon(x)) >= 0)) PN.delete(q); }); PN.set(setKey(logQuery(k)), deck); }
+  function pnGo(m, k, deck) {
+    const was = [...PN], L0 = FG.L, F0 = FG.k, q = setKey(logQuery(k)); if (m === 'u') PN.delete(q); else if (m === 'p') pnSet(k, deck);
+    else { const P = {}; st.lqs.forEach((_, j) => { const d = PN.get(setKey(logQuery(j))); if (d && j !== k) P[j] = { deck: d }; }); const L = pnLs(PNX.RS[k] || [], k, P), i = PN.has(q) ? L.findIndex((x) => setKey(x.deck) === setKey(deck)) : -1, n = L.length, N = L[(i + 1) % n], x = N && setKey(N.deck) === setKey(deck) ? L[(i + 2) % n] : N; if (!x || setKey(x.deck) === setKey(deck)) { snack('이 상대에게 낼 다른 덱이 없습니다'); return; } pnSet(k, x.deck); }
+    const now = PNX.at[k]; renderLog(); inAn('#lg-res .lg-pg .lg-cw'); const e = $('#lg-res .lg-plan'); if (e && e.getBoundingClientRect().top < 56) e.scrollIntoView({ block: 'start', behavior: fxOn() ? 'smooth' : 'auto' });
+    if (m !== 'u' && now !== PNX.at[k]) snack('상대 ' + (k + 1) + '의 덱을 바꿨습니다', () => { PN.clear(); was.forEach(([a, b]) => PN.set(a, b)); if (FG.k === F0) FG.L = L0; renderLog(); });
+  }
   const majority = (n) => Math.floor(n / 2) + 1; /* 3덱 중 2 · 5덱 중 3 */
   let ALTR = () => '', ALTO = false; /* '상대별 다른 후보' 펼침 */
   const popular = (n) => [...deckStats().dk.values()].filter((c) => c.n >= 3).sort((a, b) => (b.hz + 2 * b.r) - (a.hz + 2 * a.r) || b.w - a.w).slice(0, n || 6); /* 지금 핫한 덱: 많이 나온 덱, 최근 7일 기록은 3배로 침, 옛 시즌은 조금 낮춤(csW) */
@@ -2238,6 +2251,43 @@
     const go = () => { if (DS !== D0) { RFJ = 0; return; } const a = performance.now(); let r = null; while (performance.now() - a < 12 && !(r = g.next()).done); if (!r || !r.done) setTimeout(go, 0); else setTimeout(() => end(r.value), Math.max(0, 260 - (performance.now() - t0))); }; setTimeout(go, 0); sharedLoad();
   }
   const dfDraw = (n) => { const e = $('#lg-d' + n); if (e) e.outerHTML = dfH(n); };
+  /* ---------- 남은 덱 추천(2027-01-01 유저 피드백: 1번 덱에 쓴 니케를 뺀 2·3번 덱 추천) ----------
+     내 방덱을 일부만 넣었을 때, 넣은 덱은 그대로 두고 나머지 자리의 덱을 과반을 막을 확률이 높은 순으로. 이미 쓴 니케는 나오지 않음.
+     니케가 몇 명만 든 덱은 그 니케가 모두 든 덱 중에서 고름(기록에 없으면 그 덱은 비워 두고 나머지만). 후보·점수·안 키운 니케를 바꾸는 방법은 아레나별 추천과 같음 */
+  const RT = { k: '', D: null, L: null, i: 0, t: 0 }, rtOn = () => { const M = dvMine(); return M.some((a) => a.some(Boolean)) && !M.every(dvFull); }, rtKey = () => JSON.stringify([dvS().n, dvMine()]);
+  function* rtG(n, M) {
+    const f = dsF(n), cs = (a) => a.filter(Boolean).map(canon), used = new Set([].concat(...M.map(cs))), fix = [], part = [], blank = []; M.forEach((a, i) => (dvFull(a) ? fix : a.some(Boolean) ? part : blank).push(i)); for (const c of f.L) { f.v(c); yield; }
+    const FP = fix.map((i) => f.v(dkRow(M[i]))), some = !!(owned() || exSet().size), nl = (c, own) => lacks(c.deck, true).filter((x) => own.indexOf(canon(x)) < 0).length, it = (c, own) => { const no = nl(c, own); return [c, c.deck.map(canon), f.v(c) * Math.pow(0.1, no) - 0.1 * faded(c.deck), no]; };
+    const pool = function* (own) { /* 이 자리에 넣을 수 있는 덱 [덱, 니케 번호들, 점수, 안 키운 니케 수] */
+      const P = f.L.filter((c) => { const k = c.deck.map(canon); return own.every((x) => k.indexOf(x) >= 0) && !k.some((x) => used.has(x) && own.indexOf(x) < 0); }).sort((a, b) => f.v(b) - f.v(a)), O = P.map((c) => it(c, own)), K = new Set(P.map((c) => c.k)); yield;
+      if (some) { let left = 40; for (const c of P) { const q = nl(c, own); if (!q || q > 3) continue; if (!left--) break; for (const o of (yield* dfFill(f, c, used, 2)).slice(0, 2)) { const y = it(o, own); if (!K.has(o.k) && own.every((x) => y[1].indexOf(x) >= 0) && y[3] < q) { K.add(o.k); O.push(y); } } } }
+      return O.sort((a, b) => b[2] - a[2]);
+    };
+    const rt = (L) => dvMaj(FP.concat(L.map((c) => f.v(c) * Math.pow(0.1, nl(c, c.own || [])))), n) - 0.1 * L.reduce((a, c) => a + faded(c.deck), 0);
+    let B = [{ L: [], at: [], u: new Set(), s: 0 }]; for (const p of part) { const own = cs(M[p]), C = (yield* pool(own)).slice(0, 30), X = []; B.forEach((b) => C.forEach(([c, k, v]) => { if (!k.some((x) => b.u.has(x))) X.push({ L: b.L.concat(Object.assign({}, c, { own })), at: b.at.concat(p), u: new Set([...b.u, ...k]), s: b.s + v }); })); if (X.length) B = X.sort((a, b) => b.s - a.s).slice(0, 12); yield; }
+    const C0 = blank.length ? yield* pool([]) : [], G = [], U = new Map(), put = (b, L) => { if (!L.length && !b.L.length) return; const W = b.L.map((c, i) => ({ c, at: b.at[i] })).concat(L.slice().sort((x, y) => f.v(y) - f.v(x)).map((c, i) => ({ c, at: blank[i] }))).sort((x, y) => x.at - y.at), D = W.map((x) => x.c); if (G.some((g) => D.every((c) => g.D.some((d) => ovN(c.deck.map(canon), d.deck.map(canon)) > 3)))) return; L.forEach((c) => U.set(c.k, (U.get(c.k) || 0) + 1)); G.push({ W, D, no: D.reduce((a, c) => a + nl(c, c.own || []), 0), s: rt(D) }); };
+    for (const b of B.slice(0, blank.length ? 4 : 12)) {
+      const C = C0.filter((x) => !x[1].some((k) => b.u.has(k))), r2 = (L) => rt(b.L.concat(L)); let m = blank.length, r = []; while (m && !(r = dfBeam(C, m, null, r2)).length) m--; yield; put(b, r);
+      for (let i = 0; m && i < C.length && i < 24; i++) { if ((U.get(C[i][0].k) || 0) > 2) continue; r = dfBeam(C.filter((y) => (U.get(y[0].k) || 0) < 3), m, C[i], r2); yield; if (r.length) put(b, r); }
+    }
+    const big = Math.max(0, ...G.map((x) => x.D.length)), H = G.filter((x) => x.D.length === big), lo = Math.min(...H.map((x) => x.no)), T = H.filter((x) => x.no === lo).sort((a, b) => b.s - a.s); return T.filter((x) => x.s >= T[0].s - 0.1).slice(0, 10);
+  }
+  const rtT = (A) => { const a = A || dvMine().map((x, i) => (dvFull(x) ? -1 : i)).filter((i) => i >= 0); return I_SHD + (dvS().n > 1 ? a.map((i) => i + 1).join('·') + '번 ' : '') + '덱 추천'; };
+  function rtHtml() {
+    if (RT.k !== rtKey() || RT.D !== DS || !RT.L) return '<p class="lg-none">추천할 덱을 찾는 중…</p>'; const x = RT.L[RT.i]; if (!x) return '<p class="lg-none">지금 덱과 니케가 겹치지 않는 추천 덱이 없습니다</p>';
+    return '<div class="lg-sec" id="lg-dx"><div class="lg-hh"><h2>' + rtT(x.W.map((y) => y.at)) + '</h2><span class="lg-hs">' + (RT.L.length > 1 ? pgn(RT.i, RT.L.length, 'data-rtp', 'x') : '') + '<button type="button" class="lg-set" data-rtk>내 방덱에 넣기</button></span></div><div class="lg-pops df" data-swp="x">'
+      + x.W.map(({ c, at }) => '<div class="lg-pp" role="button" tabindex="0"' + dmA(c.deck) + '><b class="lg-no">' + (at + 1) + '</b>' + dfR(c.deck, c.own && dvMine()[at].filter(Boolean), new Set()) + dkTg5(c.deck) + '<div class="lg-pst">' + dfL(c) + '</div></div>').join('') + '</div></div>';
+  }
+  /* 화면을 먼저 보여 준 뒤 나눠서 계산 */
+  function rtRun() {
+    const e = $('#lg-rt'); if (!e) { clearTimeout(RT.t); return; } dsNow(); const k = rtKey(), D0 = DS; if (RT.k === k && RT.D === D0 && RT.L) return; clearTimeout(RT.t); RT.k = k; RT.D = D0; RT.L = null; RT.i = 0;
+    const live = () => RT.k === k && DS === D0 && !!$('#lg-rt'); RT.t = setTimeout(() => gpWarm(() => { if (!live()) return; const g = rtG(dvS().n, dvMine().map((a) => a.slice())), go = () => { if (!live() || RT.L) return; const t = performance.now(); let r = null; while (performance.now() - t < 16 && !(r = g.next()).done); if (!r.done) { RT.t = setTimeout(go, 0); return; } RT.L = r.value; const o = $('#lg-rt'); o.innerHTML = rtHtml(); inAn('#lg-rt .lg-pp'); }; go(); }), 60);
+  }
+  function rtClick(t) {
+    const p = t.closest('[data-rtp]'); if (p && RT.L) { const w = +p.dataset.rtp, N = RT.L.length; RT.i = (RT.i + w + N) % N; $('#lg-rt').innerHTML = rtHtml(); dfFoc('#lg-dx [data-rtp="' + w + '"]'); pgAn('#lg-dx .lg-pops', w); return true; }
+    if (t.closest('[data-rtk]') && RT.L && RT.k === rtKey()) { const x = RT.L[RT.i], S = fxGet([...document.querySelectorAll('#lg-dx .lg-pp>span')]), d = dvS(), q = $('#lg-q'); dvUndo('방덱을 바꿨습니다'); x.W.forEach(({ c, at }) => { d.m[d.n][at] = c.deck.slice(); }); LTB.h = x.W[0].at; q.value = ''; q.style.height = ''; DV.s = DV.tx = null; dvGo(); window.scrollTo({ top: 0, behavior: S.length ? 'instant' : 'smooth' }); fxFly(S, '.lg-dv [data-slot^="m"]'); return true; }
+    return false;
+  }
   /* ---------- 방어 탭: 뚫린 방덱을 조금만 바꿔서, 같은 공격이 다시 와도 막게 ----------
      st.dv = { n: 1|3|5(루레나·스레나·챔레나), m: { n: [내 덱…] }, f: { n: [라운드마다 상대 공격덱…] }, p: { n: [뚫렸는지…] } }
      상대는 내 덱을 다 보고 어느 덱에 어느 공격덱을 붙일지 고르므로, 순서만 바꾸는 것은 소용없음 → 확률은 늘 상대에게 가장 유리하게 붙였을 때로 셈(2026-12-30 사용자).
@@ -2291,13 +2341,14 @@
      평소에는 카드에 아무 단추도 없음(2026-12-30 사용자: 덱마다 아이콘이 있는 것은 예쁘지 않음). 덱이 나오는 곳에는 dmA(덱)를 붙임.
      펼치거나 비교하는 카드(티어 줄, 이기는 덱, 작은 덱)는 그 기능이 메뉴의 첫 줄에 들어감. */
   const dmOk = (D) => !!D && D.length === 5 && !D.some((x) => !x || x[0] === '?'), dmA = (D) => (dmOk(D) ? ' data-dm="' + esc(D.join(',')) + '" aria-haspopup="menu"' : '');
-  const DM = { a: null }, I_LOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h9"/></svg>';
+  const DM = { a: null }, I_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.500h6l-.8 6.500 3.300 3.500h-11L9.800 10zM12 13.500v7"/></svg>', I_LOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h9"/></svg>';
   function dmHide() { const e = $('#lg-dm'); if (!DM.a) return; DM.a.classList.remove('dmo'); DM.a = null; if (e) e.hidden = true; }
   function dmOpen(a) {
     let e = $('#lg-dm'); if (!e) { e = document.createElement('div'); e.id = 'lg-dm'; e.setAttribute('role', 'menu'); document.getElementById('tab-arena').appendChild(e); }
     dmHide(); tmHide(); DM.a = a; DM.y = a.getBoundingClientRect().top; const D = a.dataset.dm.split(','), on = trAt(D) >= 0, M = on ? [] : D.filter((x) => trHit([x])), fr = a.matches('[data-frd]'), row = fr || a.closest('[data-rk],[data-sx],[data-rkd]'), op = fr ? a.classList.contains('on') : row && (row.getAttribute('aria-expanded') === 'true' || row.classList.contains('sxo'));
     const it = (k, ic, tx, sm) => '<button type="button" role="menuitem" data-dmi="' + k + '">' + ic + '<span>' + tx + '</span>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</button>';
-    e.innerHTML = (row ? it('o', I_LOOK, fr ? (op ? '버스트 비교 닫기' : '버스트 비교') : op ? '접기' : '자세히 보기') : '') + it('s', tbI('s'), '이기는 덱 찾기') + it('d', tbI('d'), on ? '내 방덱에서 빼기' : '내 방덱에 넣기', M.length ? (M.length === 1 ? nameOf(M[0]) : M.length + '명') + ' 겹침' : '');
+    const ok = a.matches('.lg-tm') && a.closest('[data-opk]'), k = ok ? +ok.dataset.opk : -1, pd = ok && PN.get(setKey(logQuery(k))), me = pd && setKey(pd) === setKey(D), pl = ok && ok.closest('.lg-pg'), pn = !ok ? '' : (pl ? it('pn', I_RE, '다른 덱으로 바꾸기') : '') + (me ? it('pu', I_PIN, '고정 풀기') : it('pp', I_PIN, pl ? '이 덱으로 고정' : '상대 ' + (k + 1) + '에게 쓰기'));
+    e.innerHTML = (row ? it('o', I_LOOK, fr ? (op ? '버스트 비교 닫기' : '버스트 비교') : op ? '접기' : '자세히 보기') : '') + pn + it('s', tbI('s'), '이기는 덱 찾기') + it('d', tbI('d'), on ? '내 방덱에서 빼기' : '내 방덱에 넣기', M.length ? (M.length === 1 ? nameOf(M[0]) : M.length + '명') + ' 겹침' : '');
     a.classList.add('dmo'); e.hidden = false; const P = a.querySelectorAll('.ar-pk'), r0 = (P[0] || a).getBoundingClientRect(), r1 = (P[P.length - 1] || a).getBoundingClientRect(), w = e.offsetWidth, h = e.offsetHeight, tr = $('#lg-tr'), q = tr && !tr.hidden && !tr.classList.contains('off') ? tr.getBoundingClientRect().top : innerHeight - (PHONE ? 60 : 0), up = r1.bottom + 8 + h > q && r0.top - h - 8 > 8;
     e.classList.toggle('up', up); e.style.left = Math.round(Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, (r0.left + r1.right) / 2 - w / 2))) + 'px'; e.style.top = Math.round(up ? r0.top - h - 8 : r1.bottom + 8) + 'px'; e.querySelector('button').focus({ preventScroll: true });
   }
@@ -2383,7 +2434,7 @@
     const b = t.closest('[data-dmi]');
     if (!b) { const a = t.closest('[data-dm]'); if (!a || t.closest('[data-tm],[data-near],[data-sxb]')) return false; dmOpen(a); return true; }
     const a = DM.a, k = b.dataset.dmi; dmHide(); if (!a) return true; const D = a.dataset.dm.split(',');
-    if (k === 's') atkGo(D, a);
+    if (k[0] === 'p') pnGo(k[1], +a.closest('[data-opk]').dataset.opk, D); else if (k === 's') atkGo(D, a);
     else if (k === 'd') { const i = trAt(D), S = i < 0 ? fxGet(a) : []; TR.on = true; TR.el = a; if (i >= 0) { fxOut(document.querySelector(trTo(i).replace(/ \[.*/, ' [data-dgb="m' + i + '"]'))); trDel(i); trSync(a); } else if (trPut(D)) { trSync(a); fxFly(S, trTo(TR.hot)); } else trDraw(); }
     else { DM.go = 1; try { logClick(a.closest('[data-frd],[data-rkd]') || a.parentNode.closest('[data-rk],[data-sx]') || a); } finally { DM.go = 0; } }
     return true;
@@ -4074,17 +4125,18 @@
       const RS = QS.map((Q) => { const L = Q.length >= 3 ? recsFor(Q, N > 1) : []; return L; });
       const idxQ = QS.map((Q, k) => k).filter((k) => QS[k].length), NQ = idxQ.length, noRec = (k) => '<p class="lg-none">' + (N > 1 ? '상대 ' + (k + 1) + ' · ' : '') + ((st.lqxs[k] || []).length && QS[k].length < 3 ? '\'' + esc(st.lqxs[k].map((x) => x.slice(1)).join(', ')) + '\' 검색 결과가 없습니다' : QS[k].length < 3 ? '니케를 3명 이상 넣으면 이기는 덱이 나옵니다' : '이 상대를 이긴 기록이 아직 없습니다' + (QS[k].length === 5 ? ' ' + goReg('첫 기록 올리기') : '')) + '</p>' + (NQ === 1 && QS[k].length === 5 && !(st.lqxs[k] || []).length ? fallback(QS[k]) : '');
       const histOf = (k) => { if (!isPro()) return ''; const Q = QS[k], T = logSearch(Q), V = T.slice(0, Q.length).reduce((a, x) => a.concat(x), []), l = nOf(V.filter((x) => x.res === 'l')), w = nOf(V.filter((x) => x.res === 'w')), open = DT[k] != null ? DT[k] : !RS[k].length && V.length > 0; return V.length ? '<details class="lg-dt" data-dt="' + k + '"' + (open ? ' open' : '') + '><summary>전투 기록 · 뚫음 ' + l + ' · 막힘 ' + w + '</summary><div class="lg-db">' + (open ? battlesHtml(k, T) : '') + '</div></details>' : ''; };
+      const PX = pnOf(QS, RS), RP = RS.map((L, k) => (PX[k] ? [PX[k]] : pnLs(L, k, PX))), opk = (s, k) => (NQ > 1 ? s.replace('<div class="lg-cw"', '<div class="lg-cw" data-opk="' + k + '"') : s); PNX = { RS, at: {} };
       const goReg = (t) => '<button type="button" class="lg-rgb" data-goreg>' + t + '</button>';
-      const listOf = (k) => { const R3 = RS[k], cap = MORE['r' + k] || 3; return R3.length ? '<div class="lg-ls">' + R3.slice(0, cap).map((x, i) => recHtml(x, i + 1, i === 0, QS[k])).join('') + '</div>' + (R3.length > cap ? '<button type="button" class="lg-lk" data-more="r' + k + '" data-c="' + cap + '" data-n="' + R3.length + '">' + Math.min(10, R3.length - cap) + '덱 더 보기</button>' : '') : noRec(k); };
+      const listOf = (k) => { const R3 = N > 1 ? pnLs(RS[k], k, PX) : RS[k], cap = MORE['r' + k] || 3; return R3.length ? '<div class="lg-ls">' + R3.slice(0, cap).map((x, i) => opk(recHtml(x, i + 1, i === 0, QS[k]), k)).join('') + '</div>' + (R3.length > cap ? '<button type="button" class="lg-lk" data-more="r' + k + '" data-c="' + cap + '" data-n="' + R3.length + '">' + Math.min(10, R3.length - cap) + '덱 더 보기</button>' : '') : noRec(k); };
       const os = NQ === 1 && QS[idxQ[0]].length === 5 ? deckStats().dk.get(setKey(QS[idxQ[0]])) : null, ot = os && tierStats().dk.get(os.k), guess = N === 1 ? guessHtml(0, QS[0]) : ''; /* 덱이 여럿이면 각 덱 칸 아래에(renderDecks) */
       h = guess; if (NQ === 1) h += '<div class="lg-sec solo"><div class="lg-hh"><h2>이기는 덱' + (isPro() && os && os.n >= 3 ? '<small>상대 승률 ' + pct([os.w, os.n]) + ' · ' + os.n + '판' + (ot && ot.n >= 5 ? ' · ' + tierNm(deckTier(ot)) : '') + '</small>' : '') + '</h2></div>' + (isPro() && QS[idxQ[0]].length === 5 && !RS[idxQ[0]].some((x) => x.c.w[0] + x.c.l[0]) ? tyBest(QS[idxQ[0]]) : '') + listOf(idxQ[0]) + histOf(idxQ[0]) + '</div>';
       else { /* 여러 덱: 겹치지 않는 추천 조합만 바로 보이고, 상대별 다른 후보는 접어 둠 */
         const mj = majority(NQ), part = NQ >= 3 && st.need !== 'all', fk = QS.map(setKey).join('|'); if (FG.k !== fk) FG = { k: fk, L: null };
-        let sel = part ? FG.L : null, plan = part ? fgPlan(RS, sel, mj) : planFor(RS, NQ) || []; if (part && !sel) { FG.all = plan.length >= NQ; if (FG.add && !plan.some((p) => p.k === FG.add[FG.add.length - 1])) { sel = FG.L = FG.add; plan = fgPlan(RS, sel, mj); } } /* 방금 더한 상대가 자동에서 빠지면 넣어서 다시 */
+        let sel = part ? FG.L : null, pk = Object.keys(PX).map(Number), plan = null; if (sel && pk.some((k) => !sel.includes(k))) sel = FG.L = pk.concat(sel.filter((k) => !pk.includes(k))).slice(0, Math.max(mj, pk.length)); plan = part ? fgPlan(RP, sel, mj) : planFor(RP, NQ) || []; if (part && !sel) { FG.all = plan.length >= NQ; if (FG.add && !plan.some((p) => p.k === FG.add[FG.add.length - 1])) { sel = FG.L = FG.add; plan = fgPlan(RP, sel, mj); } if (pk.some((k) => !plan.some((p) => p.k === k))) { sel = FG.L = [...new Set(pk.concat(plan.map((p) => p.k)))].slice(0, Math.max(mj, pk.length)); plan = fgPlan(RP, sel, mj); } } /* 방금 더한 상대가 자동에서 빠지면 넣어서 다시 */
         const want = sel ? sel.length : part ? mj : NQ, go = sel || plan.slice().sort((a, b) => a.x.p - b.x.p).map((p) => p.k); FG.go = go; FG.mj = mj; FG.n = NQ; const tw = NQ >= 3 && plan.length >= mj ? planP(plan.map((p) => canP(p.x)), mj) : 0; /* 과반을 이길 확률. 안 싸우는 상대에게는 지는 것으로 셈 */
         h += '<div class="lg-sec lg-plan"><div class="lg-hh"><h2>이기는 덱' + (tw ? '<small>전체 이길 확률 <b class="' + (tw >= 0.55 ? 'g' : tw < 0.45 ? 'r' : '') + '">' + Math.round(tw * 100) + '%</b></small>' : '') + '</h2>' + (NQ < 3 ? '' : '<span class="lg-op">' + (part ? '<span class="lg-ck' + (NQ > 3 ? ' n' : '') + '" role="group" aria-label="싸울 상대">' + idxQ.map((k) => '<button type="button" data-fight="' + k + '" class="' + (go.includes(k) ? 'on' : '') + '" aria-pressed="' + go.includes(k) + '">' + I_OK + '상대 ' + (k + 1) + '</button>').join('') + '</span>' : '') + '<span class="ar-seg"><button type="button" data-need="" class="' + (part ? 'on' : '') + '" title="' + mj + '덱 이상 이길 확률이 가장 높게 고름">' + mj + '승전략</button><button type="button" data-need="all" class="' + (part ? '' : 'on') + '" title="' + NQ + '덱 모두 이기기">' + NQ + '승전략</button></span></span>') + '</div>'
           + '<div class="lg-pg">' + idxQ.map((k) => { /* 상대마다 한 칸. 고르지 않은 상대는 X 카드 */
-            const p = plan.find((x) => x.k === k); if (p) return recHtml(p.x, '상대 ' + (k + 1), true, QS[k]);
+            const p = plan.find((x) => x.k === k); if (p) { PNX.at[k] = setKey(p.x.deck); return opk(recHtml(p.x.pin || p.x, '상대 ' + (k + 1) + (p.x.pin ? ' · 고정' : ''), true, QS[k]), k); }
             if (sel ? !sel.includes(k) : part && plan.length >= want) return '<div class="lg-cw"><div class="lg-cd lg-skip" role="button" tabindex="0" data-fight="' + k + '" aria-label="상대 ' + (k + 1) + '와 싸우기" ><b class="lg-no">상대 ' + (k + 1) + '</b><span>이 상대와 싸우기</span></div></div>';
             return '<div class="lg-cw">' + (RS[k].length ? '<p class="lg-none">상대 ' + (k + 1) + ' · 다른 덱과 니케가 겹치지 않는 덱이 없습니다</p>' : noRec(k)) + '</div>';
           }).join('') + '</div></div>';
@@ -4093,7 +4145,7 @@
       }
       if (KR && KR.ty) h += '<div class="lg-sec"><div class="lg-hh"><h2>관련 검색</h2></div>' + kwPan(KR) + '</div>';
     } else if (an) h = anHtml();
-    else if (dvt) h = (KR && KR.mode === 'kw' && !dvOn() ? kwHtml(KR) : '') + dvHtml() + fdH([].concat(...dvS().m[dvS().n], ...dvS().f[dvS().n]).some(Boolean), [['h', I_SHD + '지금 핫한 덱', sec(I_SHD + '지금 핫한 덱', defOk(dvS().n) ? defTop() : [], dfN) || '<div id="lg-dfh"></div>'], ['r', wdI(dvS().n, 1), defOk(dvS().n) ? dfS() : '<div id="lg-dfs"></div>']]); /* 추천은 방어 탭에(2026-12-30 사용자) */
+    else if (dvt) { const rt = rtOn(), rb = '<div id="lg-rt">' + (rt ? rtHtml() : '') + '</div>', hit = rt && dvS().p[dvS().n].some((p, i) => p && dvFull(dvMine()[i])); /* 뚫린 덱을 고치는 중이면 남은 덱 추천은 접어 둠 */ h = (KR && KR.mode === 'kw' && !dvOn() ? kwHtml(KR) : '') + dvHtml() + (rt && !hit ? rb : '') + fdH([].concat(...dvS().m[dvS().n], ...dvS().f[dvS().n]).some(Boolean), [['h', I_SHD + '지금 핫한 덱', sec(I_SHD + '지금 핫한 덱', defOk(dvS().n) ? defTop() : [], dfN) || '<div id="lg-dfh"></div>'], rt ? ['r', rtT(), hit ? rb : ''] : ['r', wdI(dvS().n, 1), defOk(dvS().n) ? dfS() : '<div id="lg-dfs"></div>']]); } /* 추천은 방어 탭에(2026-12-30 사용자) */
     else if (rank) h = rankHtml();
     else if (!reg) { /* 아무것도 안 넣었을 때: 지금 핫한 덱(누르면 검색) */
       h = hot();
@@ -4101,7 +4153,7 @@
     if (wt) FDV = ''; else if (isPro() && !reg && !rank && anyQ && !st.vs && !(KR && KR.mode !== 'deck')) h += fdH(true, [['h', I_BUL + '지금 핫한 덱', hot()]]); else if (!reg && !rank) FDV = '';
     if ((cupU || rank || (!reg && !anyQ)) && !an && cup().length) h += '<p class="lg-src">챔피언 아레나 기록 · ' + window.DORO_ARENA_CUP.at.replace(/-/g, '.') + ' 기준</p>';
     const NC = reg || rank ? 0 : st.vs ? 1 : Math.min(3, QS.filter((Q) => Q.length).length); /* PC: 상대 3명까지 나란히 */
-    $('#lg-res').innerHTML = h; if (dvt) { dvHi(); dvRun(); } const dq = $('#lg-dfs'); if (dq) setTimeout(() => { if (dq.isConnected) defPrep(() => { if (!dq.isConnected) return; dq.outerHTML = dfsH(); const dh = $('#lg-dfh'); if (dh) dh.outerHTML = sec(I_SHD + '지금 핫한 덱', defTop(), dfN); inAn('#tab-arena [id^="lg-d"].lg-sec:not(#lg-do,#lg-dn)'); }); }, 60); /* 방덱 추천은 계산이 오래 걸려서 화면을 먼저 보여 준 뒤 채움 */
+    $('#lg-res').innerHTML = h; if (dvt) { dvHi(); dvRun(); rtRun(); } const dq = $('#lg-dfs'); if (dq) setTimeout(() => { if (dq.isConnected) defPrep(() => { if (!dq.isConnected) return; dq.outerHTML = dfsH(); const dh = $('#lg-dfh'); if (dh) dh.outerHTML = sec(I_SHD + '지금 핫한 덱', defTop(), dfN); inAn('#tab-arena [id^="lg-d"].lg-sec:not(#lg-do,#lg-dn)'); }); }, 60); /* 방덱 추천은 계산이 오래 걸려서 화면을 먼저 보여 준 뒤 채움 */
     $('#lg-res').style.opacity = ''; $('#lg-res').className = NC > 1 ? 'cols' : ''; $('#lg-res').style.setProperty('--n', NC || 1);
     KWD = dvt && !!(KR && KR.mode === 'kw') && !dvOn(); $('#lg-cl').hidden = reg || an || (rank && !dvt) || !((anyQ && !dvt) || $('#lg-q').value); el.querySelector('.lg').classList.toggle('wide', NC > 1); el.querySelector('.lg').style.setProperty('--n', NC || 1);
     qFit(); upDraw(reg ? nAll() : null); arsNote();
@@ -4226,7 +4278,7 @@
     const dr = t.closest('[data-dfr]'); if (dr) { dfNew(+dr.dataset.dfr, dr); return true; }
     const dx = t.closest('[data-dfm]'); if (dx) { const S = fxGet([...document.querySelectorAll('#lg-d' + dx.dataset.dfm + ' .lg-pp>span')]); if (dvMine().some((a) => a.some(Boolean)) || dvS().m[+dx.dataset.dfm].some((a) => a.some(Boolean))) dvUndo('방덱을 바꿨습니다'); const n = +dx.dataset.dfm, d = dvS(); d.n = n; d.m[n] = dfCur(n).L.map((c) => c.deck.slice()); d.f[n] = dvNew(n); d.p[n] = Array(n).fill(0); const q = $('#lg-q'); q.value = ''; q.style.height = ''; st.ltab = 'd'; dvGo(); window.scrollTo({ top: 0, behavior: S.length ? 'instant' : 'smooth' }); fxFly(S, '.lg-dv [data-slot^="m"]'); return true; }
     if (kwClick(t)) return true;
-    if (dvClick(t)) return true;
+    if (dvClick(t) || rtClick(t)) return true;
     const set = t.closest('[data-lq-set]'); if (set) { atkGo(set.dataset.lqSet.split(','), set); return true; }
     const dq = t.closest('[data-dsk]'); if (dq) { dskPick(dq.dataset.dsk); return true; } const sq = t.closest('[data-sask]'); if (sq) { saskPick(sq); return true; }
     const vw = t.closest('[data-vsw]'); if (vw) { const i = +vw.dataset.vsw, D = st.lqs[0]; if (!D || !D[i]) return true; const tx = nm4(D[i]) + jo(nm4(D[i]), '을', '를') + ' ' + nm4(vw.dataset.to) + jr(nm4(vw.dataset.to)) + ' 바꿨습니다'; qUndo(tx); logQueryTouched(); PAIR = null; st.lqs[0] = D.map((x, j) => (j === i ? vw.dataset.to : x)); save(); renderLog(); return true; }
@@ -4238,7 +4290,7 @@
     const lt = t.closest('[data-ltab]'); if (lt) { BK.length = 0; TR.pend = null; const t0 = st.ltab; st.ltab = TABS(lt.dataset.ltab); if (WATCH.on && st.ltab === 'd' && t0 !== 'd') { WATCH.changed = true; WATCH.lastRes = ''; } /* 방어 탭으로 오면 떠 있는 화면에서 내 덱까지 다시 읽음 */ const q = $('#lg-q'); q.value = ''; q.style.height = ''; save(); renderLog(); return true; }
     const nb = t.closest('[data-near]'); if (nb) { const k = nb.dataset.near, on = !NOPEN.has(k); if (on) NOPEN.add(k); else NOPEN.delete(k);
       document.querySelectorAll('#tab-arena [data-near]').forEach((b) => { if (b.dataset.near !== k) return; b.setAttribute('aria-expanded', on); const cd = b.closest('.lg-cd'), old = cd.querySelector('.lg-nr'); if (old) foldOff(old, () => old.remove()); if (on) { cd.insertAdjacentHTML('beforeend', nearHtml(k)); foldAn(cd.lastElementChild, true); } }); return true; }
-    const ft = t.closest('[data-fight]'); if (ft) { const k = +ft.dataset.fight, fc = ft.matches('.lg-ck button'); FG.L = fgTap(FG.go || [], k, FG.all, FG.mj, FG.n); FG.add = null; renderLog(); if (fc) { const b = document.querySelector('#lg-res .lg-ck [data-fight="' + k + '"]'); if (b) b.focus({ preventScroll: true }); } return true; }
+    const ft = t.closest('[data-fight]'); if (ft) { const k = +ft.dataset.fight, fc = ft.matches('.lg-ck button'); FG.L = fgTap(FG.go || [], k, FG.all, FG.mj, FG.n); FG.add = null; if (FG.L) st.lqs.forEach((_, j) => { if (!FG.L.includes(j)) PN.delete(setKey(logQuery(j))); }); /* 싸우지 않는 상대의 고정은 풂 */ renderLog(); if (fc) { const b = document.querySelector('#lg-res .lg-ck [data-fight="' + k + '"]'); if (b) b.focus({ preventScroll: true }); } return true; }
     const nd = t.closest('[data-need]'); if (nd) { st.need = nd.dataset.need; FG.L = null; save(); renderLog(); return true; }
     const mo = t.closest('[data-more]'); if (mo) { const k = mo.dataset.more; MORE[k] = Math.min(+mo.dataset.n, +mo.dataset.c + 10); const p = mo.previousElementSibling, q = p && p.classList[0] ? '#lg-res .' + p.classList[0] : '', i = q ? [...document.querySelectorAll(q)].indexOf(p) : -1, n = p ? p.children.length : 0; renderLog(); if (i >= 0 && fxOn()) { const z = document.querySelectorAll(q)[i]; if (z) [...z.children].slice(n).forEach((e, j) => e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(j, 9) * 32, easing: FXE, fill: 'backwards' })); } return true; }
     if (t.closest('[data-svopen]')) { dmHide(); svOpen(); return true; }
@@ -4412,7 +4464,7 @@
       m.addEventListener('animationend', (e) => { if (e.target.className === 'av-pg' && !hvD) helpPlay(); }); if (!PHONE) [1, 2, 3, 4].forEach((n) => { new Image().src = 'assets/img/ar-h' + n + '.webp'; });
       document.addEventListener('keydown', (e) => { if (m.hidden) return; if (e.key === 'Escape') helpClose(); else if (e.key === 'ArrowRight' && hvI < helpShow.S.length - 1) helpGo(1); else if (e.key === 'ArrowLeft') helpGo(-1); });
     }
-    hvBack = document.activeElement; helpShow.A = bdMute(() => helpScenes()); m.hidden = false; helpMode(isPro() ? 1 : 0); /* 지금 쓰는 모드부터 */ m.querySelector('[data-av="1"]').focus();
+    hvBack = document.activeElement; helpShow.A = bdMute(() => helpScenes()); m.hidden = false; helpMode(0); /* 악귀 모드를 켜 두었어도 초보 모드부터(2027-01-01 사용자) */ m.querySelector('[data-av="1"]').focus();
     if (!st.hv) { st.hv = 1; save(); renderLog(); }
   }
   /* ---------- 첫 방문 소개 ----------
