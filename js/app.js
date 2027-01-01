@@ -222,15 +222,19 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     });
     return out;
   }
-  function simulate(m, use, trace) {
+  /* bb[t]: 지금까지 찾은 조합 중 t일 안에 도달하는 최저 과금. 같은 날까지 이미 그만큼 썼는데 도달하지 못했으면 더 볼 필요가 없어 멈춤
+     lim: 이 날까지 도달하지 못하면 멈춤 */
+  function beat(bb, r) { for (let t = r.days; t < bb.length && r.bill < bb[t]; t++) bb[t] = r.bill; }
+  function simulate(m, use, trace, bb, lim) {
     const np = m.Pk.length;
     if (!use) use = m.Pk.map((p) => p.use);
     let L = m.L0, S = m.S0;
     const Uh = m.Uh0.slice();
     const Fx = [0, 0, 0], O = [0, 0, 0], done = [0, 0, 0];
     let bill = 0;
-    const cum = new Array(np);
-    for (let j = 0; j < np; j++) { cum[j] = new Int32Array(MAXD + 2); }
+    const on = [], cum = new Array(np); // 사는 패키지만 계산하고, 누적 구매 표는 월정액에만 필요
+    for (let j = 0; j < np; j++) if (use[j]) { on.push(j); if (m.Pk[j].per === '월정액') cum[j] = new Int32Array(MAXD + 2); }
+    const na = on.length;
     const app = new Float64Array(np);
     const cnt = new Int32Array(np);
     const tr = trace ? { rows: [], first: [0, 0, 0], S0: m.S0, L0: m.L0, p0: m.fac * m.cpsAt(m.S0) } : null;
@@ -246,10 +250,10 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     for (let t = 1; t <= MAXD; t++) {
       let dayBill = 0;
       const fl = trace ? new Array(np).fill(0) : null;
-      for (let j = 0; j < np; j++) {
-        const pk = m.Pk[j];
+      for (let q = 0; q < na; q++) {
+        const j = on[q], pk = m.Pk[j];
         let f = 0;
-        if (t >= 2 && use[j] && cnt[j] < pk.cap) { /* 과금은 시작 날짜 다음 날부터 */
+        if (t >= 2 && cnt[j] < pk.cap) { /* 과금은 시작 날짜 다음 날부터 */
           let any = false;
           for (let k = 0; k < 3; k++) {
             if (pk.H[k] + pk.Fl[k] > 0 && done[k] === 0) any = true;
@@ -266,11 +270,11 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
             }
           }
         }
-        cum[j][t] = cum[j][t - 1] + f;
         cnt[j] += f;
         dayBill += f * pk.price;
         if (fl) fl[j] = f;
         if (pk.per === '월정액') {
+          cum[j][t] = cum[j][t - 1] + f;
           const lo = Math.max(0, t - cfg.mlen);
           app[j] = cum[j][t] - cum[j][lo];
         } else app[j] = f;
@@ -298,8 +302,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         if (t === 1) { h += m.Oh[k]; fx += m.Of[k]; }
         h += bh[k]; bh[k] = 0; // 전날 잡은 보스 보상
         fx += pf[k]; pf[k] = 0; // 전날 산 팝업 패키지
-        for (let j = 0; j < np; j++) {
-          const a = app[j];
+        for (let q = 0; q < na; q++) {
+          const j = on[q], a = app[j];
           if (a !== 0) { h += a * m.Pk[j].H[k]; fx += a * m.Pk[j].Fl[k]; }
         }
         acq[k] = fx + h * bx[k] - (k === 2 && m.Eq ? m.Eq * EQ_CR(S, m.EqSo) : 0);
@@ -352,6 +356,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         reached = t;
         break;
       }
+      if (bb && bill >= bb[t]) break;
+      if (lim && t >= lim) break;
     }
     if (trace) {
       tr.days = reached || 9999; tr.ocnt = Array.from(oc); tr.pcnt = Array.from(pcnt);
@@ -419,6 +425,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     bases.forEach((b) => (total *= b));
     return {
       slots, bases, total,
+      digits: (i) => bases.map((b) => { const d = i % b; i = (i - d) / b; return d; }),
+      index: (d) => { let x = 0; for (let i = d.length - 1; i >= 0; i--) x = x * bases[i] + d[i]; return x; },
       /** idx 번째 조합을 use[] 에 적용하고 모델의 선택재화를 바꿈 */
       apply(idx, use) {
         use.fill(false);
@@ -481,7 +489,60 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     return Q;
   }
 
-  const api = { trimBuys, trimPareto, optSetup, RES, BOXH, MAXD, periodOf, buildModel, simulate, rankPackages, bossTable, totAt, lupd, CLR, tmOf };
+  /* 구매 횟수까지 고르기: 탐색은 패키지마다 '주기마다 산다/안 산다'만 비교하므로, 조합마다 도달 일수를 지키면서
+     더 효율 좋은 패키지를 넣고 효율 낮은 패키지의 횟수를 줄여 총 과금을 낮춤. r: [bill, days, idx, caps] */
+  function unitEff(m, j, H) { const p = m.Pk[j], h = H || p.H, bx = m.Boxes[m.L0 - 1], mult = p.per === '월정액' ? m.cfg.mlen : 1; let v = 0; for (let k = 0; k < 3; k++) v += (h[k] + p.Fl[k] / bx[k]) * mult / m.cfg.ratio[k]; return p.price > 0 ? v / p.price : Infinity; }
+  function fitCaps(m, use, days, ord) {
+    const cap0 = m.Pk.map((p) => p.cap), r0 = simulate(m, use, false, null, days); if (!(r0.days <= days)) return null;
+    const cnt = Array.from(r0.cnt), L = ord.filter((j) => use[j] && cnt[j] > 0);
+    try {
+      for (const j of L) {
+        const pk = m.Pk[j]; let lo = 0, hi = Math.min(cnt[j], pk.cap); const hi0 = hi;
+        while (lo < hi) { const mid = (lo + hi) >> 1; pk.cap = mid; if (simulate(m, use, false, null, days).days <= days) hi = mid; else lo = mid + 1; }
+        pk.cap = lo < hi0 ? lo : cap0[j];
+      }
+      const r = simulate(m, use, false); if (!(r.days <= days)) return null;
+      const caps = []; for (const j of L) if (m.Pk[j].cap !== cap0[j]) caps.push([j, m.Pk[j].cap]);
+      return { bill: r.bill, days: r.days, caps };
+    } finally { m.Pk.forEach((p, j) => { p.cap = cap0[j]; }); }
+  }
+  function refine(m, op, r, near) {
+    const n = op.slots.length, use = new Array(m.Pk.length).fill(false), dg = op.digits(r[2]);
+    const effOf = (i, d) => unitEff(m, op.slots[i].j, op.slots[i].sel ? op.slots[i].H[d - 1] : null);
+    const hit = (i, d, k) => { const s = op.slots[i], p = m.Pk[s.j], H = s.sel ? s.H[d - 1] : p.H; return H[k] + p.Fl[k] > 0; };
+    const tryDg = (d, pj, pc) => { // pj·pc: 새로 넣는 패키지를 pc번까지만(pj -1: 횟수 제한 없음)
+      const idx = op.index(d); op.apply(idx, use);
+      const e = {}; d.forEach((x, i) => { if (x) e[op.slots[i].j] = effOf(i, x); });
+      const js = Object.keys(e).map(Number), A = js.slice().sort((a, b) => e[a] - e[b] || a - b), B = js.slice().sort((a, b) => m.Pk[b].price - m.Pk[a].price || a - b);
+      let best = null; const keep = pj >= 0 ? m.Pk[pj].cap : 0; if (pj >= 0) m.Pk[pj].cap = Math.min(keep, pc);
+      for (const o of pj >= -1 ? [A] : [A, B]) { const f = fitCaps(m, use, r[1], o); if (f && (!best || f.bill < best.bill)) best = f; }
+      if (pj >= 0) { m.Pk[pj].cap = keep; if (best && pc < keep && !best.caps.some((x) => x[0] === pj)) best.caps.push([pj, pc]); }
+      return best && { bill: best.bill, days: best.days, caps: best.caps, idx, d };
+    };
+    let cur = tryDg(dg); if (!cur) return r;
+    (near || []).forEach((x) => { const t = tryDg(op.digits(x[2]), -1); if (t && t.bill < cur.bill) cur = t; }); // 더 빠른 이웃 조합에서 횟수를 줄여 만든 쪽이 싸면 거기서 시작
+    const zero = (c) => { const z = {}; c.caps.forEach((x) => { if (x[1] === 0) z[x[0]] = 1; }); c.d = c.d.map((x, i) => (z[op.slots[i].j] ? 0 : x)); c.caps = c.caps.filter((x) => x[1] > 0); c.idx = op.index(c.d); return c; };
+    zero(cur);
+    for (let round = 0, part = false; round < 8; round++) {
+      let best = null;
+      for (let i = 0; i < n; i++) for (let v = 1; v < op.bases[i]; v++) {
+        if (cur.d[i] === v) continue;
+        const e = effOf(i, v);
+        if (!cur.d.some((x, q) => x && (q === i || (effOf(q, x) < e * 1.02 && [0, 1, 2].some((k) => hit(i, v, k) && hit(q, x, k)))))) continue;
+        const d = cur.d.slice(); d[i] = v; const pj = op.slots[i].j, per = { '일일': 1, '주간': 7 }[m.Pk[pj].per];
+        if (part && !per) continue;
+        for (const q of part ? [0.15, 0.3, 0.45, 0.6, 0.8] : [0]) { const t = part ? tryDg(d, pj, Math.max(1, Math.round(r[1] / per * q))) : tryDg(d, -1); if (t && t.bill < (best || cur).bill) best = t; }
+      }
+      if (!best) { if (part) break; part = true; continue; } // 통째로 넣어 나아지지 않으면 일부 횟수만 섞는 경우까지 확인
+      cur = zero(best); part = false;
+    }
+    return cur.bill < r[0] ? [cur.bill, cur.days, cur.idx, cur.caps] : r;
+  }
+  
+  /** 파레토 점 P 중 w번째부터 nw 간격으로 다듬음 */
+  function refineAt(m, op, P, i) { return P[i][2] < 0 ? P[i] : refine(m, op, P[i], P.slice(i + 1, i + 4)); }
+
+  const api = { beat, refineAt, trimBuys, trimPareto, optSetup, RES, BOXH, MAXD, periodOf, buildModel, simulate, rankPackages, bossTable, totAt, lupd, CLR, tmOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DoroEngine = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -581,6 +642,9 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     st.ver = SET_VER;
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ }
   }
+  /* 지난 시작 날짜는 오늘로: 싱크로는 지금 값인데 시작일만 옛 날짜면 작전 날짜가 모두 앞당겨짐. 앞으로의 날짜와 확정한 플랜(따로 저장)은 그대로 */
+  const startPast = () => /^\d{4}-\d{2}-\d{2}$/.test(st.start || '') && st.start < todayStr();
+  if (startPast()) { st.start = todayStr(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } }
   st.pk.forEach((p) => { if (!p.trim) p.max = 0; }); // 최적 조합이 줄인 횟수(trim)는 유지 · 접속할 때마다 구매 횟수(최대)는 0(무제한)에서 시작
   st.cfg = Object.assign({}, st.cfg, { mlen: 30, ratio: [1, 1, 3] });
   st.must = false;
@@ -1956,7 +2020,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   function workerURL() {
     const s = document.getElementById('wsrc');
     if (s) return URL.createObjectURL(new Blob([s.textContent], { type: 'text/javascript' }));
-    return 'js/worker.js?v=20261229z';
+    return 'js/worker.js?v=20270120b';
   }
 
   function runOpt() {
@@ -1983,11 +2047,13 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
       setTimeout(() => slowScrollTo($('#opt-card')), 450);
     };
     const prog = (n) => { done += n; fill.style.width = Math.min(100, (done / total) * 100) + '%'; status.textContent = '계산 중… ' + Math.min(100, Math.round((done / total) * 100)) + '%'; };
+    const front = (list) => { list.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const P = []; let bd = 1e9; list.forEach((r) => { if (r[1] < bd) { P.push(r); bd = r[1]; } }); return P; };
+    const rprog = (n, all) => { status.textContent = '구매 횟수 맞추는 중… ' + Math.round((n / all) * 100) + '%'; };
     let workers = [];
     const inline = () => {
       workers.forEach((w) => w.terminate()); workers = []; curWorkers = [];
       done = 0;
-      const m = E.buildModel(snap, D), o2 = E.optSetup(m, cand, snap, true, forced), use = new Array(m.Pk.length).fill(false), R = [];
+      const m = E.buildModel(snap, D), o2 = E.optSetup(m, cand, snap, true, forced), use = new Array(m.Pk.length).fill(false), R = [], bb = new Float64Array(E.MAXD + 1).fill(Infinity);
       let i = 0;
       (function step() {
         if (id !== optRun) return;
@@ -1995,18 +2061,18 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         let c = 0;
         while (i < total && performance.now() < end) {
           o2.apply(i, use);
-          const r = E.simulate(m, use, false);
-          if (r.days < 9999) R.push([r.bill, r.days, i]);
+          const r = E.simulate(m, use, false, bb);
+          if (r.days < 9999) { R.push([r.bill, r.days, i]); E.beat(bb, r); }
           i++; c++;
         }
         prog(c);
-        if (i < total) setTimeout(step, 0); else { R.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const P = []; let bd = 1e9; R.forEach((r) => { if (r[1] < bd) { P.push(r); bd = r[1]; } }); status.textContent = '남는 재화를 주는 구매 빼는 중…'; setTimeout(() => finish(E.trimPareto(m, o2, P)), 30); }
+        if (i < total) setTimeout(step, 0); else { R.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const P = []; let bd = 1e9; R.forEach((r) => { if (r[1] < bd) { P.push(r); bd = r[1]; } }); status.textContent = '남는 재화를 주는 구매 빼는 중…'; setTimeout(() => { const Q = E.trimPareto(m, o2, P), out = []; (function one(q) { if (id !== optRun) return; if (q >= Q.length) { finish(out); return; } out.push(E.refineAt(m, o2, Q, q)); rprog(out.length, Q.length); setTimeout(() => one(q + 1), 0); })(0); }, 30); }
       })();
     };
     const nw = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1));
     try {
-      const url = workerURL(), results = [];
-      let finished = 0;
+      const url = workerURL(), results = [], fine = [];
+      let finished = 0, rn = 0, rall = 1, rdone = 0;
       for (let w = 0; w < nw; w++) {
         const wk = new Worker(url);
         workers.push(wk); curWorkers.push(wk);
@@ -2014,10 +2080,11 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
           if (id !== optRun) { wk.terminate(); return; }
           if (e.data.type === 'progress') prog(e.data.n);
           else if (e.data.type === 'trim') { if (finished === 0) status.textContent = '남는 재화를 주는 구매 빼는 중…'; }
+          else if (e.data.type === 'refined') rprog(++rn, rall);
+          else if (e.data.type === 'refineDone') { fine.push(...e.data.pareto); wk.terminate(); if (++rdone === nw) finish(fine); }
           else {
             results.push(...e.data.pareto);
-            wk.terminate();
-            if (++finished === nw) finish(results);
+            if (++finished === nw) { const P = front(results); rall = Math.max(1, P.length); rprog(0, rall); workers.forEach((x, i) => x.postMessage({ refine: P, w: i, nw })); }
           }
         };
         wk.onerror = () => { if (id === optRun && workers.length) inline(); };
@@ -2227,12 +2294,12 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   /* ---------- 계산 규칙 ---------- */
   $('#rules').innerHTML = [
     '<h2>계산 규칙</h2>',
-    '<div><h3>기본 흐름</h3><ul><li>시작 날짜를 1일차로 보고 기본 수급 재화는 1일차부터 반영합니다. 패키지(과금)는 시작 날짜 다음 날(2일차)부터 구매합니다.</li><li>입력한 보유 재화는 시작 시점에 더하고, 이후 매일 아래 순서로 계산합니다.<ol><li>당일 획득 재화 + 보관 중인 상자를 당일 전초기지 Lv의 1h 값으로 환산합니다.</li><li>그 값으로 올릴 수 있는 싱크로 레벨을 구하고, 레벨까지 모자란 재화만큼만 상자를 엽니다.</li><li>남은 상자는 보관되어, 전초기지 Lv이 오른 뒤 더 높은 가치로 쓰입니다.</li></ol></li><li>코더·배데·크레딧 중 가장 부족한 재화가 레벨업을 막습니다(셋 중 최소).</li><li>도달 판정은 해당일 종료 시점의 누적 지급량 ≥ 필요량이며, 최대 1500일까지 계산합니다.</li></ul></div>',
+    '<div><h3>기본 흐름</h3><ul><li>시작 날짜를 1일차로 보고 기본 수급 재화는 1일차부터 반영합니다. 패키지(과금)는 시작 날짜 다음 날(2일차)부터 구매합니다.</li><li>시작 날짜가 지났으면 다시 들어오거나 새로 연동할 때 오늘로 바뀝니다. 앞으로의 날짜와 확정한 플랜은 그대로 둡니다.</li><li>입력한 보유 재화는 시작 시점에 더하고, 이후 매일 아래 순서로 계산합니다.<ol><li>당일 획득 재화 + 보관 중인 상자를 당일 전초기지 Lv의 1h 값으로 환산합니다.</li><li>그 값으로 올릴 수 있는 싱크로 레벨을 구하고, 레벨까지 모자란 재화만큼만 상자를 엽니다.</li><li>남은 상자는 보관되어, 전초기지 Lv이 오른 뒤 더 높은 가치로 쓰입니다.</li></ol></li><li>코더·배데·크레딧 중 가장 부족한 재화가 레벨업을 막습니다(셋 중 최소).</li><li>도달 판정은 해당일 종료 시점의 누적 지급량 ≥ 필요량이며, 최대 1500일까지 계산합니다.</li></ul></div>',
     '<div><h3>패키지 구매</h3><ul><li><b>구매 주기</b><ul><li>일일: 매일 / 주간: 설정한 요일 / 월간: 매월 N일</li><li>(기간): 2일차부터 N일 간격 / 월정액: 2일차부터 적용 일수마다(만료 다음 날 자동 재구매)</li><li>1회: 2일차에 구매. 구매 횟수를 늘리면 그 횟수만큼 2일차에 한꺼번에 구매하고, 비워 두면 1회만 구매합니다.</li></ul></li><li><b>구매 중단·제한</b><ul><li>패키지가 주는 재화가 모두 목표에 도달하면 더 구매하지 않습니다(과금 최소화).</li><li>최대 구매 횟수를 넣으면 그 횟수까지만 구매합니다(월정액은 시작 횟수 기준). 비어 있거나 \'-\'이면 제한이 없습니다.</li></ul></li><li><b>재화선택형</b>(커스텀 패키지, 월정액, 백업마스터): 선택한 재화 하나에 기준h × 비율을 지급합니다. 비율은 코더 1 : 배데 1 : 크레딧 3으로 고정이고, 월정액 적용 일수도 30일로 고정입니다.</li><li><b>패키지 탭 순서</b>: 재화상자 대비 효율 순이며, 전체 재화 효율이 아닙니다. 자세한 사항은 <a href="https://docs.google.com/spreadsheets/d/1qUSwYnpDtWAD_aq_4L6dC6py2vM19WtLed2AGKSdIPk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">니케 과금 재화 효율표</a>를 확인하세요.</li></ul></div>',
     '<div><h3>기타 패키지</h3><ul><li>싱크 재화가 없는 패키지(쥬얼·티켓·몰드 등)입니다. 싱크로 레벨 계산에는 영향이 없고, 과금액에만 더해집니다.</li><li>체크하면 해당 주기마다 필수로 구매한다고 보고, 구매 내역에 \'기타·필수\'로 표시합니다.</li><li>구매 횟수(최대)를 비우면 \'-\'로 표시되며 제한 없이 구매합니다. 1회 주기는 입력한 횟수만큼 2일차에 구매합니다.</li><li>직접 추가한 패키지의 이름 앞 주기(월간·주간·일일·1회·(기간)·월정액)는 선택한 주기에 맞춰 자동으로 붙습니다.</li></ul></div>',
     '<div><h3>전초기지 레벨 · 보스 클리어</h3><ul><li><b>예상 전투력</b> = 평균 유저 전투력표(싱크로 Lv별) × 1군 전투력 보정계수. 1군 전투력을 입력하면 현재 싱크로 기준으로 곡선 전체가 보정됩니다.</li><li><b>보스별 조합</b>: 연동하면 보스마다 1버 1명, 2버 1명, 약점 우월코드 3버 딜러 2명, 버퍼 1명으로 짠 조합의 전투력을 씁니다. 자리마다 전투력이 가장 높은 니케를 고르고, 연동하지 않으면 입력한 1군 전투력을 그대로 씁니다.</li><li><b>클리어 판정</b>: 예상 전투력 ≥ 보스 판정 투력 × (1+투력차)이면 클리어로 봅니다. 판정 투력은 기준전투력의 88%입니다(실제 클리어 기록 기준). 보스 트라이는 매일 한다고 가정합니다.</li><li><b>이미 잡은 보스</b>: 연동한 진행 스테이지까지의 보스와 보스 탭의 [예측이 빗나갔나요?]에서 고른 보스까지는 예상 투력과 관계없이 잡은 것으로 봅니다.</li><li><b>매달 자동 보정</b>: 보스 탭에서 참여한 유저들의 클리어 기록(보스·투력·싱크로·날짜, 익명)으로 매달 1일에 보스별 판정 투력을 고칩니다. 최근 1년 기록이 10개 이상인 보스는 클리어 투력의 중간값을 쓰고, 그보다 적은 보스는 앞뒤 보스의 보정값을 이어서 씁니다. 중간값은 한 달에 10%까지만 바뀝니다.</li><li><b>전초기지 Lv</b> = 1 + 내림((노말 클리어 스테이지 + 하드 클리어 스테이지) ÷ 5). 챕터는 모드별 순서대로만 열리므로 같은 모드에서 앞선 보스의 판정 투력 최댓값을 씁니다.</li><li><b>방지턱</b>(하드 15~50장 보스): <a href="https://enikk.app/campaign" target="_blank" rel="noopener noreferrer">enikk</a> KR 최저 20위 평균 전투력 기준 보정계수를 반영합니다. 노말 방지턱은 하드 계수를 준용한 추정입니다.</li><li>전초기지 Lv이 오르면 다음 날부터 재화상자 가치와 일일 수급량이 늘어납니다.</li></ul></div>',
     '<div><h3>보스 탭</h3><ul><li>예상 날짜는 예상 투력이 판정 투력 × (1+투력차) 이상이 되는 첫 날입니다. 1500일 안에 도달하지 못하면 \'미도달\'로 표시합니다.</li><li>시작 시점에 이미 클리어 가능한 보스는 기본으로 생략하며, 우측 상단의 \'모든 보스 표시\'를 체크하면 함께 보여 줍니다.</li><li>방지턱 보스는 붉은 배경으로 표시합니다. 한섭 최저클 평균은 하드 보스의 enikk KR 참고값입니다.</li><li>49·50챕터는 개방 직후라 신뢰도가 낮습니다.</li></ul></div>',
-    '<div><h3>최적 조합 탐색</h3><ul><li>[패키지] 탭에서 체크한 패키지가 후보입니다. 스텝업5도 다른 패키지처럼 후보로 계산합니다.</li><li>월정액·커스텀1·커스텀2는 없음/코더/배데/크레딧 중 하나를 고르는 슬롯이라, 기본 13개 기준 조합은 65,536가지입니다. 조합이 50만 가지를 넘으면 느려지므로 최대 17개를 권장하고, 비효율 패키지는 구매 횟수를 조절하세요.</li><li>비용이 같으면 가장 빠른 조합을 고르고, 비용이 늘어도 일수가 줄지 않는 조합은 제외해 곡선을 만듭니다.</li><li>효율 구간(초록색)은 돈을 더 쓸수록 1만원당 줄어드는 일수가 점점 줄어드는 지점만 남긴 것으로, 멈추기 좋은 후보입니다.</li></ul></div>',
+    '<div><h3>최적 조합 탐색</h3><ul><li>[패키지] 탭에서 체크한 패키지가 후보입니다. 스텝업5도 다른 패키지처럼 후보로 계산합니다.</li><li>월정액·커스텀1·커스텀2는 없음/코더/배데/크레딧 중 하나를 고르는 슬롯이라, 기본 13개 기준 조합은 65,536가지입니다. 조합이 50만 가지를 넘으면 느려지므로 최대 17개를 권장하고, 비효율 패키지는 구매 횟수를 조절하세요.</li><li><b>구매 횟수</b>: 조합마다 도달 날짜를 지키면서, 효율이 더 좋은 패키지를 넣고 효율이 낮은 패키지의 횟수를 줄여 총 과금을 낮춥니다. 줄인 패키지는 처음부터 표시된 횟수만큼만 산다고 봅니다.</li><li>비용이 같으면 가장 빠른 조합을 고르고, 비용이 늘어도 일수가 줄지 않는 조합은 제외해 곡선을 만듭니다.</li><li>효율 구간(초록색)은 돈을 더 쓸수록 1만원당 줄어드는 일수가 점점 줄어드는 지점만 남긴 것으로, 멈추기 좋은 후보입니다.</li></ul></div>',
     '<div><h3>일일 수급량 · 기본 항목</h3><ul><li>[일일 수급] 탭에서 항목별로 켜고 끄며, 주기와 h값도 직접 고칠 수 있습니다. 표의 h는 전초기지 Lv의 1h 기준 값입니다.</li><li><b>로그인</b>: 매일 코더·배데·크레딧 각 24h.</li><li><b>일일 퀘스트</b>: 매일 크레딧 2h + 코더 50개. <b>주간 퀘스트</b>: 7일 주기 크레딧 16h.</li><li><b>고철상점</b>: 매주 상점을 턴다고 가정합니다(7일 주기 코더 36h · 배데 36h · 크레딧 72h + 크레딧 500,000). 굿 팀워크 박스는 80만 장비 경험치 + 80만 크레딧으로 서로 상쇄되어 계산하지 않았습니다.</li><li><b>챔피언 아레나 응원</b>: 2주(14일)마다 응원 6회, 1회당 크레딧 6h(최대 36h). 적중을 반반으로 보고 기댓값 크레딧 18h로 계산합니다.</li><li><b style="color:#e5484d">장비 경험치(크레딧 소모)</b>: 매일 장비 경험치만큼 크레딧을 차감합니다. 자세한 기준은 아래 [장비 경험치] 항목을 보세요.</li><li><b>시뮬레이션 룸</b>: 일일 배데 18h, 월평균 5일 풀버스트(재화 2배) 가정 = 일일 배데 21h.</li><li><b>레벨인피 출석</b>: 30일 주기 코더 9h + 30개, 배데 6h, 크레딧 9h(기본 체크).</li></ul></div>',
     '<div><h3>장비 경험치 (크레딧 차감)</h3><ul><li><b>원리</b>: 오버로드 장비를 강화할 때 장비 경험치 1당 크레딧 1을 씁니다. 그래서 매일 들어오는 장비 경험치를 그만큼 쓴다고 보고 같은 양의 크레딧을 차감합니다.</li><li><b>경험치 단위</b>: 모듈 부스트 100 · 모듈 하이 부스트 1,000 · 모듈 더블 하이 부스트 10,000 · 8T 장비 12,800 · 9T 장비 25,400.</li><li><b>전초기지 방어 보상</b>(Lv27 기준, 24시간): 장비 12개(2시간에 1개, 9T 30% · 8T 70%, 1개 기댓값 16,580) = 198,960 + 모듈 하이 부스트 60개(24분에 1개) = 60,000 → <b>하루 258,960</b>.</li><li><b>이상개체 요격전</b>(7단계 보상 상자): 상자 1개 = 9T 54%(4.5% × 12) · 8T 46%(0.7666% × 60), 기댓값 19,604. 1회에 상자 7개. 3회 411,684 · 4회 548,912 · 5회 686,140.</li><li><b>풀버스트</b>: 한 달에 5일은 상자 2배(30일 동안 35일치) → 요격전 값 × 35/30. 3회 480,298 · 4회 640,397 · 5회 800,497.</li><li><b>하루 합계</b>(전초기지 + 요격전): 싱크로 Lv 1~399 = 요격전 3회 739,258 · 400~599 = 4회 899,357 · 600~ = 5회 1,059,456. 시뮬레이션 중 레벨이 구간을 넘는 날부터 차감량이 바뀝니다.</li><li><b>단기섬멸</b>: 1회 = 전초기지 2시간분 → 21,580씩 추가. 싱크로 탭의 단기섬멸 횟수를 그대로 씁니다.</li><li><b>사용 비율</b>: 기본 80%. 드롭다운(10~100%)으로 들어오는 장비 경험치 중 실제로 쓰는 비율을 고르면 그만큼만 차감합니다. 체크를 끄면 차감하지 않습니다.</li><li><b>굿 팀워크 박스</b>: 80만 장비 경험치 + 80만 크레딧으로 서로 상쇄되어 계산하지 않았습니다.</li></ul></div>',
     '<div><h3>일일 수급량 · 일반상점 · 단기섬멸</h3><ul><li><b>일반상점 기본</b>: 매일 (코더 30 × 33.3% + 크레딧 60,000 × 66.6%) × 2회(처음 목록 + 무료 새로고침).</li><li><b>쥬얼 구매</b>(드롭다운, 기본 구매 안 함)<ul><li>매일 1회 무료 새로고침만 쓰고, 이후 새로고침은 100쥬얼이라 쓰지 않습니다.</li><li>2·3번 슬롯 가격은 0% / -20% / -40% 구성이며, 선택한 할인율 이상인 아이템만 삽니다.</li><li>새로고침하면 2·3번 슬롯이 모두 다시 나오므로, 처음 목록과 새로고침 목록에서 각각 구매합니다(하루 2번).</li><li>2번 슬롯(2h): 크레딧 30·24·18쥬얼 / 배데·코더 90·72·54쥬얼, 확률 11.29% · 7.53% · 3.76%(재화별).</li><li>3번 슬롯(3h): 크레딧 40·32·24쥬얼 / 배데·코더 150·120·90쥬얼, 확률 12.96% · 8.64% · 4.32%(재화별).</li><li>하루 평균: -40%까지 코더·배데·크레딧 각 0.41h(약 27쥬얼), -20%까지 각 1.229h(약 99쥬얼), 0%까지 각 2.459h(약 235쥬얼).</li></ul></li><li><b>단기섬멸</b><ul><li>1~12회(1회 무료). 1회당 코더·배데·크레딧 각 2h를 얻습니다.</li><li>비용은 0 / 50 / 70 / 100 / 150~(50쥬얼씩 상승, 최대 500)입니다.</li><li>유저 정보에서 횟수를 바꾸면, 단기섬멸의 추가 비용(쥬얼 / 코더 환산 h)이 상점 구간의 추가 비용보다 비싸지는 횟수부터 상점 구매 구간이 자동 선택됩니다(-40%까지 5회, -20%까지 6회, 0%까지 7회 이후). 선택 뒤 드롭다운에서 직접 바꿀 수 있습니다.</li></ul></li></ul></div>',
@@ -3039,6 +3106,7 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
   function blApplyUser() {
     const d = doroBL.data; if (!d) return;
     const m = d.me || {};
+    if (m.synchro > 0 && startPast()) { const el = $('#u-start'); if (el) { el.value = todayStr(); el.dispatchEvent(new Event('input', { bubbles: true })); } }
     blFill('u-S0', m.synchro); blFill('u-L0', m.outpost); blFill('u-power', m.top5);
     st.fixClr = 0; /* 새로 연동한 기록이 기준 */ const { best } = blPick();
     doroBL.fixPend = best ? { no: best.row[0], sc: best.c.lv, pc: best.c.power } : null;

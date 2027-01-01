@@ -211,15 +211,19 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     });
     return out;
   }
-  function simulate(m, use, trace) {
+  /* bb[t]: 지금까지 찾은 조합 중 t일 안에 도달하는 최저 과금. 같은 날까지 이미 그만큼 썼는데 도달하지 못했으면 더 볼 필요가 없어 멈춤
+     lim: 이 날까지 도달하지 못하면 멈춤 */
+  function beat(bb, r) { for (let t = r.days; t < bb.length && r.bill < bb[t]; t++) bb[t] = r.bill; }
+  function simulate(m, use, trace, bb, lim) {
     const np = m.Pk.length;
     if (!use) use = m.Pk.map((p) => p.use);
     let L = m.L0, S = m.S0;
     const Uh = m.Uh0.slice();
     const Fx = [0, 0, 0], O = [0, 0, 0], done = [0, 0, 0];
     let bill = 0;
-    const cum = new Array(np);
-    for (let j = 0; j < np; j++) { cum[j] = new Int32Array(MAXD + 2); }
+    const on = [], cum = new Array(np); // 사는 패키지만 계산하고, 누적 구매 표는 월정액에만 필요
+    for (let j = 0; j < np; j++) if (use[j]) { on.push(j); if (m.Pk[j].per === '월정액') cum[j] = new Int32Array(MAXD + 2); }
+    const na = on.length;
     const app = new Float64Array(np);
     const cnt = new Int32Array(np);
     const tr = trace ? { rows: [], first: [0, 0, 0], S0: m.S0, L0: m.L0, p0: m.fac * m.cpsAt(m.S0) } : null;
@@ -235,10 +239,10 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     for (let t = 1; t <= MAXD; t++) {
       let dayBill = 0;
       const fl = trace ? new Array(np).fill(0) : null;
-      for (let j = 0; j < np; j++) {
-        const pk = m.Pk[j];
+      for (let q = 0; q < na; q++) {
+        const j = on[q], pk = m.Pk[j];
         let f = 0;
-        if (t >= 2 && use[j] && cnt[j] < pk.cap) { /* 과금은 시작 날짜 다음 날부터 */
+        if (t >= 2 && cnt[j] < pk.cap) { /* 과금은 시작 날짜 다음 날부터 */
           let any = false;
           for (let k = 0; k < 3; k++) {
             if (pk.H[k] + pk.Fl[k] > 0 && done[k] === 0) any = true;
@@ -255,11 +259,11 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
             }
           }
         }
-        cum[j][t] = cum[j][t - 1] + f;
         cnt[j] += f;
         dayBill += f * pk.price;
         if (fl) fl[j] = f;
         if (pk.per === '월정액') {
+          cum[j][t] = cum[j][t - 1] + f;
           const lo = Math.max(0, t - cfg.mlen);
           app[j] = cum[j][t] - cum[j][lo];
         } else app[j] = f;
@@ -287,8 +291,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         if (t === 1) { h += m.Oh[k]; fx += m.Of[k]; }
         h += bh[k]; bh[k] = 0; // 전날 잡은 보스 보상
         fx += pf[k]; pf[k] = 0; // 전날 산 팝업 패키지
-        for (let j = 0; j < np; j++) {
-          const a = app[j];
+        for (let q = 0; q < na; q++) {
+          const j = on[q], a = app[j];
           if (a !== 0) { h += a * m.Pk[j].H[k]; fx += a * m.Pk[j].Fl[k]; }
         }
         acq[k] = fx + h * bx[k] - (k === 2 && m.Eq ? m.Eq * EQ_CR(S, m.EqSo) : 0);
@@ -341,6 +345,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
         reached = t;
         break;
       }
+      if (bb && bill >= bb[t]) break;
+      if (lim && t >= lim) break;
     }
     if (trace) {
       tr.days = reached || 9999; tr.ocnt = Array.from(oc); tr.pcnt = Array.from(pcnt);
@@ -408,6 +414,8 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     bases.forEach((b) => (total *= b));
     return {
       slots, bases, total,
+      digits: (i) => bases.map((b) => { const d = i % b; i = (i - d) / b; return d; }),
+      index: (d) => { let x = 0; for (let i = d.length - 1; i >= 0; i--) x = x * bases[i] + d[i]; return x; },
       /** idx 번째 조합을 use[] 에 적용하고 모델의 선택재화를 바꿈 */
       apply(idx, use) {
         use.fill(false);
@@ -470,24 +478,85 @@ self.DATA={"boxes":[[20.24,6437.98,3456],[21.93,9221.99,3935.98],[23.39,12353.99
     return Q;
   }
 
-  const api = { trimBuys, trimPareto, optSetup, RES, BOXH, MAXD, periodOf, buildModel, simulate, rankPackages, bossTable, totAt, lupd, CLR, tmOf };
+  /* 구매 횟수까지 고르기: 탐색은 패키지마다 '주기마다 산다/안 산다'만 비교하므로, 조합마다 도달 일수를 지키면서
+     더 효율 좋은 패키지를 넣고 효율 낮은 패키지의 횟수를 줄여 총 과금을 낮춤. r: [bill, days, idx, caps] */
+  function unitEff(m, j, H) { const p = m.Pk[j], h = H || p.H, bx = m.Boxes[m.L0 - 1], mult = p.per === '월정액' ? m.cfg.mlen : 1; let v = 0; for (let k = 0; k < 3; k++) v += (h[k] + p.Fl[k] / bx[k]) * mult / m.cfg.ratio[k]; return p.price > 0 ? v / p.price : Infinity; }
+  function fitCaps(m, use, days, ord) {
+    const cap0 = m.Pk.map((p) => p.cap), r0 = simulate(m, use, false, null, days); if (!(r0.days <= days)) return null;
+    const cnt = Array.from(r0.cnt), L = ord.filter((j) => use[j] && cnt[j] > 0);
+    try {
+      for (const j of L) {
+        const pk = m.Pk[j]; let lo = 0, hi = Math.min(cnt[j], pk.cap); const hi0 = hi;
+        while (lo < hi) { const mid = (lo + hi) >> 1; pk.cap = mid; if (simulate(m, use, false, null, days).days <= days) hi = mid; else lo = mid + 1; }
+        pk.cap = lo < hi0 ? lo : cap0[j];
+      }
+      const r = simulate(m, use, false); if (!(r.days <= days)) return null;
+      const caps = []; for (const j of L) if (m.Pk[j].cap !== cap0[j]) caps.push([j, m.Pk[j].cap]);
+      return { bill: r.bill, days: r.days, caps };
+    } finally { m.Pk.forEach((p, j) => { p.cap = cap0[j]; }); }
+  }
+  function refine(m, op, r, near) {
+    const n = op.slots.length, use = new Array(m.Pk.length).fill(false), dg = op.digits(r[2]);
+    const effOf = (i, d) => unitEff(m, op.slots[i].j, op.slots[i].sel ? op.slots[i].H[d - 1] : null);
+    const hit = (i, d, k) => { const s = op.slots[i], p = m.Pk[s.j], H = s.sel ? s.H[d - 1] : p.H; return H[k] + p.Fl[k] > 0; };
+    const tryDg = (d, pj, pc) => { // pj·pc: 새로 넣는 패키지를 pc번까지만(pj -1: 횟수 제한 없음)
+      const idx = op.index(d); op.apply(idx, use);
+      const e = {}; d.forEach((x, i) => { if (x) e[op.slots[i].j] = effOf(i, x); });
+      const js = Object.keys(e).map(Number), A = js.slice().sort((a, b) => e[a] - e[b] || a - b), B = js.slice().sort((a, b) => m.Pk[b].price - m.Pk[a].price || a - b);
+      let best = null; const keep = pj >= 0 ? m.Pk[pj].cap : 0; if (pj >= 0) m.Pk[pj].cap = Math.min(keep, pc);
+      for (const o of pj >= -1 ? [A] : [A, B]) { const f = fitCaps(m, use, r[1], o); if (f && (!best || f.bill < best.bill)) best = f; }
+      if (pj >= 0) { m.Pk[pj].cap = keep; if (best && pc < keep && !best.caps.some((x) => x[0] === pj)) best.caps.push([pj, pc]); }
+      return best && { bill: best.bill, days: best.days, caps: best.caps, idx, d };
+    };
+    let cur = tryDg(dg); if (!cur) return r;
+    (near || []).forEach((x) => { const t = tryDg(op.digits(x[2]), -1); if (t && t.bill < cur.bill) cur = t; }); // 더 빠른 이웃 조합에서 횟수를 줄여 만든 쪽이 싸면 거기서 시작
+    const zero = (c) => { const z = {}; c.caps.forEach((x) => { if (x[1] === 0) z[x[0]] = 1; }); c.d = c.d.map((x, i) => (z[op.slots[i].j] ? 0 : x)); c.caps = c.caps.filter((x) => x[1] > 0); c.idx = op.index(c.d); return c; };
+    zero(cur);
+    for (let round = 0, part = false; round < 8; round++) {
+      let best = null;
+      for (let i = 0; i < n; i++) for (let v = 1; v < op.bases[i]; v++) {
+        if (cur.d[i] === v) continue;
+        const e = effOf(i, v);
+        if (!cur.d.some((x, q) => x && (q === i || (effOf(q, x) < e * 1.02 && [0, 1, 2].some((k) => hit(i, v, k) && hit(q, x, k)))))) continue;
+        const d = cur.d.slice(); d[i] = v; const pj = op.slots[i].j, per = { '일일': 1, '주간': 7 }[m.Pk[pj].per];
+        if (part && !per) continue;
+        for (const q of part ? [0.15, 0.3, 0.45, 0.6, 0.8] : [0]) { const t = part ? tryDg(d, pj, Math.max(1, Math.round(r[1] / per * q))) : tryDg(d, -1); if (t && t.bill < (best || cur).bill) best = t; }
+      }
+      if (!best) { if (part) break; part = true; continue; } // 통째로 넣어 나아지지 않으면 일부 횟수만 섞는 경우까지 확인
+      cur = zero(best); part = false;
+    }
+    return cur.bill < r[0] ? [cur.bill, cur.days, cur.idx, cur.caps] : r;
+  }
+  
+  /** 파레토 점 P 중 w번째부터 nw 간격으로 다듬음 */
+  function refineAt(m, op, P, i) { return P[i][2] < 0 ? P[i] : refine(m, op, P[i], P.slice(i + 1, i + 4)); }
+
+  const api = { beat, refineAt, trimBuys, trimPareto, optSetup, RES, BOXH, MAXD, periodOf, buildModel, simulate, rankPackages, bossTable, totAt, lupd, CLR, tmOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DoroEngine = api;
 })(typeof self !== 'undefined' ? self : this);
 
 /* 최적 조합 탐색 워커: 조합 공간을 나눠 전수 계산한 뒤 지역 파레토 프런티어를 돌려줍니다. */
+let RF = null;
 onmessage = function (e) {
+  if (e.data.refine) { /* 2단계: 합친 파레토 점들을 나눠 받아 구매 횟수까지 고름 */
+    const P = e.data.refine, out = [];
+    for (let i = e.data.w; i < P.length; i += e.data.nw) { out.push(RF.E.refineAt(RF.m, RF.op, P, i)); postMessage({ type: 'refined', n: 1 }); }
+    postMessage({ type: 'refineDone', pareto: out });
+    return;
+  }
   const { inp, cand, w, nw, useSlots, forced } = e.data;
   const E = self.DoroEngine, D = self.DATA;
   const m = E.buildModel(inp, D);
   const op = E.optSetup(m, cand, inp, useSlots, forced);
+  RF = { E, m, op };
   const use = new Array(m.Pk.length).fill(false);
-  const R = [];
+  const R = [], bb = new Float64Array(E.MAXD + 1).fill(Infinity);
   let n = 0;
   for (let i = w; i < op.total; i += nw) {
     op.apply(i, use);
-    const r = E.simulate(m, use, false);
-    if (r.days < 9999) R.push([r.bill, r.days, i]);
+    const r = E.simulate(m, use, false, bb);
+    if (r.days < 9999) { R.push([r.bill, r.days, i]); E.beat(bb, r); }
     if ((++n & 1023) === 0) postMessage({ type: 'progress', n: 1024 });
   }
   postMessage({ type: 'progress', n: n & 1023 });
